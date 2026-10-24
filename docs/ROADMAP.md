@@ -8,7 +8,7 @@ o'z bo'limlariga, sana bilan.
 
 ## Play Market oldidan majburiy
 Ommaga chiqarishdan oldin albatta bajarilishi kerak (sanasi bilan; bajarilgach — CHANGELOG'ga va bu yerdan o'chiriladi).
-- [ ] **Sozlash ekranida shaxsiy fayllarni fon oqimida ochish** (2026-10-24). `SetupActivity.refresh()` 4 til × 2 fayl
+- [x] **Sozlash ekranida shaxsiy fayllarni fon oqimida ochish** (2026-10-24; bajarildi — `SetupActivity.refresh`, "sozlash-sanoq" oqimi). `SetupActivity.refresh()` 4 til × 2 fayl
       (`PersonalWords/PersonalPhrases.get` — Keystore orqali shifr ochish) ni asosiy oqimda chaqiradi; `get` `synchronized` —
       klaviatura fon oqimi fayl ochayotgan paytda ekran qotadi. Sekin telefonda **ANR xavfi**. Yechim: fon oqimida yuklash,
       tugagach `runOnUiThread` bilan sonlarni ko'rsatish ("Yuklanmoqda…" holati bilan).

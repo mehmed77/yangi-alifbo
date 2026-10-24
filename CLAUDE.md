@@ -36,7 +36,7 @@ bo'lgan oddiy foydalanuvchilar — maxfiylik birinchi o'rinda (internetsiz, hech
 | `EmojiView` | Emoji paneli: tablar, aylanadigan to'r, ABC/bo'sh joy/⌫ | `EmojiData`, ranglar `KeyboardView`dan |
 | `EmojiData` / `EmojiRecents` | `emoji.txt` yuklash va toifalar / oxirgi 32 emoji (SharedPreferences) | `AlifboIME`, `EmojiView` |
 | `Settings` | SharedPreferences ("sozlamalar") kalitlari | hammasi |
-| `SetupActivity` | Sozlash ekrani: yoqish, xavfsizlik holati (haqiqiy tekshiruv), ko'rinish (mavzu, raqamlar qatori), sozlamalar, tozalash | `PersonalWords`, `PersonalPhrases`, `KeystoreCodec` |
+| `SetupActivity` | Ixcham sozlash ekrani: yoqish (kerak bo'lsa), tillar, yozish, ko'rinish, eslab qolish; pastda — maxfiylik holati (haqiqiy tekshiruv) va manbalar havolasi | `PersonalWords`, `PersonalPhrases`, `KeystoreCodec` |
 
 Boshqa joylar: `app/src/main/assets/` (lug'at, n-gram, blocklist, emoji), `tests/` (Android'siz Java testlar),
 `tools/` (Python generatorlar, `build_lang.py <til>`, `run_tests.sh`), `build-apk.sh` (Gradle'siz APK, Linux), `docs/` (Obsidian vault).

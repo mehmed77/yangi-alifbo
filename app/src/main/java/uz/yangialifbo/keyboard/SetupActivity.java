@@ -12,7 +12,6 @@ import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Build;
 import android.os.Bundle;
-import android.text.InputType;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
@@ -21,23 +20,23 @@ import android.view.inputmethod.InputMethodManager;
 import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.CompoundButton;
-import android.widget.EditText;
 import android.widget.LinearLayout;
-import android.widget.RadioButton;
-import android.widget.RadioGroup;
 import android.widget.ScrollView;
 import android.widget.Switch;
 import android.widget.TextView;
 
-/** Sozlash ekrani: klaviaturani yoqish, xavfsizlik holati, sozlamalar. */
+/**
+ * Sozlash ekrani — ixcham: yoqish (kerak bo'lsagina), tillar, yozish, ko'rinish, eslab qolish.
+ * Maxfiylik holati (haqiqiy tekshiruv) va manbalar — pastki qatordagi havolalarda.
+ */
 public final class SetupActivity extends Activity {
 
     private float dp;
     private boolean night;
-    private int textColor, mutedColor, cardColor, okColor, warnColor;
-    private TextView step1Status, step2Status, securityList;
-    private Button step1Btn, step2Btn, clearBtn, clearEmojiBtn;
-    private TextView learnedInfo;
+    private int textColor, mutedColor, cardColor, okColor, warnColor, accentColor;
+    private LinearLayout setupCard;
+    private TextView setupStatus, learnedInfo, privacyLink;
+    private Button setupBtn, clearBtn, clearEmojiBtn;
 
     @Override
     protected void onCreate(Bundle b) {
@@ -50,178 +49,125 @@ public final class SetupActivity extends Activity {
         cardColor = night ? 0xFF24272C : 0xFFFFFFFF;
         okColor = night ? 0xFF6FCF7F : 0xFF1E7B34;
         warnColor = night ? 0xFFFFB454 : 0xFFB45309;
+        accentColor = night ? 0xFF8AB4F8 : 0xFF1A73E8;
+        final SharedPreferences prefs = Settings.prefs(this);
 
         ScrollView scroll = new ScrollView(this);
         scroll.setFitsSystemWindows(true);
-        scroll.setBackgroundColor(night ? 0xFF16181B : 0xFFF1F3F6);
+        int bg = night ? 0xFF16181B : 0xFFF1F3F6;
+        scroll.setBackgroundColor(bg);
+        getWindow().setStatusBarColor(bg);
+        // Ochiq fonda holat paneli belgilari qora (View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR, API 23)
+        if (!night && Build.VERSION.SDK_INT >= 23) getWindow().getDecorView().setSystemUiVisibility(0x2000);
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
         int p = (int) (16 * dp);
-        root.setPadding(p, (int) (24 * dp), p, (int) (32 * dp));
+        root.setPadding(p, (int) (20 * dp), p, (int) (24 * dp));
         scroll.addView(root);
 
-        TextView title = text("Yangi alifbo klaviaturasi", 24, true, textColor);
-        root.addView(title);
-        root.addView(text("Odatdagidek yozing: sh → ş, ch → ç, o' → ö, g' → ğ", 15, false, mutedColor));
+        root.addView(text("Yangi alifbo", 22, true, textColor));
 
-        // 1-qadam
-        LinearLayout c1 = card(root);
-        c1.addView(text("1. Klaviaturani yoqing", 17, true, textColor));
-        step1Status = text("", 14, false, mutedColor);
-        c1.addView(step1Status);
-        c1.addView(text("Android barça klaviaturalar uçun standart ogohlantiriş körsatadi (\"yozilgan matnni yiğişi mumkin\"). "
-                + "Bu klaviaturada Internet ruxsati umuman yöq, şuning uçun matn telefondan çiqa olmaydi.", 13, false, mutedColor));
-        step1Btn = button("Sozlamalarni oçiş", new View.OnClickListener() {
+        // Yoqish — faqat klaviatura hali yoqilmagan yoki tanlanmagan bo'lsa
+        setupCard = card(root, null);
+        setupStatus = text("", 15, true, warnColor);
+        setupCard.addView(setupStatus);
+        setupBtn = button("", new View.OnClickListener() {
             @Override public void onClick(View v) {
-                try {
-                    startActivity(new Intent(android.provider.Settings.ACTION_INPUT_METHOD_SETTINGS));
-                } catch (android.content.ActivityNotFoundException ex) {
-                    // Ayrim qurilmalarda bu ekran yo'q — umumiy sozlamalarni ochamiz
-                    try { startActivity(new Intent(android.provider.Settings.ACTION_SETTINGS)); } catch (Exception ignored) {}
+                if (!isEnabled()) {
+                    try {
+                        startActivity(new Intent(android.provider.Settings.ACTION_INPUT_METHOD_SETTINGS));
+                    } catch (android.content.ActivityNotFoundException ex) {
+                        // Ayrim qurilmalarda bu ekran yo'q — umumiy sozlamalarni ochamiz
+                        try { startActivity(new Intent(android.provider.Settings.ACTION_SETTINGS)); } catch (Exception ignored) {}
+                    }
+                } else {
+                    InputMethodManager imm = (InputMethodManager) getSystemService(Context.INPUT_METHOD_SERVICE);
+                    if (imm != null) imm.showInputMethodPicker();
                 }
             }
         });
-        c1.addView(step1Btn);
+        setupCard.addView(setupBtn);
 
-        // 2-qadam
-        LinearLayout c2 = card(root);
-        c2.addView(text("2. Asosiy klaviatura qiling", 17, true, textColor));
-        step2Status = text("", 14, false, mutedColor);
-        c2.addView(step2Status);
-        step2Btn = button("Klaviaturani tanlaş", new View.OnClickListener() {
-            @Override public void onClick(View v) {
-                InputMethodManager imm = (InputMethodManager) getSystemService(Context.INPUT_METHOD_SERVICE);
-                if (imm != null) imm.showInputMethodPicker();
-            }
-        });
-        c2.addView(step2Btn);
+        LinearLayout langs = card(root, "Tillar");
+        addLanguageChecks(langs, prefs);
+        langs.addView(toggle(prefs, Settings.CYR_TO_LAT, false, "Ўзбекча kirillda yozib, lotinda çiqariş"));
 
-        // 3-qadam: sinov
-        LinearLayout c3 = card(root);
-        c3.addView(text("3. Sinab köring", 17, true, textColor));
-        EditText test = new EditText(this);
-        test.setHint("Masalan: Toshkent shahri, o'zbek tili, choy");
-        test.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES | InputType.TYPE_TEXT_FLAG_MULTI_LINE);
-        test.setMinLines(2);
-        c3.addView(test);
+        LinearLayout typing = card(root, "Yozish");
+        typing.addView(toggle(prefs, Settings.AUTO_CONVERT, true, "sh → ş, ch → ç avtomatik"));
+        typing.addView(toggle(prefs, Settings.SUGGEST, true, "Söz takliflari"));
+        typing.addView(toggle(prefs, Settings.CORRECT, true, "Xato sözni tuzatiş taklifi"));
+        typing.addView(toggle(prefs, Settings.AUTO_CAPS, true, "Gap boşida bosh harf"));
+        typing.addView(toggle(prefs, Settings.DOUBLE_SPACE, true, "Ikki böşliq — nuqta"));
+        typing.addView(toggle(prefs, Settings.BACKSPACE_UNDO, true, "⌫ bilan almaştirişni bekor qiliş"));
+        typing.addView(toggle(prefs, Settings.BLOCK_RUDE, true, "Qöpol sözlarni taklif qilmaslik"));
 
-        // Xavfsizlik
-        LinearLayout c4 = card(root);
-        c4.addView(text("Xavfsizlik", 17, true, textColor));
-        securityList = text("", 14, false, textColor);
-        securityList.setLineSpacing(4 * dp, 1f);
-        c4.addView(securityList);
+        LinearLayout look = card(root, "Körinişi");
+        look.addView(themeRow(prefs));
+        look.addView(toggle(prefs, Settings.NUMBER_ROW, true, "Raqamlar qatori"));
+        look.addView(toggle(prefs, Settings.TOOLBAR, true, "Asboblar paneli"));
+        look.addView(toggle(prefs, Settings.KEY_PREVIEW, true, "Bosilgan harfni kattalaştiriş"));
+        look.addView(toggle(prefs, Settings.HAPTICS, true, "Tebraniş"));
 
-        final SharedPreferences prefs = Settings.prefs(this);
-
-        // Tillar
-        LinearLayout cl = card(root);
-        cl.addView(text("Tillar", 17, true, textColor));
-        cl.addView(text("🌐 tugmasi faqat belgilangan tillar orasida almaşadi", 13, false, mutedColor));
-        addLanguageChecks(cl, prefs);
-        cl.addView(toggle(prefs, Settings.CYR_TO_LAT, false,
-                "Kirillda yozing — yangi lotinda çiqsin (Ўзбекча klaviaturasida: Тошкент → Toşkent)"));
-
-        // Ko'rinish
-        LinearLayout cv = card(root);
-        cv.addView(text("Körinişi", 17, true, textColor));
-        cv.addView(text("Mavzu", 14, true, mutedColor));
-        cv.addView(themeChooser(prefs));
-        cv.addView(toggle(prefs, Settings.NUMBER_ROW, true, "Raqamlar qatori (1 2 3 … 0 alohida qatorda)"));
-        cv.addView(toggle(prefs, Settings.TOOLBAR, true, "Asboblar paneli (taklif yöq paytda: emoji, tahrirlaş, bir qöl rejimi)"));
-        cv.addView(toggle(prefs, Settings.KEY_PREVIEW, true, "Bosilgan harfni kattalaştirib körsatiş"));
-
-        // Sozlamalar
-        LinearLayout c5 = card(root);
-        c5.addView(text("Sozlamalar", 17, true, textColor));
-        c5.addView(toggle(prefs, Settings.AUTO_CONVERT, true, "Avtomatik almaştiriş (sh → ş …)"));
-        c5.addView(toggle(prefs, Settings.SUGGEST, true, "Özbekça söz takliflari"));
-        c5.addView(toggle(prefs, Settings.CORRECT, true, "Xato yozilgan sözni tuzatiş taklifi (avtomatik almaştirmaydi)"));
-        c5.addView(toggle(prefs, Settings.LEARN, true, "Köp yozadigan sözlarimni eslab qoliş va birinçi taklif qiliş"));
-        c5.addView(toggle(prefs, Settings.LEARN_PHRASES, true, "Köp yozadigan iboralarimni eslab qoliş (keyingi sözni başorat qiliş)"));
-        c5.addView(toggle(prefs, Settings.DOUBLE_SPACE, true, "Ikki marta böşliq — nuqta"));
-        c5.addView(toggle(prefs, Settings.BLOCK_RUDE, true, "Qöpol va behayo sözlarni taklif qilmaslik"));
+        LinearLayout learn = card(root, "Eslab qoliş");
+        learn.addView(toggle(prefs, Settings.LEARN, true, "Köp yozadigan sözlarim"));
+        learn.addView(toggle(prefs, Settings.LEARN_PHRASES, true, "Köp yozadigan iboralarim"));
         learnedInfo = text("", 13, false, mutedColor);
-        c5.addView(learnedInfo);
-        clearBtn = button("Eslab qolingan sözlar va iboralarni öçiriş", new View.OnClickListener() {
-            @Override public void onClick(View v) {
-                // Har til alohida: qaysi tilniki öçirilsin (oxirgisi — hammasi)
-                final String[] items = new String[Lang.ALL.length + 1];
-                for (int i = 0; i < Lang.ALL.length; i++) items[i] = Lang.ALL[i].name;
-                items[Lang.ALL.length] = "Barça tillar";
-                new android.app.AlertDialog.Builder(SetupActivity.this)
-                        .setTitle("Qaysi tilda eslab qolinganlarni öçiriş?")
-                        .setItems(items, new android.content.DialogInterface.OnClickListener() {
-                            @Override public void onClick(android.content.DialogInterface d, int which) {
-                                confirmClear(which < Lang.ALL.length ? Lang.ALL[which] : null, items[which]);
-                            }
-                        })
-                        .setNegativeButton("Bekor qiliş", null)
-                        .show();
-            }
+        learn.addView(learnedInfo);
+        LinearLayout actions = new LinearLayout(this);
+        actions.setOrientation(LinearLayout.HORIZONTAL);
+        clearBtn = linkButton("Sözlarni öçiriş", new View.OnClickListener() {
+            @Override public void onClick(View v) { chooseClear(); }
         });
-        c5.addView(clearBtn);
-        clearEmojiBtn = button("Oxirgi emojilarni tozalaş", new View.OnClickListener() {
+        clearEmojiBtn = linkButton("Emojilarni tozalaş", new View.OnClickListener() {
             @Override public void onClick(View v) {
                 prefs.edit().remove(Settings.EMOJI_RECENT).apply();
                 refresh();
             }
         });
-        c5.addView(clearEmojiBtn);
-        c5.addView(toggle(prefs, Settings.BACKSPACE_UNDO, true, "Backspace bilan bekor qiliş (show, check uçun)"));
-        c5.addView(toggle(prefs, Settings.AUTO_CAPS, true, "Gap boşida bosh harf"));
-        c5.addView(toggle(prefs, Settings.HAPTICS, true, "Bosganda tebraniş"));
+        actions.addView(clearBtn);
+        actions.addView(clearEmojiBtn);
+        learn.addView(actions);
 
-        // Qoidalar
-        LinearLayout c6 = card(root);
-        c6.addView(text("Qoidalar", 17, true, textColor));
-        c6.addView(text(
-                "• sh → ş,  ch → ç,  o' → ö,  g' → ğ  (bosh harflar ham)\n"
-              + "• ö ğ ş ç tugmalari klaviaturada alohida ham bor\n"
-              + "• Inglizça söz (show): harf almaşgandan keyin darhol ⌫ bosing yoki 🌐 bilan English'ga öting\n"
-              + "• Tutuq bilan yozilgan söz özgarmaydi: Is'hoq\n"
-              + "• 🌐 — Özbekça → Ўзбекча → Русский → English (sozlamada keraksizini öçiriş mumkin);  böşliqni bosib turiş — boşqa klaviatura\n"
-              + "• Tugmani bosib turiş — qöşimça belgilar oynasi (s → # ş ś, e → ~ é è …): barmoqni surib tanlang\n"
-              + "• Böşliqni çapga-öngga suriş — kursor siljiydi\n"
-              + "• Taklif yöq paytda yuqorida asboblar paneli: emoji, tahrirlaş (strelkalar, belgilaş, nusxa, qöyiş), "
-              + "bir qöl rejimi, sozlamalar\n"
-              + "• Özbekça yozganda yuqorida söz takliflari çiqadi — bosing, söz va böşliq qöşiladi\n"
-              + "• Siz köp yozadigan sözlar takliflarda birinçi turadi\n"
-              + "• Böşliqdan keyin keyingi söz başorat qilinadi — tanlab, butun gapni yozib ketaverişingiz mumkin\n"
-              + "• Taklifdan keyin vergul yoki nuqta bossangiz, ortiqça böşliq özi olib taşlanadi\n"
-              + "• Taklifni bosib turiş — u söz boşqa taklif qilinmaydi\n"
-              + "• Söz xato yozilsa, takliflar örtasida tuzatilgan söz çiqadi — bosilsa almaşadi (özi almaştirmaydi)\n"
-              + "• Vergulni bosib turiş yoki belgilar sahifasidagi 🙂 — emoji paneli",
-                14, false, textColor));
-
-        // Manbalar va litsenziyalar
-        LinearLayout c7 = card(root);
-        c7.addView(text("Manbalar va mualliflar", 17, true, textColor));
-        c7.addView(text(
-                "Özbekça:\n"
-              + "• Uzbek Corpus Sample — E. Kuriyozov (CC BY 4.0)\n"
-              + "• Uzbek sentiment dataset — E. Kuriyozov va boşq.\n"
-              + "• UzLiB — Tahrirchi (MIT)\n"
-              + "• uz-hunspell imlo luğati (lotin va kirill) — u2b3k (GPL-3.0)\n"
-              + "Ўзбекча:\n"
-              + "• Leipzig Corpora Collection, uzb_community_2017 — D. Goldhahn, T. Eckart, U. Quasthoff (LREC 2012), CC BY\n"
-              + "Русский va English:\n"
-              + "• wordfreq — Robyn Speer (CC BY-SA 4.0); içida SUBTLEX mualliflari, OpenSubtitles va Google Books ma'lumotlari\n"
-              + "• OPUS OpenSubtitles v2024 — P. Lison, J. Tiedemann (LREC 2016); matnlar: opensubtitles.org\n"
-              + "• Tatoeba — tatoeba.org (CC BY 2.0 FR)\n"
-              + "• Qöpol sözlar: LDNOOBW (CC BY 4.0); ruscha özaklar — python-obscene-words-filter (MIT) yondaşuvi asosida\n"
-              + "Ilova içiga faqat söz röyxatlari va söz juftlari sanoği kiritilgan, gaplarning özi emas. "
-              + "Özbekça sözlar yangi alifboga ötkazilgan. Hosila luğat va iboralar fayllari — CC BY-SA 4.0.", 13, false, mutedColor));
-
+        // Pastki qator: versiya · maxfiylik holati (haqiqiy tekshiruv) · manbalar (litsenziyalar atributsiyani talab qiladi)
         String ver = "";
         try { ver = getPackageManager().getPackageInfo(getPackageName(), 0).versionName; } catch (Exception ignored) {}
-        TextView footer = text("Versiya " + ver + " · bepul · ataylab internetsiz", 12, false, mutedColor);
+        LinearLayout footer = new LinearLayout(this);
+        footer.setOrientation(LinearLayout.HORIZONTAL);
         footer.setGravity(Gravity.CENTER);
-        footer.setPadding(0, (int) (16 * dp), 0, 0);
+        footer.setPadding(0, (int) (14 * dp), 0, 0);
+        footer.addView(text(ver + "  ·  ", 12, false, mutedColor));
+        privacyLink = text("", 12, false, okColor);
+        privacyLink.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { info("Maxfiylik", securityReport()); }
+        });
+        footer.addView(privacyLink);
+        footer.addView(text("  ·  ", 12, false, mutedColor));
+        TextView sources = text("Manbalar", 12, false, accentColor);
+        sources.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { info("Manbalar va mualliflar", SOURCES); }
+        });
+        footer.addView(sources);
         root.addView(footer);
 
         setContentView(scroll);
     }
+
+    /** Lug'atlar va iboralar manbalari — CC BY / CC BY-SA / GPL atributsiya talabi (D-024). */
+    private static final String SOURCES =
+            "Özbekça:\n"
+          + "• Uzbek Corpus Sample — E. Kuriyozov (CC BY 4.0)\n"
+          + "• Uzbek sentiment dataset — E. Kuriyozov va boşq.\n"
+          + "• UzLiB — Tahrirchi (MIT)\n"
+          + "• uz-hunspell (lotin va kirill) — u2b3k (GPL-3.0)\n\n"
+          + "Ўзбекча:\n"
+          + "• Leipzig Corpora Collection, uzb_community_2017 — D. Goldhahn, T. Eckart, U. Quasthoff (LREC 2012), CC BY\n\n"
+          + "Русский, English:\n"
+          + "• wordfreq — Robyn Speer (CC BY-SA 4.0); SUBTLEX, OpenSubtitles, Google Books ma'lumotlari\n"
+          + "• OPUS OpenSubtitles v2024 — P. Lison, J. Tiedemann (LREC 2016); opensubtitles.org\n"
+          + "• Tatoeba — tatoeba.org (CC BY 2.0 FR)\n"
+          + "• LDNOOBW (CC BY 4.0)\n\n"
+          + "Ilovada faqat söz röyxatlari va söz juftlari sanoği bor, gaplarning özi emas. "
+          + "Hosila luğat va iboralar fayllari — CC BY-SA 4.0.";
 
     @Override protected void onResume() { super.onResume(); refresh(); }
 
@@ -232,31 +178,56 @@ public final class SetupActivity extends Activity {
 
     private void refresh() {
         boolean enabled = isEnabled(), current = isCurrent();
-        step1Status.setText(enabled ? "✓ Yoqilgan" : "Hali yoqilmagan");
-        step1Status.setTextColor(enabled ? okColor : warnColor);
-        step1Btn.setVisibility(enabled ? View.GONE : View.VISIBLE);
-        step2Status.setText(current ? "✓ Asosiy klaviatura" : "Hali tanlanmagan");
-        step2Status.setTextColor(current ? okColor : warnColor);
-        step2Btn.setEnabled(enabled);
-        step2Btn.setVisibility(current ? View.GONE : View.VISIBLE);
-        securityList.setText(securityReport());
-        // Har til uchun alohida fayl (shaxsiy_sozlar.dat, shaxsiy_sozlar_ru.dat …)
-        StringBuilder info = new StringBuilder();
-        int all = 0;
-        for (Lang l : Lang.ALL) {
-            PersonalWords pw = PersonalWords.get(getNoBackupFilesDir(), KeystoreCodec.get(), l.personalSuffix);
-            int n = pw.size(), h = pw.hiddenCount();
-            int ph = PersonalPhrases.get(getNoBackupFilesDir(), KeystoreCodec.get(), l.personalSuffix).size();
-            all += n + h + ph;
-            if (n + h + ph == 0 && l != Lang.UZ) continue;
-            if (info.length() > 0) info.append('\n');
-            info.append(l.name).append(": ").append(n).append(" ta söz, ").append(ph).append(" ta ibora");
-            if (h > 0) info.append(", yaşirilgan: ").append(h);
-        }
-        info.append(KeystoreCodec.status() == 0 ? "\nŞifrlangan, faqat şu telefonda" : "\nFaqat şu telefonda");
-        learnedInfo.setText("Eslab qolingan:\n" + info);
-        clearBtn.setEnabled(all > 0);
+        setupCard.setVisibility(enabled && current ? View.GONE : View.VISIBLE);
+        setupStatus.setText(!enabled ? "Klaviatura hali yoqilmagan" : "Asosiy klaviatura qilib tanlang");
+        setupBtn.setText(!enabled ? "Yoqiş" : "Tanlaş");
+        boolean internet = getPackageManager().checkPermission(Manifest.permission.INTERNET, getPackageName())
+                == PackageManager.PERMISSION_GRANTED;
+        privacyLink.setText(internet ? "⚠ Internet ruxsati bor" : "✓ Internetsiz, ruxsatsiz");
+        privacyLink.setTextColor(internet ? warnColor : okColor);
         clearEmojiBtn.setEnabled(EmojiRecents.parse(Settings.prefs(this).getString(Settings.EMOJI_RECENT, null)).size() > 0);
+        // Shaxsiy fayllar (4 til × 2, Keystore orqali shifr ochiladi) — fon oqimida: sekin telefonda ekran qotmasin (ANR)
+        final java.io.File dir = getNoBackupFilesDir();
+        new Thread(new Runnable() {
+            @Override public void run() {
+                int words = 0, phrases = 0, hidden = 0;
+                SecureFile.Codec codec = KeystoreCodec.get();
+                for (Lang l : Lang.ALL) {
+                    PersonalWords pw = PersonalWords.get(dir, codec, l.personalSuffix);
+                    words += pw.size();
+                    hidden += pw.hiddenCount();
+                    phrases += PersonalPhrases.get(dir, codec, l.personalSuffix).size();
+                }
+                final int w = words, ph = phrases, h = hidden;
+                runOnUiThread(new Runnable() {
+                    @Override public void run() {
+                        learnedInfo.setText(w + " ta söz, " + ph + " ta ibora"
+                                + (KeystoreCodec.status() == 0 ? " · şifrlangan, faqat şu telefonda" : " · faqat şu telefonda"));
+                        clearBtn.setEnabled(w + ph + h > 0);
+                    }
+                });
+            }
+        }, "sozlash-sanoq").start();
+    }
+
+    private void chooseClear() {
+        // Har til alohida: qaysi tilniki öçirilsin (oxirgisi — hammasi)
+        final String[] items = new String[Lang.ALL.length + 1];
+        for (int i = 0; i < Lang.ALL.length; i++) items[i] = Lang.ALL[i].name;
+        items[Lang.ALL.length] = "Barça tillar";
+        new android.app.AlertDialog.Builder(this)
+                .setTitle("Qaysi tilda öçirilsin?")
+                .setItems(items, new android.content.DialogInterface.OnClickListener() {
+                    @Override public void onClick(android.content.DialogInterface d, int which) {
+                        confirmClear(which < Lang.ALL.length ? Lang.ALL[which] : null, items[which]);
+                    }
+                })
+                .setNegativeButton("Bekor qiliş", null)
+                .show();
+    }
+
+    private void info(String title, CharSequence body) {
+        new android.app.AlertDialog.Builder(this).setTitle(title).setMessage(body).setPositiveButton("OK", null).show();
     }
 
     /** @param lang null — barça tillar */
@@ -332,19 +303,35 @@ public final class SetupActivity extends Activity {
         return t;
     }
 
-    private LinearLayout card(LinearLayout parent) {
+    /** Bo'lim: ustida kichik sarlavha (null — sarlavhasiz), ichida oq karta. */
+    private LinearLayout card(LinearLayout parent, String title) {
+        if (title != null) {
+            TextView t = text(title, 13, true, accentColor);
+            t.setPadding((int) (4 * dp), (int) (16 * dp), 0, (int) (4 * dp));
+            parent.addView(t);
+        }
         LinearLayout c = new LinearLayout(this);
         c.setOrientation(LinearLayout.VERTICAL);
         int p = (int) (16 * dp);
-        c.setPadding(p, (int) (12 * dp), p, (int) (12 * dp));
+        c.setPadding(p, (int) (4 * dp), p, (int) (4 * dp));
         GradientDrawable g = new GradientDrawable();
         g.setColor(cardColor);
         g.setCornerRadius(14 * dp);
         c.setBackground(g);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-        lp.topMargin = (int) (14 * dp);
+        lp.topMargin = title == null ? (int) (12 * dp) : 0;
         parent.addView(c, lp);
         return c;
+    }
+
+    /** Matnli tugma (fonsiz) — karta ichidagi ikkinchi darajali amallar. */
+    private Button linkButton(String label, View.OnClickListener l) {
+        Button btn = new Button(this, null, android.R.attr.borderlessButtonStyle);
+        btn.setText(label);
+        btn.setAllCaps(false);
+        btn.setTextColor(accentColor);
+        btn.setOnClickListener(l);
+        return btn;
     }
 
     private Button button(String label, View.OnClickListener l) {
@@ -359,14 +346,20 @@ public final class SetupActivity extends Activity {
     private void addLanguageChecks(LinearLayout parent, final SharedPreferences prefs) {
         final CheckBox[] boxes = new CheckBox[Lang.ALL.length];
         java.util.Set<String> on = Settings.enabledLangs(prefs);
+        LinearLayout row = null;
         for (int i = 0; i < Lang.ALL.length; i++) {
+            if (i % 2 == 0) {                    // ikki ustun: Özbekça Ўзбекча / Русский English
+                row = new LinearLayout(this);
+                row.setOrientation(LinearLayout.HORIZONTAL);
+                parent.addView(row);
+            }
             CheckBox b = new CheckBox(this);
             b.setText(Lang.ALL[i].name);
             b.setTextColor(textColor);
             b.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
             b.setChecked(on.contains(Lang.ALL[i].id));
             boxes[i] = b;
-            parent.addView(b);
+            row.addView(b, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
         }
         for (final CheckBox b : boxes) {
             b.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
@@ -384,28 +377,43 @@ public final class SetupActivity extends Activity {
         }
     }
 
-    /** Mavzu tanlash: tanlangani darhol saqlanadi, klaviatura keyingi oçilişda yangi ranglarda. */
-    private RadioGroup themeChooser(final SharedPreferences prefs) {
-        RadioGroup g = new RadioGroup(this);
-        String cur = prefs.getString(Settings.THEME, Theme.AUTO);
-        for (int i = 0; i < Theme.ALL.length; i++) {
-            final String id = Theme.ALL[i][0];
-            if (Theme.DYNAMIC.equals(id) && Build.VERSION.SDK_INT < 31) continue;   // Material You — Android 12+
-            RadioButton b = new RadioButton(this);
-            b.setId(View.generateViewId());
-            b.setText(Theme.ALL[i][1]);
-            b.setTextColor(textColor);
-            b.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
-            b.setPadding(b.getPaddingLeft(), (int) (6 * dp), 0, (int) (6 * dp));
-            g.addView(b);
-            if (id.equals(cur)) g.check(b.getId());
-            b.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
-                @Override public void onCheckedChanged(CompoundButton v, boolean on) {
-                    if (on) prefs.edit().putString(Settings.THEME, id).apply();
+    /** Mavzu: bitta qator ("Mavzu — Oçiq"), bosilsa tanlash oynasi. Klaviatura keyingi oçilişda yangi ranglarda. */
+    private TextView themeRow(final SharedPreferences prefs) {
+        final java.util.List<String[]> list = new java.util.ArrayList<>();
+        for (String[] t : Theme.ALL)
+            if (!(Theme.DYNAMIC.equals(t[0]) && Build.VERSION.SDK_INT < 31)) list.add(t);   // Material You — Android 12+
+        final TextView row = text("", 15, false, textColor);
+        row.setPadding(0, (int) (12 * dp), 0, (int) (12 * dp));
+        final Runnable show = new Runnable() {
+            @Override public void run() {
+                String cur = prefs.getString(Settings.THEME, Theme.AUTO), name = list.get(0)[1];
+                for (String[] t : list) if (t[0].equals(cur)) name = t[1];
+                row.setText("Mavzu — " + name);
+            }
+        };
+        show.run();
+        row.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                String cur = prefs.getString(Settings.THEME, Theme.AUTO);
+                String[] names = new String[list.size()];
+                int sel = 0;
+                for (int i = 0; i < names.length; i++) {
+                    names[i] = list.get(i)[1];
+                    if (list.get(i)[0].equals(cur)) sel = i;
                 }
-            });
-        }
-        return g;
+                new android.app.AlertDialog.Builder(SetupActivity.this)
+                        .setTitle("Mavzu")
+                        .setSingleChoiceItems(names, sel, new android.content.DialogInterface.OnClickListener() {
+                            @Override public void onClick(android.content.DialogInterface d, int which) {
+                                prefs.edit().putString(Settings.THEME, list.get(which)[0]).apply();
+                                show.run();
+                                d.dismiss();
+                            }
+                        })
+                        .show();
+            }
+        });
+        return row;
     }
 
     private Switch toggle(final SharedPreferences prefs, final String key, boolean def, String label) {
@@ -413,7 +421,7 @@ public final class SetupActivity extends Activity {
         s.setText(label);
         s.setTextColor(textColor);
         s.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
-        s.setPadding(0, (int) (10 * dp), 0, (int) (10 * dp));
+        s.setPadding(0, (int) (8 * dp), 0, (int) (8 * dp));
         s.setChecked(prefs.getBoolean(key, def));
         s.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
             @Override public void onCheckedChanged(CompoundButton b, boolean on) { prefs.edit().putBoolean(key, on).apply(); }

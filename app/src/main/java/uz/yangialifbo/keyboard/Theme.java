@@ -10,7 +10,7 @@ final class Theme {
 
     /** Sozlash ekrani uchun: id va nomi (yangi alifboda). DYNAMIC — faqat Android 12+ da ko'rsatiladi. */
     static final String[][] ALL = {
-        {AUTO, "Tizimga mos (kunduzi oçiq, tunda qoronği)"},
+        {AUTO, "Tizimga mos"},
         {DYNAMIC, "Material You — telefon fon rangida"},
         {LIGHT, "Oçiq"},
         {DARK, "Qoronği"},

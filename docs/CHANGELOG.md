@@ -6,6 +6,11 @@ Format: eng yangisi tepada. Har vazifa oxirida "Chiqarilmagan" bo'limiga yozing;
 (`app/build.gradle.kts` va `build-apk.sh` dagi versiya bilan bir xil).
 
 ## Chiqarilmagan
+### O'zgardi
+- **Sozlash ekrani ixcham:** Tillar · Yozish · Körinişi · Eslab qoliş; qisqa nomlar; mavzu — bitta qator (tanlash oynasi);
+  yoqish qadamlari faqat klaviatura hali yoqilmagan/tanlanmagan bo'lsa. Qoidalar ro'yxati va "Sinab köring" olib tashlandi;
+  maxfiylik holati va manbalar — pastki qatordagi havolalarda (atributsiya litsenziya talabi).
+- Shaxsiy fayllar sanog'i sozlash ekranida fon oqimida o'qiladi (ANR xavfi — ROADMAP "Play Market oldidan majburiy").
 
 ## 1.1.1 — 2026-10-24 (versionCode 8)
 Linguist bahosi bo'yicha sifat tuzatishlari (D-029, [[ROADMAP]] "Til sifati").
