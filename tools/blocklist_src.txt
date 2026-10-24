@@ -1,0 +1,73 @@
+# Qo'pol va behayo so'zlar ro'yxati (manba). APK'ga faqat xesh-kodlari kiradi (tools/build_blocklist.py).
+# "p " — so'z boshi (shu bilan boshlanadigan barcha shakllar bloklanadi; o'zbekcha qo'shimchalar uchun)
+# "e " — faqat aynan shu so'z (oddiy so'zlar bilan to'qnashmasligi uchun)
+# Eski alifboda yozish mumkin — yangi alifboga avtomatik o'tkaziladi.
+# Ro'yxatni to'ldirish uchun: qator qo'shing va tools/build_blocklist.py ni ishga tushiring.
+
+# --- o'zbekcha ---
+p jalab
+p jalap
+p qanjiq
+p qahba
+p qo'taq
+p qo'toq
+p qotaq
+p sikish
+p sikay
+p sikdir
+p sikib
+p sikvor
+p sikam
+p sikad
+p sikkan
+p sikmoq
+p sikil
+p sikip
+p sikti
+p itvachcha
+p itvacha
+p haromzoda
+p padarla'nat
+p padarlanat
+e haromi
+e ko't
+e ko'ti
+e ko'tini
+e ko'tingga
+e ko'tingni
+e ko'tvoy
+e amingni
+e amingga
+e aming
+
+# --- ruscha so'kinishlar lotin yozuvida ---
+p dalbayob
+p dalbayop
+p dolboyob
+p dolbayob
+p dolboeb
+p blyat
+p blyad
+e blya
+p pizd
+p pidar
+p pidor
+p pidr
+p naxuy
+p nahuy
+p xuyn
+p xuyl
+p huyn
+p yeban
+p yebat
+p yobany
+p yobna
+p gandon
+p mudak
+p zalupa
+p shlyux
+p shlyuh
+e suka
+e suki
+e chmo
+p churka

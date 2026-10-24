@@ -1,0 +1,58 @@
+import uz.yangialifbo.keyboard.Suggester;
+
+import java.io.FileInputStream;
+import java.util.Arrays;
+
+/** Takliflar testi: haqiqiy lug'at fayli bilan. */
+public class SuggesterTest {
+    static int total, fails;
+
+    static void expectContains(Suggester s, String prefix, String word) {
+        total++;
+        String[] r = s.suggest(prefix, 3);
+        if (!Arrays.asList(r).contains(word)) { fails++; System.out.println("XATO: [" + prefix + "] -> " + Arrays.toString(r) + ", kutilgan: " + word); }
+    }
+
+    static boolean allStart(String[] r, String p) {
+        if (r.length == 0) return false;
+        for (String w : r) if (!w.startsWith(p)) return false;
+        return true;
+    }
+
+    static void expect(boolean ok, String msg) { total++; if (!ok) { fails++; System.out.println("XATO: " + msg); } }
+
+    public static void main(String[] a) throws Exception {
+        long t0 = System.nanoTime();
+        Suggester s = Suggester.load(new FileInputStream(a[0]));
+        long ms = (System.nanoTime() - t0) / 1_000_000;
+        System.out.println("lug'at: " + s.size() + " söz, yuklash " + ms + " ms");
+
+        expectContains(s, "yax", "yaxşi");
+        expectContains(s, "uç", "uçun");
+        expectContains(s, "kera", "kerak");
+        expectContains(s, "Yax", "Yaxşi");          // bosh harf saqlanadi
+        expectContains(s, "YAX", "YAXŞI");          // hammasi katta
+        expectContains(s, "töğ", "töğri");
+        expect(allStart(s.suggest("ma'n", 3), "ma'no"), "ma'n -> ma'no...");
+        expect(allStart(s.suggest("ma\u02BCn", 3), "ma'no"), "maʼn (U+02BC) -> ma'no...");
+        expect(s.suggest("", 3).length == 0, "bo'sh prefiks");
+        expect(s.suggest("qqqzzz", 3).length == 0, "mavjud bo'lmagan prefiks");
+        for (String w : s.suggest("bil", 3)) expect(!w.equalsIgnoreCase("bil"), "aynan yozilgan so'z taklif qilinmasligi kerak");
+
+        expect(Suggester.currentWord("Salom, yax").equals("yax"), "currentWord 1");
+        expect(Suggester.currentWord("ma'n").equals("ma'n"), "currentWord 2");
+        expect(Suggester.currentWord("so'z ").equals(""), "currentWord 3");
+        expect(Suggester.currentWord("'sa").equals("sa"), "currentWord 4");
+
+        // tezlik: eng og'ir holat — 1 harfli prefiks
+        long t1 = System.nanoTime();
+        for (int i = 0; i < 200; i++) s.suggest("b", 3);
+        double per = (System.nanoTime() - t1) / 1e6 / 200;
+        System.out.printf("1 harfli prefiks: %.2f ms%n", per);
+        expect(per < 20, "taklif juda sekin");
+        for (String p : new String[]{"b", "o", "ş", "kit", "ğa", "Öz"}) System.out.println(p + " -> " + Arrays.toString(s.suggest(p, 3)));
+
+        System.out.println((total - fails) + "/" + total + " test o'tdi");
+        System.exit(fails == 0 ? 0 : 1);
+    }
+}

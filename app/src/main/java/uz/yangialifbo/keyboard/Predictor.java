@@ -1,0 +1,188 @@
+package uz.yangialifbo.keyboard;
+
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Set;
+
+/**
+ * Takliflar qatorini to'ldiradi — professional klaviaturalardagi kabi kontekstga qarab.
+ *
+ * Ustuvorlik tartibi (yuqoridagisi birinchi):
+ *   0. Xato yozilgan so'z bo'lsa — tuzatish takliflari (Corrector; avtomatik almashtirilmaydi)
+ *   1. Shaxsiy trigram  — foydalanuvchi "so'z1 so'z2" dan keyin ko'p yozgan so'z
+ *   2. Shaxsiy bigram   — "so'z" dan keyin ko'p yozgan so'z
+ *   3. Umumiy trigram   — o'zbek tili korpusidan
+ *   4. Umumiy bigram
+ *   5. (so'z yozilayotgan bo'lsa) foydalanuvchi ko'p yozgan so'zlar, keyin umumiy lug'at
+ *
+ * So'z boshi yozilmagan bo'lsa (bo'sh joydan keyin) — keyingi so'z bashorat qilinadi,
+ * tanlangach yana keyingisi chiqadi: foydalanuvchi butun gapni takliflardan tanlab yozishi mumkin.
+ */
+public final class Predictor {
+
+    public Suggester dict;
+    public NgramModel base;
+    public PersonalWords words;
+    public PersonalPhrases phrases;
+    public Blocklist block;
+    public boolean blockRude = true;
+    public boolean usePersonal = true;
+    public boolean correct = true;      // xato yozilgan so'zga tuzatish taklifi (sozlama)
+
+    /** Kursordan oldingi matndan olingan kontekst. */
+    public static final class Context {
+        public String prefix = "";     // yozilayotgan so'z boshi (bo'sh bo'lishi mumkin)
+        public String prev1;           // oldingi so'z yoki "<s>" (gap boshi); null — kontekst yo'q (vergul va h.k.)
+        public String prev2;           // undan oldingi so'z yoki "<s>"; null — yo'q
+        public boolean sentenceStart() { return NgramModel.START.equals(prev1); }
+    }
+
+    private static boolean sentenceEnd(char c) { return c == '.' || c == '!' || c == '?' || c == '\n' || c == '…'; }
+    private static boolean clauseBreak(char c) { return c == ',' || c == ';' || c == ':' || c == '(' || c == ')'; }
+    private static boolean skippable(char c) { return c == ' ' || c == ' ' || "«»\"“”„'—–-".indexOf(c) >= 0; }
+    private static boolean wordChar(char c) { return Character.isLetter(c) || Suggester.norm(c) == '\''; }
+
+    /** IME kursordan oldin shuncha belgi o'qiydi. Matn shu uzunlikda bo'lsa, boshi kesilgan — gap boshi deb hisoblanmaydi. */
+    public static final int WINDOW = 100;
+
+    /** Matn oxiridan: yozilayotgan so'z, undan oldingi ikki so'z (bir gap/bo'lak ichida). */
+    public static Context context(CharSequence before) {
+        Context c = new Context();
+        if (before == null) before = "";
+        c.prefix = Suggester.currentWord(before);
+        int i = before.length() - c.prefix.length() - 1;
+        String[] got = new String[2];
+        for (int k = 0; k < 2; k++) {
+            while (i >= 0 && skippable(before.charAt(i))) i--;
+            if (i < 0) { if (before.length() < WINDOW) got[k] = NgramModel.START; break; }
+            if (sentenceEnd(before.charAt(i))) { got[k] = NgramModel.START; break; }
+            if (clauseBreak(before.charAt(i)) || !wordChar(before.charAt(i))) break;
+            int end = i + 1;
+            while (i >= 0 && wordChar(before.charAt(i))) i--;
+            got[k] = Suggester.trimApostrophes(before.subSequence(i + 1, end).toString());
+            if (got[k].isEmpty()) { got[k] = null; break; }
+        }
+        c.prev1 = got[0];
+        c.prev2 = got[1];
+        return c;
+    }
+
+    private static String pkey(String w) { return NgramModel.START.equals(w) ? w : PersonalWords.key(w); }
+    private static String bkey(String w) { return NgramModel.START.equals(w) ? w : Blocklist.canonical(w); }
+
+    private boolean rejected(String key) {
+        if (blockRude && block != null && block.isBlocked(key)) return true;
+        return words != null && words.isHidden(key);
+    }
+
+    /** @param capitalize klaviaturada Shift yoqilgan (gap boshida avtomatik) — taklif bosh harf bilan */
+    public String[] predict(Context c, int n, boolean capitalize) {
+        String[] r = predict(c, n);
+        if (capitalize && c.prefix.isEmpty())
+            for (int i = 0; i < r.length; i++) if (!r[i].isEmpty()) r[i] = r[i].substring(0, 1).toUpperCase(Locale.ROOT) + r[i].substring(1);
+        return r;
+    }
+
+    public String[] predict(Context c, int n) {
+        final List<String> keys = new ArrayList<>();
+        final Set<String> seen = new HashSet<>();
+        String pref = c.prefix.isEmpty() ? "" : PersonalWords.key(c.prefix);
+        String bpref = c.prefix.isEmpty() ? "" : Blocklist.canonical(c.prefix);
+
+        // Xato yozilgan so'z: eng yaxshi tuzatish birinchi (o'rtada, qalin), qolgan joylarga — keyingi nomzodlar yoki davomlar
+        for (String k : corrections(c.prefix, n)) {
+            if (keys.size() >= n || seen.contains(k)) continue;
+            seen.add(k);
+            keys.add(k);
+        }
+
+        if (c.prev1 != null) {
+            if (usePersonal && phrases != null) {
+                if (c.prev2 != null) take(phrases.next(pkey(c.prev2) + " " + pkey(c.prev1)), pref, keys, seen, n);
+                take(phrases.next(pkey(c.prev1)), pref, keys, seen, n);
+            }
+            if (base != null) {
+                if (c.prev2 != null) take(asList(base.next(bkey(c.prev2) + " " + bkey(c.prev1))), bpref, keys, seen, n);
+                take(asList(base.next(bkey(c.prev1))), bpref, keys, seen, n);
+            }
+        }
+        if (!c.prefix.isEmpty()) {
+            if (usePersonal && words != null) {
+                final Suggester d = dict;
+                for (String w : words.suggest(c.prefix, n, d == null ? null : new PersonalWords.Known() {
+                    @Override public boolean contains(String key) { return d.contains(key); }
+                })) take1(PersonalWords.key(w), pref, keys, seen, n);
+            }
+            if (dict != null) for (String w : dict.suggest(c.prefix, n + 6)) take1(PersonalWords.key(w), pref, keys, seen, n);
+        }
+
+        String[] out = new String[keys.size()];
+        for (int i = 0; i < out.length; i++) out[i] = display(keys.get(i), c);
+        return out;
+    }
+
+    /** Shaxsiy so'zlar katta og'irlik bilan, keyin lug'at chastotasi. Qo'pol va yashirilgan so'zlar — yo'q. */
+    private final Corrector.Scorer scorer = new Corrector.Scorer() {
+        @Override public double score(String key) {
+            int own = (usePersonal && words != null) ? words.count(key) : 0;
+            int f = dict == null ? -1 : dict.freq(key);
+            if (f < 0 && own < PersonalWords.MIN_COUNT) return -1;   // bir marta yozilgan (balki xato) so'z — yo'q
+            if (rejected(key)) return -1;
+            double s = f >= 0 ? Math.log(1 + f) : 0;
+            if (own > 0) s += 100 + Math.log(1 + own);
+            return s;
+        }
+    };
+
+    /**
+     * Tuzatish faqat so'z kamida 3 harf bo'lsa va na lug'atda, na shaxsiy so'zlarda bo'lsa, na shu so'z bilan
+     * boshlanadigan davom bo'lsa (ya'ni foydalanuvchi uzunroq so'zni yozayotgan bo'lishi mumkin emas).
+     * Davom deb faqat korpusda uchragan (chastotasi > 0) so'z hisoblanadi: lug'atning ~78 ming so'zi faqat imlo
+     * lug'atidan olingan (chastota 0) — "kitbo" -> "kitboş" kabi kam uchraydigan davom tuzatishni to'smasin.
+     * Bunday davom baribir yon joyda taklif qilinadi.
+     */
+    List<String> corrections(String prefix, int n) {
+        List<String> none = new ArrayList<>();
+        final Suggester d = dict;
+        if (!correct || d == null || prefix.isEmpty()) return none;
+        String key = PersonalWords.key(prefix);
+        if (!Corrector.correctable(key) || d.contains(key) || d.hasContinuation(key, 1)) return none;
+        if (usePersonal && words != null) {
+            if (words.count(key) >= PersonalWords.MIN_COUNT) return none;
+            if (!words.suggest(prefix, 1, new PersonalWords.Known() {
+                @Override public boolean contains(String k) { return d.contains(k); }
+            }).isEmpty()) return none;
+        }
+        return Corrector.correct(key, n, scorer);
+    }
+
+    private static List<String> asList(String[] a) {
+        List<String> l = new ArrayList<>(a.length);
+        for (String s : a) l.add(s);
+        return l;
+    }
+
+    private void take(List<String> cands, String pref, List<String> keys, Set<String> seen, int n) {
+        for (String k : cands) { if (keys.size() >= n) return; take1(k, pref, keys, seen, n); }
+    }
+
+    private void take1(String k, String pref, List<String> keys, Set<String> seen, int n) {
+        if (keys.size() >= n || k == null || k.isEmpty() || NgramModel.START.equals(k)) return;
+        if (!pref.isEmpty() && (!k.startsWith(pref) || k.length() <= pref.length())) return;
+        if (seen.contains(k) || rejected(k)) return;
+        seen.add(k);
+        keys.add(k);
+    }
+
+    /** Ko'rinish: atoqli otlar bosh harf bilan; yozilgan harflar katta-kichikligi; gap boshida — bosh harf. */
+    private String display(String key, Context c) {
+        String form = null;
+        if (words != null) form = words.form(key);
+        if (form == null && dict != null) form = dict.form(key);
+        if (form == null) form = key;
+        if (!c.prefix.isEmpty()) return Suggester.matchCase(form, c.prefix);
+        return form;   // gap boshidagi bosh harf — klaviatura Shift holatiga qarab (predict(c, n, capitalize))
+    }
+}
