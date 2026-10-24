@@ -22,12 +22,14 @@ bo'lgan oddiy foydalanuvchilar — maxfiylik birinchi o'rinda (internetsiz, hech
 | `Engine` | `sh→ş ch→ç o'→ö g'→ğ` sof funksiya (= Windows `engine.c`) | `TypingLogic`, `Blocklist`, `Transliterator` |
 | `Transliterator` | "Aa" konvertor: kirill (Тошкент → Toşkent) va eski lotin → yangi alifbo; URL/email tegilmaydi | `Engine`, → `AlifboIME` |
 | `Fields` | Maydon turi qoidalari (`inputType`): parol, texnik, almashtirish mumkinmi (Android'siz) | `AlifboIME` |
-| `Predictor` | Takliflar tartibi: tuzatish → shaxsiy tri/bigram → umumiy tri/bigram → shaxsiy so'z → lug'at | `Suggester`, `NgramModel`, `PersonalWords`, `PersonalPhrases`, `Blocklist`, `Corrector` |
-| `Corrector` | Xato so'zga tuzatish nomzodlari (Damerau-Levenshtein 1, klaviatura qo'shniligi) | `Predictor` |
+| `Predictor` | Takliflar tartibi: tuzatish → shaxsiy tri/bigram → umumiy tri/bigram → shaxsiy so'z → lug'at; `use(LanguagePack)` | `Suggester`, `NgramModel`, `PersonalWords`, `PersonalPhrases`, `Blocklist`, `Corrector`, `Lang` |
+| `Lang` | Til tavsifi: id (uz/uzc/ru/en), assets fayllari, tuzatish alifbosi, klaviatura qatorlari, `canonical()`, shaxsiy fayl qo'shimchasi | hammasi |
+| `LanguagePack` | Faol til ma'lumoti: lug'at + n-gram + qo'pol so'zlar + tuzatgich; fonda yuklanadi, xotirada faqat bittasi | `AlifboIME`, `Predictor` |
+| `Corrector` | Xato so'zga tuzatish nomzodlari (Damerau-Levenshtein 1, klaviatura qo'shniligi) — har til uchun nusxa | `Predictor`, `LanguagePack` |
 | `Suggester` | 124k so'zli lug'at (`uz_words.txt`) bitta `char[]` da; prefiks qidiruv, `freq`, `contains` | `Predictor`, `PersonalWords` |
 | `NgramModel` | Umumiy keyingi-so'z modeli (`uz_ngrams.txt`) | `Predictor` |
-| `PersonalWords` | Shaxsiy so'zlar (so'z + soni), yashirilganlar; shifrlangan fayl | `SecureFile`, `KeystoreCodec` |
-| `PersonalPhrases` | Shaxsiy bigram/trigramlar; shifrlangan fayl | `SecureFile`, `KeystoreCodec` |
+| `PersonalWords` | Shaxsiy so'zlar (so'z + soni), yashirilganlar; har til uchun alohida shifrlangan fayl | `SecureFile`, `KeystoreCodec` |
+| `PersonalPhrases` | Shaxsiy bigram/trigramlar; har til uchun alohida shifrlangan fayl | `SecureFile`, `KeystoreCodec` |
 | `SecureFile` | Atomar yozish (.tmp + rename), fon oqimi, `Codec` interfeysi | `KeystoreCodec` |
 | `KeystoreCodec` | AES-256-GCM, kalit Android Keystore'da (API 23+), API 21–22 — shifrsiz | `SecureFile` |
 | `Blocklist` | Qo'pol so'zlar filtri — faqat tuzlangan SHA-1 xeshlar (`blocklist.txt`) | `Predictor`, `AlifboIME` |
@@ -37,7 +39,7 @@ bo'lgan oddiy foydalanuvchilar — maxfiylik birinchi o'rinda (internetsiz, hech
 | `SetupActivity` | Sozlash ekrani: yoqish, xavfsizlik holati (haqiqiy tekshiruv), ko'rinish (mavzu, raqamlar qatori), sozlamalar, tozalash | `PersonalWords`, `PersonalPhrases`, `KeystoreCodec` |
 
 Boshqa joylar: `app/src/main/assets/` (lug'at, n-gram, blocklist, emoji), `tests/` (Android'siz Java testlar),
-`tools/` (Python generatorlar, `run_tests.sh`), `build-apk.sh` (Gradle'siz APK, Linux), `docs/` (Obsidian vault).
+`tools/` (Python generatorlar, `build_lang.py <til>`, `run_tests.sh`), `build-apk.sh` (Gradle'siz APK, Linux), `docs/` (Obsidian vault).
 
 ## QAT'IY QOIDALAR (buzilmasin)
 1. **Manifestda hech qanday `<uses-permission>` yo'q** — INTERNET ham. `build-apk.sh` buni tekshiradi; `SetupActivity` buni telefonda ko'rsatadi.
@@ -65,7 +67,7 @@ Boshqa joylar: `app/src/main/assets/` (lug'at, n-gram, blocklist, emoji), `tests
 
 ## Buyruqlar
 ```sh
-sh tools/run_tests.sh                 # barcha testlar (faqat JDK; Windows'da Git Bash) — 8 ta to'plam
+sh tools/run_tests.sh                 # barcha testlar (faqat JDK; Windows'da Git Bash) — 9 ta to'plam
 ./build-apk.sh                        # Linux: testlar + APK + imzo + ruxsat tekshiruvi → ../dist/YangiAlifbo-Android-<ver>.apk
 gradle assembleDebug                  # Android SDK kerak (local.properties: sdk.dir=...). gradlew repoda yo'q
 tools/build_all.sh <manbalar>         # lug'at + n-gram + blocklist qayta yaratish (manbalar: README'da)

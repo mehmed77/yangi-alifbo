@@ -13,30 +13,38 @@ import java.util.Map;
  * Nomzodlar: Damerau-Levenshtein masofasi 1 — bitta harfni o'chirish, qo'shish, almashtirish
  * yoki qo'shni ikki harf o'rnini almashtirish. Klaviaturada yonma-yon turgan harfga adashish
  * ehtimoli kattaroq — bunday almashtirishga kichik bonus.
+ * Har til uchun alohida nusxa (alifbo va klaviatura qatorlari — Lang). Statik metodlar — o'zbek lotin.
  * Android'ga bog'liq emas — alohida test qilinadi.
  */
 public final class Corrector {
-    private Corrector() {}
-
-    static final String ALPHABET = "abcdefghijklmnopqrstuvwxyzöğşç'";
     static final int MIN_LEN = 3, MAX_LEN = 24;
     static final double ADJACENT_BONUS = 0.7;
 
     /** Nomzod qanchalik yaxshi. Manfiy — taklif qilinmaydi (lug'atda yo'q, qo'pol yoki yashirilgan). */
     public interface Scorer { double score(String key); }
 
-    /** O'zbekcha klaviatura qatorlari va ularning chapdan siljishi (tugma kengligida, Layouts.uzbek() bilan bir xil). */
-    private static final String[] ROWS = {"qwertyuiopö", "asdfghjklğ", "zxcvbnmşç"};
-    private static final float[] SHIFT = {0f, 0.5f, 1f};
+    private final String alphabet;
+    private final String[] rows;      // klaviatura harf qatorlari
+    private final float[] shift;      // ularning chapdan siljishi (tugma kengligida, Layouts bilan bir xil)
+
+    Corrector(Lang lang) { alphabet = lang.alphabet; rows = lang.rows; shift = lang.rowShift; }
+
+    /** O'zbek lotin (1.0.x dagi statik API). */
+    static final Corrector UZ = new Corrector(Lang.UZ);
+    static final String ALPHABET = Lang.UZ.alphabet;
+
+    static boolean adjacent(char a, char b) { return UZ.isAdjacent(a, b); }
+    static boolean correctable(String key) { return UZ.canCorrect(key); }
+    public static List<String> correct(String key, int n, Scorer scorer) { return UZ.candidates(key, n, scorer); }
 
     /** Ikki harf klaviaturada yonma-yonmi (bir qatorda qo'shni yoki qo'shni qatorda ustma-ust). */
-    static boolean adjacent(char a, char b) {
+    boolean isAdjacent(char a, char b) {
         int ra = -1, rb = -1;
         float xa = 0, xb = 0;
-        for (int r = 0; r < ROWS.length; r++) {
-            int i = ROWS[r].indexOf(a), j = ROWS[r].indexOf(b);
-            if (i >= 0) { ra = r; xa = SHIFT[r] + i; }
-            if (j >= 0) { rb = r; xb = SHIFT[r] + j; }
+        for (int r = 0; r < rows.length; r++) {
+            int i = rows[r].indexOf(a), j = rows[r].indexOf(b);
+            if (i >= 0) { ra = r; xa = shift[r] + i; }
+            if (j >= 0) { rb = r; xb = shift[r] + j; }
         }
         if (ra < 0 || rb < 0 || a == b) return false;
         float dx = Math.abs(xa - xb);
@@ -44,10 +52,10 @@ public final class Corrector {
         return Math.abs(ra - rb) == 1 && dx <= 0.75f;
     }
 
-    /** Tuzatish mumkin bo'lgan so'zmi: uzunligi va faqat o'zbekcha alifbo harflari. */
-    static boolean correctable(String key) {
+    /** Tuzatish mumkin bo'lgan so'zmi: uzunligi va faqat shu til alifbosi harflari. */
+    boolean canCorrect(String key) {
         if (key == null || key.length() < MIN_LEN || key.length() > MAX_LEN) return false;
-        for (int i = 0; i < key.length(); i++) if (ALPHABET.indexOf(key.charAt(i)) < 0) return false;
+        for (int i = 0; i < key.length(); i++) if (alphabet.indexOf(key.charAt(i)) < 0) return false;
         return true;
     }
 
@@ -55,9 +63,9 @@ public final class Corrector {
      * @param key yozilgan so'z (PersonalWords.key ko'rinishida — kichik harf, ' apostrof)
      * @return eng yaxshi n ta tuzatish (kalit ko'rinishida), eng yaxshisi birinchi
      */
-    public static List<String> correct(String key, int n, Scorer scorer) {
+    public List<String> candidates(String key, int n, Scorer scorer) {
         final Map<String, Double> best = new HashMap<>();
-        if (!correctable(key) || n <= 0) return new ArrayList<>();
+        if (!canCorrect(key) || n <= 0) return new ArrayList<>();
         int len = key.length();
         char[] w = key.toCharArray();
         StringBuilder sb = new StringBuilder(len + 1);
@@ -75,18 +83,18 @@ public final class Corrector {
         }
         // almashtirish
         for (int i = 0; i < len; i++) {
-            for (int a = 0; a < ALPHABET.length(); a++) {
-                char ch = ALPHABET.charAt(a);
+            for (int a = 0; a < alphabet.length(); a++) {
+                char ch = alphabet.charAt(a);
                 if (ch == w[i]) continue;
                 sb.setLength(0); sb.append(w);
                 sb.setCharAt(i, ch);
-                consider(sb.toString(), adjacent(w[i], ch) ? ADJACENT_BONUS : 0, key, scorer, best);
+                consider(sb.toString(), isAdjacent(w[i], ch) ? ADJACENT_BONUS : 0, key, scorer, best);
             }
         }
         // qo'shish
         for (int i = 0; i <= len; i++) {
-            for (int a = 0; a < ALPHABET.length(); a++) {
-                sb.setLength(0); sb.append(w, 0, i).append(ALPHABET.charAt(a)).append(w, i, len - i);
+            for (int a = 0; a < alphabet.length(); a++) {
+                sb.setLength(0); sb.append(w, 0, i).append(alphabet.charAt(a)).append(w, i, len - i);
                 consider(sb.toString(), 0, key, scorer, best);
             }
         }

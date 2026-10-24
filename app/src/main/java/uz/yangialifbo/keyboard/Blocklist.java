@@ -6,12 +6,12 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.security.MessageDigest;
 import java.util.HashSet;
-import java.util.Locale;
 import java.util.Set;
 
 /**
- * Qo'pol va behayo so'zlar filtri. Ro'yxat xeshlangan holda saqlanadi (assets/blocklist.txt),
- * so'zlarning o'zi ilovada ochiq turmaydi. Manba: tools/blocklist_src.txt.
+ * Qo'pol va behayo so'zlar filtri — har til uchun alohida. Ro'yxat xeshlangan holda saqlanadi
+ * (assets/blocklist.txt — o'zbek lotin, <til>_blocklist.txt — boshqalar), so'zlarning o'zi ilovada ochiq turmaydi.
+ * Manba: tools/blocklist_src.txt (va tools/build_lang.py).
  *   "p <xesh>" — so'z boshi (barcha qo'shimchali shakllar),  "e <xesh>" — aynan shu so'z.
  */
 public final class Blocklist {
@@ -19,9 +19,14 @@ public final class Blocklist {
     private final Set<String> prefixes = new HashSet<>();
     private final Set<String> exact = new HashSet<>();
     private int minPrefix = Integer.MAX_VALUE;
+    private Lang lang = Lang.UZ;
 
-    public static Blocklist load(InputStream in) throws IOException {
+    /** O'zbek lotin ro'yxati (1.0.x API). */
+    public static Blocklist load(InputStream in) throws IOException { return load(in, Lang.UZ); }
+
+    public static Blocklist load(InputStream in, Lang lang) throws IOException {
         Blocklist b = new Blocklist();
+        b.lang = lang;
         BufferedReader r = new BufferedReader(new InputStreamReader(in, "UTF-8"));
         String line;
         while ((line = r.readLine()) != null) {
@@ -35,17 +40,12 @@ public final class Blocklist {
         return b;
     }
 
-    /** Eski yoki yangi alifbodagi so'zni yagona ko'rinishga keltiradi (kichik harf, yangi alifbo, ' apostrof). */
-    static String canonical(String w) {
-        String s = Engine.convertText(w.toLowerCase(Locale.ROOT));
-        StringBuilder sb = new StringBuilder(s.length());
-        for (int i = 0; i < s.length(); i++) sb.append(Suggester.norm(s.charAt(i)));
-        return sb.toString();
-    }
+    /** O'zbek lotin: eski yoki yangi alifbodagi so'zni yagona ko'rinishga keltiradi (kichik harf, yangi alifbo, ' apostrof). */
+    static String canonical(String w) { return Lang.UZ.canonical(w); }
 
     public boolean isBlocked(String word) {
         if (word == null) return false;
-        String w = canonical(Suggester.trimApostrophes(word));
+        String w = lang.canonical(Suggester.trimApostrophes(word));
         if (w.isEmpty()) return false;
         if (exact.contains(hash(w))) return true;
         if (prefixes.isEmpty()) return false;

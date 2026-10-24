@@ -136,14 +136,15 @@ public final class SetupActivity extends Activity {
         c5.addView(learnedInfo);
         clearBtn = button("Eslab qolingan sözlar va iboralarni öçiriş", new View.OnClickListener() {
             @Override public void onClick(View v) {
+                // Har til alohida: qaysi tilniki öçirilsin (oxirgisi — hammasi)
+                final String[] items = new String[Lang.ALL.length + 1];
+                for (int i = 0; i < Lang.ALL.length; i++) items[i] = Lang.ALL[i].name;
+                items[Lang.ALL.length] = "Barça tillar";
                 new android.app.AlertDialog.Builder(SetupActivity.this)
-                        .setTitle("Sözlarni öçiriş")
-                        .setMessage("Klaviatura eslab qolgan barça sözlar, iboralar va yaşirilgan takliflar öçiriladi. Davom etasizmi?")
-                        .setPositiveButton("Öçiriş", new android.content.DialogInterface.OnClickListener() {
+                        .setTitle("Qaysi tilda eslab qolinganlarni öçiriş?")
+                        .setItems(items, new android.content.DialogInterface.OnClickListener() {
                             @Override public void onClick(android.content.DialogInterface d, int which) {
-                                PersonalWords.get(getNoBackupFilesDir(), KeystoreCodec.get()).clear();
-                                PersonalPhrases.get(getNoBackupFilesDir(), KeystoreCodec.get()).clear();
-                                refresh();
+                                confirmClear(which < Lang.ALL.length ? Lang.ALL[which] : null, items[which]);
                             }
                         })
                         .setNegativeButton("Bekor qiliş", null)
@@ -221,14 +222,42 @@ public final class SetupActivity extends Activity {
         step2Btn.setEnabled(enabled);
         step2Btn.setVisibility(current ? View.GONE : View.VISIBLE);
         securityList.setText(securityReport());
-        PersonalWords pw = PersonalWords.get(getNoBackupFilesDir(), KeystoreCodec.get());
-        int n = pw.size(), h = pw.hiddenCount();
-        int ph = PersonalPhrases.get(getNoBackupFilesDir(), KeystoreCodec.get()).size();
-        learnedInfo.setText("Eslab qolingan: " + n + " ta söz, " + ph + " ta ibora"
-                + (h > 0 ? ", yaşirilgan takliflar: " + h + " ta" : "")
-                + (KeystoreCodec.status() == 0 ? " — şifrlangan, faqat şu telefonda" : " — faqat şu telefonda"));
-        clearBtn.setEnabled(n + h + ph > 0);
+        // Har til uchun alohida fayl (shaxsiy_sozlar.dat, shaxsiy_sozlar_ru.dat …)
+        StringBuilder info = new StringBuilder();
+        int all = 0;
+        for (Lang l : Lang.ALL) {
+            PersonalWords pw = PersonalWords.get(getNoBackupFilesDir(), KeystoreCodec.get(), l.personalSuffix);
+            int n = pw.size(), h = pw.hiddenCount();
+            int ph = PersonalPhrases.get(getNoBackupFilesDir(), KeystoreCodec.get(), l.personalSuffix).size();
+            all += n + h + ph;
+            if (n + h + ph == 0 && l != Lang.UZ) continue;
+            if (info.length() > 0) info.append('\n');
+            info.append(l.name).append(": ").append(n).append(" ta söz, ").append(ph).append(" ta ibora");
+            if (h > 0) info.append(", yaşirilgan: ").append(h);
+        }
+        info.append(KeystoreCodec.status() == 0 ? "\nŞifrlangan, faqat şu telefonda" : "\nFaqat şu telefonda");
+        learnedInfo.setText("Eslab qolingan:\n" + info);
+        clearBtn.setEnabled(all > 0);
         clearEmojiBtn.setEnabled(EmojiRecents.parse(Settings.prefs(this).getString(Settings.EMOJI_RECENT, null)).size() > 0);
+    }
+
+    /** @param lang null — barça tillar */
+    private void confirmClear(final Lang lang, String name) {
+        new android.app.AlertDialog.Builder(this)
+                .setTitle("Sözlarni öçiriş — " + name)
+                .setMessage("Klaviatura eslab qolgan sözlar, iboralar va yaşirilgan takliflar öçiriladi. Davom etasizmi?")
+                .setPositiveButton("Öçiriş", new android.content.DialogInterface.OnClickListener() {
+                    @Override public void onClick(android.content.DialogInterface d, int which) {
+                        for (Lang l : Lang.ALL) {
+                            if (lang != null && l != lang) continue;
+                            PersonalWords.get(getNoBackupFilesDir(), KeystoreCodec.get(), l.personalSuffix).clear();
+                            PersonalPhrases.get(getNoBackupFilesDir(), KeystoreCodec.get(), l.personalSuffix).clear();
+                        }
+                        refresh();
+                    }
+                })
+                .setNegativeButton("Bekor qiliş", null)
+                .show();
     }
 
     /** Xavfsizlik holatini ilovaning o'zidan tekshirib ko'rsatadi (va'da emas — haqiqiy tekshiruv). */

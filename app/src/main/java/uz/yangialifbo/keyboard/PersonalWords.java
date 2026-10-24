@@ -48,18 +48,27 @@ public final class PersonalWords {
     private long clock;
     private int dirty;
     private File file;
+    String suffix = "";            // qaysi tilniki (Lang.personalSuffix) — til almashish oralig'ida aralashmasin
     private SecureFile.Codec codec = SecureFile.PLAIN;
     private boolean loadFailed;
     private int generation;        // tozalashda oshadi — eski zanjirlar yangi ma'lumot bilan aralashmasin
 
     // ---------- yagona nusxa (klaviatura va sozlash ekrani bitta jarayonda) ----------
-    private static PersonalWords instance;
+    private static final java.util.HashMap<String, PersonalWords> instances = new java.util.HashMap<>();
 
-    public static synchronized PersonalWords get(File dir, SecureFile.Codec codec) {
+    /** O'zbek lotin (1.0.x bilan bir xil fayl). */
+    public static PersonalWords get(File dir, SecureFile.Codec codec) { return get(dir, codec, ""); }
+
+    /** Har til uchun alohida shifrlangan fayl: "" — shaxsiy_sozlar.dat, "ru" — shaxsiy_sozlar_ru.dat (Lang.personalSuffix). */
+    public static synchronized PersonalWords get(File dir, SecureFile.Codec codec, String suffix) {
+        PersonalWords instance = instances.get(suffix);
         if (instance == null) {
             instance = new PersonalWords();
+            instances.put(suffix, instance);
+            instance.suffix = suffix;
             instance.codec = codec;
-            instance.file = new File(dir, "shaxsiy_sozlar.dat");
+            instance.file = new File(dir, suffix.isEmpty() ? "shaxsiy_sozlar.dat" : "shaxsiy_sozlar_" + suffix + ".dat");
+            if (!suffix.isEmpty()) { instance.load(); return instance; }
             instance.load();
             // 1.0.3 dagi shifrlanmagan faylni o'tkazib, o'chiramiz
             File old = new File(dir, "shaxsiy_sozlar.txt");
@@ -172,7 +181,8 @@ public final class PersonalWords {
         SecureFile.flush();
         synchronized (this) {
             SecureFile.delete(file);
-            if (file != null) SecureFile.delete(new File(file.getParentFile(), "shaxsiy_sozlar.txt"));
+            // 1.0.3 dagi shifrlanmagan fayl — faqat o'zbek lotinniki (boshqa til tozalanganda tegilmaydi)
+            if (file != null && suffix.isEmpty()) SecureFile.delete(new File(file.getParentFile(), "shaxsiy_sozlar.txt"));
         }
     }
 

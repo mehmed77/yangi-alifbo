@@ -50,10 +50,12 @@ public final class AlifboIME extends InputMethodService
     private final Handler main = new Handler(Looper.getMainLooper());
     private static final Layouts.Key SPACE_KEY = new Layouts.Key(Layouts.SPACE, null, null, 1f);
     private static final Layouts.Key DEL_KEY = new Layouts.Key(Layouts.DEL, null, null, 1f);
-    private volatile Suggester suggester;  // lug'at fonda yuklanadi
+    // Faol til paketi (lug'at, n-gram, qo'pol so'zlar, tuzatgich) va shu tilning shaxsiy so'z/iboralari — fonda yuklanadi.
+    // Xotirada faqat bitta til turadi; til almashganda yangisi yuklanib, eskisi tashlanadi.
+    private volatile LanguagePack pack;
+    private volatile Lang wantedLang;      // oxirgi so'ralgan til (kech tugagan eski yuklash uni bosib ketmasin)
     private boolean fieldSuggest;          // bu maydonda takliflar mumkinmi (parol/email emas)
     private boolean suggestOn = true;      // sozlama
-    private volatile Blocklist blocklist;  // qo'pol so'zlar filtri (xeshlangan ro'yxat)
     private volatile PersonalWords personal;    // foydalanuvchi ko'p yozadigan so'zlar (fonda yuklanadi)
     private volatile PersonalPhrases phrases;   // foydalanuvchi ko'p yozadigan iboralar (fonda yuklanadi)
     private int ownStart = -1;             // joriy so'zni foydalanuvchi klaviaturadan yoza boshlagan kursor joyi (-1 — yo'q)
@@ -61,7 +63,6 @@ public final class AlifboIME extends InputMethodService
     private int lastPos = -1;              // bizning tahrirlarimizdan keyin kursor qayerda bo'lgan
     private boolean expectJump;            // taklif tanlandi — kursor bir necha belgiga siljiydi
     private int chainGen;                  // zanjir qaysi "avlod"da tuzilgan (tozalashdan keyin eskisi ishlatilmaydi)
-    private volatile NgramModel ngrams;    // umumiy o'zbekcha keyingi-so'z modeli
     private final Predictor predictor = new Predictor();
     private String chain1, chain2;         // oxirgi ikki so'z — faqat klaviaturadan ketma-ket yozilganlari
     private boolean chainOk;
@@ -127,27 +128,56 @@ public final class AlifboIME extends InputMethodService
         buildLetters();
         // Shaxsiy so'zlar: ilovaning yopiq "no_backup" papkasida — zaxiraga ham, boshqa telefonga ham ko'chmaydi
         // Kalit Android Keystore'da — fayllar shifrlangan holda saqlanadi. Shifrni ochish asosiy oqimni sekinlashtirmasligi uchun — fonda.
+        loadLanguage(currentLang());
+        new Thread(new Runnable() {
+            @Override public void run() { loadEmojis(); }
+        }, "emoji").start();
+    }
+
+    /** Joriy harflar sahifasining tili (uz, uzc, ru, en). */
+    private Lang currentLang() {
+        Lang l = Lang.byId(letters.id);
+        return l == null ? Lang.UZ : l;
+    }
+
+    /** Lug'at ilova ichidan (assets) o'qiladi — tarmoq yo'q. */
+    private final LanguagePack.Opener assetOpener = new LanguagePack.Opener() {
+        @Override public java.io.InputStream open(String name) throws java.io.IOException { return getAssets().open(name); }
+    };
+
+    /**
+     * Til paketini va shu tilning shaxsiy so'zlarini fonda yuklaydi (UI qotmaydi). Yuklanguncha takliflar yo'q,
+     * o'rganish ham yo'q (filtr yuklanmagan). Eski tilning shaxsiy fayllari saqlanadi, paketi xotiradan tashlanadi.
+     */
+    private void loadLanguage(final Lang lang) {
+        if (lang == wantedLang) return;          // allaqachon yuklangan yoki yuklanmoqda
+        wantedLang = lang;
+        LanguagePack cur = pack;
+        if (cur != null && cur.lang == lang) return;   // uz → ru → (ru yuklanmasdan) uz: paket joyida, qayta yuklanmaydi
+        if (personal != null) personal.save();
+        if (phrases != null) phrases.save();
+        pack = null;                             // eski paket darhol bo'shaydi — xotirada bir vaqtda ikkita paket turmasin
+        // Shaxsiy so'zlar: ilovaning yopiq "no_backup" papkasida — zaxiraga ham, boshqa telefonga ham ko'chmaydi
+        // Kalit Android Keystore'da — fayllar shifrlangan holda saqlanadi. Shifrni ochish asosiy oqimni sekinlashtirmasligi uchun — fonda.
         final java.io.File dir = getNoBackupFilesDir();
-        // Lug'at ilova ichidan (assets) o'qiladi — tarmoq yo'q
         new Thread(new Runnable() {
             @Override public void run() {
                 SecureFile.Codec codec = KeystoreCodec.get();
-                personal = PersonalWords.get(dir, codec);
-                phrases = PersonalPhrases.get(dir, codec);
-                try (java.io.InputStream in = getAssets().open("blocklist.txt")) {
-                    blocklist = Blocklist.load(in);
-                } catch (Exception ignored) {}
-                try (java.io.InputStream in = getAssets().open("uz_ngrams.txt")) {
-                    ngrams = NgramModel.load(in);
-                } catch (Exception ignored) {}
-                try (java.io.InputStream in = getAssets().open("uz_words.txt")) {
-                    suggester = Suggester.load(in);
-                } catch (Exception ignored) {
-                    // lug'at yuklanmasa — klaviatura takliflarsiz ishlayveradi
-                }
-                loadEmojis();
+                final PersonalWords pw = PersonalWords.get(dir, codec, lang.personalSuffix);
+                final PersonalPhrases ph = PersonalPhrases.get(dir, codec, lang.personalSuffix);
+                final LanguagePack p = LanguagePack.load(lang, assetOpener);
+                // Tekshiruv va uchala almashtirish — asosiy oqimda, loadLanguage bilan bir oqimda (bir-biriga aralashmaydi)
+                main.post(new Runnable() {
+                    @Override public void run() {
+                        if (wantedLang != lang) return;  // foydalanuvchi bu orada boshqa tilga o'tdi
+                        personal = pw;
+                        phrases = ph;
+                        pack = p;
+                        if (view != null) updateSuggestions();
+                    }
+                });
             }
-        }, "uz-lugat").start();
+        }, "til-" + lang.id).start();
     }
 
     /** Emoji ro'yxati. Android 6+ da telefon ko'rsata olmaydigan emojilar (shrift yo'q) yashiriladi. */
@@ -380,13 +410,28 @@ public final class AlifboIME extends InputMethodService
         updateSuggestions();
     }
 
-    // ---------- so'z takliflari (faqat o'zbekcha) ----------
+    /**
+     * Faol til paketi joriy tilniki va yuklangan bo'lsa — u, aks holda null (til almashib, hali yuklanmoqda).
+     * Shaxsiy so'z/iboralar ham shu tilniki bo'lishi shart: fon oqimi ularni paketdan oldin yozadi — oraliqda
+     * bir tilning so'zi boshqa tilning fayliga tushmasin.
+     */
+    private LanguagePack activePack() {
+        LanguagePack p = pack;
+        PersonalWords pw = personal;
+        PersonalPhrases ph = phrases;
+        if (p == null || p.lang != currentLang() || wantedLang != p.lang) return null;
+        if (pw == null || ph == null || !pw.suffix.equals(p.lang.personalSuffix) || !ph.suffix.equals(p.lang.personalSuffix)) return null;
+        return p;
+    }
+
+    // ---------- so'z takliflari (faol til paketi bo'yicha) ----------
     private void updateSuggestions() {
         if (candidates == null) return;
-        Suggester s = suggester;
+        LanguagePack lp = activePack();
         InputConnection ic = getCurrentInputConnection();
-        if (!suggestOn || !fieldSuggest || s == null || ic == null || selStart != selEnd
-                || letters != uz || view.getKeyboardLayout() != uz) {
+        // Qo'pol so'zlar filtri yuklanmagan tilda takliflar ham yo'q (filtrsiz taklif ko'rsatilmaydi)
+        if (!suggestOn || !fieldSuggest || lp == null || !lp.usable() || lp.block == null || ic == null || selStart != selEnd
+                || view.getKeyboardLayout() != letters) {
             candidates.setSuggestions(NONE);
             return;
         }
@@ -394,11 +439,9 @@ public final class AlifboIME extends InputMethodService
         Predictor.Context c = Predictor.context(ic.getTextBeforeCursor(Predictor.WINDOW, 0));
         if (c.prefix.isEmpty() && c.prev1 == null) { candidates.setSuggestions(NONE); return; }
         boolean personalOn = prefs.getBoolean(Settings.LEARN, true) && !incognito;
-        predictor.dict = s;
-        predictor.base = ngrams;
+        predictor.use(lp);
         predictor.words = personal;
         predictor.phrases = (personalOn && prefs.getBoolean(Settings.LEARN_PHRASES, true)) ? phrases : null;
-        predictor.block = blocklist;
         predictor.blockRude = blockRude;
         predictor.usePersonal = personalOn;
         predictor.correct = prefs.getBoolean(Settings.CORRECT, true);
@@ -406,8 +449,8 @@ public final class AlifboIME extends InputMethodService
     }
 
     private boolean rude(String w) {
-        Blocklist b = blocklist;
-        return blockRude && b != null && b.isBlocked(w);
+        LanguagePack lp = activePack();
+        return blockRude && lp != null && lp.block != null && lp.block.isBlocked(w);
     }
 
     private static boolean sentenceStart(CharSequence before, int wordLen) {
@@ -420,16 +463,20 @@ public final class AlifboIME extends InputMethodService
         return c == '.' || c == '!' || c == '?' || c == '\n' || c == '\u2026';
     }
 
-    /** O'rganish hozir mumkinmi: sozlama (har safar qayta o'qiladi), maydon turi, filtr yuklangan. */
+    /**
+     * O'rganish hozir mumkinmi: sozlama (har safar qayta o'qiladi), maydon turi, joriy tilning paketi va qo'pol so'zlar
+     * filtri yuklangan (filtri yo'q tilda hech narsa o'rganilmaydi).
+     */
     private boolean canLearn() {
-        return learnField && letters == uz && personal != null && blocklist != null
+        LanguagePack lp = activePack();
+        return learnField && lp != null && lp.block != null && personal != null
                 && prefs.getBoolean(Settings.LEARN, true);
     }
 
     /** Qo'pol so'z — sozlamadan qat'i nazar hech qachon o'rganilmaydi. */
     private boolean neverLearn(String w) {
-        Blocklist b = blocklist;
-        return b == null || b.isBlocked(w);
+        LanguagePack lp = activePack();
+        return lp == null || lp.block == null || lp.block.isBlocked(w);
     }
 
     /** So'z tugadi (bo'sh joy, tinish belgisi, Enter) — foydalanuvchi o'zi yozgan bo'lsa, shaxsiy lug'atga qo'shamiz. */
@@ -515,7 +562,7 @@ public final class AlifboIME extends InputMethodService
     public void onHide(String word) {
         convOrig = null;
         // Taklifni bosib turish: bu so'z boshqa taklif qilinmaydi (inkognito rejimda hech narsa yozilmaydi)
-        if (incognito || personal == null) return;
+        if (incognito || personal == null || activePack() == null) return;   // til hali yuklanmoqda — eski tilga yozilmasin
         personal.hide(word);
         personal.save();
         if (phrases != null) { phrases.forget(PersonalWords.key(word)); phrases.save(); }
@@ -709,6 +756,9 @@ public final class AlifboIME extends InputMethodService
                 letters = (letters == uz) ? ru : (letters == ru) ? en : uz;   // Özbekça → Русский → English
                 applyConvert();
                 prefs.edit().putString(Settings.LAYOUT, letters.id).apply();
+                chainOk = false;
+                ownStart = -1;
+                loadLanguage(currentLang());
                 view.setLayout(letters);
                 logic.reset();
                 updateSpaceLabel();

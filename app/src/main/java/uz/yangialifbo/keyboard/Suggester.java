@@ -6,11 +6,11 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 
 /**
- * O'zbekcha so'z takliflari (yangi alifboda). Lug'at ilova ichida (assets/uz_words.txt),
+ * So'z takliflari — har til uchun bitta lug'at (assets/<til>_words.txt, LanguagePack yuklaydi),
  * internet ishlatilmaydi. Foydalanuvchi yozgan so'zlar lug'atga qo'shilmaydi va saqlanmaydi.
  *
  * Xotirani tejash uchun barcha so'zlar bitta char[] massivda saqlanadi.
- * Fayl formati: "so'z<TAB>chastota", kichik harf bo'yicha alifbo tartibida.
+ * Fayl formati: "so'z<TAB>chastota", norm() ko'rinishi (kichik harf, ё → е) bo'yicha alifbo tartibida.
  */
 public final class Suggester {
     private char[] data = new char[0];
@@ -50,9 +50,13 @@ public final class Suggester {
 
     public int size() { return count; }
 
-    /** Apostrofning barcha turlarini bitta ' ga keltiradi. */
+    /**
+     * Qidiruv ko'rinishi: apostrofning barcha turlari → ', kichik harf, ё → е (ruscha "еще" lug'atdagi "ещё" ni topsin;
+     * ko'rinishda ё saqlanadi — form()).
+     */
     static char norm(char c) {
         if (c == '`' || c == '‘' || c == '’' || c == 'ʻ' || c == 'ʼ') return '\'';
+        if (c == 'ё' || c == 'Ё') return 'е';
         return Character.toLowerCase(c);
     }
 
@@ -61,7 +65,7 @@ public final class Suggester {
         int a = start[i], b = start[i + 1], len = b - a;
         for (int k = 0; k < p.length(); k++) {
             if (k >= len) return -1;
-            char x = Character.toLowerCase(data[a + k]), y = p.charAt(k);
+            char x = norm(data[a + k]), y = p.charAt(k);
             if (x != y) return x < y ? -1 : 1;
         }
         return 0;

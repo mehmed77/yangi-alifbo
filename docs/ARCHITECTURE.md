@@ -44,6 +44,25 @@ keyingi tugma ⌫ bo'lsa va kursor joyida bo'lsa `undoConvert()` asl matnni qayt
    - `fieldSuggest` — takliflar mumkin; `learnField` — o'rganish mumkin (+ inkognito, ism, pochta manzili emas);
    - `incognito` — `IME_FLAG_NO_PERSONALIZED_LEARNING` (0x1000000).
 
+## Til paketlari (1.1.0)
+```
+Lang (o'zgarmas tavsif)              LanguagePack (faol til ma'lumoti, xotirada faqat bittasi)
+  id: uz | uzc | ru | en               dict    Suggester   ← <til>_words.txt
+  assets fayl nomlari                  ngrams  NgramModel  ← <til>_ngrams.txt
+  alphabet, rows, rowShift             block   Blocklist   ← <til>_blocklist.txt (uz: blocklist.txt)
+  personalSuffix ("" | uzc | ru | en)  corrector Corrector(lang)
+  canonical(): kichik harf, ' , ё→е; uz — eski lotin → yangi (boshqa tillarda "she" o'zgarmaydi)
+```
+- `AlifboIME.loadLanguage(lang)` — fon oqimi `til-<id>`: `PersonalWords/PersonalPhrases.get(dir, codec, suffix)` +
+  `LanguagePack.load(lang, assets)`. `wantedLang` — oxirgi so'ralgan til: kech tugagan eski yuklash yangisini bosib ketmaydi.
+  Eski paket tashlanadi (GC), eski shaxsiy fayllar oldin saqlanadi.
+- `activePack()` — paket joriy tilniki bo'lsagina; yuklanguncha takliflar va o'rganish yo'q.
+- O'rganish faqat paketning `block` (qo'pol so'zlar) yuklangan tilda — filtri yo'q tilda hech narsa o'rganilmaydi.
+- Shaxsiy fayllar: `shaxsiy_sozlar[_<suffix>].dat`, `shaxsiy_iboralar[_<suffix>].dat` — o'zbek lotin 1.0.x nomida qoladi.
+- `Suggester` lug'ati `norm()` (kichik harf, ё→е) tartibida — "еще" lug'atdagi "ещё" ni topadi, ko'rinishda ё qoladi.
+- Fayl yo'q til (hali qurilmagan) — paket bo'sh, klaviatura takliflarsiz ishlaydi.
+- Qurish: `tools/build_lang.py <til>` — manbalar commit URL + SHA-256 bilan, kesh `tools/.cache/` (gitda yo'q).
+
 ## Ma'lumot oqimi: tugmadan taklifgacha
 ```
 Barmoq ─► KeyboardView.onTouchEvent ─► keyAt() ─► Listener.onKey / onLongKey / onMoreKey / onDeleteRepeat / onCursor

@@ -7,24 +7,27 @@ cd "$(dirname "$0")/.."
 
 OUT=${1:-build/test}
 SRC=app/src/main
+A=$SRC/assets
 K=$SRC/java/uz/yangialifbo/keyboard
 rm -rf "$OUT" && mkdir -p "$OUT"
+# Takliflar tizimining Android'siz klasslari (til paketlari bilan)
+CORE="$K/Engine.java $K/Suggester.java $K/Blocklist.java $K/PersonalWords.java $K/PersonalPhrases.java \
+      $K/NgramModel.java $K/SecureFile.java $K/Predictor.java $K/Corrector.java $K/Lang.java $K/LanguagePack.java"
 
 javac -encoding UTF-8 -d "$OUT" $K/Engine.java $K/TypingLogic.java tests/TypingLogicTest.java
 java -cp "$OUT" TypingLogicTest
-javac -encoding UTF-8 -d "$OUT" $K/Suggester.java tests/SuggesterTest.java
-java -Dstdout.encoding=UTF-8 -cp "$OUT" SuggesterTest $SRC/assets/uz_words.txt
-javac -encoding UTF-8 -d "$OUT" $K/Engine.java $K/Suggester.java $K/Blocklist.java $K/PersonalWords.java \
-      $K/SecureFile.java tests/PersonalWordsTest.java
-java -Dstdout.encoding=UTF-8 -cp "$OUT" uz.yangialifbo.keyboard.PersonalWordsTest $SRC/assets/uz_words.txt $SRC/assets/blocklist.txt
-javac -encoding UTF-8 -d "$OUT" $K/Engine.java $K/Suggester.java $K/Blocklist.java $K/PersonalWords.java \
-      $K/PersonalPhrases.java $K/NgramModel.java $K/SecureFile.java $K/Predictor.java $K/Corrector.java tests/PredictorTest.java
-java -Dstdout.encoding=UTF-8 -cp "$OUT" uz.yangialifbo.keyboard.PredictorTest $SRC/assets/uz_words.txt $SRC/assets/uz_ngrams.txt $SRC/assets/blocklist.txt
-javac -encoding UTF-8 -d "$OUT" $K/Engine.java $K/Suggester.java $K/Blocklist.java $K/PersonalWords.java \
-      $K/PersonalPhrases.java $K/NgramModel.java $K/SecureFile.java $K/Predictor.java $K/Corrector.java tests/CorrectorTest.java
-java -Dstdout.encoding=UTF-8 -cp "$OUT" uz.yangialifbo.keyboard.CorrectorTest $SRC/assets/uz_words.txt $SRC/assets/blocklist.txt
+javac -encoding UTF-8 -d "$OUT" $CORE tests/SuggesterTest.java
+java -Dstdout.encoding=UTF-8 -cp "$OUT" SuggesterTest $A/uz_words.txt
+javac -encoding UTF-8 -d "$OUT" $CORE tests/PersonalWordsTest.java
+java -Dstdout.encoding=UTF-8 -cp "$OUT" uz.yangialifbo.keyboard.PersonalWordsTest $A/uz_words.txt $A/blocklist.txt
+javac -encoding UTF-8 -d "$OUT" $CORE tests/PredictorTest.java
+java -Dstdout.encoding=UTF-8 -cp "$OUT" uz.yangialifbo.keyboard.PredictorTest $A/uz_words.txt $A/uz_ngrams.txt $A/blocklist.txt
+javac -encoding UTF-8 -d "$OUT" $CORE tests/CorrectorTest.java
+java -Dstdout.encoding=UTF-8 -cp "$OUT" uz.yangialifbo.keyboard.CorrectorTest $A/uz_words.txt $A/blocklist.txt
+javac -encoding UTF-8 -d "$OUT" $CORE tests/LanguagePackTest.java
+java -Dstdout.encoding=UTF-8 -cp "$OUT" uz.yangialifbo.keyboard.LanguagePackTest $A
 javac -encoding UTF-8 -d "$OUT" $K/EmojiData.java $K/EmojiRecents.java tests/EmojiTest.java
-java -Dstdout.encoding=UTF-8 -cp "$OUT" uz.yangialifbo.keyboard.EmojiTest $SRC/assets/emoji.txt
+java -Dstdout.encoding=UTF-8 -cp "$OUT" uz.yangialifbo.keyboard.EmojiTest $A/emoji.txt
 javac -encoding UTF-8 -d "$OUT" $K/Layouts.java $K/Theme.java tests/UiTest.java
 java -Dstdout.encoding=UTF-8 -cp "$OUT" uz.yangialifbo.keyboard.UiTest
 javac -encoding UTF-8 -d "$OUT" $K/Engine.java $K/Transliterator.java $K/Fields.java tests/ConvertTest.java

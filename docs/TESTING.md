@@ -4,7 +4,7 @@ Bog'liq: [[ARCHITECTURE]] · [[CHANGELOG]]
 
 ## Avtomatik testlar
 ```sh
-sh tools/run_tests.sh      # 7 ta to'plam, faqat JDK kerak
+sh tools/run_tests.sh      # 9 ta to'plam, faqat JDK kerak
 ```
 | Test | Nimani tekshiradi |
 |---|---|
@@ -14,9 +14,17 @@ sh tools/run_tests.sh      # 7 ta to'plam, faqat JDK kerak
 | `PredictorTest` | kontekst, n-gram, shaxsiy iboralar, shifrlangan saqlash, kalit yo'qolishi, tezlik |
 | `CorrectorTest` | tuzatish misollari, yolg'on tuzatish yo'qligi, shaxsiy/yashirilgan/qo'pol, tezlik (< 2 ms) |
 | `EmojiTest` | `emoji.txt` toifalari, teri rangisiz, 15.0 chegarasi, filtr, "Oxirgilar" |
+| `LanguagePackTest` | `Lang.canonical` (uz eski lotin, en "she" o'zgarmaydi, ru ё→е), har til tuzatgichi, til blocklist'i, ё/е qidiruv, uz paketi = 1.0.x natijalari, bo'sh paket, shaxsiy fayllar tilga ajratilgan (bir suffix — bir nusxa, uz fayl nomlari), tuzatish nomzodlari faqat o'z alifbosidan, `Predictor.use` almashishi, butun uz lug'ati `norm` tartibida va `contains(key(w))`; yuklash vaqti va xotira |
+| `ConvertTest` | "Aa" konvertor: kirill qoidalari, eski lotin, URL/email; `Fields` maydon turlari |
 | `UiTest` | joylashuvlar (uz/ru/en ± raqamlar qatori, sym, sym2, edit): qatorlar, kengliklar, `alt == more[0]`, variantlar; mavzular kontrasti va id'lari |
 
 Android'ga bog'liq qism (`AlifboIME`, View'lar, `KeystoreCodec`, `SetupActivity`) faqat telefonda — pastdagi ro'yxat.
+
+### O'lchovlar (1.1.0)
+| Paket | So'z | Kontekst | Yuklash (JVM, kompyuter) | Xotira (JVM) | Byudjet |
+|---|---|---|---|---|---|
+| uz | 123 861 | 26 009 | 135 ms | ~15 MB | ≤ 300 ms (telefonda, fonda), ≤ 25 MB |
+Telefondagi o'lchov (til almashish vaqti, APK hajmi) — 4-bosqich oxirida to'ldiriladi.
 
 ## Qo'lda sinash (telefonda)
 Har chiqarishdan oldin. Kamida bitta eski (Android 5–8) va bitta yangi (Android 13+) qurilmada. Natijani yozing: ✅ / ❌ + izoh.
@@ -99,3 +107,15 @@ Har chiqarishdan oldin. Kamida bitta eski (Android 5–8) va bitta yangi (Androi
 - [ ] Shift-chord: Shift ushlab `a` bosish → `A`; Shift'ni harfdan OLDIN qo'yib yuborish (tez yozishda odatiy) ham `A` berishi kerak;
       Caps Lock yoqilgan holda chord — Caps Lock o'chmaydi.
 - [ ] Emoji paneli va tahrirlash sahifasidan qaytgach Shift holati to'g'ri (ushlab qolingan shift "yopishib" qolmaydi).
+
+### Til paketlari va 🌐 almashish (1.1.0, 2-bosqich)
+- [ ] O'zbekcha: takliflar, tuzatish, o'rganish, "yashirish" 1.0.x dagidek; eski `shaxsiy_sozlar.dat` dagi so'zlar yangilanishdan keyin ham takliflarda.
+- [ ] 🌐 bilan uz → ru: o'zbekcha takliflar darhol yo'qoladi (ruscha paket yo'q bo'lsa — takliflarsiz), ruscha so'z
+      o'zbek shaxsiy lug'atiga tushmaydi (Sozlamalar → "Eslab qolingan" — o'zbekcha soni o'zgarmagan).
+- [ ] ru → en → uz qaytish: ~0,3 s ichida o'zbekcha takliflar qaytadi; qaytgandan keyin birinchi yozilgan so'z o'rganiladi.
+- [ ] 🌐 ni tez-tez (5–10 marta, ~0,1 s oraliqda) bosib, uz da to'xtash: takliflar 1 s ichida paydo bo'ladi
+      (qotib qolsa — yana bir aylana 🌐 kerak bo'lsa ❌); ilova qulamaydi, xotira keskin o'smaydi.
+- [ ] Klaviatura ru da yopilib, qayta ochilganda (va telefon qayta yoqilgandan keyin) ru paketi yuklanadi, uz shaxsiy fayl ochilmaydi.
+- [ ] Til yuklanayotganda (🌐 dan darhol keyin) taklifni bosib turish — hech narsa yashirilmaydi, xato yo'q.
+- [ ] Sozlash ekrani: "Eslab qolingan" har til bo'yicha; bitta tilni öçiriş faqat o'shani, "Barça tillar" — hammasini öçiradi;
+      ekran ochilishi sekinlashmagan (4 til fayli asosiy oqimda o'qiladi).

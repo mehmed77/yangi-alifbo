@@ -1,0 +1,60 @@
+package uz.yangialifbo.keyboard;
+
+import java.util.Locale;
+
+/**
+ * Til tavsifi (til paketining o'zgarmas qismi): nomi, ma'lumot fayllari, tuzatish alifbosi, klaviatura qatorlari,
+ * so'zni yagona ko'rinishga keltirish qoidasi. Android'siz — test qilinadi.
+ * Ma'lumotlarning o'zi (lug'at, n-gram, qo'pol so'zlar) — LanguagePack.
+ */
+final class Lang {
+    final String id;            // "uz", "uzc", "ru", "en" — Layouts.Layout.id bilan bir xil
+    final String name;          // bo'sh joy tugmasidagi nomi
+    final String words, ngrams, blocklist;   // assets fayllari (yo'q bo'lsa — takliflarsiz ishlaydi)
+    final String personalSuffix;             // shaxsiy fayllar: "" — shaxsiy_sozlar.dat (1.0.x bilan bir xil), "ru" — shaxsiy_sozlar_ru.dat
+    final String alphabet;      // tuzatish nomzodlari uchun harflar (kichik)
+    final String[] rows;        // klaviatura harf qatorlari (qo'shni harflar — tuzatish bonusi)
+    final float[] rowShift;     // har qatorning chapdan siljishi (tugma kengligida)
+    final boolean oldLatin;     // eski lotin (o'/g'/sh/ch) yangi alifboga keltiriladi — faqat o'zbek lotin
+
+    Lang(String id, String name, String words, String ngrams, String blocklist, String personalSuffix,
+         String alphabet, String[] rows, float[] rowShift, boolean oldLatin) {
+        this.id = id; this.name = name; this.words = words; this.ngrams = ngrams; this.blocklist = blocklist;
+        this.personalSuffix = personalSuffix; this.alphabet = alphabet; this.rows = rows; this.rowShift = rowShift;
+        this.oldLatin = oldLatin;
+    }
+
+    static final Lang UZ = new Lang("uz", "Özbekça", "uz_words.txt", "uz_ngrams.txt", "blocklist.txt", "",
+            "abcdefghijklmnopqrstuvwxyzöğşç'", new String[]{"qwertyuiopö", "asdfghjklğ", "zxcvbnmşç"},
+            new float[]{0f, 0.5f, 1f}, true);
+    static final Lang UZ_CYRL = new Lang("uzc", "Ўзбекча", "uzc_words.txt", "uzc_ngrams.txt", "uzc_blocklist.txt", "uzc",
+            "абвгдежзийклмнопрстуфхцчшъьэюяўқғҳ", new String[]{"йцукенгшўзхҳ", "фқвапролджэғ", "ячсмитьбю"},
+            new float[]{0f, 0f, 1f}, false);
+    static final Lang RU = new Lang("ru", "Русский", "ru_words.txt", "ru_ngrams.txt", "ru_blocklist.txt", "ru",
+            "абвгдежзийклмнопрстуфхцчшщъыьэюя", new String[]{"йцукенгшщзх", "фывапролджэ", "ячсмитьбю"},
+            new float[]{0f, 0f, 1f}, false);
+    static final Lang EN = new Lang("en", "English", "en_words.txt", "en_ngrams.txt", "en_blocklist.txt", "en",
+            "abcdefghijklmnopqrstuvwxyz'", new String[]{"qwertyuiop", "asdfghjkl", "zxcvbnm"},
+            new float[]{0f, 0.5f, 1.5f}, false);
+
+    /** 🌐 aylanish tartibi. */
+    static final Lang[] ALL = {UZ, UZ_CYRL, RU, EN};
+
+    static Lang byId(String id) {
+        for (Lang l : ALL) if (l.id.equals(id)) return l;
+        return null;
+    }
+
+    /**
+     * Yagona ko'rinish (lug'at, n-gram va qo'pol so'zlar shu bo'yicha qidiriladi): kichik harf, apostrof turlari → ',
+     * ё → е; o'zbek lotinda eski alifbo yangisiga (o'g'il → öğil). Boshqa tillarda "she" o'zgarmaydi.
+     */
+    String canonical(String w) {
+        String s = oldLatin ? Engine.convertText(w.toLowerCase(Locale.ROOT)) : w;
+        StringBuilder sb = new StringBuilder(s.length());
+        for (int i = 0; i < s.length(); i++) sb.append(Suggester.norm(s.charAt(i)));
+        return sb.toString();
+    }
+
+    @Override public String toString() { return id; }
+}

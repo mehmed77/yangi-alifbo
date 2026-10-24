@@ -7,6 +7,11 @@ Format: eng yangisi tepada. Har vazifa oxirida "Chiqarilmagan" bo'limiga yozing;
 
 ## Chiqarilmagan
 ### Qo'shildi
+- **Til paketlari (1.1.0, D-026):** `Lang` + `LanguagePack` — har til uchun lug'at, n-gram, qo'pol so'zlar va tuzatgich;
+  faqat faol til xotirada, til almashganda fonda yuklanadi. Shaxsiy so'z va iboralar har til uchun alohida shifrlangan
+  faylda (o'zbekcha fayl nomi o'zgarmagan). Sozlash ekranida tozalash — til bo'yicha yoki hammasi.
+  `ё`/`е` qidiruvda bir xil. `tools/build_lang.py <til>` — manbalar commit URL + SHA-256 bilan.
+  O'zbekcha takliflar natijasi o'zgarmagan (`LanguagePackTest`).
 - **Yangi ko'rinish (D-022):**
   - raqamlar qatori (sozlamada o'chirsa bo'ladi); ş ç ö ğ tugmalari joyida;
   - har tugma burchagida belgi, bosib turilganda variantlar oynasi (s → # ş ś, e → ~ é è ê …), barmoq surib tanlanadi;

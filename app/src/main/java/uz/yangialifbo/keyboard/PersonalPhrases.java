@@ -30,17 +30,25 @@ public final class PersonalPhrases {
     private long clock;
     private int dirty;
     private File file;
+    String suffix = "";            // qaysi tilniki (Lang.personalSuffix)
     private SecureFile.Codec codec = SecureFile.PLAIN;
     private boolean loadFailed;
     private int generation;
 
-    private static PersonalPhrases instance;
+    private static final java.util.HashMap<String, PersonalPhrases> instances = new java.util.HashMap<>();
 
-    public static synchronized PersonalPhrases get(File dir, SecureFile.Codec codec) {
+    /** O'zbek lotin (1.0.x bilan bir xil fayl). */
+    public static PersonalPhrases get(File dir, SecureFile.Codec codec) { return get(dir, codec, ""); }
+
+    /** Har til uchun alohida shifrlangan fayl: "" — shaxsiy_iboralar.dat, "ru" — shaxsiy_iboralar_ru.dat. */
+    public static synchronized PersonalPhrases get(File dir, SecureFile.Codec codec, String suffix) {
+        PersonalPhrases instance = instances.get(suffix);
         if (instance == null) {
             instance = new PersonalPhrases();
+            instances.put(suffix, instance);
+            instance.suffix = suffix;
             instance.codec = codec;
-            instance.file = new File(dir, "shaxsiy_iboralar.dat");
+            instance.file = new File(dir, suffix.isEmpty() ? "shaxsiy_iboralar.dat" : "shaxsiy_iboralar_" + suffix + ".dat");
             instance.load();
         }
         return instance;

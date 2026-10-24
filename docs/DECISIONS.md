@@ -202,3 +202,15 @@ Har yozuv: **sana**, **nima**, **nega**, **rad etilgan variantlar**. Yangi qaror
   `й ц у к е н г ш ў з х ҳ` / `ф қ в а п р о л д ж э ғ` / `⇧ я ч с м и т ь б ю ⌫`; uzoq bosish: е→ё, ь→ъ, ш→щ.
 - **Nega:** barcha o'zbek kirill harflari ko'rinib tursin; ЙЦУКЕН rus klaviaturasidan tanish.
 - **Rad etilgan:** 11 ustun + ғ/ҳ faqat uzoq bosishda (tugmalar kengroq, lekin ko'p ishlatiladigan harflar yashirin).
+
+## D-026 · Til paketi (LanguagePack): faqat faol til xotirada, shaxsiy fayllar tilga ajratilgan
+- **Sana:** 2026-10-24 (1.1.0, 2-bosqich)
+- **Nima:** `Lang` (o'zgarmas tavsif) + `LanguagePack` (lug'at, n-gram, blocklist, tuzatgich). Til almashganda yangi paket
+  fon oqimida yuklanadi, eskisi tashlanadi. Shaxsiy fayllar `shaxsiy_sozlar_<til>.dat`; o'zbek lotin — eski nomida.
+  O'rganish faqat qo'pol so'zlar filtri yuklangan tilda. Yagona ko'rinish (`Lang.canonical`) tilga bog'liq:
+  eski lotin → yangi faqat o'zbek lotinda. `Suggester.norm` da ё → е (ko'rinishda ё saqlanadi).
+- **Nega:** 4 til birdan xotirada ~60 MB bo'lardi (o'zbek paketi ~15 MB); bir tilning shaxsiy so'zlari boshqasiga aralashmasin
+  va alohida tozalansin; ingliz "she" qo'pol so'z tekshiruvida "şe" bo'lib qolmasin.
+- **Rad etilgan:** barcha tillarni bir vaqtda yuklash (xotira); bitta umumiy shaxsiy fayl (tillar aralashadi, alohida tozalab
+  bo'lmaydi); ikkilik ma'lumot formati (hozircha matn yetarli: APK'da siqiladi, yuklash 135 ms) — kerak bo'lsa 4-bosqichda.
+

@@ -5,3 +5,4 @@ keystore/
 *.jks
 __pycache__/
 docs/.obsidian/
+tools/.cache/

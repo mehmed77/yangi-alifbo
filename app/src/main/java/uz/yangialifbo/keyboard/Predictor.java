@@ -27,6 +27,8 @@ public final class Predictor {
     public PersonalWords words;
     public PersonalPhrases phrases;
     public Blocklist block;
+    public Lang lang = Lang.UZ;                 // yagona ko'rinish qoidasi (n-gram kalitlari)
+    public Corrector corrector = Corrector.UZ;  // tuzatish alifbosi va klaviatura qatorlari
     public boolean blockRude = true;
     public boolean usePersonal = true;
     public boolean correct = true;      // xato yozilgan so'zga tuzatish taklifi (sozlama)
@@ -69,8 +71,17 @@ public final class Predictor {
         return c;
     }
 
+    /** Til paketidagi ma'lumotlar (shaxsiy so'z va iboralar alohida — words, phrases). */
+    public void use(LanguagePack p) {
+        dict = p.dict;
+        base = p.ngrams;
+        block = p.block;
+        lang = p.lang;
+        corrector = p.corrector;
+    }
+
     private static String pkey(String w) { return NgramModel.START.equals(w) ? w : PersonalWords.key(w); }
-    private static String bkey(String w) { return NgramModel.START.equals(w) ? w : Blocklist.canonical(w); }
+    private String bkey(String w) { return NgramModel.START.equals(w) ? w : lang.canonical(w); }
 
     private boolean rejected(String key) {
         if (blockRude && block != null && block.isBlocked(key)) return true;
@@ -89,7 +100,7 @@ public final class Predictor {
         final List<String> keys = new ArrayList<>();
         final Set<String> seen = new HashSet<>();
         String pref = c.prefix.isEmpty() ? "" : PersonalWords.key(c.prefix);
-        String bpref = c.prefix.isEmpty() ? "" : Blocklist.canonical(c.prefix);
+        String bpref = c.prefix.isEmpty() ? "" : lang.canonical(c.prefix);
 
         // Xato yozilgan so'z: eng yaxshi tuzatish birinchi (o'rtada, qalin), qolgan joylarga — keyingi nomzodlar yoki davomlar
         for (String k : corrections(c.prefix, n)) {
@@ -148,14 +159,14 @@ public final class Predictor {
         final Suggester d = dict;
         if (!correct || d == null || prefix.isEmpty()) return none;
         String key = PersonalWords.key(prefix);
-        if (!Corrector.correctable(key) || d.contains(key) || d.hasContinuation(key, 1)) return none;
+        if (!corrector.canCorrect(key) || d.contains(key) || d.hasContinuation(key, 1)) return none;
         if (usePersonal && words != null) {
             if (words.count(key) >= PersonalWords.MIN_COUNT) return none;
             if (!words.suggest(prefix, 1, new PersonalWords.Known() {
                 @Override public boolean contains(String k) { return d.contains(k); }
             }).isEmpty()) return none;
         }
-        return Corrector.correct(key, n, scorer);
+        return corrector.candidates(key, n, scorer);
     }
 
     private static List<String> asList(String[] a) {

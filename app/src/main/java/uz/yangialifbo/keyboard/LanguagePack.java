@@ -1,0 +1,44 @@
+package uz.yangialifbo.keyboard;
+
+import java.io.IOException;
+import java.io.InputStream;
+
+/**
+ * Til paketi: bitta til uchun lug'at, keyingi so'z modeli, qo'pol so'zlar filtri va tuzatgich.
+ * Xotirada faqat faol til paketi turadi; til almashganda yangisi fonda yuklanadi (AlifboIME), eskisi tashlanadi.
+ * Fayl yo'q bo'lsa (masalan hali qurilmagan til) — o'sha qism null, klaviatura takliflarsiz ishlayveradi.
+ * Android'siz — test qilinadi (fayllarni Opener beradi: telefonda assets, testda disk).
+ */
+final class LanguagePack {
+    /** Ma'lumot faylini ochish (telefonda — getAssets().open). Fayl yo'q bo'lsa IOException. */
+    interface Opener { InputStream open(String name) throws IOException; }
+
+    final Lang lang;
+    final Suggester dict;
+    final NgramModel ngrams;
+    final Blocklist block;
+    final Corrector corrector;
+    final long loadMillis;      // o'lchov uchun (testlar va TESTING.md)
+
+    private LanguagePack(Lang lang, Suggester dict, NgramModel ngrams, Blocklist block, long loadMillis) {
+        this.lang = lang; this.dict = dict; this.ngrams = ngrams; this.block = block;
+        this.corrector = new Corrector(lang);
+        this.loadMillis = loadMillis;
+    }
+
+    /** Uchala faylni o'qiydi; har birining xatosi alohida — biri bo'lmasa qolganlari ishlaydi. Fon oqimida chaqiriladi. */
+    static LanguagePack load(Lang lang, Opener opener) {
+        long t0 = System.nanoTime();
+        Blocklist block = null;
+        NgramModel ngrams = null;
+        Suggester dict = null;
+        // Filtr birinchi: u yuklanmaguncha so'z o'rganilmaydi (qo'pol so'z hech qachon o'rganilmasin)
+        try (InputStream in = opener.open(lang.blocklist)) { block = Blocklist.load(in, lang); } catch (Exception ignored) {}
+        try (InputStream in = opener.open(lang.ngrams)) { ngrams = NgramModel.load(in); } catch (Exception ignored) {}
+        try (InputStream in = opener.open(lang.words)) { dict = Suggester.load(in); } catch (Exception ignored) {}
+        return new LanguagePack(lang, dict, ngrams, block, (System.nanoTime() - t0) / 1000000);
+    }
+
+    /** Takliflar uchun kamida lug'at bor. */
+    boolean usable() { return dict != null && dict.size() > 0; }
+}
