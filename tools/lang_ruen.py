@@ -38,7 +38,7 @@ LANGS = {
         "token": re.compile(r"[А-ЯЁа-яё]+"),
         "singles": set("авиккосуя"),
         # ё ma'noni o'zgartiradigan juftlar — е shakli qoladi (все ≠ всё)
-        "keep_e": {"все", "небо", "узнаем", "осел", "мел", "лежа", "совершенный"},
+        "keep_e": {"все", "всем", "чем", "жены", "сестры", "небо", "узнаем", "осел", "мел", "лежа", "совершенный"},
     },
     "en": {
         "word": re.compile(r"^[a-z]+(?:'[a-z]+)?$"),
@@ -129,8 +129,10 @@ def build_words(lang, wf_path):
     rows = []
     for k, forms in list(groups.items())[:TOP_WORDS]:
         total = sum(forms.values())
+        # ё shakli — manbada ulushi ≥ 20% bo'lsa (ещё — ko'pchilik ё siz yozadi); всём/чём — keep_e
         yo = [w for w in forms if "ё" in w]
-        form = yo[0] if yo and k not in cfg["keep_e"] else max(forms, key=forms.get)
+        yo_share = sum(forms[w] for w in yo) / float(total) if yo else 0
+        form = max(yo, key=forms.get) if yo and yo_share >= 0.2 and k not in cfg["keep_e"] else max(forms, key=forms.get)
         if lang == "en":
             form = EN_CAPS.get(form, form)
         rows.append((k, form, total))
@@ -138,7 +140,11 @@ def build_words(lang, wf_path):
     return rows
 
 
-TYPO_RATIO = 300         # "teh" — "the" dan shuncha baravar kam: lug'atdagi internet xatosi, tuzatilishi kerak
+TYPO_RATIO = 100         # "teh"/"wierd" — to'g'risidan shuncha baravar kam: lug'atdagi internet xatosi, tuzatilishi kerak
+# Apostrofi tushib qolgan qisqartmalar — chastotasidan qat'i nazar (im → I'm, youre → you're); "ill", "id", "well" — haqiqiy so'z
+CONTRACTION_TYPOS = {"im", "ive", "youre", "youve", "theyre", "theyve", "weve", "isnt", "arent", "wasnt", "werent",
+                     "doesnt", "didnt", "dont", "cant", "couldnt", "wouldnt", "shouldnt", "wont", "thats", "whats",
+                     "hes", "theres", "heres", "lets", "aint", "hasnt", "havent", "hadnt", "youll", "theyll", "itll"}
 APOS_RATIO = 5           # "dont" — "don't" dan shuncha baravar kam: apostrofi tushib qolgan
 
 
@@ -153,6 +159,8 @@ def drop_typos(groups):
                 t = k[:i] + k[i + 1] + k[i] + k[i + 2:]
                 if freq.get(t, 0) >= TYPO_RATIO * f:
                     bad = True
+        if k in CONTRACTION_TYPOS:
+            bad = True
         if "'" not in k:
             for i in range(1, len(k)):                   # apostrof tushib qolgan
                 if freq.get(k[:i] + "'" + k[i:], 0) >= APOS_RATIO * f:
@@ -205,6 +213,7 @@ def count_ngrams(lang, vocab, sources):
     cfg = LANGS[lang]
     bi = collections.Counter()
     tri = collections.Counter()
+    upper, lower_ = collections.Counter(), collections.Counter()
     n = 0
     for name, gen, weight in sources:
         drop = TATOEBA_NAMES if name == "Tatoeba" else ()
@@ -218,7 +227,15 @@ def count_ngrams(lang, vocab, sources):
                     toks = [norm(t) for t in cfg["token"].findall(clause)]
                     if not toks:
                         continue
-                    seq = (["<s>"] if first else []) + [t if t in vocab and t not in drop else None for t in toks]
+                    # Har bo'lak boshi (verguldan keyin ham) — gap boshi: klaviatura verguldan keyin shu ro'yxatni beradi
+                    seq = ["<s>"] + [t if t in vocab and t not in drop else None for t in toks]
+                    # Atoqli otlar: gap boshidan boshqa joyda bosh harf bilan yozilish ulushi (Moskva, London)
+                    for j, t in enumerate(cfg["token"].findall(clause)):
+                        if j == 0 and first:
+                            continue
+                        k = norm(t)
+                        if k in vocab:
+                            (upper if t[:1].isupper() else lower_)[k] += 1
                     first = False
                     for a, b in zip(seq, seq[1:]):
                         if a and b:
@@ -231,7 +248,7 @@ def count_ngrams(lang, vocab, sources):
                     for k in [k for k, v in table.items() if v < 2]:
                         del table[k]
         print(f"  {name}: {m} gap (og'irlik ×{weight})")
-    return bi, tri
+    return bi, tri, upper, lower_
 
 
 def write_ngrams(path, vocab, bi, tri):
@@ -295,16 +312,23 @@ def blocklist(lang, ldnoobw, extra_src):
 def build(lang, wf, os_path, tat_path, ldnoobw, extra_src, seed, out):
     sys.stdout.reconfigure(encoding="utf-8")
     rows = build_words(lang, wf)
-    with open(f"{out}/{lang}_words.txt", "w", encoding="utf-8", newline="\n") as fo:
-        for k, form, f in rows:
-            fo.write(f"{form}\t{f}\n")
     vocab = {k for k, _, _ in rows}
-    print(f"{lang}_words.txt: {len(rows)} so'z")
 
-    bi, tri = count_ngrams(lang, vocab, [("OpenSubtitles", opensubtitles(os_path), 1),
+    bi, tri, upper, lower_ = count_ngrams(lang, vocab, [("OpenSubtitles", opensubtitles(os_path), 1),
                                          ("Tatoeba", tatoeba(tat_path), 3),
                                          ("seed", lines(seed), SEED_WEIGHT)])
     print(f"{lang}_ngrams.txt: {write_ngrams(f'{out}/{lang}_ngrams.txt', vocab, bi, tri)} kontekst")
+
+    # Lug'at: gap o'rtasida ≥ 80% bosh harf bilan (kamida 20 marta) — atoqli ot, bosh harf bilan (Москва, London)
+    caps = 0
+    with open(f"{out}/{lang}_words.txt", "w", encoding="utf-8", newline="\n") as fo:
+        for k, form, f in rows:
+            u, l = upper[k], lower_[k]
+            if u + l >= 20 and u >= 0.8 * (u + l) and form[:1].islower():
+                form = form[:1].upper() + form[1:]
+                caps += 1
+            fo.write(f"{form}\t{f}\n")
+    print(f"{lang}_words.txt: {len(rows)} so'z ({caps} ta atoqli ot bosh harf bilan)")
 
     rules = blocklist(lang, ldnoobw, extra_src)
     with open(f"{out}/{lang}_blocklist.txt", "w", encoding="utf-8", newline="\n") as fo:

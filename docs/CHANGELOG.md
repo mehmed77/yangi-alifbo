@@ -7,6 +7,18 @@ Format: eng yangisi tepada. Har vazifa oxirida "Chiqarilmagan" bo'limiga yozing;
 
 ## Chiqarilmagan
 
+## 1.1.1 — 2026-10-24 (versionCode 8)
+Linguist bahosi bo'yicha sifat tuzatishlari (D-029, [[ROADMAP]] "Til sifati").
+### Tuzatildi
+- Verguldan keyin (va kontekst topilmasa) takliflar paneli bo'sh qolardi — endi gap boshi ro'yxati (4 til).
+- Ўзбекча: х/ҳ, у/ў, к/қ, г/ғ adashtirilgan shakllar (хам, кандай — 1092 ta) lug'atdan chiqdi, iboralarda to'g'risiga
+  qo'shildi; "Озодлик" shablon gaplari olib tashlandi; chat so'zlari yuqoriroq (салом > салбий).
+- Русский: "всём", "чём" o'rniga всем, чем (ё — manbada ulushi ≥ 20% bo'lsa, ma'nosi farq qiladiganlar — е);
+  atoqli otlar bosh harf bilan (Москва).
+- English: lug'atdagi internet xatolari (wierd, recieve…) tuzatiladi; apostrofsiz qisqartma — birinchi taklif (im → I'm);
+  atoqli otlar bosh harf bilan (London, Monday).
+- Har gap bo'lagi boshi (verguldan keyin) iboralar modelida gap boshi sifatida sanaladi (uzc, ru, en).
+
 ## 1.1.0 — 2026-10-24 (versionCode 7)
 ### Qo'shildi
 - **Русский va English — to'liq takliflar (D-028):** lug'at (wordfreq, 80 000 so'z), keyingi so'z bashorati

@@ -10,8 +10,8 @@ android {
         applicationId = "uz.yangialifbo.keyboard"
         minSdk = 21
         targetSdk = 36
-        versionCode = 7
-        versionName = "1.1.0"
+        versionCode = 8
+        versionName = "1.1.1"
     }
 
     buildTypes {

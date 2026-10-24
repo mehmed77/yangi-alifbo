@@ -21,7 +21,11 @@ TOP_NEXT = 8            # har kontekst uchun keyingi so'zlar
 MIN_BI = 2
 MIN_TRI = 2
 MAX_CONTEXTS = 30000    # xotira byudjeti (o'zbek lotin ~26k kontekst ~15 MB)
-LATIN_WEIGHT = 3         # lotin iboralari (suhbat, sharhlar, seed_phrases) — kirill korpus asosan yangiliklar
+LATIN_WEIGHT = 3
+LATIN_FREQ_WEIGHT = 5    # lug'at chastotasida lotin (suhbat, sharhlar) ulushi — kirill korpus yangiliklar, chat so'zlari pastda edi
+MISSPELL_RATIO = 10      # х/ҳ, у/ў, к/қ, г/ғ adashtirilgan shakl (хам, кандай) — to'g'risi shuncha baravar ko'p bo'lsa tashlanadi
+MISSPELL = {"х": "ҳ", "ҳ": "х", "у": "ў", "ў": "у", "к": "қ", "қ": "к", "г": "ғ", "ғ": "г"}
+TEMPLATE = re.compile(r"озодлик", re.IGNORECASE)   # "Озодлик радиоси" shablon gaplari — bashoratga chiqmasin         # lotin iboralari (suhbat, sharhlar, seed_phrases) — kirill korpus asosan yangiliklar
 
 UZC = "абвгдеёжзийклмнопрстуфхцчшъьэюяўқғҳ"
 MAX_LEN = 24            # PersonalWords.MAX_LEN — yopishib qolgan uzun "so'zlar" kirmaydi
@@ -153,6 +157,8 @@ def build(dic, tar, latin_words, latin_ngrams, blocklist_src, out):
     kept = total = 0
     for sent in corpus_sentences(tar):
         total += 1
+        if TEMPLATE.search(sent):
+            continue
         for part in SENT_SPLIT.split(sent):
             for clause in CLAUSE_SPLIT.split(part):
                 toks = WORD.findall(clause)
@@ -177,7 +183,8 @@ def build(dic, tar, latin_words, latin_ngrams, blocklist_src, out):
                         forms[k][t] += 1
                 # n-gram kalitlari — norm (Predictor ham lang.canonical = norm bilan qidiradi)
                 nk = [norm(k) if known_cache[k] else None for k in keys]
-                seq = ["<s>"] + nk if part.startswith(clause) else nk
+                # Har bo'lak boshi (verguldan keyin ham) — gap boshi: klaviatura verguldan keyin shu ro'yxatni beradi
+                seq = ["<s>"] + nk
                 for a, b in zip(seq, seq[1:]):
                     if a and b:
                         bi[a][b] += 1
@@ -201,12 +208,31 @@ def build(dic, tar, latin_words, latin_ngrams, blocklist_src, out):
         for i, k in enumerate(ks):
             c = counts.get(k, 0)
             if i == 0:
-                freq[k] = c + lat.get(latin, 0)
+                freq[k] = c + LATIN_FREQ_WEIGHT * lat.get(latin, 0)
             elif k in stems or c >= 0.2 * top_count:
                 freq[k] = c                      # haqiqiy muqobil yozilish (ёз/йоз emas) — faqat o'z sanog'i
             else:
                 dropped += 1                     # xato yozilish (кэлди, леькин) — lug'atga kirmaydi
     print(f"lotin ko'rinishi bir xil xato shakllar tashlandi: {dropped}")
+    # х/ҳ, у/ў, к/қ, г/ғ adashtirilgan shakllar (хам → ҳам): lug'atdan chiqadi, n-gramda to'g'ri shaklga qo'shiladi
+    fix = {}
+    for k, f in freq.items():
+        best, bf = None, MISSPELL_RATIO * max(f, 1)
+        idx = [i for i, ch in enumerate(k) if ch in MISSPELL]
+        cands = set()
+        for i in idx:
+            cands.add(k[:i] + MISSPELL[k[i]] + k[i + 1:])
+        if idx:
+            cands.add("".join(MISSPELL.get(ch, ch) if ch in "хукг" else ch for ch in k))
+        for v in cands:
+            if freq.get(v, 0) >= bf:
+                best, bf = v, freq[v]
+        # hunspell so'zi (хам — "qo'pol odam") faqat juda katta farqda (≥ 2× chegara) — aks holda haqiqiy so'z
+        if best and (k not in stems or freq[best] >= 2 * MISSPELL_RATIO * max(f, 1)):
+            fix[k] = best
+    for k, v in fix.items():
+        del freq[k]
+    print(f"х/ҳ, у/ў, к/қ, г/ғ adashtirilgan shakllar tashlandi ({len(fix)}): {' '.join(sorted(fix)[:30])}")
     top = sorted(freq.items(), key=lambda kv: (-kv[1], kv[0]))[:TOP_WORDS]
     rows = []
     for k, f in top:
@@ -230,6 +256,17 @@ def build(dic, tar, latin_words, latin_ngrams, blocklist_src, out):
     vocab = set(seen)
 
     # ---- n-gram: kirill korpus + lotin n-gramlari (faqat bir ma'noli mos keladigan so'zlar orqali)
+    # adashtirilgan shakllar n-gramda to'g'risiga
+    nfix = {norm(k): norm(v) for k, v in fix.items()}
+    if nfix:
+        for table in (bi, tri):
+            for ctx in list(table):
+                parts = ctx.split(" ")
+                nctx = " ".join(nfix.get(w, w) for w in parts)
+                cnt = table.pop(ctx)
+                merged = table.setdefault(nctx, collections.Counter())
+                for w, c in cnt.items():
+                    merged[nfix.get(w, w)] += c
     rev = collections.defaultdict(set)
     for nk, k in seen.items():
         rev[to_latin(k)].add(nk)

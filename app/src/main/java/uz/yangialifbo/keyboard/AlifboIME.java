@@ -477,7 +477,7 @@ public final class AlifboIME extends InputMethodService
         }
         // Kursordan oldingi joriy so'z va undan oldingi 2 ta so'z kerak — 100 belgidan ortiq o'qilmaydi
         Predictor.Context c = Predictor.context(ic.getTextBeforeCursor(Predictor.WINDOW, 0));
-        if (c.prefix.isEmpty() && c.prev1 == null) { candidates.setSuggestions(NONE); return; }
+        // Verguldan keyin (kontekst yo'q) ham — Predictor gap boshi ro'yxatini beradi
         boolean personalOn = prefs.getBoolean(Settings.LEARN, true) && !incognito;
         predictor.use(lp);
         predictor.words = personal;

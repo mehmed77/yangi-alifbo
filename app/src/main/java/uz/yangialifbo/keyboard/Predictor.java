@@ -102,6 +102,14 @@ public final class Predictor {
         String pref = c.prefix.isEmpty() ? "" : PersonalWords.key(c.prefix);
         String bpref = c.prefix.isEmpty() ? "" : lang.canonical(c.prefix);
 
+        // Ingliz: apostrofi tushib qolgan qisqartma (im → I'm, youre → you're) — birinchi taklif (faqat taklif)
+        if ("en".equals(lang.id) && dict != null && !c.prefix.isEmpty() && pref.indexOf('\'') < 0)
+            for (int i = 1; i < pref.length() && keys.size() < n; i++) {
+                String k = pref.substring(0, i) + "'" + pref.substring(i);
+                // "were", "well", "its" — o'zi to'g'ri so'z: qisqartma faqat undan ko'p ishlatilsa (im → I'm, lekin were ≠ we're)
+                if (dict.contains(k) && dict.freq(k) > dict.freq(pref) && !seen.contains(k) && !rejected(k)) { seen.add(k); keys.add(k); }
+            }
+
         // Xato yozilgan so'z: eng yaxshi tuzatish birinchi (o'rtada, qalin), qolgan joylarga — keyingi nomzodlar yoki davomlar
         for (String k : corrections(c.prefix, n)) {
             if (keys.size() >= n || seen.contains(k)) continue;
@@ -118,6 +126,11 @@ public final class Predictor {
                 if (c.prev2 != null) take(asList(base.next(bkey(c.prev2) + " " + bkey(c.prev1))), bpref, keys, seen, n);
                 take(asList(base.next(bkey(c.prev1))), bpref, keys, seen, n);
             }
+        }
+        // Kontekst yo'q (verguldan keyin) yoki u bo'yicha hech narsa topilmadi — gap boshi ro'yxati: panel bo'sh qolmasin
+        if (c.prefix.isEmpty() && keys.size() < n && !NgramModel.START.equals(c.prev1)) {
+            if (usePersonal && phrases != null) take(phrases.next(NgramModel.START), "", keys, seen, n);
+            if (base != null) take(asList(base.next(NgramModel.START)), "", keys, seen, n);
         }
         if (!c.prefix.isEmpty()) {
             if (usePersonal && words != null) {

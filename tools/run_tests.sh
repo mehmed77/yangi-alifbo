@@ -26,6 +26,9 @@ javac -encoding UTF-8 -d "$OUT" $CORE tests/CorrectorTest.java
 java -Dstdout.encoding=UTF-8 -cp "$OUT" uz.yangialifbo.keyboard.CorrectorTest $A/uz_words.txt $A/blocklist.txt
 javac -encoding UTF-8 -d "$OUT" $CORE tests/LanguagePackTest.java
 java -Dstdout.encoding=UTF-8 -cp "$OUT" uz.yangialifbo.keyboard.LanguagePackTest $A
+# 1.1.1: verguldan keyin gap boshi ro'yxati, ingliz apostrofsiz qisqartmalar (im → I'm)
+javac -encoding UTF-8 -d "$OUT" $CORE tests/PredictorFallbackTest.java
+java -Dstdout.encoding=UTF-8 -cp "$OUT" uz.yangialifbo.keyboard.PredictorFallbackTest $A
 javac -encoding UTF-8 -d "$OUT" $CORE tests/LangQualityTest.java
 java -Dstdout.encoding=UTF-8 -cp "$OUT" uz.yangialifbo.keyboard.LangQualityTest $A ru
 java -Dstdout.encoding=UTF-8 -cp "$OUT" uz.yangialifbo.keyboard.LangQualityTest $A en

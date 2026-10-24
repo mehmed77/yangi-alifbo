@@ -148,6 +148,9 @@ public class LanguagePackTest {
         cbr.close();
         expect(cbad == 0 && crows == cyr.dict.size(), "uzc lug'ati norm tartibida, har so'z topiladi (buzilgan: " + cbad + ")");
         for (String w : new String[]{"щётка", "что", "ты"}) expect(!cyr.dict.contains(w), "uzc: rus so'zi yo'q — " + w);
+        // 1.1.1: х/ҳ adashtirilgan shakllar yo'q, chat so'zlari yangilik so'zlaridan yuqori, verguldan keyin takliflar
+        expect(!cyr.dict.contains("хам") && cyr.dict.contains("ҳам") && !cyr.dict.contains("кандай"), "uzc: хам/кандай yo'q (ҳам, қандай)");
+        expect(cyr.dict.freq("салом") > cyr.dict.freq("салбий"), "uzc: салом > салбий");
         expect(cyr.block.isBlocked("Қанжиқ") && !cyr.block.isBlocked("китоб") && !cyr.block.isBlocked("салом"), "uzc qo'pol so'zlar filtri");
 
         Predictor pc = new Predictor();
@@ -158,6 +161,7 @@ public class LanguagePackTest {
         expect(Arrays.asList(pc.predict(Predictor.context("Ассалому "), 3)).contains("алайкум"), "uzc: Ассалому → алайкум: "
                 + Arrays.toString(pc.predict(Predictor.context("Ассалому "), 3)));
         expect(pc.predict(Predictor.context(""), 3).length == 3, "uzc: gap boshida bashorat bor");
+        expect(pc.predict(Predictor.context("Ассалому алайкум, "), 3).length == 3, "uzc: verguldan keyin bashorat bor");
         expect(Arrays.asList(pc.predict(Predictor.context("тошкнт"), 3)).contains("Тошкент"), "uzc: тошкнт → Тошкент (tuzatish): "
                 + Arrays.toString(pc.predict(Predictor.context("тошкнт"), 3)));
         long t1 = System.nanoTime();
@@ -166,6 +170,10 @@ public class LanguagePackTest {
         System.out.printf("uzc bashorat: %.2f ms%n", cms);
         expect(cms <= 2, "uzc bitta bashorat ≤ 2 cms: " + cms);
         cyr = null;
+
+        // 1.1.1: o'zbek lotin — verguldan keyin ham panel bo'sh emas
+        expect(np.predict(Predictor.context("Assalomu alaykum, "), 3).length == 3, "uz: verguldan keyin bashorat bor: "
+                + Arrays.toString(np.predict(Predictor.context("Assalomu alaykum, "), 3)));
 
         // --- hali ma'lumoti yo'q til: xatosiz, takliflarsiz
         File empty = new File(System.getProperty("java.io.tmpdir"), "lp-bosh-" + System.nanoTime());

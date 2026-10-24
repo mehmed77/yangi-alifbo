@@ -78,6 +78,11 @@ public class LangQualityTest {
             for (String w : new String[]{"трахея", "мандарин", "хулиган", "херес", "сукно", "хрен", "спасибо", "употреблять", "оскорблять"})
                 expect(!pack.block.isBlocked(w), "ru: oddiy so'z bloklanmaydi — " + w);
             expect("sh".equals(Lang.RU.canonical("sh")), "ru: sh → ş almashtirish yo'q");
+            // 1.1.1: verguldan keyin panel bo'sh emas; ё qoidasi; atoqli otlar
+            expect(pred("Привет, ").size() == 3, "ru: verguldan keyin takliflar bor: " + pred("Привет, "));
+            expect("всем".equals(pack.dict.form("всем")) && "чем".equals(pack.dict.form("чем")), "ru: всем/чем (всём/чём emas)");
+            expect("Москва".equals(pack.dict.form("москва")), "ru: Москва bosh harf bilan");
+            next("Привет ", "как", "всем", "тебе");
         } else {
             next("Thank ", "you");
             next("How are ", "you");
@@ -92,6 +97,12 @@ public class LangQualityTest {
             for (String w : new String[]{"she", "spicy", "butter", "assist", "class", "escort", "scunthorpe", "hello"})
                 expect(!pack.block.isBlocked(w), "en: oddiy so'z bloklanmaydi — " + w);
             expect("she".equals(Lang.EN.canonical("she")) && "show".equals(Lang.EN.canonical("Show")), "en: sh → ş almashtirish yo'q");
+            // 1.1.1: verguldan keyin panel bo'sh emas; internet xatolari tuzatiladi; atoqli otlar
+            expect(pred("Hi, ").size() == 3, "en: verguldan keyin takliflar bor: " + pred("Hi, "));
+            next("wierd", "weird");
+            next("recieve", "receive");
+            next("im", "I'm");
+            expect("London".equals(pack.dict.form("london")) && "Monday".equals(pack.dict.form("monday")), "en: London, Monday bosh harf bilan");
         }
 
         // yolg'on tuzatish yo'q: eng ko'p ishlatiladigan 2000 so'zdan birortasi ham "xato" deb tuzatilmaydi

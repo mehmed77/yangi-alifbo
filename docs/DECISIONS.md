@@ -247,3 +247,13 @@ Har yozuv: **sana**, **nima**, **nega**, **rad etilgan variantlar**. Yangi qaror
 - **Rad etilgan:** OpenSubtitles to'liq fayli (ru 1,5 GB, en 9,5 GB — qurish vaqti va xotira); AOSP bigramlari (2014, subtitrdan
   zaif); ingliz "i" ni bo'sh joyda avtomatik "I" ga almashtirish (qoida 6: so'z o'zi almashtirilmaydi — "I" taklifda chiqadi).
 
+## D-029 · 1.1.1: bo'sh panel o'rniga gap boshi ro'yxati; ma'lumot sifati qoidalari
+- **Sana:** 2026-10-24 (linguist bahosi — [[ROADMAP]])
+- **Nima:** kontekst yo'q (verguldan keyin) yoki topilmasa — `<s>` ro'yxati (`Predictor.context` o'zgarmadi: vergul hamon
+  kontekstni uzadi, faqat bo'sh panel o'rniga gap boshi takliflari). Generatorlarda har bo'lak boshi `<s>`.
+  uzc: adashtirilgan shakl to'g'risidan ≥ 10× kam bo'lsa (hunspell so'zi bo'lsa ≥ 20×) — tashlanadi; lotin chastotasi ×5.
+  ru: ё shakli ulushi ≥ 20% bo'lsa; atoqli ot — gap o'rtasida ≥ 80% bosh harf (≥ 20 marta). en: TYPO_RATIO 100, qisqartmalar
+  ro'yxati; apostrofli qisqartma taklifi faqat en.
+- **Rad etilgan:** vergulni kontekstga qo'shish ("привет, как" bigrami) — korpusda vergul orqali sanash ma'lumotni qayta
+  qurishni talab qiladi (uz lotin uchun hunspell kerak) — keyinroq; uz lotin n-gram siyrakligi — hunspell'li muhitda qayta qurish.
+
