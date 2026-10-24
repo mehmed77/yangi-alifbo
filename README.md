@@ -1,7 +1,10 @@
 # Yangi Alifbo — Android klaviaturasi
 
-O'zbek (yangi alifbo) + Rus + Ingliz klaviaturasi. Odatdagidek yozasiz: `sh → ş`, `ch → ç`, `o' → ö`, `g' → ğ`.
-`ö ğ ş ç` tugmalari ham alohida bor. O'zbekcha yozganda yuqorida **so'z takliflari** chiqadi.
+O'zbek (yangi alifbo) + Ўзбекча (kirill) + Русский + English klaviaturasi. Odatdagidek yozasiz: `sh → ş`, `ch → ç`,
+`o' → ö`, `g' → ğ`. `ö ğ ş ç` tugmalari ham alohida bor. To'rt tilning har birida **so'z takliflari**, keyingi so'z
+bashorati va xato so'zni tuzatish taklifi — hammasi telefonning o'zida, internetsiz.
+Ўзбекча klaviaturasida "kirillda yozing — yangi lotinda chiqsin" rejimi bor; asboblar panelidagi "Aa" kirill va eski
+lotin matnni yangi alifboga o'giradi. Manbalar va litsenziyalar: [docs/LANGUAGE-DATA.md](docs/LANGUAGE-DATA.md).
 
 ## So'z takliflari
 - Lug'at: ~124 000 so'z (yangi alifboda), `app/src/main/assets/uz_words.txt`, ilova ichida — internet kerak emas.

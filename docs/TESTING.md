@@ -4,7 +4,7 @@ Bog'liq: [[ARCHITECTURE]] · [[CHANGELOG]]
 
 ## Avtomatik testlar
 ```sh
-sh tools/run_tests.sh      # 9 ta to'plam, faqat JDK kerak
+sh tools/run_tests.sh      # 12 ta to'plam, faqat JDK kerak
 ```
 | Test | Nimani tekshiradi |
 |---|---|
@@ -25,6 +25,14 @@ Android'ga bog'liq qism (`AlifboIME`, View'lar, `KeystoreCodec`, `SetupActivity`
 |---|---|---|---|---|---|
 | uz | 123 861 | 26 009 | 135 ms | ~15 MB | ≤ 300 ms (telefonda, fonda), ≤ 25 MB |
 | uzc | 129 914 | 30 000 | 107 ms | ~22 MB | (40 000 kontekstda 26 MB edi — 30 000 ga kesildi); bashorat 0,17 ms |
+| ru | 80 000 | 30 000 | 162 ms | ~22 MB | bashorat 0,17 ms |
+| en | 79 706 | 30 000 | 121 ms | ~22 MB | bashorat 0,17 ms |
+
+**APK hajmi (1.1.0, debug):** 7,0 MB (chegara 15 MB); assets matn holida 17 MB, APK ichida siqiladi.
+**Emulyatorda (Android 17, x86_64) klaviatura jarayoni xotirasi (`dumpsys meminfo`, TOTAL PSS):** Ўзбекча 48 MB,
+Русский 65 MB, English 66 MB, Özbekça 60 MB (til almashgandan keyin eski paket GC kutilmoqda — vaqtinchalik).
+**Til almashish:** paket fonda yuklanadi; JVM'da 107–175 ms (≤ 300 ms); emulyatorda 🌐 dan keyin 1 s ichida takliflar chiqdi.
+Skrinshotlar: `docs/screenshots/1.1.0-{uz,uzc,ru,en}.png`.
 Telefondagi o'lchov (til almashish vaqti, APK hajmi) — 4-bosqich oxirida to'ldiriladi.
 
 ## Qo'lda sinash (telefonda)

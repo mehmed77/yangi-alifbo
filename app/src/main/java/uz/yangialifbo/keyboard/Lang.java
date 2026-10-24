@@ -16,26 +16,32 @@ final class Lang {
     final String[] rows;        // klaviatura harf qatorlari (qo'shni harflar — tuzatish bonusi)
     final float[] rowShift;     // har qatorning chapdan siljishi (tugma kengligida)
     final boolean oldLatin;     // eski lotin (o'/g'/sh/ch) yangi alifboga keltiriladi — faqat o'zbek lotin
+    /**
+     * Yozilgan so'z bilan boshlanadigan davom (korpusda uchragan) bo'lsa ham tuzatish taklif qilinadimi:
+     * 0 — yo'q (o'zbek: agglyutinativ, davomlar ko'p — D-015); N — tuzatish davomdan kamida N baravar ko'p ishlatilsa
+     * (ingliz/rus: "teh" → the, garchi lug'atda "tehran" bo'lsa ham).
+     */
+    final int contRatio;
 
     Lang(String id, String name, String words, String ngrams, String blocklist, String personalSuffix,
-         String alphabet, String[] rows, float[] rowShift, boolean oldLatin) {
+         String alphabet, String[] rows, float[] rowShift, boolean oldLatin, int contRatio) {
         this.id = id; this.name = name; this.words = words; this.ngrams = ngrams; this.blocklist = blocklist;
         this.personalSuffix = personalSuffix; this.alphabet = alphabet; this.rows = rows; this.rowShift = rowShift;
-        this.oldLatin = oldLatin;
+        this.oldLatin = oldLatin; this.contRatio = contRatio;
     }
 
     static final Lang UZ = new Lang("uz", "Özbekça", "uz_words.txt", "uz_ngrams.txt", "blocklist.txt", "",
             "abcdefghijklmnopqrstuvwxyzöğşç'", new String[]{"qwertyuiopö", "asdfghjklğ", "zxcvbnmşç"},
-            new float[]{0f, 0.5f, 1f}, true);
+            new float[]{0f, 0.5f, 1f}, true, 0);
     static final Lang UZ_CYRL = new Lang("uzc", "Ўзбекча", "uzc_words.txt", "uzc_ngrams.txt", "uzc_blocklist.txt", "uzc",
             "абвгдежзийклмнопрстуфхцчшъьэюяўқғҳ", new String[]{"йцукенгшўзхҳ", "фқвапролджэғ", "ячсмитьбю"},
-            new float[]{0f, 0f, 1.5f}, false);
+            new float[]{0f, 0f, 1.5f}, false, 0);
     static final Lang RU = new Lang("ru", "Русский", "ru_words.txt", "ru_ngrams.txt", "ru_blocklist.txt", "ru",
             "абвгдежзийклмнопрстуфхцчшщъыьэюя", new String[]{"йцукенгшщзх", "фывапролджэ", "ячсмитьбю"},
-            new float[]{0f, 0f, 1f}, false);
+            new float[]{0f, 0f, 1f}, false, 50);
     static final Lang EN = new Lang("en", "English", "en_words.txt", "en_ngrams.txt", "en_blocklist.txt", "en",
             "abcdefghijklmnopqrstuvwxyz'", new String[]{"qwertyuiop", "asdfghjkl", "zxcvbnm"},
-            new float[]{0f, 0.5f, 1.5f}, false);
+            new float[]{0f, 0.5f, 1.5f}, false, 50);
 
     /** 🌐 aylanish tartibi. */
     static final Lang[] ALL = {UZ, UZ_CYRL, RU, EN};

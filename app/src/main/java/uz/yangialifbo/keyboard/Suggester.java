@@ -122,6 +122,15 @@ public final class Suggester {
         return i < 0 ? -1 : freq[i];
     }
 
+    /** Shu so'z boshi bilan boshlanadigan uzunroq so'zlarning eng katta chastotasi (yo'q bo'lsa 0). */
+    public int maxContinuationFreq(String key) {
+        if (key == null || key.isEmpty() || count == 0) return 0;
+        int lo = lowerBound(key), limit = Math.min(count, lo + 40000), best = 0;
+        for (int i = lo; i < limit && comparePrefix(i, key) == 0; i++)
+            if (start[i + 1] - start[i] > key.length() && freq[i] > best) best = freq[i];
+        return best;
+    }
+
     /** Lug'atda shu so'z boshi bilan boshlanadigan, kamida minFreq chastotali uzunroq so'z bormi. */
     public boolean hasContinuation(String key, int minFreq) {
         if (key == null || key.isEmpty() || count == 0) return false;

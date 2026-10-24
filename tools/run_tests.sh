@@ -26,6 +26,9 @@ javac -encoding UTF-8 -d "$OUT" $CORE tests/CorrectorTest.java
 java -Dstdout.encoding=UTF-8 -cp "$OUT" uz.yangialifbo.keyboard.CorrectorTest $A/uz_words.txt $A/blocklist.txt
 javac -encoding UTF-8 -d "$OUT" $CORE tests/LanguagePackTest.java
 java -Dstdout.encoding=UTF-8 -cp "$OUT" uz.yangialifbo.keyboard.LanguagePackTest $A
+javac -encoding UTF-8 -d "$OUT" $CORE tests/LangQualityTest.java
+java -Dstdout.encoding=UTF-8 -cp "$OUT" uz.yangialifbo.keyboard.LangQualityTest $A ru
+java -Dstdout.encoding=UTF-8 -cp "$OUT" uz.yangialifbo.keyboard.LangQualityTest $A en
 javac -encoding UTF-8 -d "$OUT" $K/EmojiData.java $K/EmojiRecents.java tests/EmojiTest.java
 java -Dstdout.encoding=UTF-8 -cp "$OUT" uz.yangialifbo.keyboard.EmojiTest $A/emoji.txt
 javac -encoding UTF-8 -d "$OUT" $K/Layouts.java $K/Theme.java tests/UiTest.java

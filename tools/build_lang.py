@@ -21,6 +21,9 @@ import urllib.request
 TOOLS = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(TOOLS)
 GH = "https://raw.githubusercontent.com/"
+WF = "rspeer/wordfreq/912caf64b657478d1dff1138efdc078947d54bb1"
+LD = "LDNOOBW/List-of-Dirty-Naughty-Obscene-and-Otherwise-Bad-Words/5faf2ba42d7b1c0977169ec3611df25a3c08eb13"
+OS = "https://object.pouta.csc.fi/OPUS-OpenSubtitles/v2024/mono/"
 
 # Har til: (fayl nomi keshda, URL, SHA-256, litsenziya). SHA-256 None — hali qayd qilinmagan (--pin bilan oling).
 SOURCES = {
@@ -47,10 +50,28 @@ SOURCES = {
          "50983a4257238bfa0167e2ae2b3eeb849b9bed72dd59bf0278cd874b3704a6c7",
          "CC BY (Leipzig Corpora Collection; Goldhahn, Eckart, Quasthoff 2012)"),
     ],
-    # 4-bosqich: wordfreq (CC BY-SA 4.0), OPUS OpenSubtitles v2024 + Tatoeba, LDNOOBW / MIT ro'yxatlar
-    "ru": [],
-    "en": [],
+    # Rus va ingliz: wordfreq (CC BY-SA 4.0), OPUS OpenSubtitles v2024 — fayl boshidagi 40 MB (Range; xesh shu qismniki),
+    # Tatoeba (CC BY 2.0 FR; har hafta yangilanadi — xesh mos kelmasa --pin bilan yangilang), LDNOOBW (CC BY 4.0)
+    "ru": [
+        ("large_ru.msgpack.gz", GH + WF + "/wordfreq/data/large_ru.msgpack.gz",
+         "0440613cc765c14a20fb9483225f2fec4d85e66672809076bcec9b29119f9b43", "CC BY-SA 4.0 (wordfreq, R. Speer)"),
+        ("opensubtitles_v2024_40M.gz", OS + "ru.txt.gz",
+         "1d2ecf575ff62c27eb6991ca7d9335841a4d5fe518559d3b32319c6ee8f9451e", "OPUS OpenSubtitles (opensubtitles.org)"),
+        ("tatoeba.tsv.bz2", "https://downloads.tatoeba.org/exports/per_language/rus/rus_sentences.tsv.bz2",
+         "4cc471dbea673819ffada4735a9eadb4cd360074f9feee2fd6481bc5c7081760", "CC BY 2.0 FR (Tatoeba)"),
+        ("ldnoobw.txt", GH + LD + "/ru", "2598adabd2b761733d72a68d8ee4fcc1d2c38f2f85b6ff489985c6ce1d93bf75", "CC BY 4.0"),
+    ],
+    "en": [
+        ("large_en.msgpack.gz", GH + WF + "/wordfreq/data/large_en.msgpack.gz",
+         "dffae8066b78dce0a6667cf5f58e567054f902674667090a7ac8a8a44628b05c", "CC BY-SA 4.0 (wordfreq, R. Speer)"),
+        ("opensubtitles_v2024_40M.gz", OS + "en.txt.gz",
+         "64f978b603616e90fb4f815e59808c435a4c5d5d8d8b23c79e52b193394acde3", "OPUS OpenSubtitles (opensubtitles.org)"),
+        ("tatoeba.tsv.bz2", "https://downloads.tatoeba.org/exports/per_language/eng/eng_sentences.tsv.bz2",
+         "f634eaaf26623c2a2e170be2dae54b18388479311ae8619d04889df4e5d021f3", "CC BY 2.0 FR (Tatoeba)"),
+        ("ldnoobw.txt", GH + LD + "/en", "af851ecef1d5f212caba17339b12ac39cc2fef7d78c74876f67237644fcee8bd", "CC BY 4.0"),
+    ],
 }
+PREFIX_BYTES = {"opensubtitles_v2024_40M.gz": 41943040}   # katta fayldan faqat boshi (HTTP Range)
 
 
 def sha256(path):
@@ -69,7 +90,12 @@ def fetch(lang, cache, pin=False):
         path = os.path.join(cache, lang + "_" + name)
         if not os.path.exists(path):
             print("yuklanmoqda:", url)
-            urllib.request.urlretrieve(url, path + ".tmp")
+            req = urllib.request.Request(url)
+            if name in PREFIX_BYTES:
+                req.add_header("Range", "bytes=0-%d" % (PREFIX_BYTES[name] - 1))
+            with urllib.request.urlopen(req) as r, open(path + ".tmp", "wb") as f:
+                for block in iter(lambda: r.read(1 << 20), b""):
+                    f.write(block)
             os.replace(path + ".tmp", path)
         got = sha256(path)
         if pin:
@@ -112,7 +138,17 @@ def build_uzc(src, out):
                    os.path.join(assets, "uz_ngrams.txt"), os.path.join(TOOLS, "blocklist_src.txt"), out)
 
 
-BUILDERS = {"uz": build_uz, "uzc": build_uzc}
+def build_ruen(lang):
+    def build(src, out):
+        sys.path.insert(0, TOOLS)
+        import lang_ruen
+        extra = os.path.join(TOOLS, "blocklist_ru_src.txt") if lang == "ru" else None
+        lang_ruen.build(lang, src["large_%s.msgpack.gz" % lang], src["opensubtitles_v2024_40M.gz"],
+                        src["tatoeba.tsv.bz2"], src["ldnoobw.txt"], extra, os.path.join(TOOLS, "seed_%s.txt" % lang), out)
+    return build
+
+
+BUILDERS = {"uz": build_uz, "uzc": build_uzc, "ru": build_ruen("ru"), "en": build_ruen("en")}
 
 
 def main():

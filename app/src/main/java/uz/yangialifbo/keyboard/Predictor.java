@@ -159,14 +159,23 @@ public final class Predictor {
         final Suggester d = dict;
         if (!correct || d == null || prefix.isEmpty()) return none;
         String key = PersonalWords.key(prefix);
-        if (!corrector.canCorrect(key) || d.contains(key) || d.hasContinuation(key, 1)) return none;
+        if (!corrector.canCorrect(key) || d.contains(key)) return none;
+        // Korpusda uchragan davomi bor: o'zbekchada — tuzatilmaydi (D-015); ru/en — faqat juda ko'p ishlatiladigan tuzatish
+        int cont = lang.contRatio == 0 ? (d.hasContinuation(key, 1) ? 1 : 0) : d.maxContinuationFreq(key);
+        if (cont > 0 && lang.contRatio == 0) return none;
         if (usePersonal && words != null) {
             if (words.count(key) >= PersonalWords.MIN_COUNT) return none;
             if (!words.suggest(prefix, 1, new PersonalWords.Known() {
                 @Override public boolean contains(String k) { return d.contains(k); }
             }).isEmpty()) return none;
         }
-        return corrector.candidates(key, n, scorer);
+        List<String> out = corrector.candidates(key, n, scorer);
+        if (cont > 0) {
+            List<String> strong = new ArrayList<>();
+            for (String c : out) if ((long) d.freq(c) >= (long) lang.contRatio * cont) strong.add(c);
+            return strong;
+        }
+        return out;
     }
 
     private static List<String> asList(String[] a) {

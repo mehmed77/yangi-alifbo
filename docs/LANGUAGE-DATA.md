@@ -76,6 +76,14 @@ Telefonda raqamlar qatoridagi ғ ҳ uchun harflar orasida joy kerak.
 - N-gram: 30 000 kontekst (lotin iboralaridan 40 787 juftlik qo'shildi, ×3 og'irlik — korpus asosan "Озодлик" yangiliklari).
 - Qo'pol so'zlar: 80 qoida (lotin ro'yxatidan barcha kirill variantlari); lug'atdan 9 so'z bloklanadi.
 
+## 5b. Natija: rus va ingliz (4-bosqich)
+- Lug'at: wordfreq large, ru 80 000 / en 79 706 so'z. ru: ё/е juftlari birlashtirilgan, ko'rinishda ё (все/всё kabi
+  ma'nosi farq qiladiganlar — е). en: 294 ta internet xatosi (teh, dont, becuase…) olib tashlandi — aks holda tuzatilmasdi.
+- N-gram: OpenSubtitles fayl boshidagi 40 MB (ru 3,0 mln, en 4,2 mln gap) + Tatoeba ×3 (ru 1,23 mln, en 2,04 mln;
+  "Tom"/"Mary" zanjirdan chiqarilgan) + suhbat iboralari ×3000; har til 30 000 kontekst.
+- Qo'pol so'zlar: ru 158 qoida (LDNOOBW + o'zaklar; "хрен", "голый" kabi so'kinish bo'lmaganlari ruxsat), en 2 139 qoida
+  (LDNOOBW + qo'shimchali shakllar; "spicy", "butter", tibbiy atamalar ruxsat).
+
 ## 6. Hajm taxmini (APK ≤ 15 MB)
 | | So'zlar | N-gram | APK'da (siqilgan) |
 |---|---|---|---|

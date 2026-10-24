@@ -196,13 +196,21 @@ public final class SetupActivity extends Activity {
 
         // Manbalar va litsenziyalar
         LinearLayout c7 = card(root);
-        c7.addView(text("Luğat manbalari", 17, true, textColor));
+        c7.addView(text("Manbalar va mualliflar", 17, true, textColor));
         c7.addView(text(
-                "• Uzbek Corpus Sample — E. Kuriyozov (CC BY 4.0)\n"
+                "Özbekça:\n"
+              + "• Uzbek Corpus Sample — E. Kuriyozov (CC BY 4.0)\n"
               + "• Uzbek sentiment dataset — E. Kuriyozov va boşq.\n"
               + "• UzLiB — Tahrirchi (MIT)\n"
               + "• uz-hunspell imlo luğati (lotin va kirill) — u2b3k (GPL-3.0)\n"
-              + "• Ўзбекча: Leipzig Corpora Collection, uzb_community_2017 — Goldhahn, Eckart, Quasthoff (2012), CC BY\n"
+              + "Ўзбекча:\n"
+              + "• Leipzig Corpora Collection, uzb_community_2017 — D. Goldhahn, T. Eckart, U. Quasthoff (LREC 2012), CC BY\n"
+              + "Русский va English:\n"
+              + "• wordfreq — Robyn Speer (CC BY-SA 4.0); içida SUBTLEX mualliflari, OpenSubtitles va Google Books ma'lumotlari\n"
+              + "• OPUS OpenSubtitles v2024 — P. Lison, J. Tiedemann (LREC 2016); matnlar: opensubtitles.org\n"
+              + "• Tatoeba — tatoeba.org (CC BY 2.0 FR)\n"
+              + "• Qöpol sözlar: LDNOOBW (CC BY 4.0); ruscha özaklar — python-obscene-words-filter (MIT) yondaşuvi asosida\n"
+              + "Ilova içiga faqat söz röyxatlari va söz juftlari sanoği kiritilgan, gaplarning özi emas. "
               + "Özbekça sözlar yangi alifboga ötkazilgan. Hosila luğat va iboralar fayllari — CC BY-SA 4.0.", 13, false, mutedColor));
 
         String ver = "";

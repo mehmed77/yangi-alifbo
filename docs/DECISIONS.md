@@ -187,6 +187,9 @@ Har yozuv: **sana**, **nima**, **nega**, **rad etilgan variantlar**. Yangi qaror
   - Qo'pol so'zlar: en — **LDNOOBW** (CC BY 4.0) + AOSP `possibly_offensive` (Apache-2.0); ru — **python-obscene-words-filter**
     o'zak-regex va **russian-bad-words** (MIT), LDNOOBW ru bilan solishtiriladi; uz kirill — o'z ro'yxatimiz (D-008) kirillga o'girilgan.
     Hammasi APK'da faqat tuzlangan xesh ko'rinishida.
+    **Amalda (4-bosqich):** en — faqat LDNOOBW (+ qo'shimchali shakllar); ru — LDNOOBW + qo'lda tuzilgan o'zaklar
+    (`tools/blocklist_ru_src.txt`, obscene-words-filter yondashuvi — kod/ro'yxat ko'chirilmagan). AOSP `possibly_offensive`
+    va russian-bad-words ishlatilmadi (D-028).
   - Hosila ma'lumot fayllari CC BY-SA 4.0 deb belgilanadi; barcha manbalar va mualliflar ilovaning "Manbalar" bo'limida ko'rsatiladi.
 - **Nega:** suhbat uslubi (subtitr, Twitter, kundalik gaplar) klaviatura bashorati uchun yangilik/ensiklopediyadan muhimroq;
   barcha tanlangan litsenziyalar bepul GPL-3.0 ilova bilan mos.
@@ -228,4 +231,19 @@ Har yozuv: **sana**, **nima**, **nega**, **rad etilgan variantlar**. Yangi qaror
   Katta yoshdagilar tanish kirill klaviaturasida yozib, yangi alifboda matn olishi mumkin.
 - **Rad etilgan:** lotin lug'atini to'liq kirillga o'girish; hunspell affikslarini to'liq yoyish (22 929 qoida, `unmunch` kerak —
   korpus shakllari va o'zak+qo'shimcha tekshiruvi yetarli); kirill → lotin rejimida kirill lug'atidan taklif (maydonda lotin matn).
+
+## D-028 · Rus va ingliz paketlari: suhbat iboralari og'irligi, internet xatolari, davomlar qoidasi
+- **Sana:** 2026-10-24 (1.1.0, 4-bosqich)
+- **Nima:**
+  - Suhbat iboralari (`tools/seed_ru.txt`, `seed_en.txt`, ~90 ta) ×3000 og'irlik bilan — 3–4 mln gaplik subtitr korpusida
+    ×30 sezilmasdi ("как" → ты/вы/я; chatda esa "как дела").
+  - wordfreq'dagi internet xatolari lug'atdan olib tashlanadi: qo'shni harf almashgan shakl to'g'risidan ≥ 300 baravar kam
+    (teh), apostrofsiz shakl apostroflisidan ≥ 5 baravar kam (dont) — lug'atdagi so'z tuzatilmaydi.
+  - `Lang.contRatio`: ru/en da korpusda uchragan davom bo'lsa ham tuzatish taklif qilinadi, agar u davomdan ≥ 50 baravar
+    ko'p ishlatilsa; uz/uzc — o'zgarishsiz (D-015).
+  - Tatoeba'dagi "Tom/Mary" zanjirdan chiqariladi; OpenSubtitles — fayl boshidagi 40 MB (Range), xesh shu qismniki.
+  - Qo'pol so'zlar: LDNOOBW + qo'lda tekshirilgan ruxsat ro'yxati (so'kinish bo'lmagan so'zlar, tibbiy atamalar).
+- **Nega:** sifat mezonlari ("спасибо за" → помощь/внимание, "как" → дела, "teh" → the) va xotira byudjeti (≤ 25 MB, 30 000 kontekst).
+- **Rad etilgan:** OpenSubtitles to'liq fayli (ru 1,5 GB, en 9,5 GB — qurish vaqti va xotira); AOSP bigramlari (2014, subtitrdan
+  zaif); ingliz "i" ni bo'sh joyda avtomatik "I" ga almashtirish (qoida 6: so'z o'zi almashtirilmaydi — "I" taklifda chiqadi).
 

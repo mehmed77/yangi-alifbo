@@ -62,6 +62,9 @@ Lang (o'zgarmas tavsif)              LanguagePack (faol til ma'lumoti, xotirada 
 - `Suggester` lug'ati `norm()` (kichik harf, ё→е) tartibida — "еще" lug'atdagi "ещё" ni topadi, ko'rinishda ё qoladi.
 - Fayl yo'q til (hali qurilmagan) — paket bo'sh, klaviatura takliflarsiz ishlaydi.
 - Qurish: `tools/build_lang.py <til>` — manbalar commit URL + SHA-256 bilan, kesh `tools/.cache/` (gitda yo'q).
+  Katta OpenSubtitles fayllaridan faqat boshidagi 40 MB (HTTP Range; xesh — shu qismniki).
+- Tuzatish va davomlar: `Lang.contRatio` — 0 (uz, uzc): korpusda uchragan davomi bo'lsa tuzatilmaydi (D-015);
+  50 (ru, en): tuzatish davomdan ≥ 50 baravar ko'p ishlatilsa baribir taklif qilinadi (`Suggester.maxContinuationFreq`).
 - 🌐: `nextLetters()` — `Lang.ALL` tartibida, `Settings.enabledLangs` dagi keyingi til; maydon ochilganda o'chirilgan
   til tanlangan bo'lsa — keyingi yoqilganiga.
 - **Ўзбекча → lotin rejimi** (`Settings.CYR_TO_LAT`): `cyrToLatin()` bosilgan kirill harfni `Transliterator.typed(prev, c, capsLock)`

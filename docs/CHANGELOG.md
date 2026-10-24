@@ -6,7 +6,17 @@ Format: eng yangisi tepada. Har vazifa oxirida "Chiqarilmagan" bo'limiga yozing;
 (`app/build.gradle.kts` va `build-apk.sh` dagi versiya bilan bir xil).
 
 ## Chiqarilmagan
+
+## 1.1.0 — 2026-10-24 (versionCode 7)
 ### Qo'shildi
+- **Русский va English — to'liq takliflar (D-028):** lug'at (wordfreq, 80 000 so'z), keyingi so'z bashorati
+  (OpenSubtitles + Tatoeba + suhbat iboralari), tuzatish taklifi ("превет" → привет, "teh" → the, "dont" → don't),
+  shaxsiy so'z va iboralar (alohida shifrlangan fayllar), qo'pol so'zlar filtri (LDNOOBW + rus o'zaklari, faqat xesh).
+  Rus: lug'atda "ещё", "еще" deb yozsa ham topiladi. Ingliz: "I", "I'm" doim katta harf, qisqartmalar apostrof bilan.
+- Sozlash ekranida "Manbalar va mualliflar" — barcha ma'lumot manbalari va litsenziyalari.
+- `tools/lang_ruen.py`, `tools/seed_ru.txt`, `tools/seed_en.txt`, `tools/blocklist_ru_src.txt`;
+  test `LangQualityTest` (ru 26, en 24): sifat mezonlari, top-2000 so'zda yolg'on tuzatish yo'q, ≤ 2 ms, ≤ 25 MB.
+- Skrinshotlar: `docs/screenshots/1.1.0-{uz,uzc,ru,en}.png`.
 - **Ўзбекча (kirill) klaviaturasi (D-025, D-027):** 12 ustun — `йцукенгшўзхҳ` / `фқвапролджэғ` / `ячсмитьбю`;
   uzoq bosish е→ё, ш→щ, ь→ъ; raqamlar qatori va belgilar boshqa klaviaturalar bilan bir xil.
   To'liq takliflar, keyingi so'z bashorati, tuzatish, shaxsiy o'rganish va qo'pol so'zlar filtri — o'z paketi bilan
