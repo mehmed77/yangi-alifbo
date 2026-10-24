@@ -3,13 +3,13 @@
 Bog'liq: [[ARCHITECTURE]] · [[CHANGELOG]] · [[ROADMAP]]
 
 Har yozuv: **sana**, **nima**, **nega**, **rad etilgan variantlar**. Yangi qaror — ro'yxat oxiriga, keyingi raqam bilan.
-1.0.4 gacha qabul qilingan qarorlarning aniq sanasi saqlanmagan — "≤ 1.0.4" deb belgilangan; sabablari kod
-izohlari va README'dan olingan. "Rad etilgan" bo'limi ularda — qarorni buzadigan muqobillar tahlili.
+1.0.0–1.0.4 versiyalari bir kunda (2026-10-23) chiqqan; ularning sabablari kod izohlari va README'dan olingan.
+"Rad etilgan" bo'limi ularda — qarorni buzadigan muqobillar tahlili.
 
 ---
 
 ## D-001 · Ilovada hech qanday ruxsat yo'q (INTERNET ham)
-- **Sana:** ≤ 1.0.4
+- **Sana:** 2026-10-23 (1.0.0) — loyihaning asosiy qarori
 - **Nima:** `AndroidManifest.xml` da birorta `<uses-permission>` yo'q. `build-apk.sh` yig'ishda tekshiradi, `SetupActivity` telefonda ko'rsatadi.
 - **Nega:** Klaviatura hamma yozilgan matnni (parollar ham) ko'radi. INTERNET ruxsati yo'q bo'lsa, Android tarmoqni tizim darajasida
   bloklaydi — bu va'da emas, tekshirib bo'ladigan kafolat. Android klaviaturani yoqishda "matnni yig'ishi mumkin" deb ogohlantiradi;
@@ -17,7 +17,7 @@ izohlari va README'dan olingan. "Rad etilgan" bo'limi ularda — qarorni buzadig
 - **Rad etilgan:** bulutli lug'at/yangilanish (lug'at APK ichida yangilanadi); xato hisobotlari (Crashlytics va h.k.); analitika; "faqat Wi-Fi'da" kabi qisman variantlar.
 
 ## D-002 · Tashqi kutubxona yo'q (AndroidX ham)
-- **Sana:** ≤ 1.0.4
+- **Sana:** 2026-10-23 (1.0.0)
 - **Nima:** `dependencies` bloki bo'sh, `android.useAndroidX=false`. UI — o'z View'lari, Canvas'da chiziladi.
 - **Nega:** Har kutubxona manifestga ruxsat qo'shishi (D-001) yoki tarmoq kodi olib kirishi mumkin;
   kodni to'liq tekshirib bo'ladi; APK kichik; Gradle'siz yig'ish (`build-apk.sh`) mumkin.
@@ -25,13 +25,13 @@ izohlari va README'dan olingan. "Rad etilgan" bo'limi ularda — qarorni buzadig
 - **Eslatma:** AGP 9.4 `android.useAndroidX=false` ni eskirgan deb ogohlantiradi (AGP 10 da olib tashlanadi) — [[ROADMAP]].
 
 ## D-003 · minSdk 21
-- **Sana:** ≤ 1.0.4
+- **Sana:** 2026-10-23 (1.0.0)
 - **Nima:** Android 5.0+. Yuqori API — `Build.VERSION.SDK_INT` tekshiruvi bilan (Keystore AES, `hasGlyph` → 23).
 - **Nega:** O'zbekistonda eski telefonlar ko'p. `getNoBackupFilesDir()` (21) — pastki chegara.
 - **Rad etilgan:** minSdk 23 (Keystore hamma joyda bo'lardi, lekin Android 5 foydalanuvchilari qolib ketadi).
 
 ## D-004 · Matn saqlanmaydi — faqat alohida so'zlar va soni
-- **Sana:** ≤ 1.0.4
+- **Sana:** 2026-10-23 (so'zlar — 1.0.3, iboralar — 1.0.4)
 - **Nima:** Shaxsiy lug'atda faqat so'z + soni (+ bosh harf statistikasi), iboralarda faqat 2–3 so'zlik kontekst + soni.
   Gap, vaqt, ilova nomi saqlanmaydi. Parol/email/URL/ism/manzil maydonlarida va inkognito rejimda o'rganilmaydi.
   Faqat klaviaturadan ketma-ket yozilgan so'zlar o'rganiladi (joylashtirilgan matn, kursor ko'chishi zanjirni uzadi).
@@ -39,18 +39,18 @@ izohlari va README'dan olingan. "Rad etilgan" bo'limi ularda — qarorni buzadig
 - **Rad etilgan:** yozishmalar tarixidan o'rganish; ilovaga qarab alohida modellar (ilova nomini saqlashni talab qiladi).
 
 ## D-005 · Bir martalik so'z/ibora taklif qilinmaydi (MIN_COUNT = 2)
-- **Sana:** ≤ 1.0.4
+- **Sana:** 2026-10-23 (1.0.3–1.0.4)
 - **Nima:** Lug'atda yo'q so'z va shaxsiy ibora kamida 2 marta yozilgandan keyin taklif qilinadi.
 - **Nega:** Tasodifiy xatolar o'rganilib, keyin taklif qilinib yurmasin.
 
 ## D-006 · Shaxsiy fayllar `no_backup` da, `allowBackup=false`
-- **Sana:** ≤ 1.0.4
+- **Sana:** 2026-10-23 (1.0.3)
 - **Nima:** Fayllar `getNoBackupFilesDir()` da; manifestda `allowBackup=false`, `fullBackupContent=false`.
 - **Nega:** Google bulutli zaxirasiga ham, telefondan telefonga ko'chirishga ham chiqmasin.
 - **Rad etilgan:** zaxiralash (qulay, lekin shaxsiy so'zlar telefondan chiqadi).
 
 ## D-007 · Shifrlash: AES-256-GCM, kalit Android Keystore'da
-- **Sana:** 1.0.4 (1.0.3 da fayl shifrlanmagan edi)
+- **Sana:** 2026-10-23 (1.0.4; 1.0.3 da fayl shifrlanmagan edi)
 - **Nima:** `KeystoreCodec` — kalit `AndroidKeyStore` da yaratiladi va eksport qilinmaydi; fayl `YAE1` + IV + shifrmatn.
   Android 5.x da (Keystore AES'ni qo'llamaydi) — shifrsiz. Eski shifrsiz fayl ko'chirilib o'chiriladi.
 - **Nega:** Root yoki zaxira orqali fayl nusxalansa ham o'qib bo'lmasin.
@@ -59,31 +59,32 @@ izohlari va README'dan olingan. "Rad etilgan" bo'limi ularda — qarorni buzadig
   shifrlashsiz qoldirish; Android 5 ni qo'llamaslik.
 
 ## D-008 · Qo'pol so'zlar filtri — faqat xeshlar
-- **Sana:** ≤ 1.0.4
+- **Sana:** 2026-10-23 (1.0.3)
 - **Nima:** `blocklist.txt` da so'zlar emas, tuzlangan SHA-1 xeshlar (prefiks yoki aynan). Eski/yangi alifbo va apostrof turlari bir xil ko'rinishga keltiriladi.
   Bloklangan so'z taklif qilinmaydi va (sozlamadan qat'i nazar) o'rganilmaydi; foydalanuvchi yozishi mumkin — tsenzura yo'q.
 - **Nega:** APK ichida so'kinishlar ro'yxati ochiq turmasin. Ochiq o'zbekcha ro'yxat topilmadi — qo'lda tuzilgan.
 - **Rad etilgan:** ochiq matnli ro'yxat; yozishni bloklash/yulduzcha bilan almashtirish.
 
 ## D-009 · Lug'at — assets ichida, bitta `char[]` massivda
-- **Sana:** ≤ 1.0.4
+- **Sana:** 2026-10-23 (1.0.2)
 - **Nima:** ~124 ming so'z, alifbo tartibida; prefiks qidiruv — ikkilik qidiruv.
 - **Nega:** Internet kerak emas (D-001); 124k `String` obyektisiz kam xotira; yuklash ~50 ms.
 - **Rad etilgan:** SQLite (ortiqcha); trie (xotira ko'p); tarmoqdan lug'at.
+- **Oqibat:** lug'atning bir qismi uz-hunspell (GPL-3.0) — ilova ochiq kodli bo'lishi kerak ([[ROADMAP]]).
 
 ## D-010 · N-gram modeli so'zlarni to'liq shaklda (qo'shimchalari bilan) o'rganadi
-- **Sana:** ≤ 1.0.4
+- **Sana:** 2026-10-23 (1.0.4)
 - **Nima:** "kitobni" → "öqidim" kabi to'liq shakllar; `seed_phrases.txt` ×30 og'irlik bilan.
 - **Nega:** O'zbek tili agglyutinativ — o'zak bo'yicha bashorat grammatik jihatdan noto'g'ri shakl beradi.
 - **Rad etilgan:** o'zak + qo'shimcha modeli (murakkab, morfologik tahlilchi kerak).
 
 ## D-011 · `Engine.java` = Windows `engine.c`
-- **Sana:** ≤ 1.0.4
+- **Sana:** 2026-10-23 (Android 1.0.0 va Windows 1.0.0)
 - **Nima:** Almashtirish qoidalari ikkala platformada bir xil; sof funksiya, holatsiz. Ingliz klaviaturasida almashtirish o'chadi.
 - **Nega:** Bir foydalanuvchi ikki qurilmada bir xil natija olsin.
 
 ## D-012 · Atomar yozish: `.tmp` + rename; Windows'da fallback
-- **Sana:** atomar yozish ≤ 1.0.4; fallback 2026-10-24 (1.0.5)
+- **Sana:** atomar yozish 2026-10-23 (1.0.3–1.0.4); fallback 2026-10-24 (1.0.5)
 - **Nima:** `SecureFile.write` avval `.tmp` ga yozadi (fsync), keyin rename. Rename mavjud faylni almashtira olmasa (Windows) —
   eski fayl o'chirilib, qayta rename.
 - **Nega:** Telefon o'chib qolsa ham fayl buzilmasin. Windows'da testlar (PersonalWords/Predictor saqlash) 5 ta xato bergan edi.
@@ -138,3 +139,8 @@ izohlari va README'dan olingan. "Rad etilgan" bo'limi ularda — qarorni buzadig
 - **Sana:** 2026-10-24
 - **Nima:** Test buyruqlari bitta skriptda; Windows'da Git Bash bilan ham ishlaydi.
 - **Nega:** `build-apk.sh` Linux vositalarini (aapt, apksigner) talab qiladi — testlarni alohida ishga tushirib bo'lmas edi; takrorlanish yo'q.
+
+## D-021 · AGP 9.4.0, Gradle 9.6.0, compileSdk/targetSdk 36
+- **Sana:** 2026-10-24 (1.0.5)
+- **Nima:** Yig'ish vositalari yangilandi, `targetSdk = 36`; minSdk 21 o'zgarmadi (D-003).
+- **Nega:** Play Market talabi — 31.08.2026 dan yangi ilova va yangilanishlar API 36 ni nishonga olishi shart.
