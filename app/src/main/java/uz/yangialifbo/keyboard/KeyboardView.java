@@ -13,6 +13,7 @@ import android.view.HapticFeedbackConstants;
 import android.view.MotionEvent;
 import android.view.View;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
@@ -20,84 +21,116 @@ import java.util.Locale;
 final class KeyboardView extends View {
 
     interface Listener {
-        void onKey(Layouts.Key key);          // oddiy bosish
-        void onLongKey(Layouts.Key key);      // uzoq bosish
-        void onDeleteRepeat();                // Backspace bosib turilganda
-        void onShiftChord(boolean start);     // shift ushlab turilgan holda boshqa tugma bosildi / shift qo'yib yuborildi
+        void onKey(Layouts.Key key);                  // oddiy bosish
+        void onLongKey(Layouts.Key key);              // uzoq bosish: bo'sh joy, 🌐, vergul (emoji)
+        void onMoreKey(Layouts.Key key, String text); // variantlar oynasidan tanlandi (s → ş …)
+        void onDeleteRepeat();                        // Backspace bosib turilganda
+        void onShiftChord(boolean start);             // shift ushlab turilgan holda boshqa tugma bosildi / shift qo'yib yuborildi
+        void onCursor(int steps);                     // bo'sh joyda barmoq surildi: kursor chapga (−) / o'ngga (+)
     }
 
     static final int SHIFT_OFF = 0, SHIFT_ONCE = 1, SHIFT_LOCK = 2;
+    static final int HAND_OFF = 0, HAND_LEFT = 1, HAND_RIGHT = 2;
 
-    private static final int LONG_PRESS_MS = 380;
+    private static final int LONG_PRESS_MS = 350;
     private static final int REPEAT_START_MS = 380, REPEAT_MS = 50;
+    private static final float ROW_DP = 52, NUMBER_ROW_DP = 42, CURSOR_STEP_DP = 9, ONE_HAND_WIDTH = 0.84f;
 
     private final Listener listener;
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final Paint keyPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint textPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint hintPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint iconPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Typeface regular = Typeface.create("sans-serif", Typeface.NORMAL);
+    private final Typeface medium = Typeface.create("sans-serif-medium", Typeface.NORMAL);
     private final RectF rect = new RectF();
-    private final float dp;
+    private final float dp, padX, padY, radius;
 
     private Layouts.Layout layout;
+    private Theme theme;
+    private KeyPopupView popup;
     private int shift = SHIFT_OFF;
     private String spaceLabel = "";
-    private String enterLabel = "↵";
+    private int enterIcon = Icons.ENTER;
     private boolean haptics = true;
+    private boolean preview = true;       // bosilgan harf tugma ustida kattalashib ko'rinadi
+    private boolean numberRow;            // balandlik raqamlar qatori bilan hisoblanadi (sahifa almashganda sakramasin)
+    private int oneHand = HAND_OFF;
+    private boolean selectMode;           // tahrirlash panelida "Belgilash" yoqilgan
+    private final List<Layouts.Key> handKeys = new ArrayList<>();
 
     private Layouts.Key pressed;
     private int pressedPointer = -1;
     private boolean longFired;
     private int shiftPointer = -1;            // ushlab turilgan shift barmog'i
-
-    private int bg, keyBg, keyBgSpecial, keyBgPressed, keyBgAccent, textColor, hintColor;
+    private Layouts.Key moreKey;              // variantlar oynasi ochiq (shu tugmaniki)
+    private boolean cursorMode;               // bo'sh joyda surilmoqda
+    private float downX, lastStepX;
 
     KeyboardView(Context ctx, Listener l) {
         super(ctx);
         listener = l;
         dp = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 1, ctx.getResources().getDisplayMetrics());
+        padX = 3 * dp;
+        padY = 4.5f * dp;
+        radius = 7 * dp;
         textPaint.setTextAlign(Paint.Align.CENTER);
         hintPaint.setTextAlign(Paint.Align.RIGHT);
-        applyTheme();
+        hintPaint.setTypeface(regular);
+        handKeys.add(new Layouts.Key(Layouts.HAND_SWAP, null, null, 1f));
+        handKeys.add(new Layouts.Key(Layouts.HAND_FULL, null, null, 1f));
+        boolean night = (ctx.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK)
+                == Configuration.UI_MODE_NIGHT_YES;
+        theme = Theme.preset(Theme.AUTO, night);
     }
 
-    void applyTheme() {
-        boolean night = (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK)
-                == Configuration.UI_MODE_NIGHT_YES;
-        if (night) {
-            bg = 0xFF1B1D21; keyBg = 0xFF3A3D43; keyBgSpecial = 0xFF2A2C31; keyBgPressed = 0xFF5A5E66;
-            keyBgAccent = 0xFF2F6FD0; textColor = 0xFFEDEFF2; hintColor = 0xFF9AA0A8;
-        } else {
-            bg = 0xFFD9DCE1; keyBg = 0xFFFFFFFF; keyBgSpecial = 0xFFB8BDC6; keyBgPressed = 0xFFC9CDD4;
-            keyBgAccent = 0xFF1565C0; textColor = 0xFF1B1D21; hintColor = 0xFF7A8088;
-        }
+    void setTheme(Theme t) { theme = t; invalidate(); }
+    Theme getTheme() { return theme; }
+    void setPopup(KeyPopupView p) { popup = p; }
+
+    int backgroundColor() { return theme.bg; }
+    // emoji paneli shu ranglarni ishlatadi
+    int keyColor() { return theme.key; }
+    int specialKeyColor() { return theme.keySpecial; }
+    int pressedKeyColor() { return theme.keyPressed; }
+    int accentColor() { return theme.accent; }
+    int textColor() { return theme.text; }
+    int hintColor() { return theme.hint; }
+
+    void setLayout(Layouts.Layout l) {
+        layout = l;
+        cancelPress();
+        if (getWidth() > 0) positionKeys();
+        requestLayout();
         invalidate();
     }
-
-    int backgroundColor() { return bg; }
-    // emoji paneli shu ranglarni ishlatadi (tungi/kunduzgi rejim bir xil)
-    int keyColor() { return keyBg; }
-    int specialKeyColor() { return keyBgSpecial; }
-    int pressedKeyColor() { return keyBgPressed; }
-    int accentColor() { return keyBgAccent; }
-    int textColor() { return textColor; }
-    int hintColor() { return hintColor; }
-
-    void setLayout(Layouts.Layout l) { layout = l; cancelPress(); requestLayout(); invalidate(); }
     Layouts.Layout getKeyboardLayout() { return layout; }
     void setShift(int s) { shift = s; invalidate(); }
     int getShift() { return shift; }
     void setSpaceLabel(String s) { spaceLabel = s; invalidate(); }
-    void setEnterLabel(String s) { enterLabel = s; invalidate(); }
+    void setEnterIcon(int icon) { enterIcon = icon; invalidate(); }
     void setHaptics(boolean h) { haptics = h; }
+    void setPreview(boolean on) { preview = on; }
+    void setSelectMode(boolean on) { selectMode = on; invalidate(); }
 
-    private float rowHeight() { return 54 * dp; }
+    void setNumberRow(boolean on) {
+        if (on != numberRow) { numberRow = on; requestLayout(); }
+    }
+
+    void setOneHand(int mode) {
+        if (mode == oneHand) return;
+        oneHand = mode;
+        cancelPress();
+        if (getWidth() > 0) positionKeys();
+        invalidate();
+    }
+    int getOneHand() { return oneHand; }
 
     @Override
     protected void onMeasure(int wSpec, int hSpec) {
         int w = MeasureSpec.getSize(wSpec);
-        int rows = layout == null ? 4 : layout.rows.size();
-        int h = (int) (rows * rowHeight() + 8 * dp);
+        int h = (int) ((4 * ROW_DP + (numberRow ? NUMBER_ROW_DP : 0) + 8) * dp);
         setMeasuredDimension(w, h);
     }
 
@@ -107,82 +140,163 @@ final class KeyboardView extends View {
         positionKeys();
     }
 
+    /** Qatorlar balandligi umumiy balandlikka cho'ziladi: belgilar sahifasi (4 qator) ham harflar bilan bir xil balandlikda. */
     private void positionKeys() {
         if (layout == null) return;
-        float w = getWidth(), rh = rowHeight(), top = 4 * dp;
-        float side = 3 * dp;
-        for (int ri = 0; ri < layout.rows.size(); ri++) {
+        float w = getWidth(), top = 4 * dp, avail = getHeight() - 8 * dp;
+        float areaW = oneHand == HAND_OFF ? w : w * ONE_HAND_WIDTH;
+        float areaL = oneHand == HAND_RIGHT ? w - areaW : 0;
+        int n = layout.rows.size();
+        float sum = 0;
+        for (int ri = 0; ri < n; ri++) sum += rowWeight(ri);
+        float unitH = avail / sum, y = top;
+        for (int ri = 0; ri < n; ri++) {
             List<Layouts.Key> row = layout.rows.get(ri);
+            float rh = rowWeight(ri) * unitH;
             float total = 0;
             for (Layouts.Key k : row) total += k.width;
-            float unit = (w - 2 * side) / total, x = side;
+            float unit = (areaW - 2 * dp) / total, x = areaL + dp;
             for (Layouts.Key k : row) {
-                k.x = x; k.y = top + ri * rh; k.w = unit * k.width; k.h = rh;
+                k.x = x; k.y = y; k.w = unit * k.width; k.h = rh;
                 x += k.w;
             }
+            y += rh;
         }
+        // Bir qo'l rejimi: bo'sh chetda ikki tugma — boshqa tomonga o'tkazish va to'liq klaviatura
+        if (oneHand != HAND_OFF) {
+            float sx = oneHand == HAND_LEFT ? areaW : 0, sw = w - areaW, kh = Math.min(56 * dp, avail / 3);
+            float mid = top + avail / 2;
+            Layouts.Key swap = handKeys.get(0), full = handKeys.get(1);
+            swap.x = sx; swap.w = sw; swap.y = mid - kh - 2 * dp; swap.h = kh;
+            full.x = sx; full.w = sw; full.y = mid + 2 * dp; full.h = kh;
+        }
+    }
+
+    private float rowWeight(int ri) {
+        return ri == 0 && layout.numberRow ? NUMBER_ROW_DP / ROW_DP : 1f;
     }
 
     // ---------- chizish ----------
     @Override
     protected void onDraw(Canvas c) {
-        c.drawColor(bg);
+        c.drawColor(theme.bg);
         if (layout == null) return;
         if (layout.rows.get(0).get(0).w == 0) positionKeys();
-        float pad = 3 * dp, radius = 6 * dp;
-        for (List<Layouts.Key> row : layout.rows) {
-            for (Layouts.Key k : row) {
-                if (k.code == Layouts.GAP) continue;
-                rect.set(k.x + pad, k.y + pad + 2 * dp, k.x + k.w - pad, k.y + k.h - pad);
-                int fill;
-                if (k == pressed) fill = keyBgPressed;
-                else if (k.code == Layouts.ENTER || (k.code == Layouts.SHIFT && shift == SHIFT_LOCK)) fill = keyBgAccent;
-                else if (k.code == Layouts.CHAR || k.code == Layouts.SPACE) fill = keyBg;
-                else fill = keyBgSpecial;
-                keyPaint.setColor(fill);
-                c.drawRoundRect(rect, radius, radius, keyPaint);
-                drawLabel(c, k, fill == keyBgAccent);
-            }
+        for (List<Layouts.Key> row : layout.rows)
+            for (Layouts.Key k : row) drawKey(c, k);
+        if (oneHand != HAND_OFF)
+            for (Layouts.Key k : handKeys) drawKey(c, k);
+    }
+
+    private static boolean plainKey(int code) {
+        return code == Layouts.CHAR || code == Layouts.SPACE || (code <= Layouts.LEFT && code >= Layouts.PASTE);
+    }
+
+    private void drawKey(Canvas c, Layouts.Key k) {
+        if (k.code == Layouts.GAP) return;
+        boolean hand = k.code == Layouts.HAND_SWAP || k.code == Layouts.HAND_FULL;
+        rect.set(k.x + padX, k.y + padY, k.x + k.w - padX, k.y + k.h - padY);
+        if (hand) {
+            float s = Math.min(rect.width(), rect.height());
+            rect.set(rect.centerX() - s / 2, rect.centerY() - s / 2, rect.centerX() + s / 2, rect.centerY() + s / 2);
         }
+        int fill;
+        if (k == pressed && moreKey == null) fill = theme.keyPressed;
+        else if (k.code == Layouts.ENTER || (k.code == Layouts.SHIFT && shift == SHIFT_LOCK)
+                || (k.code == Layouts.SELECT && selectMode)) fill = theme.accent;
+        else if (plainKey(k.code)) fill = theme.key;
+        else fill = theme.keySpecial;
+        float rad = hand ? rect.width() / 2 : radius;
+        if (theme.shadow != theme.bg) {
+            rect.offset(0, 1.2f * dp);
+            keyPaint.setColor(theme.shadow);
+            c.drawRoundRect(rect, rad, rad, keyPaint);
+            rect.offset(0, -1.2f * dp);
+        }
+        keyPaint.setColor(fill);
+        c.drawRoundRect(rect, rad, rad, keyPaint);
+        drawLabel(c, k, fill == theme.accent);
+    }
+
+    private int iconFor(Layouts.Key k) {
+        switch (k.code) {
+            case Layouts.SHIFT: return shift == SHIFT_OFF ? Icons.SHIFT : shift == SHIFT_ONCE ? Icons.SHIFT_ON : Icons.SHIFT_LOCK;
+            case Layouts.DEL: return Icons.BACKSPACE;
+            case Layouts.GLOBE: return Icons.GLOBE;
+            case Layouts.EMOJI: return Icons.EMOJI;
+            case Layouts.ENTER: return enterIcon;
+            case Layouts.LEFT: return Icons.LEFT;
+            case Layouts.RIGHT: return Icons.RIGHT;
+            case Layouts.UP: return Icons.UP;
+            case Layouts.DOWN: return Icons.DOWN;
+            case Layouts.HOME: return Icons.HOME;
+            case Layouts.END: return Icons.END;
+            case Layouts.HAND_SWAP: return Icons.SWAP;
+            case Layouts.HAND_FULL: return Icons.EXPAND;
+        }
+        return 0;
+    }
+
+    private static String textFor(int code) {
+        switch (code) {
+            case Layouts.TO_SYM: return "?123";
+            case Layouts.TO_SYM2: return "=\\<";
+            case Layouts.TO_ABC: return "ABC";
+            case Layouts.SELECT: return "Belgilaş";
+            case Layouts.SELECT_ALL: return "Hammasi";
+            case Layouts.COPY: return "Nusxa";
+            case Layouts.CUT: return "Kesiş";
+            case Layouts.PASTE: return "Qöyiş";
+        }
+        return null;
+    }
+
+    private String shown(String t) {
+        if (layout != null && layout.letters() && shift != SHIFT_OFF && t.length() == 1 && Character.isLetter(t.charAt(0)))
+            return t.toUpperCase(Locale.ROOT);
+        return t;
     }
 
     private void drawLabel(Canvas c, Layouts.Key k, boolean onAccent) {
-        String label;
-        float size = 22 * dp;
-        Typeface tf = Typeface.DEFAULT;
-        switch (k.code) {
-            case Layouts.SHIFT: label = shift == SHIFT_OFF ? "⇧" : "⬆"; break;
-            case Layouts.DEL: label = "⌫"; break;
-            case Layouts.TO_SYM: label = "?123"; size = 15 * dp; tf = Typeface.DEFAULT_BOLD; break;
-            case Layouts.TO_SYM2: label = "=\\<"; size = 15 * dp; tf = Typeface.DEFAULT_BOLD; break;
-            case Layouts.TO_ABC: label = "ABC"; size = 15 * dp; tf = Typeface.DEFAULT_BOLD; break;
-            case Layouts.GLOBE: label = "🌐"; size = 19 * dp; break;
-            case Layouts.EMOJI: label = Layouts.EMOJI_HINT; size = 19 * dp; break;
-            case Layouts.SPACE: label = spaceLabel; size = 13 * dp; break;
-            case Layouts.ENTER:
-                label = enterLabel;
-                size = enterLabel.length() > 2 ? 13 * dp : 22 * dp;
-                break;
-            default:
-                label = k.text;
-                if (k.isLetter() && shift != SHIFT_OFF && ("uz".equals(layout.id) || "ru".equals(layout.id) || "en".equals(layout.id))) label = label.toUpperCase(Locale.ROOT);
+        int color = onAccent ? theme.onAccent : theme.text;
+        float cx = rect.centerX(), cy = rect.centerY();
+        int icon = iconFor(k);
+        if (icon != 0) {
+            iconPaint.setColor(color);
+            Icons.draw(c, icon, cx, cy, Math.min(rect.height(), rect.width()) * 0.46f, iconPaint);
+            return;
+        }
+        String label = textFor(k.code);
+        float size;
+        Typeface tf = medium;
+        if (label != null) size = 14.5f * dp;
+        else if (k.code == Layouts.SPACE) { label = spaceLabel; size = 13 * dp; color = theme.hint; tf = regular; }
+        else {
+            label = shown(k.text);
+            boolean number = layout.numberRow && layout.rows.get(0).contains(k);
+            size = Math.min(number ? 19 * dp : 23 * dp, rect.height() * 0.55f);
+            tf = regular;
         }
         textPaint.setTypeface(tf);
         textPaint.setTextSize(size);
-        textPaint.setColor(onAccent ? 0xFFFFFFFF : (k.code == Layouts.SPACE ? hintColor : textColor));
-        float cy = k.y + k.h / 2 + 1 * dp - (textPaint.descent() + textPaint.ascent()) / 2;
-        c.drawText(label, k.x + k.w / 2, cy, textPaint);
+        while (textPaint.measureText(label) > rect.width() - 6 * dp && size > 9 * dp) { size -= dp; textPaint.setTextSize(size); }
+        textPaint.setColor(color);
+        float ty = cy - (textPaint.descent() + textPaint.ascent()) / 2 + (k.alt != null ? 1.5f * dp : 0);
+        c.drawText(label, cx, ty, textPaint);
 
         if (k.alt != null && k.code == Layouts.CHAR) {
-            hintPaint.setTextSize(10 * dp);
-            hintPaint.setColor(hintColor);
-            c.drawText(k.alt, k.x + k.w - 7 * dp, k.y + 17 * dp, hintPaint);
+            hintPaint.setTextSize(10.5f * dp);
+            hintPaint.setColor(onAccent ? theme.onAccent : theme.hint);
+            c.drawText(k.alt, rect.right - 4 * dp, rect.top + 12 * dp, hintPaint);
         }
     }
 
     // ---------- bosishlar ----------
     private Layouts.Key keyAt(float x, float y) {
         if (layout == null) return null;
+        if (oneHand != HAND_OFF)
+            for (Layouts.Key k : handKeys)
+                if (y >= k.y && y < k.y + k.h && x >= k.x && x < k.x + k.w) return k;
         Layouts.Key best = null;
         for (List<Layouts.Key> row : layout.rows) {
             for (Layouts.Key k : row) {
@@ -190,7 +304,9 @@ final class KeyboardView extends View {
                 if (y >= k.y && y < k.y + k.h && x >= k.x && x < k.x + k.w) return k;
             }
         }
-        // Chekkalardagi bo'shliqlar: eng yaqin tugma
+        // Chekkalardagi bo'shliqlar: eng yaqin tugma (bir qo'l rejimining bo'sh cheti bundan mustasno)
+        if (oneHand == HAND_LEFT && x > getWidth() * ONE_HAND_WIDTH) return null;
+        if (oneHand == HAND_RIGHT && x < getWidth() * (1 - ONE_HAND_WIDTH)) return null;
         float bestD = Float.MAX_VALUE;
         for (List<Layouts.Key> row : layout.rows) {
             for (Layouts.Key k : row) {
@@ -204,48 +320,102 @@ final class KeyboardView extends View {
         return best;
     }
 
+    private boolean hasLongPress(Layouts.Key k) {
+        if (k.code == Layouts.CHAR) return k.more != null;
+        return Layouts.repeats(k.code) || k.code == Layouts.SPACE || k.code == Layouts.GLOBE;
+    }
+
     private final Runnable longPressTask = new Runnable() {
         @Override public void run() {
             if (pressed == null) return;
-            if (pressed.code == Layouts.DEL) {
+            if (Layouts.repeats(pressed.code)) {
                 longFired = true;
-                listener.onDeleteRepeat();
+                if (pressed.code == Layouts.DEL) listener.onDeleteRepeat(); else listener.onKey(pressed);
                 handler.postDelayed(this, REPEAT_MS);
                 return;
             }
             longFired = true;
-            listener.onLongKey(pressed);
             if (haptics) performHapticFeedback(HapticFeedbackConstants.LONG_PRESS);
+            if (pressed.code == Layouts.CHAR && pressed.more != null && !Layouts.EMOJI_HINT.equals(pressed.alt) && popup != null) {
+                openMore(pressed);
+                return;
+            }
+            listener.onLongKey(pressed);
             pressed = null;
+            if (popup != null) popup.hidePreview();
             invalidate();
         }
     };
 
-    private void startPress(Layouts.Key k, int pointerId) {
-        pressed = k;
-        pressedPointer = pointerId;
-        longFired = false;
-        if (haptics) performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
-        handler.removeCallbacks(longPressTask);
-        if (k != null && (k.alt != null || k.code == Layouts.DEL || k.code == Layouts.SPACE || k.code == Layouts.GLOBE))
-            handler.postDelayed(longPressTask, k.code == Layouts.DEL ? REPEAT_START_MS : LONG_PRESS_MS);
+    /** Popup qatlami koordinatalari: KeyboardView uning ichida (takliflar qatori ostida) turadi. */
+    private float offX() { View p = (View) getParent(); return getLeft() + (p == null ? 0 : p.getLeft()); }
+    private float offY() { View p = (View) getParent(); return getTop() + (p == null ? 0 : p.getTop()); }
+
+    private void openMore(Layouts.Key k) {
+        moreKey = k;
+        String[] items = new String[k.more.length];
+        for (int i = 0; i < items.length; i++) items[i] = shown(k.more[i]);
+        float cell = Math.max(Math.min(k.w - 2 * padX + 4 * dp, 48 * dp), 36 * dp);
+        float h = k.h - 2 * padY + 4 * dp;
+        float keyTop = offY() + k.y + padY;
+        popup.showMore(items, offX() + k.x + k.w / 2 - cell / 2, keyTop - h - 2 * dp, cell, h, 0);
+        popup.selectAt(offX() + k.x + k.w / 2);    // oyna ekran chetida surilsa ham — barmoq ostidagi variant
         invalidate();
     }
 
-    /** Bosilgan tugmani "qo'yib yuborish" — agar uzoq bosish ishlamagan bo'lsa, oddiy bosish. */
+    private void showPreview(Layouts.Key k) {
+        if (popup == null) return;
+        if (k == null || k.code != Layouts.CHAR || !preview) { popup.hidePreview(); return; }
+        float w = Math.max(k.w - 2 * padX + 10 * dp, 42 * dp), h = (k.h - 2 * padY) * 1.15f;
+        float cx = offX() + k.x + k.w / 2, keyTop = offY() + k.y + padY;
+        popup.showPreview(shown(k.text), cx - w / 2, keyTop - h - 2 * dp, cx + w / 2, keyTop - 2 * dp);
+    }
+
+    private void startPress(Layouts.Key k, int pointerId, float x) {
+        pressed = k;
+        pressedPointer = pointerId;
+        longFired = false;
+        cursorMode = false;
+        downX = x;
+        if (haptics) performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
+        handler.removeCallbacks(longPressTask);
+        if (k != null && hasLongPress(k))
+            handler.postDelayed(longPressTask, Layouts.repeats(k.code) ? REPEAT_START_MS : LONG_PRESS_MS);
+        showPreview(k);
+        invalidate();
+    }
+
+    /** Bosilgan tugmani "qo'yib yuborish": variant tanlangan bo'lsa — u, uzoq bosish ishlamagan bo'lsa — oddiy bosish. */
     private void releasePress() {
         handler.removeCallbacks(longPressTask);
         Layouts.Key k = pressed;
         pressed = null;
         pressedPointer = -1;
-        if (k != null && !longFired) listener.onKey(k);
+        cursorMode = false;
+        if (popup != null) popup.hidePreview();
+        if (moreKey != null) {
+            Layouts.Key mk = moreKey;
+            String t = popup.selectedText();
+            moreKey = null;
+            popup.hideMore();
+            if (t != null) listener.onMoreKey(mk, mk.more[indexOf(mk.more, t)]);
+        } else if (k != null && !longFired) listener.onKey(k);
         invalidate();
+    }
+
+    /** Ko'rsatilgan (katta harfga o'tgan bo'lishi mumkin) variantdan asl variantni topish. */
+    private static int indexOf(String[] items, String shownText) {
+        for (int i = 0; i < items.length; i++) if (items[i].equalsIgnoreCase(shownText)) return i;
+        return 0;
     }
 
     void cancelPress() {
         handler.removeCallbacks(longPressTask);
         pressed = null;
         pressedPointer = -1;
+        moreKey = null;
+        cursorMode = false;
+        if (popup != null) { popup.hidePreview(); popup.hideMore(); }
         endShiftChord();
         invalidate();
     }
@@ -264,8 +434,8 @@ final class KeyboardView extends View {
         int id = e.getPointerId(idx);
         switch (action) {
             case MotionEvent.ACTION_DOWN:
-                shiftPointer = -1;
-                startPress(keyAt(e.getX(idx), e.getY(idx)), id);
+                endShiftChord();
+                startPress(keyAt(e.getX(idx), e.getY(idx)), id, e.getX(idx));
                 return true;
             case MotionEvent.ACTION_POINTER_DOWN:
                 if (pressed != null && pressed.code == Layouts.SHIFT && !longFired && shiftPointer < 0) {
@@ -276,33 +446,54 @@ final class KeyboardView extends View {
                     pressedPointer = -1;
                     listener.onShiftChord(true);
                 } else if (pressed != null) {
-                    // Ikki barmoq bilan tez yozish: oldingi tugmani darhol yozamiz
+                    // Ikki barmoq bilan tez yozish: oldingi tugmani darhol yozamiz (variant oynasi ochiq bo'lsa — tanlangani)
                     releasePress();
                 }
-                startPress(keyAt(e.getX(idx), e.getY(idx)), id);
+                startPress(keyAt(e.getX(idx), e.getY(idx)), id, e.getX(idx));
                 return true;
             case MotionEvent.ACTION_MOVE: {
                 if (pressed == null || pressedPointer < 0) return true;
                 int pi = e.findPointerIndex(pressedPointer);
                 if (pi < 0) return true;
-                Layouts.Key k = keyAt(e.getX(pi), e.getY(pi));
-                if (k != pressed && !longFired && pressed.code != Layouts.DEL) {
+                float x = e.getX(pi);
+                if (moreKey != null) { popup.selectAt(x + offX()); return true; }
+                if (pressed.code == Layouts.SPACE && (cursorMode || !longFired)) {
+                    // Bo'sh joyda surish — kursor siljiydi, bo'sh joy yozilmaydi
+                    if (!cursorMode && Math.abs(x - downX) > 14 * dp) {
+                        cursorMode = true;
+                        longFired = true;
+                        handler.removeCallbacks(longPressTask);
+                        lastStepX = x;
+                    }
+                    if (cursorMode) {
+                        int steps = (int) ((x - lastStepX) / (CURSOR_STEP_DP * dp));
+                        if (steps != 0) { listener.onCursor(steps); lastStepX += steps * CURSOR_STEP_DP * dp; }
+                    }
+                    return true;
+                }
+                Layouts.Key k = keyAt(x, e.getY(pi));
+                if (k != pressed && !longFired && !Layouts.repeats(pressed.code)) {
                     // barmoq boshqa tugmaga sirpandi
                     handler.removeCallbacks(longPressTask);
                     pressed = k;
-                    if (k != null && k.alt != null) handler.postDelayed(longPressTask, LONG_PRESS_MS);
+                    downX = x;               // aks holda , dan bo'sh joyga sirpanish darhol kursor surish bo'lib qoladi
+                    if (k != null && hasLongPress(k) && !Layouts.repeats(k.code)) handler.postDelayed(longPressTask, LONG_PRESS_MS);
+                    showPreview(k);
                     invalidate();
                 }
                 return true;
             }
             case MotionEvent.ACTION_POINTER_UP:
-                if (id == shiftPointer) endShiftChord();
-                else if (id == pressedPointer) releasePress();
+                if (id == shiftPointer) {
+                    // Tez yozishda Shift ko'pincha harfdan oldin qo'yib yuboriladi — harf bosh harf bo'lib yozilsin
+                    if (pressed != null) releasePress();
+                    endShiftChord();
+                } else if (id == pressedPointer) releasePress();
                 return true;
             case MotionEvent.ACTION_UP:
                 if (id == shiftPointer) {
-                    endShiftChord();
                     if (pressed != null) releasePress();
+                    endShiftChord();
                 } else if (pressedPointer < 0 || id == pressedPointer) {
                     releasePress();
                     endShiftChord();

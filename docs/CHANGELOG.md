@@ -7,10 +7,35 @@ Format: eng yangisi tepada. Har vazifa oxirida "Chiqarilmagan" bo'limiga yozing;
 
 ## Chiqarilmagan
 ### Qo'shildi
+- **Yangi ko'rinish (D-022):**
+  - raqamlar qatori (sozlamada o'chirsa bo'ladi); ş ç ö ğ tugmalari joyida;
+  - har tugma burchagida belgi, bosib turilganda variantlar oynasi (s → # ş ś, e → ~ é è ê …), barmoq surib tanlanadi;
+  - bosilgan harf tugma ustida kattalashib ko'rinadi (sozlamada o'chirsa bo'ladi);
+  - tugmalarda soya, shrift belgilari o'rniga chizilgan ikonkalar (shift, ⌫, 🌐, Enter turlari: qidiruv, yuborish, keyingi, tayyor);
+  - balandlik harflar, belgilar va tahrirlash sahifalarida bir xil (sakramaydi).
+- **Asboblar paneli** (taklif yo'q paytda): emoji · tahrirlash paneli (strelkalar, Boşi/Oxiri, Belgilaş, Hammasi, Nusxa,
+  Kesiş, Qöyiş — bufer o'qilmaydi) · bir qo'l rejimi (chap/o'ng) · sozlamalar · klaviaturani yashirish.
+- **Bo'sh joyda surish** — kursor chapga/o'ngga siljiydi.
+- **"Aa" konvertor** (asboblar panelida): belgilangan matnni, belgilanmagan bo'lsa butun maydonni yangi alifboga o'giradi —
+  kirill (Тошкент → Toşkent; е/ё/ю/я/ц qoidalari, сҳ → s'h) va eski lotin (o'/g'/sh/ch). URL va email tegilmaydi.
+  Darhol ⌫ — asl matn qaytadi. Parol/email/URL/raqam maydonlarida ishlamaydi. (`Transliterator`, D-023)
+- Test `ConvertTest` (136): kirill qoidalari, eski lotin, URL/email, maydon turlari (`Fields`).
+- **Mavzular:** tizimga mos, Oçiq, Qoronği, Qora (AMOLED), Moviy, Material You (Android 12+).
+- `Theme`, `Icons`, `KeyPopupView`; test `UiTest` (169) — joylashuvlar va mavzular kontrasti (WCAG).
 - `CLAUDE.md`, `docs/` (Obsidian vault: ARCHITECTURE, DECISIONS, CHANGELOG, ROADMAP, TESTING), `.claude/agents/`
   (tester, privacy-guard, linguist, product-ideas).
 - `tools/run_tests.sh` — barcha testlar bitta buyruqda; `build-apk.sh` uni chaqiradi (D-020).
+### O'zgardi
+- **Ism va turi berilmagan maydonlarda ham avtomatik almashtirish yoqiq** (Şahzod, Çaros; masalan Contacts ilovasi).
+  O'rganish u yerda avvalgidek o'chiq. Almashtirish faqat parol, email, URL, raqam, telefon, sana maydonlarida o'chiq (D-023).
 ### Tuzatildi
+- Klaviatura: Shift harfdan oldin qo'yib yuborilsa harf kichik chiqardi; `,`/`.` dan bo'sh joyga sirpanish kursor surishga
+  aylanardi; ekran chetidagi tugmada variantlar oynasi barmoq ostida bo'lmagan variantni tanlardi.
+- **Maxfiylik:** parol, email va boshqa o'rganilmaydigan maydonlarda so'z tugaganda kursordan oldingi 64 belgi o'qilardi
+  (saqlanmasdi, lekin qoida 4 ga zid) — endi tekshiruv o'qishdan oldin; harf yozilganda oldingi 1 belgi ham o'qilmaydi.
+- Parol maydonida bosilgan harf kattalashib ko'rinmaydi; Qöyiş/Kesiş dan keyin so'z zanjiri uziladi.
+- Pastki navigatsiya paneli (◁ ○ □) klaviatura ostida kulrang parda bilan qoplanib, belgilari ko'rinmay qolardi.
+  Endi panel klaviatura fonida, kontrast pardasi o'chirilgan, kunduzgi rejimda belgilar qora (`AlifboIME.styleNavigationBar`).
 - "Oxirgi emojilar" endi pochta manzili va ism maydonlarida ham yozilmaydi (so'zlarni o'rganish qoidasi bilan bir xil, D-018).
 
 ## 1.0.5 — 2026-10-24 (versionCode 6)

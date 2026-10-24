@@ -12,11 +12,16 @@ bo'lgan oddiy foydalanuvchilar — maxfiylik birinchi o'rinda (internetsiz, hech
 | Fayl | Nima qiladi | Bog'liqlik |
 |---|---|---|
 | `AlifboIME` | InputMethodService: tugmalar, maydon turi, o'rganish, takliflar, emoji paneli | hammasini boshqaradi |
-| `KeyboardView` | Tugmalarni chizadi, bosish/uzoq bosish/⌫ takrori, shift-chord | `Layouts`, → `AlifboIME` |
-| `Layouts` | uz/ru/en, sym, sym2 sahifalari; tugma kodlari (CHAR, DEL, EMOJI…) | `KeyboardView` |
-| `CandidateView` | 3 ta taklif: [2] [1 — qalin, o'rtada] [3]; bosish — tanlash, bosib turish — yashirish | → `AlifboIME.onPick/onHide` |
+| `KeyboardView` | Tugmalarni chizadi (soya, ikonkalar), bosish/variantlar oynasi/⌫ takrori, bo'sh joyda kursor surish, bir qo'l rejimi, shift-chord | `Layouts`, `Icons`, `Theme`, `KeyPopupView`, → `AlifboIME` |
+| `KeyPopupView` | Shaffof qatlam: bosilgan harf ko'rinishi, uzoq bosish variantlari | `KeyboardView` boshqaradi |
+| `Layouts` | uz/ru/en (raqamlar qatori bilan/usiz), sym, sym2, tahrirlash sahifalari; tugma kodlari; variantlar (`more`) | `KeyboardView` |
+| `Theme` | Mavzular: tizimga mos, oçiq, qoronği, AMOLED, moviy, Material You (Android'siz, test qilinadi) | `KeyboardView`, `CandidateView`, `AlifboIME` |
+| `Icons` | Canvas ikonkalari (shift, ⌫, Enter turlari, 🌐, asboblar) | `KeyboardView`, `CandidateView` |
+| `CandidateView` | 3 ta taklif: [2] [1 — qalin, o'rtada] [3]; taklif yo'q — asboblar paneli | → `AlifboIME.onPick/onHide/onTool` |
 | `TypingLogic` | Harf yozish, almashtirish, ⌫ bilan bekor qilish (Android'siz) | `Engine` |
-| `Engine` | `sh→ş ch→ç o'→ö g'→ğ` sof funksiya (= Windows `engine.c`) | `TypingLogic`, `Blocklist` |
+| `Engine` | `sh→ş ch→ç o'→ö g'→ğ` sof funksiya (= Windows `engine.c`) | `TypingLogic`, `Blocklist`, `Transliterator` |
+| `Transliterator` | "Aa" konvertor: kirill (Тошкент → Toşkent) va eski lotin → yangi alifbo; URL/email tegilmaydi | `Engine`, → `AlifboIME` |
+| `Fields` | Maydon turi qoidalari (`inputType`): parol, texnik, almashtirish mumkinmi (Android'siz) | `AlifboIME` |
 | `Predictor` | Takliflar tartibi: tuzatish → shaxsiy tri/bigram → umumiy tri/bigram → shaxsiy so'z → lug'at | `Suggester`, `NgramModel`, `PersonalWords`, `PersonalPhrases`, `Blocklist`, `Corrector` |
 | `Corrector` | Xato so'zga tuzatish nomzodlari (Damerau-Levenshtein 1, klaviatura qo'shniligi) | `Predictor` |
 | `Suggester` | 124k so'zli lug'at (`uz_words.txt`) bitta `char[]` da; prefiks qidiruv, `freq`, `contains` | `Predictor`, `PersonalWords` |
@@ -29,7 +34,7 @@ bo'lgan oddiy foydalanuvchilar — maxfiylik birinchi o'rinda (internetsiz, hech
 | `EmojiView` | Emoji paneli: tablar, aylanadigan to'r, ABC/bo'sh joy/⌫ | `EmojiData`, ranglar `KeyboardView`dan |
 | `EmojiData` / `EmojiRecents` | `emoji.txt` yuklash va toifalar / oxirgi 32 emoji (SharedPreferences) | `AlifboIME`, `EmojiView` |
 | `Settings` | SharedPreferences ("sozlamalar") kalitlari | hammasi |
-| `SetupActivity` | Sozlash ekrani: yoqish, xavfsizlik holati (haqiqiy tekshiruv), sozlamalar, tozalash | `PersonalWords`, `PersonalPhrases`, `KeystoreCodec` |
+| `SetupActivity` | Sozlash ekrani: yoqish, xavfsizlik holati (haqiqiy tekshiruv), ko'rinish (mavzu, raqamlar qatori), sozlamalar, tozalash | `PersonalWords`, `PersonalPhrases`, `KeystoreCodec` |
 
 Boshqa joylar: `app/src/main/assets/` (lug'at, n-gram, blocklist, emoji), `tests/` (Android'siz Java testlar),
 `tools/` (Python generatorlar, `run_tests.sh`), `build-apk.sh` (Gradle'siz APK, Linux), `docs/` (Obsidian vault).
@@ -43,11 +48,16 @@ Boshqa joylar: `app/src/main/assets/` (lug'at, n-gram, blocklist, emoji), `tests
 4. **Maxfiylik:**
    - Yozilgan matn (gap, yozishma) hech qayerga saqlanmaydi. Saqlanadi faqat: alohida so'z + soni, 2–3 so'zli iboralar soni,
      oxirgi 32 emojining o'zi. Vaqt, ilova nomi, gap tartibi saqlanmaydi.
-   - Parol maydonida kursordan oldingi matn ham o'qilmaydi; parol/email/URL/filtr maydonlarida almashtirish va takliflar o'chadi.
+   - Parol maydonida kursordan oldingi matn ham o'qilmaydi (o'rganilmaydigan maydonlarda ham — `canLearn()` o'qishdan oldin).
+   - Almashtirish faqat parol/email/URL/raqam/telefon/sana maydonlarida o'chadi (`Fields.convertAllowed`; ism va turi
+     berilmagan maydonlarda yoqiq). Takliflar — parol/email/URL/filtr va matn bo'lmagan maydonlarda o'chadi.
    - Parol, email, manzil, ism maydonlarida va inkognito (`IME_FLAG_NO_PERSONALIZED_LEARNING`) rejimida **hech narsa eslab qolinmaydi**.
    - Shaxsiy fayllar faqat `getNoBackupFilesDir()` da va `KeystoreCodec` bilan shifrlangan. Keystore ishlamasa — diskka
      yozilmaydi (hech qachon ochiq matnga qaytilmaydi); o'qib bo'lmagan fayl ustidan yozilmaydi (`loadFailed`).
    - Kursordan oldin ko'pi bilan 100 belgi o'qiladi (`Predictor.WINDOW`). Bufer o'qilmaydi. Log, analitika yo'q.
+     **Yagona istisno:** "Aa" konvertor — faqat foydalanuvchi bosganda belgilangan yoki butun maydon matnini o'qiydi
+     (`getExtractedText`); asl matn faqat xotirada, ⌫ bilan bekor qilish uchun keyingi tugmagacha (D-023).
+   - Nusxa/kesish/qo'yish — faqat `performContextMenuAction` (ilova o'zi bajaradi), `ClipboardManager` ishlatilmaydi.
    - Qo'pol so'zlar hech qachon o'rganilmaydi; blocklist APK'da faqat xesh ko'rinishida.
 5. **Kod uslubi:** Java, **lambda'siz** (anonim klasslar), izohlar **o'zbekcha**, UI matnlari yangi alifboda (`söz`, `öçiriş`).
    Mavjud kodning izoh zichligi va nomlashiga moslang. Android'ga bog'liq bo'lmagan mantiq alohida klassda — test qilish uchun.
@@ -55,15 +65,16 @@ Boshqa joylar: `app/src/main/assets/` (lug'at, n-gram, blocklist, emoji), `tests
 
 ## Buyruqlar
 ```sh
-sh tools/run_tests.sh                 # barcha testlar (faqat JDK; Windows'da Git Bash) — 6 ta to'plam
+sh tools/run_tests.sh                 # barcha testlar (faqat JDK; Windows'da Git Bash) — 8 ta to'plam
 ./build-apk.sh                        # Linux: testlar + APK + imzo + ruxsat tekshiruvi → ../dist/YangiAlifbo-Android-<ver>.apk
 gradle assembleDebug                  # Android SDK kerak (local.properties: sdk.dir=...). gradlew repoda yo'q
 tools/build_all.sh <manbalar>         # lug'at + n-gram + blocklist qayta yaratish (manbalar: README'da)
 python3 tools/build_emoji.py emoji-test.txt app/src/main/assets/emoji.txt   # Unicode 15.0 emoji-test.txt dan
 ```
-Mahalliy muhit (Windows): JDK 21 (`JAVA_HOME`), Gradle 9.6.0 `~/.gradle/wrapper/dists` da, Android SDK **o'rnatilmagan**.
-Android kodini SDK'siz tip-tekshirish: `E:/AndroidStudio/plugins/design-tools/lib/layoutlib.jar` ga qarshi `javac`
-(`android.os.Build` uchun kichik stub kerak) — bu faqat tekshiruv, APK emas.
+Mahalliy muhit (Windows): JDK 21 (`JAVA_HOME`), Gradle 9.6.0 `~/.gradle/wrapper/dists` da (PATH'da yo'q — to'liq yo'l bilan),
+Android SDK `C:/Users/Admin/AppData/Local/Android/Sdk` (platforms android-36, build-tools 36.0.0, emulyator; android-23 jar yo'q).
+Debug APK: `gradle assembleDebug` → `app/build/outputs/apk/debug/app-debug.apk`; `adb` — `Sdk/platform-tools`.
+`build-apk.sh` android-23 jar bilan yig'adi — API 23 dan yuqori chaqiruvlar faqat reflection/`getIdentifier`/konstanta orqali.
 
 Versiya o'zgarsa: `app/build.gradle.kts` (versionCode/versionName) **va** `build-apk.sh` (VERSION_CODE/VERSION_NAME) birga.
 

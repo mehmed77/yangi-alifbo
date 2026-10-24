@@ -11,7 +11,9 @@ O'zbek (yangi alifbo) + Rus + Ingliz klaviaturasi. Odatdagidek yozasiz: `sh → 
   [UzLiB](https://github.com/tahrirchi/uzlib) (MIT), [uz-hunspell](https://github.com/u2b3k/uz-hunspell) (GPL-3.0).
 - Diqqat: lug'atning bir qismi GPL-3.0 litsenziyali uz-hunspell'dan olingan — ilovani ochiq kodli (GPL-3.0) holda tarqatish tavsiya etiladi.
 - Faqat o'zbekcha klaviaturada, oddiy matn maydonlarida ishlaydi (parol/email/manzilda — yo'q).
-  Kursordan oldingi joriy so'z (48 belgigacha) faqat taklif tanlash uchun o'qiladi va saqlanmaydi.
+  Kursordan oldingi matn (100 belgigacha) faqat taklif tanlash uchun o'qiladi va saqlanmaydi.
+  Yagona istisno — asboblar panelidagi "Aa": faqat bosilganda belgilangan yoki butun maydon matnini yangi alifboga
+  o'giradi; matn saqlanmaydi (parol, email, URL, raqam maydonlarida ishlamaydi).
 
 ## Xavfsizlik — kod darajasidagi kafolatlar
 | Kafolat | Qanday ta'minlangan |

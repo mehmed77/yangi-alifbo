@@ -4,7 +4,7 @@ Bog'liq: [[ARCHITECTURE]] · [[CHANGELOG]]
 
 ## Avtomatik testlar
 ```sh
-sh tools/run_tests.sh      # 6 ta to'plam, faqat JDK kerak
+sh tools/run_tests.sh      # 7 ta to'plam, faqat JDK kerak
 ```
 | Test | Nimani tekshiradi |
 |---|---|
@@ -14,6 +14,7 @@ sh tools/run_tests.sh      # 6 ta to'plam, faqat JDK kerak
 | `PredictorTest` | kontekst, n-gram, shaxsiy iboralar, shifrlangan saqlash, kalit yo'qolishi, tezlik |
 | `CorrectorTest` | tuzatish misollari, yolg'on tuzatish yo'qligi, shaxsiy/yashirilgan/qo'pol, tezlik (< 2 ms) |
 | `EmojiTest` | `emoji.txt` toifalari, teri rangisiz, 15.0 chegarasi, filtr, "Oxirgilar" |
+| `UiTest` | joylashuvlar (uz/ru/en ± raqamlar qatori, sym, sym2, edit): qatorlar, kengliklar, `alt == more[0]`, variantlar; mavzular kontrasti va id'lari |
 
 Android'ga bog'liq qism (`AlifboIME`, View'lar, `KeystoreCodec`, `SetupActivity`) faqat telefonda — pastdagi ro'yxat.
 
@@ -66,4 +67,35 @@ Har chiqarishdan oldin. Kamida bitta eski (Android 5–8) va bitta yangi (Androi
 ### Ko'rinish
 - [ ] Tungi rejim — klaviatura, takliflar, emoji paneli bir xil ranglarda; kunduzgi ham.
 - [ ] Android 15+: klaviatura navigatsiya paneli ostida qolmaydi.
+- [ ] Pastki navigatsiya paneli (◁ ○ □, 3 tugmali rejim) klaviatura fonida, kulrang parda yo'q; kunduzgi rejimda
+      belgilar qora, tungida oq. Android 8–14 da ham; Android 5–7 da kunduzgi rejimda panel qora (belgilar oq).
+- [ ] Imo-ishora navigatsiyasi (gesture) rejimida ham pastki chiziq klaviatura fonida, ko'rinadigan.
+- [ ] Klaviatura ochiq turganda tungi/kunduzgi rejim almashtirilsa — keyingi maydonda panel rangi va belgilari yangilanadi.
 - [ ] Gorizontal holat — tugmalar va emoji to'ri to'g'ri.
+- [ ] Har mavzu (tizimga mos, Oçiq, Qoronği, AMOLED, Moviy, Material You) — klaviatura, takliflar, emoji, popup va
+      navigatsiya paneli bir xil ranglarda; Material You — telefon fon rasmini almashtirgach ranglar yangilanadi.
+- [ ] Raqamlar qatori o'chirilsa — 4 qator, q…p burchagida 1…0; yoqilsa — 5 qator, burchakda belgilar.
+- [ ] Bosilgan harf tugma ustida chiqadi (eng yuqori qatorda ham kesilmaydi); sozlamada o'chirilsa — chiqmaydi.
+- [ ] `s` ni bosib turish → `# ş ś` oynasi, barmoq surib `ş` tanlanadi; Shift yoqilgan bo'lsa — `Ş`.
+- [ ] Bo'sh joyni surish — kursor siljiydi, bo'sh joy yozilmaydi; qisqa bosish — bo'sh joy.
+- [ ] Asboblar paneli: taklif chiqqanda yo'qoladi, so'z tugagach qaytadi; sozlamada o'chirilsa — chiqmaydi.
+- [ ] Tahrirlash: strelkalar bosib turilganda takrorlanadi; "Belgilaş" yoqilsa strelkalar matnni belgilaydi;
+      Nusxa → boshqa joyda Qöyiş ishlaydi; ABC — harflarga qaytadi.
+- [ ] Bir qo'l rejimi: ⇄ — boshqa tomonga, ⤢ — to'liq klaviatura; holat keyingi ochilishda saqlanadi.
+
+### "Aa" konvertor va ism maydonlari
+- [ ] Contacts → yangi kontakt → Ism: `shahzod` → `Şahzod` (probel tugmasida "almaştirişsiz" yo'q); so'z o'rganilmaydi.
+- [ ] Rus klaviaturasida `Тошкент` → "Aa" → `Toşkent`; darhol ⌫ → `Тошкент` qaytadi; boshqa tugmadan keyin ⌫ — oddiy o'chirish.
+- [ ] Matnning bir qismini belgilab "Aa" — faqat belgilangan qism o'giriladi.
+- [ ] Eski lotin `O'zbekiston, Toshkent shahri` → `Özbekiston, Toşkent şahri`; `https://shop.uz/chat` va email o'zgarmaydi.
+- [ ] Parol/email/URL/raqam maydonida "Aa" xira va hech narsa qilmaydi.
+- [ ] Bir qo'l rejimi: bo'sh chetga (⇄/⤢ dan tashqari joyga) bosish hech narsa yozmaydi; chetdagi harfni chetga qarab
+      surib qo'yib yuborish — yozilmaydi.
+- [ ] Variantlar oynasi ochiq turganda ikkinchi barmoq bilan boshqa harf — avval tanlangan variant, keyin harf yoziladi.
+- [ ] O'ng chetdagi tugmada (`o` → `{ ó ô`) variantlar oynasi ekran chetiga suriladi: barmoqni qimirlatmay qo'yib
+      yuborish va ozgina qimirlatish bir xil variantni berishi kerak.
+- [ ] Harfdan (`,` yoki `.`) bo'sh joyga barmoq sirpantirib qo'yib yuborish — bo'sh joy yoziladi (kursor siljimasligi kerak).
+- [ ] Bo'sh joyni 0,35 s ushlab turish (surmasdan) — klaviatura tanlash oynasi; ushlab, keyin surish — kursor siljimaydi.
+- [ ] Shift-chord: Shift ushlab `a` bosish → `A`; Shift'ni harfdan OLDIN qo'yib yuborish (tez yozishda odatiy) ham `A` berishi kerak;
+      Caps Lock yoqilgan holda chord — Caps Lock o'chmaydi.
+- [ ] Emoji paneli va tahrirlash sahifasidan qaytgach Shift holati to'g'ri (ushlab qolingan shift "yopishib" qolmaydi).

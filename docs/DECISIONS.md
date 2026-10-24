@@ -144,3 +144,34 @@ Har yozuv: **sana**, **nima**, **nega**, **rad etilgan variantlar**. Yangi qaror
 - **Sana:** 2026-10-24 (1.0.5)
 - **Nima:** Yig'ish vositalari yangilandi, `targetSdk = 36`; minSdk 21 o'zgarmadi (D-003).
 - **Nega:** Play Market talabi — 31.08.2026 dan yangi ilova va yangilanishlar API 36 ni nishonga olishi shart.
+
+## D-022 · Yangi ko'rinish: raqamlar qatori + ş ç ö ğ tugmalari, asboblar paneli, mavzular
+- **Sana:** 2026-10-24 (foydalanuvchi qarori, SwiftKey bilan solishtirib)
+- **Nima:** 5 qator (raqamlar + 11 ustunli harflar, ş ç ö ğ alohida tugma); har tugmada belgi va variantlar oynasi;
+  bosilgan harf ko'rinishi; Canvas ikonkalari; taklif yo'q paytda asboblar paneli (emoji, tahrirlash, bir qo'l, sozlamalar,
+  yashirish); 6 ta mavzu (Material You bilan). Bo'sh joyda surish — kursor.
+- **Nega:** Ommaga chiqishdan oldin klaviatura tanish (Gboard/SwiftKey darajasida) ko'rinishi kerak. Yangi alifbo harflari
+  ko'rinib turishi — loyihaning mazmuni.
+- **Rad etilgan:**
+  - 10 ustunli toza QWERTY (ş ç ö ğ faqat uzoq bosishda) — tugmalar kengroq bo'lardi, lekin harflar ko'rinmaydi;
+  - asboblar panelida mikrofon, GIF, tarjima, bufer tarixi — ruxsat/internet/buferni o'qish kerak (D-001, QAT'IY QOIDA 4);
+  - nusxa/qo'yishni `ClipboardManager` orqali — bufer o'qilardi; o'rniga `performContextMenuAction` (ilova o'zi bajaradi);
+  - popup'ni `PopupWindow` bilan — IME oynasida token muammolari; o'rniga FrameLayout ichida shaffof qatlam;
+  - Material You uchun `values-v31` resurslari — `build-apk.sh` android-23 bilan yig'adi; o'rniga `getIdentifier`.
+
+## D-023 · "Aa" konvertor butun maydonni o'qiydi; ism maydonlarida almashtirish yoqiq
+- **Sana:** 2026-10-24 (foydalanuvchi qarori)
+- **Nima:**
+  - Asboblar panelidagi "Aa" belgilangan matnni, belgilanmagan bo'lsa butun maydon matnini (`getExtractedText`)
+    kirill/eski lotindan yangi alifboga o'giradi. Darhol ⌫ — bekor qilish.
+  - Avtomatik almashtirish ism (`TYPE_TEXT_VARIATION_PERSON_NAME`) va turi berilmagan maydonlarda ham yoqiq;
+    faqat parol, email, URL, raqam, telefon, sana maydonlarida o'chiq (filtr/qidiruv maydonida ham yoqiq — ataylab).
+    O'rganish ism maydonlarida o'chiqligicha qoladi.
+- **Nega:** Odamlarda kirill va eski lotindagi matnlar ko'p — qo'lda qayta yozish og'ir. Ismlar ham yangi alifboda yoziladi
+  (Şahzod, Çaros); Contacts kabi ilovalar maydon sinfini bermaydi (`inputType=0x202060`) — avval almashtirish o'chib qolardi.
+- **Maxfiylik:** "100 belgidan ortiq o'qilmaydi" qoidasidan yagona istisno — faqat foydalanuvchi bosganda; matn saqlanmaydi,
+  asl matn faqat xotirada keyingi tugmagacha; parol/email/URL/raqam maydonlarida tugma ishlamaydi.
+  Sinfi berilmagan, lekin parol variatsiyasi bor maydon ham parol hisoblanadi (`Fields.password`).
+- **Rad etilgan:** avtomatik (yozish paytida) kirill → lotin; butun maydonni har doim o'qib turish; konvertatsiyani
+  `Engine` ga qo'shish (Windows `engine.c` bilan bir xil qolishi kerak — `Transliterator` alohida, `Engine.combine` dan foydalanadi).
+

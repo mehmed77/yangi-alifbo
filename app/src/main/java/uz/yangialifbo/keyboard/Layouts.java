@@ -3,12 +3,17 @@ package uz.yangialifbo.keyboard;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Klaviatura tugmalari va joylashuvlari. */
+/** Klaviatura tugmalari va joylashuvlari. Android'siz — test qilinadi. */
 final class Layouts {
     private Layouts() {}
 
     static final int CHAR = 0, SHIFT = -1, DEL = -2, TO_SYM = -3, TO_ABC = -4, GLOBE = -5,
                      SPACE = -6, ENTER = -7, TO_SYM2 = -8, GAP = -9, EMOJI = -10;
+    /** Tahrirlash paneli (kursor, belgilash, nusxa/qo'yish) */
+    static final int LEFT = -11, RIGHT = -12, UP = -13, DOWN = -14, HOME = -15, END = -16,
+                     SELECT = -17, SELECT_ALL = -18, COPY = -19, CUT = -20, PASTE = -21;
+    /** Bir qo'l rejimi chetidagi tugmalar: boshqa tomonga o'tkazish / to'liq klaviatura */
+    static final int HAND_SWAP = -22, HAND_FULL = -23;
 
     /** Vergulni bosib turish — emoji paneli (harflar sahifasida). Belgilar sahifasida alohida EMOJI tugmasi. */
     static final String EMOJI_HINT = "🙂";
@@ -16,56 +21,101 @@ final class Layouts {
     static final class Key {
         final int code;          // CHAR yoki maxsus kod
         final String text;       // chiqadigan matn (CHAR uchun)
-        final String alt;        // uzoq bosilganda chiqadigan matn (bo'lmasa null)
+        final String alt;        // tugma burchagidagi belgi = more[0] (bo'lmasa null)
+        final String[] more;     // uzoq bosilganda chiqadigan variantlar (bo'lmasa null)
         final float width;       // nisbiy kenglik
         // chizish uchun (KeyboardView to'ldiradi)
         float x, y, w, h;
 
-        Key(int code, String text, String alt, float width) {
-            this.code = code; this.text = text; this.alt = alt; this.width = width;
+        Key(int code, String text, String[] more, float width) {
+            this.code = code; this.text = text; this.more = more; this.width = width;
+            this.alt = more == null ? null : more[0];
         }
         boolean isLetter() { return code == CHAR && text.length() == 1 && Character.isLetter(text.charAt(0)); }
     }
 
     static final class Layout {
         final String id;
+        final boolean numberRow;     // birinchi qator — raqamlar (pastroq chiziladi)
         final List<List<Key>> rows = new ArrayList<>();
-        Layout(String id) { this.id = id; }
+        Layout(String id, boolean numberRow) { this.id = id; this.numberRow = numberRow; }
+        boolean letters() { return "uz".equals(id) || "ru".equals(id) || "en".equals(id); }
     }
 
     // ---------- yordamchilar ----------
-    private static List<Key> row(String chars, String alts) {
+    /**
+     * Qator: bo'sh joy bilan ajratilgan tugmalar; har birining 1-belgisi — harf, qolgani — uzoq bosish variantlari.
+     * Masalan "s#şś" — s, burchakda #, bosib turilsa: # ş ś.
+     */
+    static List<Key> row(String spec) {
         List<Key> r = new ArrayList<>();
-        for (int i = 0; i < chars.length(); i++) {
-            String alt = (alts != null && i < alts.length() && alts.charAt(i) != ' ') ? String.valueOf(alts.charAt(i)) : null;
-            r.add(new Key(CHAR, String.valueOf(chars.charAt(i)), alt, 1f));
+        for (String k : spec.trim().split(" +")) {
+            int first = k.offsetByCodePoints(0, 1);
+            String[] more = null;
+            if (first < k.length()) {
+                List<String> m = new ArrayList<>();
+                for (int i = first; i < k.length(); ) {
+                    int n = k.offsetByCodePoints(i, 1);
+                    m.add(k.substring(i, n));
+                    i = n;
+                }
+                more = m.toArray(new String[0]);
+            }
+            r.add(new Key(CHAR, k.substring(0, first), more, 1f));
         }
         return r;
     }
 
     private static Key k(int code, float w) { return new Key(code, null, null, w); }
-    private static Key c(String t, String alt, float w) { return new Key(CHAR, t, alt, w); }
+    private static Key c(String t, String more, float w) {
+        return new Key(CHAR, t, more == null ? null : row("x" + more).get(0).more, w);
+    }
+
+    private static final String DIGITS = "1 2 3 4 5 6 7 8 9 0";
+
+    /** Raqamlar qatori bo'lmasa — yuqori qator tugmalarida raqamlar (burchakda), belgilar keyin. */
+    private static String topRow(String withSymbols, boolean numberRow) {
+        if (numberRow) return withSymbols;
+        String[] keys = withSymbols.split(" ");
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < keys.length; i++) {
+            if (i > 0) sb.append(' ');
+            int first = keys[i].offsetByCodePoints(0, 1);
+            sb.append(keys[i], 0, first);
+            if (i < 10) sb.append((char) ('0' + (i + 1) % 10));
+            sb.append(keys[i].substring(first));
+        }
+        return sb.toString();
+    }
+
+    private static void addNumbers(Layout l) {
+        if (l.numberRow) l.rows.add(row(DIGITS));
+    }
 
     // ---------- O'zbek (yangi alifbo) ----------
-    static Layout uzbek() {
-        Layout l = new Layout("uz");
-        l.rows.add(row("qwertyuiopö", "1234567890 "));
-        List<Key> r2 = row("asdfghjklğ", " ş  ğ     ");
+    static Layout uzbek(boolean numberRow) {
+        Layout l = new Layout("uz", numberRow);
+        addNumbers(l);
+        l.rows.add(row(topRow("q% w^ e~éèê r| t[ y] u<üú i>ıí o{óô p} ö", numberRow)));
+        List<Key> r2 = row("a@áà s#şś d& f* g-ğ h+ j= k( l) ğ");
         r2.add(0, k(GAP, 0.5f)); r2.add(k(GAP, 0.5f));
         l.rows.add(r2);
-        List<Key> r3 = row("zxcvbnmşç", "  ç      ");
+        List<Key> r3 = row("z_ x$ c\"çć v' b: n;ñ m/ ş ç");
         r3.add(0, k(SHIFT, 1f)); r3.add(k(DEL, 1f));
         l.rows.add(r3);
-        l.rows.add(bottom(true, "'", "ʼ"));
+        l.rows.add(bottom(true, "'", "ʼ‘’"));
         return l;
     }
 
     // ---------- Русский ----------
-    static Layout russian() {
-        Layout l = new Layout("ru");
-        l.rows.add(row("йцукенгшщзх", "1234ё67890 "));
-        l.rows.add(row("фывапролджэ", null));
-        List<Key> r3 = row("ячсмитьбю", "      ъ  ");
+    static Layout russian(boolean numberRow) {
+        Layout l = new Layout("ru", numberRow);
+        addNumbers(l);
+        // е: burchakda doim ё (raqam yo'q bo'lsa ham) — rus tilida eng ko'p kerak bo'ladigan variant
+        String top = topRow("й% ц^ у~ к| е[ н] г< ш> щ{ з} х", numberRow);
+        l.rows.add(row(top.replaceFirst("е(\\d?)\\[", "её$1[")));
+        l.rows.add(row("ф@ ы# в& а* п- р+ о= л( д) ж э"));
+        List<Key> r3 = row("я_ ч$ с\" м' и: т; ьъ б/ ю");
         r3.add(0, k(SHIFT, 1f)); r3.add(k(DEL, 1f));
         l.rows.add(r3);
         l.rows.add(bottom(true, "ъ", null));
@@ -73,37 +123,38 @@ final class Layouts {
     }
 
     // ---------- English ----------
-    static Layout english() {
-        Layout l = new Layout("en");
-        l.rows.add(row("qwertyuiop", "1234567890"));
-        List<Key> r2 = row("asdfghjkl", null);
+    static Layout english(boolean numberRow) {
+        Layout l = new Layout("en", numberRow);
+        addNumbers(l);
+        l.rows.add(row(topRow("q% w^ e~ r| t[ y] u< i> o{ p}", numberRow)));
+        List<Key> r2 = row("a@ s# d& f* g- h+ j= k( l)");
         r2.add(0, k(GAP, 0.5f)); r2.add(k(GAP, 0.5f));
         l.rows.add(r2);
-        List<Key> r3 = row("zxcvbnm", null);
+        List<Key> r3 = row("z_ x$ c\" v' b: n; m/");
         r3.add(0, k(SHIFT, 1.5f)); r3.add(k(DEL, 1.5f));
         l.rows.add(r3);
         l.rows.add(bottom(true, "'", "\""));
         return l;
     }
 
-    private static List<Key> bottom(boolean letters, String extra, String extraAlt) {
+    private static List<Key> bottom(boolean letters, String extra, String extraMore) {
         List<Key> r = new ArrayList<>();
         r.add(k(letters ? TO_SYM : TO_ABC, 1.5f));
         r.add(c(",", letters ? EMOJI_HINT : ";", 1f));
         r.add(k(letters ? GLOBE : EMOJI, 1f));
         r.add(k(SPACE, 4f));
-        if (letters) r.add(c(extra, extraAlt, 1f));
-        r.add(c(".", "?", 1f));
+        if (letters) r.add(c(extra, extraMore, 1f));
+        r.add(c(".", "?!…:", 1f));
         r.add(k(ENTER, 1.5f));
         return r;
     }
 
     // ---------- Belgilar ----------
     static Layout symbols() {
-        Layout l = new Layout("sym");
-        l.rows.add(row("1234567890", null));
-        l.rows.add(row("@#№_&-+()/", null));
-        List<Key> r3 = row("*\"':;!?", null);
+        Layout l = new Layout("sym", false);
+        l.rows.add(row("1¹½⅓¼ 2²⅔ 3³¾ 4⁴ 5 6 7 8 9 0ⁿ∅"));
+        l.rows.add(row("@ # № _ &§ -–—· +± (<[{ )>]} /\\"));
+        List<Key> r3 = row("*★† \"«»„“” '‘’ : ; !¡ ?¿");
         r3.add(0, k(TO_SYM2, 1.5f)); r3.add(k(DEL, 1.5f));
         l.rows.add(r3);
         l.rows.add(bottom(false, null, null));
@@ -111,13 +162,37 @@ final class Layouts {
     }
 
     static Layout symbols2() {
-        Layout l = new Layout("sym2");
-        l.rows.add(row("~`|•√π÷×§∆", null));
-        l.rows.add(row("£€$¢^°={}\\", null));
-        List<Key> r3 = row("%©®™✓[]", null);
+        Layout l = new Layout("sym2", false);
+        l.rows.add(row("~ ` | • √ π ÷ × § ∆"));
+        l.rows.add(row("£ €₽ $ ¢ ^ °′″ =≠≈ { } \\"));
+        List<Key> r3 = row("%‰ © ® ™ ✓ [ ]");
         r3.add(0, k(TO_SYM, 1.5f)); r3.add(k(DEL, 1.5f));
         l.rows.add(r3);
         l.rows.add(bottom(false, null, null));
         return l;
+    }
+
+    // ---------- Tahrirlash paneli ----------
+    /** Kursor strelkalari, belgilash, nusxa/kesish/qo'yish. Bufer o'qilmaydi — buyruqlar ilovaning o'ziga yuboriladi. */
+    static Layout edit() {
+        Layout l = new Layout("edit", false);
+        l.rows.add(keys(HOME, UP, END, SELECT_ALL));
+        l.rows.add(keys(LEFT, SELECT, RIGHT, COPY));
+        l.rows.add(keys(DEL, DOWN, ENTER, CUT));
+        List<Key> r = new ArrayList<>();
+        r.add(k(TO_ABC, 1f)); r.add(k(SPACE, 2f)); r.add(k(PASTE, 1.4f));
+        l.rows.add(r);
+        return l;
+    }
+
+    private static List<Key> keys(int a, int b, int c, int side) {
+        List<Key> r = new ArrayList<>();
+        r.add(k(a, 1f)); r.add(k(b, 1f)); r.add(k(c, 1f)); r.add(k(side, 1.4f));
+        return r;
+    }
+
+    /** Kursor/strelka tugmalari — bosib turilganda takrorlanadi (⌫ kabi). */
+    static boolean repeats(int code) {
+        return code == DEL || code == LEFT || code == RIGHT || code == UP || code == DOWN;
     }
 }

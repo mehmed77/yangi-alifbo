@@ -25,5 +25,9 @@ javac -encoding UTF-8 -d "$OUT" $K/Engine.java $K/Suggester.java $K/Blocklist.ja
 java -Dstdout.encoding=UTF-8 -cp "$OUT" uz.yangialifbo.keyboard.CorrectorTest $SRC/assets/uz_words.txt $SRC/assets/blocklist.txt
 javac -encoding UTF-8 -d "$OUT" $K/EmojiData.java $K/EmojiRecents.java tests/EmojiTest.java
 java -Dstdout.encoding=UTF-8 -cp "$OUT" uz.yangialifbo.keyboard.EmojiTest $SRC/assets/emoji.txt
+javac -encoding UTF-8 -d "$OUT" $K/Layouts.java $K/Theme.java tests/UiTest.java
+java -Dstdout.encoding=UTF-8 -cp "$OUT" uz.yangialifbo.keyboard.UiTest
+javac -encoding UTF-8 -d "$OUT" $K/Engine.java $K/Transliterator.java $K/Fields.java tests/ConvertTest.java
+java -Dstdout.encoding=UTF-8 -cp "$OUT" uz.yangialifbo.keyboard.ConvertTest
 
 echo "OK: barcha testlar o'tdi"

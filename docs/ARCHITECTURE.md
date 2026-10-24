@@ -5,15 +5,32 @@ Bog'liq: [[DECISIONS]] · [[CHANGELOG]] · [[TESTING]] · [[ROADMAP]]
 Klaviatura bitta jarayonda ishlaydi: `AlifboIME` (InputMethodService) va `SetupActivity`. Hech qanday XML layout yo'q —
 `KeyboardView`, `CandidateView`, `EmojiView` Canvas'da o'zi chiziladi. Android'ga bog'liq bo'lmagan mantiq
 (`Engine`, `TypingLogic`, `Suggester`, `Predictor`, `Corrector`, `PersonalWords`, `PersonalPhrases`, `NgramModel`,
-`Blocklist`, `SecureFile`, `EmojiData`, `EmojiRecents`) oddiy JDK bilan test qilinadi (`tests/`).
+`Blocklist`, `SecureFile`, `EmojiData`, `EmojiRecents`, `Layouts`, `Theme`, `Transliterator`, `Fields`) oddiy JDK bilan
+test qilinadi (`tests/`).
 
 ## Ko'rinish (oyna tuzilishi)
 ```
-LinearLayout (vertikal, pastdan navigatsiya paneli insets bilan surilgan)
-├── CandidateView   42dp  — [2-taklif] [1-taklif, qalin] [3-taklif]
-├── KeyboardView    4 qator × 54dp + 8dp
-└── EmojiView       (GONE; ochilganda yuqoridagi ikkitasi GONE, balandligi = ikkalasining yig'indisi)
+FrameLayout root (pastdan navigatsiya paneli insets bilan surilgan; fon = mavzu foni)
+├── LinearLayout (vertikal)
+│   ├── CandidateView   44dp  — [2-taklif] [1-taklif, qalin] [3-taklif]; taklif yo'q bo'lsa — asboblar paneli
+│   ├── KeyboardView    4 × 52dp (+ raqamlar qatori 42dp) + 8dp — balandlik barcha sahifalarda bir xil
+│   └── EmojiView       (GONE; ochilganda yuqoridagi ikkitasi GONE, balandligi = ikkalasining yig'indisi)
+└── KeyPopupView      — shaffof qatlam: bosilgan harf ko'rinishi va uzoq bosish variantlari oynasi.
+                        Takliflar qatori ustiga chiqa olishi uchun alohida; bosishlarni qabul qilmaydi;
+                        onMeasure'da 0 qaytaradi (aks holda FrameLayout butun ekranga cho'ziladi).
 ```
+Ranglar — `Theme` (tayyor mavzular + Material You: `system_<palitra>_<ton>` ranglari `getIdentifier` orqali,
+android-23 jar bilan kompilyatsiya bo'lishi uchun). Ikonkalar — `Icons` (Canvas'da `Path`, shrift belgilari emas).
+
+### Asboblar paneli va tahrirlash
+`CandidateView` taklif bo'lmaganda `onTool(int)`: emoji · tahrirlash (`Layouts.edit()` sahifasi) · bir qo'l rejimi ·
+sozlamalar (`SetupActivity`) · yashirish. Tahrirlash sahifasi: strelkalar va Home/End `KeyEvent` sifatida yuboriladi
+("Belgilash" yoqilsa — Shift bilan); Hammasi/Nusxa/Kesish/Qo'yish — `InputConnection.performContextMenuAction(android.R.id.*)`.
+**Bufer klaviatura tomonidan o'qilmaydi** — buyruqni ilovaning o'zi bajaradi.
+"Aa" (`TOOL_CONVERT`) → `convertField()`: tanlov bo'lsa `getSelectedText`, aks holda `getExtractedText` (butun maydon) →
+`Transliterator.convert` → almashtiriladi, kursor o'girilgan prefiks uzunligiga qo'yiladi. `convOrig` (faqat xotirada) —
+keyingi tugma ⌫ bo'lsa va kursor joyida bo'lsa `undoConvert()` asl matnni qaytaradi; boshqa har qanday tugmada tozalanadi. Bo'sh joyda barmoq surilsa —
+`onCursor(steps)` (har 9dp — bitta belgi). Bir qo'l rejimi: tugmalar kenglikning 84% ida, bo'sh chetda ⇄ va ⤢.
 
 ## Ishga tushish
 1. `AlifboIME.onCreate` — sozlamalar va saqlangan til (`Settings.LAYOUT`).
@@ -29,8 +46,9 @@ LinearLayout (vertikal, pastdan navigatsiya paneli insets bilan surilgan)
 
 ## Ma'lumot oqimi: tugmadan taklifgacha
 ```
-Barmoq ─► KeyboardView.onTouchEvent ─► keyAt() ─► Listener.onKey / onLongKey / onDeleteRepeat
-             │ (uzoq bosish 380ms: alt belgi; vergulda — emoji paneli; ⌫ — 50ms takror)
+Barmoq ─► KeyboardView.onTouchEvent ─► keyAt() ─► Listener.onKey / onLongKey / onMoreKey / onDeleteRepeat / onCursor
+             │ (uzoq bosish 350ms: variantlar oynasi — barmoq surib tanlanadi, qo'yib yuborilganda onMoreKey;
+             │  vergulda — emoji paneli; bo'sh joy/🌐 — klaviatura tanlash; ⌫ va strelkalar — 50ms takror)
              ▼
 AlifboIME.onKey(Key)
   ├─ harf      → onWordCharTyped() (ownStart: so'zni o'zimiz yoza boshlagan joy)

@@ -10,6 +10,7 @@ import android.content.pm.PackageManager;
 import android.content.res.Configuration;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
+import android.os.Build;
 import android.os.Bundle;
 import android.text.InputType;
 import android.util.TypedValue;
@@ -21,6 +22,8 @@ import android.widget.Button;
 import android.widget.CompoundButton;
 import android.widget.EditText;
 import android.widget.LinearLayout;
+import android.widget.RadioButton;
+import android.widget.RadioGroup;
 import android.widget.ScrollView;
 import android.widget.Switch;
 import android.widget.TextView;
@@ -108,10 +111,20 @@ public final class SetupActivity extends Activity {
         securityList.setLineSpacing(4 * dp, 1f);
         c4.addView(securityList);
 
+        final SharedPreferences prefs = Settings.prefs(this);
+
+        // Ko'rinish
+        LinearLayout cv = card(root);
+        cv.addView(text("Körinişi", 17, true, textColor));
+        cv.addView(text("Mavzu", 14, true, mutedColor));
+        cv.addView(themeChooser(prefs));
+        cv.addView(toggle(prefs, Settings.NUMBER_ROW, true, "Raqamlar qatori (1 2 3 … 0 alohida qatorda)"));
+        cv.addView(toggle(prefs, Settings.TOOLBAR, true, "Asboblar paneli (taklif yöq paytda: emoji, tahrirlaş, bir qöl rejimi)"));
+        cv.addView(toggle(prefs, Settings.KEY_PREVIEW, true, "Bosilgan harfni kattalaştirib körsatiş"));
+
         // Sozlamalar
         LinearLayout c5 = card(root);
         c5.addView(text("Sozlamalar", 17, true, textColor));
-        final SharedPreferences prefs = Settings.prefs(this);
         c5.addView(toggle(prefs, Settings.AUTO_CONVERT, true, "Avtomatik almaştiriş (sh → ş …)"));
         c5.addView(toggle(prefs, Settings.SUGGEST, true, "Özbekça söz takliflari"));
         c5.addView(toggle(prefs, Settings.CORRECT, true, "Xato yozilgan sözni tuzatiş taklifi (avtomatik almaştirmaydi)"));
@@ -158,7 +171,10 @@ public final class SetupActivity extends Activity {
               + "• Inglizça söz (show): harf almaşgandan keyin darhol ⌫ bosing yoki 🌐 bilan English'ga öting\n"
               + "• Tutuq bilan yozilgan söz özgarmaydi: Is'hoq\n"
               + "• 🌐 — Özbekça → Русский → English;  böşliqni bosib turiş — boşqa klaviatura\n"
-              + "• Tugmani bosib turiş — qöşimça belgi (q → 1, s → ş …)\n"
+              + "• Tugmani bosib turiş — qöşimça belgilar oynasi (s → # ş ś, e → ~ é è …): barmoqni surib tanlang\n"
+              + "• Böşliqni çapga-öngga suriş — kursor siljiydi\n"
+              + "• Taklif yöq paytda yuqorida asboblar paneli: emoji, tahrirlaş (strelkalar, belgilaş, nusxa, qöyiş), "
+              + "bir qöl rejimi, sozlamalar\n"
               + "• Özbekça yozganda yuqorida söz takliflari çiqadi — bosing, söz va böşliq qöşiladi\n"
               + "• Siz köp yozadigan sözlar takliflarda birinçi turadi\n"
               + "• Böşliqdan keyin keyingi söz başorat qilinadi — tanlab, butun gapni yozib ketaverişingiz mumkin\n"
@@ -237,7 +253,8 @@ public final class SetupActivity extends Activity {
         sb.append("✓ Emoji panelida faqat oxirgi 32 ta emojining özi eslab qolinadi (inkognito, parol, email maydonlarida — yöq)\n");
         sb.append("✓ Söz takliflari telefonning özida: 124 000 sözli luğat ilova içida\n");
         sb.append("✓ Parol, email va manzil maydonlarida matn öqilmaydi\n");
-        sb.append("✓ Bufer (clipboard) öqilmaydi\n");
+        sb.append("✓ Bufer (clipboard) öqilmaydi — nusxa va qöyişni ilovaning özi bajaradi\n");
+        sb.append("• «Aa» tugmasi bosilgandagina maydondagi matnni yangi alifboga ögiradi; matn saqlanmaydi\n");
         sb.append("✓ Reklama va analitika yöq\n");
         sb.append("✓ Bulutli zaxiraga (backup) heç narsa çiqmaydi");
         return sb;
@@ -289,6 +306,30 @@ public final class SetupActivity extends Activity {
         btn.setAllCaps(false);
         btn.setOnClickListener(l);
         return btn;
+    }
+
+    /** Mavzu tanlash: tanlangani darhol saqlanadi, klaviatura keyingi oçilişda yangi ranglarda. */
+    private RadioGroup themeChooser(final SharedPreferences prefs) {
+        RadioGroup g = new RadioGroup(this);
+        String cur = prefs.getString(Settings.THEME, Theme.AUTO);
+        for (int i = 0; i < Theme.ALL.length; i++) {
+            final String id = Theme.ALL[i][0];
+            if (Theme.DYNAMIC.equals(id) && Build.VERSION.SDK_INT < 31) continue;   // Material You — Android 12+
+            RadioButton b = new RadioButton(this);
+            b.setId(View.generateViewId());
+            b.setText(Theme.ALL[i][1]);
+            b.setTextColor(textColor);
+            b.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
+            b.setPadding(b.getPaddingLeft(), (int) (6 * dp), 0, (int) (6 * dp));
+            g.addView(b);
+            if (id.equals(cur)) g.check(b.getId());
+            b.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+                @Override public void onCheckedChanged(CompoundButton v, boolean on) {
+                    if (on) prefs.edit().putString(Settings.THEME, id).apply();
+                }
+            });
+        }
+        return g;
     }
 
     private Switch toggle(final SharedPreferences prefs, final String key, boolean def, String label) {

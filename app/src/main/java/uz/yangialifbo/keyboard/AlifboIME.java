@@ -1,7 +1,9 @@
 package uz.yangialifbo.keyboard;
 
 import android.content.Context;
+import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.res.Configuration;
 import android.graphics.Paint;
 import android.inputmethodservice.InputMethodService;
 import android.os.Build;
@@ -11,10 +13,15 @@ import android.os.SystemClock;
 import android.text.InputType;
 import android.view.KeyEvent;
 import android.view.View;
+import android.view.Window;
 import android.view.WindowInsets;
+import android.view.WindowManager;
 import android.view.inputmethod.EditorInfo;
+import android.view.inputmethod.ExtractedText;
+import android.view.inputmethod.ExtractedTextRequest;
 import android.view.inputmethod.InputConnection;
 import android.view.inputmethod.InputMethodManager;
+import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 
 import java.util.Locale;
@@ -25,8 +32,8 @@ import java.util.Locale;
  * MAXFIYLIK KAFOLATLARI (kod darajasida):
  *  - Ilovada INTERNET ruxsati yo'q — yozilgan matn telefondan chiqib keta olmaydi.
  *  - Yozilgan matn hech qayerga saqlanmaydi: na faylga, na xotiraga, na lug'atga.
- *  - Kursordan oldingi faqat 1 ta belgi o'qiladi (almashtirish uchun).
- *  - Parol, email, manzil va raqam maydonlarida hech narsa o'qilmaydi va almashtirilmaydi.
+ *  - Kursordan oldin ko'pi bilan 100 belgi o'qiladi (takliflar — Predictor.WINDOW; o'rganish — 64; almashtirish — 1).
+ *  - Parol, email, sayt manzili va raqam maydonlarida almashtirish, takliflar va o'rganish o'chadi.
  *  - Bufer (clipboard) o'qilmaydi. Log yozilmaydi.
  */
 public final class AlifboIME extends InputMethodService
@@ -35,7 +42,9 @@ public final class AlifboIME extends InputMethodService
     private KeyboardView view;
     private CandidateView candidates;
     private EmojiView emojiView;
-    private LinearLayout container;
+    private LinearLayout container;        // takliflar + klaviatura + emoji paneli
+    private FrameLayout root;              // container + ustidagi popup qatlami
+    private KeyPopupView popup;
     private volatile EmojiData emojis;     // emoji ro'yxati fonda yuklanadi
     private boolean emojiShown;
     private final Handler main = new Handler(Looper.getMainLooper());
@@ -66,9 +75,10 @@ public final class AlifboIME extends InputMethodService
     private static final int FLAG_NO_PERSONALIZED_LEARNING = 0x1000000;
     private static final String[] NONE = new String[0];
     private final TypingLogic logic = new TypingLogic();
-    private final Layouts.Layout uz = Layouts.uzbek(), ru = Layouts.russian(), en = Layouts.english(),
-                                 sym = Layouts.symbols(), sym2 = Layouts.symbols2();
-    private Layouts.Layout letters = uz;
+    private Layouts.Layout uz, ru, en, letters;          // raqamlar qatori sozlamasiga qarab qayta quriladi
+    private final Layouts.Layout sym = Layouts.symbols(), sym2 = Layouts.symbols2(), edit = Layouts.edit();
+    private boolean numberRow;
+    private boolean selectMode;           // tahrirlash panelida strelkalar matnni belgilaydi
 
     private SharedPreferences prefs;
     private EditorInfo editorInfo;
@@ -78,6 +88,10 @@ public final class AlifboIME extends InputMethodService
     private long lastShiftTap;
     private boolean shiftHeld;
     private boolean fieldConvert;         // maydon turi va sozlama almashtirishga ruxsat beradimi
+    private boolean convertTool;          // "Aa" konvertor shu maydonda ishlaydimi (parol/email/URL/raqam emas)
+    // "Aa" dan keyingi ⌫ — asl matn qaytadi. Faqat xotirada, keyingi tugmagacha (hech qayerga yozilmaydi).
+    private String convOrig;
+    private int convStart, convEnd, convCursor, convOrigCursor;
 
     /** Inglizcha klaviaturada almashtirish o'chadi (show, check to'g'ri yoziladi). */
     private void applyConvert() { logic.convert = fieldConvert && letters != en; }
@@ -109,9 +123,8 @@ public final class AlifboIME extends InputMethodService
     public void onCreate() {
         super.onCreate();
         prefs = Settings.prefs(this);
-        String saved = prefs.getString(Settings.LAYOUT, "uz");
-        if ("ru".equals(saved)) letters = ru;
-        else if ("en".equals(saved)) letters = en;
+        numberRow = prefs.getBoolean(Settings.NUMBER_ROW, true);
+        buildLetters();
         // Shaxsiy so'zlar: ilovaning yopiq "no_backup" papkasida — zaxiraga ham, boshqa telefonga ham ko'chmaydi
         // Kalit Android Keystore'da — fayllar shifrlangan holda saqlanadi. Shifrni ochish asosiy oqimni sekinlashtirmasligi uchun — fonda.
         final java.io.File dir = getNoBackupFilesDir();
@@ -159,6 +172,10 @@ public final class AlifboIME extends InputMethodService
     @Override
     public View onCreateInputView() {
         view = new KeyboardView(this, this);
+        popup = new KeyPopupView(this);
+        view.setPopup(popup);
+        view.setNumberRow(numberRow);
+        view.setOneHand(prefs.getInt(Settings.ONE_HAND, KeyboardView.HAND_OFF));
         view.setLayout(letters);
         candidates = new CandidateView(this, this);
         container = new LinearLayout(this);
@@ -169,41 +186,100 @@ public final class AlifboIME extends InputMethodService
         emojiView.setVisibility(View.GONE);
         container.addView(emojiView);
         emojiShown = false;
-        container.setBackgroundColor(view.backgroundColor());
+        // Popup qatlami hamma narsaning ustida: bosilgan harf takliflar qatori ustiga ham chiqa oladi
+        root = new FrameLayout(this);
+        root.addView(container, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT));
+        root.addView(popup, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+        applyTheme();
         // Android 15+: navigatsiya paneli ostida qolmasligi uchun
-        container.setOnApplyWindowInsetsListener(new View.OnApplyWindowInsetsListener() {
+        root.setOnApplyWindowInsetsListener(new View.OnApplyWindowInsetsListener() {
             @Override public WindowInsets onApplyWindowInsets(View v, WindowInsets insets) {
                 v.setPadding(0, 0, 0, insets.getSystemWindowInsetBottom());
                 return insets;
             }
         });
-        return container;
+        return root;
+    }
+
+    /** View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR (API 26) — android-23 jar'da yo'q */
+    private static final int LIGHT_NAV_FLAG = 0x10;
+    /** WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS (API 30) */
+    private static final int APPEARANCE_LIGHT_NAV = 0x10;
+
+    /** Uch til klaviaturasi (raqamlar qatori bilan yoki usiz); tanlangan til saqlanadi. */
+    private void buildLetters() {
+        String cur = letters != null ? letters.id : prefs.getString(Settings.LAYOUT, "uz");
+        uz = Layouts.uzbek(numberRow);
+        ru = Layouts.russian(numberRow);
+        en = Layouts.english(numberRow);
+        letters = "ru".equals(cur) ? ru : "en".equals(cur) ? en : uz;
+    }
+
+    /** Material You ranglari tizimdan (Android 12+): system_accent1_600 va h.k. */
+    private final Theme.ToneSource tones = new Theme.ToneSource() {
+        @Override public int tone(String palette, int tone) {
+            android.content.res.Resources r = getResources();
+            int id = r.getIdentifier("system_" + palette + "_" + tone, "color", "android");
+            return id == 0 ? 0xFF808080 : r.getColor(id);
+        }
+    };
+
+    /** Mavzu sozlamasi va tizim rejimi (kunduzgi/tungi) bo'yicha ranglar — har maydon ochilganda qayta o'qiladi. */
+    private void applyTheme() {
+        boolean night = (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK)
+                == Configuration.UI_MODE_NIGHT_YES;
+        String id = prefs.getString(Settings.THEME, Theme.AUTO);
+        Theme t = Theme.DYNAMIC.equals(id) && Build.VERSION.SDK_INT >= 31 ? Theme.dynamic(night, tones) : Theme.preset(id, night);
+        view.setTheme(t);
+        candidates.setTheme(t);
+        popup.setTheme(t);
+        root.setBackgroundColor(t.bg);
+        if (emojiShown) emojiView.applyTheme(view);
+        styleNavigationBar(t);
+    }
+
+    /**
+     * Telefonning pastki navigatsiya paneli (◁ ○ □) klaviatura fonida, belgilari ko'rinadigan bo'lsin.
+     * Android 15+ da klaviatura panel ostiga cho'ziladi (padding — onCreateInputView'da); tizimning kulrang
+     * "kontrast pardasi" o'chiriladi. Android 8 dan oldin belgilar doim oq — ochiq fonda panel qora qoladi.
+     * API 29/30 metodlari reflection bilan: build-apk.sh android-23 jar bilan kompilyatsiya qiladi.
+     */
+    private void styleNavigationBar(Theme theme) {
+        android.app.Dialog dialog = getWindow();
+        Window w = dialog == null ? null : dialog.getWindow();
+        if (w == null) return;
+        int sdk = Build.VERSION.SDK_INT;
+        boolean light = theme.light;
+        w.addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS);
+        w.setNavigationBarColor(light && sdk < 26 ? 0xFF000000 : theme.bg);
+        if (sdk >= 26 && sdk < 30) {
+            View decor = w.getDecorView();
+            int f = decor.getSystemUiVisibility();
+            decor.setSystemUiVisibility(light ? f | LIGHT_NAV_FLAG : f & ~LIGHT_NAV_FLAG);
+        }
+        try {
+            if (sdk >= 29)
+                Window.class.getMethod("setNavigationBarContrastEnforced", boolean.class).invoke(w, false);
+            if (sdk >= 30) {
+                Object controller = Window.class.getMethod("getInsetsController").invoke(w);
+                if (controller != null)
+                    Class.forName("android.view.WindowInsetsController")
+                         .getMethod("setSystemBarsAppearance", int.class, int.class)
+                         .invoke(controller, light ? APPEARANCE_LIGHT_NAV : 0, APPEARANCE_LIGHT_NAV);
+            }
+        } catch (Exception ignored) {
+            // ko'rinish masalasi — ishlamasa klaviatura baribir ishlayveradi
+        }
     }
 
     @Override
     public boolean onEvaluateFullscreenMode() { return false; }
 
-    // ---------- maydon turi ----------
-    static boolean isPasswordField(EditorInfo ei) {
-        int cls = ei.inputType & InputType.TYPE_MASK_CLASS;
-        int var = ei.inputType & InputType.TYPE_MASK_VARIATION;
-        if (cls == InputType.TYPE_CLASS_TEXT)
-            return var == InputType.TYPE_TEXT_VARIATION_PASSWORD
-                || var == InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD
-                || var == InputType.TYPE_TEXT_VARIATION_WEB_PASSWORD;
-        return cls == InputType.TYPE_CLASS_NUMBER && var == InputType.TYPE_NUMBER_VARIATION_PASSWORD;
-    }
+    // ---------- maydon turi (qoidalar — Fields, test qilinadi) ----------
+    static boolean isPasswordField(EditorInfo ei) { return Fields.password(ei.inputType); }
 
-    /** Email, sayt manzili, fayl nomi — "sh" ni almashtirish ularni buzadi. */
-    static boolean isTechnicalField(EditorInfo ei) {
-        int cls = ei.inputType & InputType.TYPE_MASK_CLASS;
-        int var = ei.inputType & InputType.TYPE_MASK_VARIATION;
-        if (cls != InputType.TYPE_CLASS_TEXT) return true;
-        return var == InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS
-            || var == InputType.TYPE_TEXT_VARIATION_WEB_EMAIL_ADDRESS
-            || var == InputType.TYPE_TEXT_VARIATION_URI
-            || var == InputType.TYPE_TEXT_VARIATION_FILTER;
-    }
+    /** Email, sayt manzili, filtr, matn bo'lmagan maydon — takliflar va o'rganish yo'q. */
+    static boolean isTechnicalField(EditorInfo ei) { return Fields.technical(ei.inputType); }
 
     @Override
     public void onStartInputView(EditorInfo ei, boolean restarting) {
@@ -231,28 +307,37 @@ public final class AlifboIME extends InputMethodService
         expectJump = false;
         chainOk = false;
         autoSpace = false;
-        fieldConvert = prefs.getBoolean(Settings.AUTO_CONVERT, true) && !sensitiveField && !isTechnicalField(ei);
+        // Ism va turi berilmagan maydonlarda ham almashtirish yoqiq (Şahzod) — o'rganish esa u yerda o'chiq (learnField)
+        convertTool = Fields.convertAllowed(ei.inputType);
+        fieldConvert = prefs.getBoolean(Settings.AUTO_CONVERT, true) && convertTool;
+        convOrig = null;
         applyConvert();
         autoCaps = prefs.getBoolean(Settings.AUTO_CAPS, true);
         view.setHaptics(prefs.getBoolean(Settings.HAPTICS, true));
-        view.applyTheme();
-        candidates.applyTheme();
+        // Parol harflari kattalashib ko'rinmasin (yonidagi odam yoki ekran yozuvi)
+        view.setPreview(prefs.getBoolean(Settings.KEY_PREVIEW, true) && !sensitiveField);
         candidates.setHaptics(prefs.getBoolean(Settings.HAPTICS, true));
-        container.setBackgroundColor(view.backgroundColor());
+        boolean nr = prefs.getBoolean(Settings.NUMBER_ROW, true), rebuilt = nr != numberRow;
+        if (rebuilt) { numberRow = nr; buildLetters(); applyConvert(); }
+        view.setNumberRow(numberRow);
+        view.setOneHand(prefs.getInt(Settings.ONE_HAND, KeyboardView.HAND_OFF));
+        selectMode = false;
+        view.setSelectMode(false);
+        applyTheme();
 
         int cls = ei.inputType & InputType.TYPE_MASK_CLASS;
         boolean numeric = cls == InputType.TYPE_CLASS_NUMBER || cls == InputType.TYPE_CLASS_PHONE
                        || cls == InputType.TYPE_CLASS_DATETIME;
         // Ilova maydonni qayta ishga tushirsa (chatda "Yuborish"dan keyin) — joriy sahifa va Caps saqlanadi
-        boolean keepState = restarting && cls == lastInputClass;
+        boolean keepState = restarting && cls == lastInputClass && !rebuilt;
         lastInputClass = cls;
         if (!keepState) {
             showKeyboard();
             view.setLayout(numeric ? sym : letters);
             view.setShift(KeyboardView.SHIFT_OFF);
         }
-        if (emojiShown) emojiView.applyTheme(view);
         shiftHeld = false;
+        updateToolbar();
         updateEnterLabel();
         updateSpaceLabel();
         updateAutoShift();
@@ -262,6 +347,7 @@ public final class AlifboIME extends InputMethodService
     @Override
     public void onFinishInputView(boolean finishingInput) {
         super.onFinishInputView(finishingInput);
+        convOrig = null;
         logic.reset();
         if (view != null) view.cancelPress();
         if (candidates != null) candidates.setSuggestions(NONE);
@@ -352,6 +438,8 @@ public final class AlifboIME extends InputMethodService
         boolean bad = tainted;
         ownStart = -1;
         tainted = false;
+        // O'rganish mumkin bo'lmagan maydonda (parol, email, ism, inkognito…) matn umuman o'qilmaydi
+        if (!canLearn()) { chainOk = false; return; }
         InputConnection ic = getCurrentInputConnection();
         if (ic == null || selStart != selEnd) { chainOk = false; return; }
         CharSequence before = ic.getTextBeforeCursor(64, 0);
@@ -413,6 +501,7 @@ public final class AlifboIME extends InputMethodService
 
     private void onWordCharTyped() {
         lastKeyTime = SystemClock.uptimeMillis();
+        if (!learnField) return;           // o'rganilmaydigan maydon (parol va h.k.) — oldingi belgi ham o'qilmaydi
         if (ownStart < 0) {
             // So'z boshi: oldidagi belgi harf bo'lsa — mavjud so'zning davomi (uni o'zimiz yozmaganmiz)
             InputConnection ic = getCurrentInputConnection();
@@ -424,6 +513,7 @@ public final class AlifboIME extends InputMethodService
 
     @Override
     public void onHide(String word) {
+        convOrig = null;
         // Taklifni bosib turish: bu so'z boshqa taklif qilinmaydi (inkognito rejimda hech narsa yozilmaydi)
         if (incognito || personal == null) return;
         personal.hide(word);
@@ -434,6 +524,7 @@ public final class AlifboIME extends InputMethodService
 
     @Override
     public void onPick(String word) {
+        convOrig = null;
         InputConnection ic = getCurrentInputConnection();
         if (ic == null) return;
         ic.beginBatchEdit();
@@ -479,17 +570,17 @@ public final class AlifboIME extends InputMethodService
 
     private void updateEnterLabel() {
         EditorInfo ei = editorInfo;
-        String l = "↵";
+        int icon = Icons.ENTER;
         if (ei != null && (ei.imeOptions & EditorInfo.IME_FLAG_NO_ENTER_ACTION) == 0) {
             switch (ei.imeOptions & EditorInfo.IME_MASK_ACTION) {
-                case EditorInfo.IME_ACTION_GO:     l = "→"; break;
-                case EditorInfo.IME_ACTION_SEARCH: l = "🔍"; break;
-                case EditorInfo.IME_ACTION_SEND:   l = "➤"; break;
-                case EditorInfo.IME_ACTION_NEXT:   l = "⇥"; break;
-                case EditorInfo.IME_ACTION_DONE:   l = "✓"; break;
+                case EditorInfo.IME_ACTION_GO:     icon = Icons.GO; break;
+                case EditorInfo.IME_ACTION_SEARCH: icon = Icons.SEARCH; break;
+                case EditorInfo.IME_ACTION_SEND:   icon = Icons.SEND; break;
+                case EditorInfo.IME_ACTION_NEXT:   icon = Icons.NEXT; break;
+                case EditorInfo.IME_ACTION_DONE:   icon = Icons.DONE; break;
             }
         }
-        view.setEnterLabel(l);
+        view.setEnterIcon(icon);
     }
 
     private void updateAutoShift() {
@@ -511,8 +602,7 @@ public final class AlifboIME extends InputMethodService
     }
 
     private boolean onLetters() {
-        Layouts.Layout l = view.getKeyboardLayout();
-        return l == uz || l == ru || l == en;
+        return view.getKeyboardLayout().letters();
     }
 
     private String applyShift(String t) {
@@ -541,6 +631,8 @@ public final class AlifboIME extends InputMethodService
     @Override
     public void onKey(Layouts.Key key) {
         InputConnection ic = getCurrentInputConnection();
+        if (key.code == Layouts.DEL && undoConvert(ic)) return;
+        convOrig = null;
         switch (key.code) {
             case Layouts.CHAR: {
                 if (isWordChar(key.text)) { onWordCharTyped(); autoSpace = false; }
@@ -612,7 +704,7 @@ public final class AlifboIME extends InputMethodService
             }
             case Layouts.TO_SYM:  view.setLayout(sym);  view.setShift(KeyboardView.SHIFT_OFF); logic.reset(); updateSuggestions(); break;
             case Layouts.TO_SYM2: view.setLayout(sym2); view.setShift(KeyboardView.SHIFT_OFF); logic.reset(); break;
-            case Layouts.TO_ABC:  view.setLayout(letters); logic.reset(); updateAutoShift(); updateSuggestions(); break;
+            case Layouts.TO_ABC:  backToLetters(); break;
             case Layouts.GLOBE:
                 letters = (letters == uz) ? ru : (letters == ru) ? en : uz;   // Özbekça → Русский → English
                 applyConvert();
@@ -633,6 +725,174 @@ public final class AlifboIME extends InputMethodService
             case Layouts.EMOJI:
                 showEmoji();
                 break;
+            case Layouts.LEFT:  moveCursor(KeyEvent.KEYCODE_DPAD_LEFT); break;
+            case Layouts.RIGHT: moveCursor(KeyEvent.KEYCODE_DPAD_RIGHT); break;
+            case Layouts.UP:    moveCursor(KeyEvent.KEYCODE_DPAD_UP); break;
+            case Layouts.DOWN:  moveCursor(KeyEvent.KEYCODE_DPAD_DOWN); break;
+            case Layouts.HOME:  moveCursor(KeyEvent.KEYCODE_MOVE_HOME); break;
+            case Layouts.END:   moveCursor(KeyEvent.KEYCODE_MOVE_END); break;
+            case Layouts.SELECT:
+                selectMode = !selectMode;
+                view.setSelectMode(selectMode);
+                break;
+            // Bufer o'qilmaydi: nusxa/kesish/qo'yishni ilovaning o'zi bajaradi (kontekst menyusidagi kabi)
+            case Layouts.SELECT_ALL: contextAction(android.R.id.selectAll); break;
+            case Layouts.COPY:  contextAction(android.R.id.copy); stopSelect(); break;
+            case Layouts.CUT:   contextAction(android.R.id.cut); stopSelect(); break;
+            case Layouts.PASTE: contextAction(android.R.id.paste); stopSelect(); break;
+            case Layouts.HAND_SWAP:
+                setOneHand(view.getOneHand() == KeyboardView.HAND_LEFT ? KeyboardView.HAND_RIGHT : KeyboardView.HAND_LEFT);
+                break;
+            case Layouts.HAND_FULL: setOneHand(KeyboardView.HAND_OFF); break;
+        }
+    }
+
+    /** Harflar sahifasiga qaytish (belgilar, tahrirlash panelidan). */
+    private void backToLetters() {
+        stopSelect();
+        view.setLayout(letters);
+        logic.reset();
+        updateAutoShift();
+        updateSuggestions();
+        updateToolbar();
+    }
+
+    private void stopSelect() {
+        selectMode = false;
+        view.setSelectMode(false);
+    }
+
+    /** Kursorni siljitish (strelka tugmasi yuboriladi); belgilash yoqilgan bo'lsa — Shift bilan. */
+    private void moveCursor(int keyCode) {
+        convOrig = null;
+        InputConnection ic = getCurrentInputConnection();
+        if (ic == null) return;
+        logic.reset();
+        ownStart = -1;
+        chainOk = false;
+        autoSpace = false;
+        lastKeyTime = 0;                   // kursor ko'chishi — so'z zanjiri uziladi (onUpdateSelection)
+        long t = SystemClock.uptimeMillis();
+        int meta = selectMode ? KeyEvent.META_SHIFT_ON | KeyEvent.META_SHIFT_LEFT_ON : 0;
+        ic.sendKeyEvent(new KeyEvent(t, t, KeyEvent.ACTION_DOWN, keyCode, 0, meta));
+        ic.sendKeyEvent(new KeyEvent(t, t, KeyEvent.ACTION_UP, keyCode, 0, meta));
+    }
+
+    private void contextAction(int id) {
+        InputConnection ic = getCurrentInputConnection();
+        if (ic == null) return;
+        // Joylashtirilgan/kesilgan matn "o'zimiz yozgan" deb o'rganilmasin — zanjir uziladi (moveCursor kabi)
+        logic.reset();
+        ownStart = -1;
+        chainOk = false;
+        autoSpace = false;
+        lastKeyTime = 0;
+        ic.performContextMenuAction(id);
+    }
+
+    private void setOneHand(int mode) {
+        view.setOneHand(mode);
+        prefs.edit().putInt(Settings.ONE_HAND, mode).apply();
+        updateToolbar();
+    }
+
+    private void updateToolbar() {
+        candidates.setToolbar(prefs.getBoolean(Settings.TOOLBAR, true), view.getKeyboardLayout() == edit,
+                view.getOneHand() != KeyboardView.HAND_OFF, convertTool);
+    }
+
+    // ---------- "Aa" konvertor: kirill / eski lotin → yangi alifbo ----------
+    /**
+     * Belgilangan matnni, belgilanmagan bo'lsa — butun maydon matnini (getExtractedText) yangi alifboga o'giradi.
+     * Faqat tugma bosilganda; parol, email, URL, raqam maydonlarida ishlamaydi (matn o'qilmaydi). Hech narsa saqlanmaydi.
+     */
+    private void convertField() {
+        InputConnection ic = getCurrentInputConnection();
+        convOrig = null;
+        if (ic == null || !convertTool) return;
+        ic.beginBatchEdit();
+        try {
+            if (selStart != selEnd) {
+                CharSequence sel = ic.getSelectedText(0);
+                if (sel == null) return;
+                String orig = sel.toString(), conv = Transliterator.convert(orig);
+                if (conv.equals(orig)) return;
+                int s = Math.min(selStart, selEnd);
+                ic.commitText(conv, 1);
+                rememberConvert(orig, s, s + conv.length(), s + conv.length(), s + orig.length());
+            } else {
+                ExtractedText et = ic.getExtractedText(new ExtractedTextRequest(), 0);
+                if (et == null || et.text == null) return;
+                String orig = et.text.toString(), conv = Transliterator.convert(orig);
+                if (conv.equals(orig)) return;
+                int base = et.startOffset;
+                int cur = Math.max(0, Math.min(orig.length(), selEnd - base));
+                int newCur = Transliterator.convert(orig.substring(0, cur)).length();
+                ic.setSelection(base, base + orig.length());
+                ic.commitText(conv, 1);
+                ic.setSelection(base + newCur, base + newCur);
+                rememberConvert(orig, base, base + conv.length(), base + newCur, base + cur);
+            }
+        } finally {
+            ic.endBatchEdit();
+        }
+    }
+
+    private void rememberConvert(String orig, int start, int end, int cursor, int origCursor) {
+        convOrig = orig; convStart = start; convEnd = end; convCursor = cursor; convOrigCursor = origCursor;
+        // O'girilgan matn "o'zimiz yozgan" so'z emas — o'rganish zanjiri uziladi
+        logic.reset();
+        ownStart = -1;
+        chainOk = false;
+        autoSpace = false;
+        lastKeyTime = 0;
+    }
+
+    /** Konvertatsiyadan keyin darhol ⌫ — asl matn qaytadi (kursor o'sha joyda turgan bo'lsa). */
+    private boolean undoConvert(InputConnection ic) {
+        String orig = convOrig;
+        convOrig = null;
+        if (orig == null || ic == null || selStart != convCursor || selEnd != convCursor) return false;
+        ic.beginBatchEdit();
+        ic.setSelection(convStart, convEnd);
+        ic.commitText(orig, 1);
+        ic.setSelection(convOrigCursor, convOrigCursor);
+        ic.endBatchEdit();
+        lastKeyTime = 0;
+        return true;
+    }
+
+    @Override
+    public void onCursor(int steps) {
+        int code = steps < 0 ? KeyEvent.KEYCODE_DPAD_LEFT : KeyEvent.KEYCODE_DPAD_RIGHT;
+        for (int i = 0; i < Math.abs(steps); i++) moveCursor(code);
+    }
+
+    @Override
+    public void onTool(int tool) {
+        convOrig = null;                   // "Aa" ning asl matni faqat keyingi bosishgacha turadi
+        switch (tool) {
+            case CandidateView.TOOL_EMOJI: showEmoji(); break;
+            case CandidateView.TOOL_CONVERT: convertField(); break;
+            case CandidateView.TOOL_EDIT:
+                if (view.getKeyboardLayout() == edit) backToLetters();
+                else {
+                    view.setLayout(edit);
+                    logic.reset();
+                    candidates.setSuggestions(NONE);
+                    updateToolbar();
+                }
+                break;
+            case CandidateView.TOOL_ONE_HAND:
+                setOneHand(view.getOneHand() == KeyboardView.HAND_OFF ? KeyboardView.HAND_RIGHT : KeyboardView.HAND_OFF);
+                break;
+            case CandidateView.TOOL_SETTINGS:
+                try {
+                    startActivity(new Intent(this, SetupActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+                    requestHideSelf(0);
+                } catch (Exception ignored) {}
+                break;
+            case CandidateView.TOOL_HIDE: requestHideSelf(0); break;
         }
     }
 
@@ -675,6 +935,7 @@ public final class AlifboIME extends InputMethodService
 
     @Override
     public void onEmoji(String emoji) {
+        convOrig = null;
         InputConnection ic = getCurrentInputConnection();
         if (ic == null) return;
         // Emoji so'zni tugatadi (so'z o'rganiladi, emojining o'zi — yo'q) va ibora zanjirini uzadi
@@ -700,10 +961,7 @@ public final class AlifboIME extends InputMethodService
         switch (code) {
             case Layouts.TO_ABC:
                 showKeyboard();
-                view.setLayout(letters);
-                logic.reset();
-                updateAutoShift();
-                updateSuggestions();
+                backToLetters();
                 break;
             case Layouts.SPACE: onKey(SPACE_KEY); break;
             case Layouts.DEL:   onKey(DEL_KEY); break;
@@ -740,18 +998,23 @@ public final class AlifboIME extends InputMethodService
             showEmoji();
             return;
         }
-        if (key.code == Layouts.CHAR && key.alt != null) {
-            autoSpace = false;
-            if (isWordChar(key.alt)) onWordCharTyped();
-            else if (isSeparator(key.alt)) { learnCurrentWord(); endChain(endsSentence(key.alt)); }
-            else { tainted = true; chainOk = false; lastKeyTime = SystemClock.uptimeMillis(); }
-            logic.typeText(editor, applyShift(key.alt));
-            afterCharTyped();
-        }
+    }
+
+    /** Uzoq bosish oynasidan tanlangan variant (s → ş, e → é …). */
+    @Override
+    public void onMoreKey(Layouts.Key key, String t) {
+        convOrig = null;
+        autoSpace = false;
+        if (isWordChar(t)) onWordCharTyped();
+        else if (isSeparator(t)) { learnCurrentWord(); endChain(endsSentence(t)); }
+        else { tainted = true; chainOk = false; lastKeyTime = SystemClock.uptimeMillis(); }
+        logic.typeText(editor, applyShift(t));
+        afterCharTyped();
     }
 
     @Override
     public void onDeleteRepeat() {
+        convOrig = null;
         InputConnection ic = getCurrentInputConnection();
         if (ic == null) return;
         logic.reset();                    // bosib turilganda — oddiy o'chirish
