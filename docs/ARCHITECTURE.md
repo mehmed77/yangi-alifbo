@@ -1,0 +1,112 @@
+# Arxitektura
+
+Bog'liq: [[DECISIONS]] · [[CHANGELOG]] · [[TESTING]] · [[ROADMAP]]
+
+Klaviatura bitta jarayonda ishlaydi: `AlifboIME` (InputMethodService) va `SetupActivity`. Hech qanday XML layout yo'q —
+`KeyboardView`, `CandidateView`, `EmojiView` Canvas'da o'zi chiziladi. Android'ga bog'liq bo'lmagan mantiq
+(`Engine`, `TypingLogic`, `Suggester`, `Predictor`, `Corrector`, `PersonalWords`, `PersonalPhrases`, `NgramModel`,
+`Blocklist`, `SecureFile`, `EmojiData`, `EmojiRecents`) oddiy JDK bilan test qilinadi (`tests/`).
+
+## Ko'rinish (oyna tuzilishi)
+```
+LinearLayout (vertikal, pastdan navigatsiya paneli insets bilan surilgan)
+├── CandidateView   42dp  — [2-taklif] [1-taklif, qalin] [3-taklif]
+├── KeyboardView    4 qator × 54dp + 8dp
+└── EmojiView       (GONE; ochilganda yuqoridagi ikkitasi GONE, balandligi = ikkalasining yig'indisi)
+```
+
+## Ishga tushish
+1. `AlifboIME.onCreate` — sozlamalar va saqlangan til (`Settings.LAYOUT`).
+2. Fon oqimi `uz-lugat` (UI'ni to'xtatmaydi), tartib bilan:
+   `KeystoreCodec.get()` → `PersonalWords.get()` → `PersonalPhrases.get()` → `blocklist.txt` → `uz_ngrams.txt` →
+   `uz_words.txt` → `emoji.txt` (+ Android 6+ da `Paint.hasGlyph` filtri). Hammasi `volatile` maydonlarga yoziladi;
+   yuklanmaguncha klaviatura takliflarsiz ishlayveradi. Emoji paneli ochiq bo'lsa — "Yuklanmoqda…", keyin yangilanadi.
+3. `onStartInputView(EditorInfo)` — maydon turi aniqlanadi:
+   - `sensitiveField` — parol (matn o'qilmaydi, almashtirish yo'q);
+   - `isTechnicalField` — email, URL, filtr, matn bo'lmagan maydonlar (almashtirish va takliflar yo'q);
+   - `fieldSuggest` — takliflar mumkin; `learnField` — o'rganish mumkin (+ inkognito, ism, pochta manzili emas);
+   - `incognito` — `IME_FLAG_NO_PERSONALIZED_LEARNING` (0x1000000).
+
+## Ma'lumot oqimi: tugmadan taklifgacha
+```
+Barmoq ─► KeyboardView.onTouchEvent ─► keyAt() ─► Listener.onKey / onLongKey / onDeleteRepeat
+             │ (uzoq bosish 380ms: alt belgi; vergulda — emoji paneli; ⌫ — 50ms takror)
+             ▼
+AlifboIME.onKey(Key)
+  ├─ harf      → onWordCharTyped() (ownStart: so'zni o'zimiz yoza boshlagan joy)
+  │              → TypingLogic.type(editor, ch) → Engine.combine(oldingi, ch) → "s"+"h" ⇒ "ş"
+  │                (undoOrig eslab qolinadi — keyingi ⌫ "sh" ni qaytaradi)
+  ├─ tinish    → learnCurrentWord() → PersonalWords.learn + learnPhrase → PersonalPhrases.learn; endChain()
+  ├─ bo'sh joy → learnCurrentWord(); ikki marta tez — ". "; taklifdan keyingi avto bo'sh joy ikkilanmaydi
+  └─ ⌫         → TypingLogic.backspace (bekor qilish yoki oddiy DEL)
+             ▼
+InputConnection.commitText ─► ilova ─► onUpdateSelection(...)
+  ├─ "o'zimizning" tahrirmi? (400ms ichida, kursor kutilgan joyda) — aks holda zanjir uziladi
+  ├─ TypingLogic.onSelectionChanged (kursor ko'chsa — bekor qilish imkoni yo'qoladi)
+  └─ updateSuggestions()
+             ▼
+Predictor.context(getTextBeforeCursor(100))  → prefix, prev1, prev2 ("<s>" — gap boshi, null — vergul va h.k.)
+Predictor.predict(context, 3, shift):
+   0. corrections()  — prefiks ≥3 harf, lug'atda/shaxsiyda yo'q, korpusda uchragan davomi yo'q → Corrector.correct
+   1. PersonalPhrases trigram  2. bigram          (usePersonal bo'lsa)
+   3. NgramModel trigram       4. bigram
+   5. PersonalWords.suggest(prefix)  6. Suggester.suggest(prefix)
+   — har nomzod: prefiksga mos, takrorlanmagan, Blocklist va yashirilganlar filtri; display() — katta-kichik harf
+             ▼
+CandidateView.setSuggestions(String[]) — 0-element o'rtada qalin
+  ├─ bosish        → AlifboIME.onPick: joriy so'z o'chiriladi, "so'z " yoziladi, o'rganiladi (o'zimiz yozgan bo'lsa)
+  └─ bosib turish  → onHide: PersonalWords.hide + PersonalPhrases.forget
+```
+Takliflar faqat: o'zbekcha klaviatura, `fieldSuggest`, sozlama yoqilgan, tanlov yo'q.
+
+## Emoji oqimi
+`,` bosib turish (alt = `Layouts.EMOJI_HINT`) yoki sym sahifadagi `EMOJI` tugmasi → `showEmoji()` →
+`EmojiView.setData(emojis, recentEmojis())` → tab/to'r → `onEmoji(e)`: `learnCurrentWord()` (so'z tugaydi),
+`endChain(false)`, `expectJump=true` (ZWJ emojilar uzun), `TypingLogic.typeText`, `canRememberEmoji()` bo'lsa
+`EmojiRecents.add` → SharedPreferences. `ABC` → `showKeyboard()`; bo'sh joy va ⌫ — oddiy `onKey`.
+
+## Saqlash va shifrlash
+```
+PersonalWords/PersonalPhrases.save()  (dirty ≥ 20/30 bo'lsa yoki maydon yopilganda)
+   └─ snapshot() → matn
+      └─ SecureFile.writeAsync (bitta fon oqimi "shaxsiy-saqlash", navbat)
+           └─ Codec.encode → "<fayl>.tmp" ga yozish + fsync → rename (Windows'da: o'chirib qayta rename)
+Codec:
+   API ≥ 23: KeystoreCodec — AES-256-GCM, kalit "yangi_alifbo_shaxsiy_v1" AndroidKeyStore'da, ilovadan chiqmaydi
+   API 21–22: SecureFile.PLAIN — shifrsiz (lekin no_backup papkasida)
+```
+- Keystore xato bersa: `encode` xato → fayl yozilmaydi, ma'lumot faqat xotirada (ochiq matnga qaytilmaydi).
+- Fayl bor, lekin o'qilmadi → `loadFailed=true` → u fayl ustidan yozilmaydi (keyin kalit qaytsa ma'lumot joyida).
+- `clear()` → `generation++` (eski zanjirlar va kech kelgan "yozilmadi" xabarlari e'tiborsiz) → `flush()` → fayl o'chadi.
+- 1.0.3 dagi shifrlanmagan `shaxsiy_sozlar.txt` birinchi ishga tushishda shifrlab ko'chiriladi va o'chiriladi.
+- `SetupActivity` `KeystoreCodec.status()` ni ko'rsatadi: 0 — shifrlangan, 1 — Android 5, 2 — Keystore ishlamayapti.
+
+## Fayl formatlari
+| Fayl | Joyi | Format |
+|---|---|---|
+| `uz_words.txt` | assets | `so'z<TAB>chastota`, kichik harf bo'yicha alifbo tartibida; atoqli ot bosh harf bilan; chastota 0 — faqat imlo lug'atidan |
+| `uz_ngrams.txt` | assets | `kontekst<TAB>so'z:soni so'z:soni …` (ko'pi bilan 8); kontekst `<s>`, `so'z` yoki `so'z1 so'z2`; kichik harf |
+| `blocklist.txt` | assets | `p <xesh>` (prefiks) yoki `e <xesh>` (aynan); xesh = SHA-1(`"ya1:" + so'z`) ning birinchi 16 hex belgisi |
+| `emoji.txt` | assets | `# izoh`, `@toifa` qatori, keyingi qatorda emojilar bo'sh joy bilan (CLDR tartibi) |
+| `shaxsiy_sozlar.dat` | no_backup | shifrlangan; ichida: `v1<TAB>clock`, `h<TAB>kalit`, `w<TAB>kalit<TAB>shakl<TAB>soni<TAB>mid<TAB>cap<TAB>last` |
+| `shaxsiy_iboralar.dat` | no_backup | shifrlangan; ichida: `v1<TAB>clock`, `kontekst<TAB>so'z<TAB>soni<TAB>last` |
+| shifr konteyneri | — | `"YAE1"` + IV (12 bayt) + shifrmatn + GCM teg (128 bit). `YAE1` siz — eski shifrsiz fayl |
+| `sozlamalar` | SharedPreferences | `auto_convert, backspace_undo, auto_caps, haptics, layout, suggest, learn, block_rude, learn_phrases, double_space, correct` (ha/yo'q, til), `emoji_recent` (emojilar bo'sh joy bilan) |
+
+**Kalit (key):** `PersonalWords.key(w)` — kichik harf + barcha apostroflar `'` ga. Alifbo o'zgartirilmaydi
+(maydondagi matn allaqachon yangi alifboda). `Blocklist.canonical` esa eski alifboni ham yangisiga o'giradi.
+
+## Muhim konstantalar
+| Nima | Qiymat | Joyi |
+|---|---|---|
+| Shaxsiy so'zlar | max 3000, taklif uchun ≥2 marta (lug'atda bo'lsa 1), uzunlik 2–24 | `PersonalWords` |
+| Shaxsiy iboralar | max 20000, taklif uchun ≥2 marta | `PersonalPhrases` |
+| Kontekst oynasi | kursordan oldin 100 belgi | `Predictor.WINDOW` |
+| Tuzatish | ≥3 harf, masofa 1, qo'shni harf bonusi 0.7, shaxsiy +100 | `Corrector`, `Predictor` |
+| Oxirgi emojilar | 32 | `EmojiRecents.MAX` |
+| Uzoq bosish / ⌫ takrori | 380 ms / 50 ms; taklifni yashirish 600 ms | `KeyboardView`, `CandidateView` |
+
+## Lug'atlar qanday yaratiladi
+`tools/build_all.sh <manbalar>` → `build_dict.py` (korpus chastotalari + hunspell tekshiruvi + imlo lug'atidagi
+asoslar chastota 0 bilan, yangi alifboga o'tkazish) → `build_ngrams.py` (gap/bo'lak chegaralari bilan bi/trigram,
+`seed_phrases.txt` ×30 og'irlik) → `build_blocklist.py`. Emoji: `build_emoji.py` (Unicode `emoji-test.txt`).

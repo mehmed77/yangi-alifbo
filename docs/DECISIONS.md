@@ -1,0 +1,140 @@
+# Qarorlar jurnali
+
+Bog'liq: [[ARCHITECTURE]] · [[CHANGELOG]] · [[ROADMAP]]
+
+Har yozuv: **sana**, **nima**, **nega**, **rad etilgan variantlar**. Yangi qaror — ro'yxat oxiriga, keyingi raqam bilan.
+1.0.4 gacha qabul qilingan qarorlarning aniq sanasi saqlanmagan — "≤ 1.0.4" deb belgilangan; sabablari kod
+izohlari va README'dan olingan. "Rad etilgan" bo'limi ularda — qarorni buzadigan muqobillar tahlili.
+
+---
+
+## D-001 · Ilovada hech qanday ruxsat yo'q (INTERNET ham)
+- **Sana:** ≤ 1.0.4
+- **Nima:** `AndroidManifest.xml` da birorta `<uses-permission>` yo'q. `build-apk.sh` yig'ishda tekshiradi, `SetupActivity` telefonda ko'rsatadi.
+- **Nega:** Klaviatura hamma yozilgan matnni (parollar ham) ko'radi. INTERNET ruxsati yo'q bo'lsa, Android tarmoqni tizim darajasida
+  bloklaydi — bu va'da emas, tekshirib bo'ladigan kafolat. Android klaviaturani yoqishda "matnni yig'ishi mumkin" deb ogohlantiradi;
+  ruxsatsizlik shu xavotirga eng kuchli javob.
+- **Rad etilgan:** bulutli lug'at/yangilanish (lug'at APK ichida yangilanadi); xato hisobotlari (Crashlytics va h.k.); analitika; "faqat Wi-Fi'da" kabi qisman variantlar.
+
+## D-002 · Tashqi kutubxona yo'q (AndroidX ham)
+- **Sana:** ≤ 1.0.4
+- **Nima:** `dependencies` bloki bo'sh, `android.useAndroidX=false`. UI — o'z View'lari, Canvas'da chiziladi.
+- **Nega:** Har kutubxona manifestga ruxsat qo'shishi (D-001) yoki tarmoq kodi olib kirishi mumkin;
+  kodni to'liq tekshirib bo'ladi; APK kichik; Gradle'siz yig'ish (`build-apk.sh`) mumkin.
+- **Rad etilgan:** AndroidX/Material (qulay, lekin bog'liqlik zanjiri); Jetpack Compose; JSON/DB kutubxonalari.
+- **Eslatma:** AGP 9.4 `android.useAndroidX=false` ni eskirgan deb ogohlantiradi (AGP 10 da olib tashlanadi) — [[ROADMAP]].
+
+## D-003 · minSdk 21
+- **Sana:** ≤ 1.0.4
+- **Nima:** Android 5.0+. Yuqori API — `Build.VERSION.SDK_INT` tekshiruvi bilan (Keystore AES, `hasGlyph` → 23).
+- **Nega:** O'zbekistonda eski telefonlar ko'p. `getNoBackupFilesDir()` (21) — pastki chegara.
+- **Rad etilgan:** minSdk 23 (Keystore hamma joyda bo'lardi, lekin Android 5 foydalanuvchilari qolib ketadi).
+
+## D-004 · Matn saqlanmaydi — faqat alohida so'zlar va soni
+- **Sana:** ≤ 1.0.4
+- **Nima:** Shaxsiy lug'atda faqat so'z + soni (+ bosh harf statistikasi), iboralarda faqat 2–3 so'zlik kontekst + soni.
+  Gap, vaqt, ilova nomi saqlanmaydi. Parol/email/URL/ism/manzil maydonlarida va inkognito rejimda o'rganilmaydi.
+  Faqat klaviaturadan ketma-ket yozilgan so'zlar o'rganiladi (joylashtirilgan matn, kursor ko'chishi zanjirni uzadi).
+- **Nega:** Takliflar sifati uchun shu yetarli; to'liq matn saqlash — maxfiylik xavfi.
+- **Rad etilgan:** yozishmalar tarixidan o'rganish; ilovaga qarab alohida modellar (ilova nomini saqlashni talab qiladi).
+
+## D-005 · Bir martalik so'z/ibora taklif qilinmaydi (MIN_COUNT = 2)
+- **Sana:** ≤ 1.0.4
+- **Nima:** Lug'atda yo'q so'z va shaxsiy ibora kamida 2 marta yozilgandan keyin taklif qilinadi.
+- **Nega:** Tasodifiy xatolar o'rganilib, keyin taklif qilinib yurmasin.
+
+## D-006 · Shaxsiy fayllar `no_backup` da, `allowBackup=false`
+- **Sana:** ≤ 1.0.4
+- **Nima:** Fayllar `getNoBackupFilesDir()` da; manifestda `allowBackup=false`, `fullBackupContent=false`.
+- **Nega:** Google bulutli zaxirasiga ham, telefondan telefonga ko'chirishga ham chiqmasin.
+- **Rad etilgan:** zaxiralash (qulay, lekin shaxsiy so'zlar telefondan chiqadi).
+
+## D-007 · Shifrlash: AES-256-GCM, kalit Android Keystore'da
+- **Sana:** 1.0.4 (1.0.3 da fayl shifrlanmagan edi)
+- **Nima:** `KeystoreCodec` — kalit `AndroidKeyStore` da yaratiladi va eksport qilinmaydi; fayl `YAE1` + IV + shifrmatn.
+  Android 5.x da (Keystore AES'ni qo'llamaydi) — shifrsiz. Eski shifrsiz fayl ko'chirilib o'chiriladi.
+- **Nega:** Root yoki zaxira orqali fayl nusxalansa ham o'qib bo'lmasin.
+- **Muhim tamoyil:** Keystore ishlamasa — **diskka yozilmaydi**, ochiq matnga hech qachon qaytilmaydi; o'qib bo'lmagan fayl ustidan yozilmaydi.
+- **Rad etilgan:** kalitni ilova ichida saqlash (fayl bilan birga o'g'irlanadi); parol bilan shifrlash (klaviaturada noqulay);
+  shifrlashsiz qoldirish; Android 5 ni qo'llamaslik.
+
+## D-008 · Qo'pol so'zlar filtri — faqat xeshlar
+- **Sana:** ≤ 1.0.4
+- **Nima:** `blocklist.txt` da so'zlar emas, tuzlangan SHA-1 xeshlar (prefiks yoki aynan). Eski/yangi alifbo va apostrof turlari bir xil ko'rinishga keltiriladi.
+  Bloklangan so'z taklif qilinmaydi va (sozlamadan qat'i nazar) o'rganilmaydi; foydalanuvchi yozishi mumkin — tsenzura yo'q.
+- **Nega:** APK ichida so'kinishlar ro'yxati ochiq turmasin. Ochiq o'zbekcha ro'yxat topilmadi — qo'lda tuzilgan.
+- **Rad etilgan:** ochiq matnli ro'yxat; yozishni bloklash/yulduzcha bilan almashtirish.
+
+## D-009 · Lug'at — assets ichida, bitta `char[]` massivda
+- **Sana:** ≤ 1.0.4
+- **Nima:** ~124 ming so'z, alifbo tartibida; prefiks qidiruv — ikkilik qidiruv.
+- **Nega:** Internet kerak emas (D-001); 124k `String` obyektisiz kam xotira; yuklash ~50 ms.
+- **Rad etilgan:** SQLite (ortiqcha); trie (xotira ko'p); tarmoqdan lug'at.
+
+## D-010 · N-gram modeli so'zlarni to'liq shaklda (qo'shimchalari bilan) o'rganadi
+- **Sana:** ≤ 1.0.4
+- **Nima:** "kitobni" → "öqidim" kabi to'liq shakllar; `seed_phrases.txt` ×30 og'irlik bilan.
+- **Nega:** O'zbek tili agglyutinativ — o'zak bo'yicha bashorat grammatik jihatdan noto'g'ri shakl beradi.
+- **Rad etilgan:** o'zak + qo'shimcha modeli (murakkab, morfologik tahlilchi kerak).
+
+## D-011 · `Engine.java` = Windows `engine.c`
+- **Sana:** ≤ 1.0.4
+- **Nima:** Almashtirish qoidalari ikkala platformada bir xil; sof funksiya, holatsiz. Ingliz klaviaturasida almashtirish o'chadi.
+- **Nega:** Bir foydalanuvchi ikki qurilmada bir xil natija olsin.
+
+## D-012 · Atomar yozish: `.tmp` + rename; Windows'da fallback
+- **Sana:** atomar yozish ≤ 1.0.4; fallback 2026-10-24 (1.0.5)
+- **Nima:** `SecureFile.write` avval `.tmp` ga yozadi (fsync), keyin rename. Rename mavjud faylni almashtira olmasa (Windows) —
+  eski fayl o'chirilib, qayta rename.
+- **Nega:** Telefon o'chib qolsa ham fayl buzilmasin. Windows'da testlar (PersonalWords/Predictor saqlash) 5 ta xato bergan edi.
+- **Rad etilgan:** `java.nio.file.Files.move(REPLACE_EXISTING)` — API 26, minSdk 21 ga to'g'ri kelmaydi.
+
+## D-013 · Tuzatish faqat TAKLIF, avtomatik almashtirmaydi
+- **Sana:** 2026-10-24 (1.0.5)
+- **Nima:** Xato so'zga eng yaxshi tuzatish takliflar o'rtasida qalin chiqadi; foydalanuvchi tanlasagina almashadi. Sozlamada o'chirish mumkin.
+- **Nega:** O'zbek tilida lug'atda yo'q, lekin to'g'ri so'zlar (ismlar, sheva, yangi qo'shimchali shakllar) ko'p —
+  avtomatik almashtirish to'g'ri so'zni buzadi va foydalanuvchini asabiylashtiradi.
+- **Rad etilgan:** Gboard'dagi kabi bo'sh joyda avtomatik tuzatish; tagiga chizish (alohida chizish mexanizmi kerak).
+
+## D-014 · Tuzatish algoritmi: Damerau-Levenshtein masofasi 1
+- **Sana:** 2026-10-24 (1.0.5)
+- **Nima:** O'chirish, qo'shish, almashtirish, qo'shni harflar o'rni; alifbo `a–z ö ğ ş ç '`. Klaviaturada yonma-yon harfga +0.7 bonus;
+  baho = ln(1+chastota), shaxsiy so'z +100. Shart: ≥3 harf, lug'atda ham shaxsiyda ham yo'q, davomi yo'q.
+- **Nega:** Tez (bir tekshiruv ~0.1 ms, chegara 2 ms), tushunarli, lug'at bilan ishlaydi.
+- **Rad etilgan:** masofa 2 (nomzodlar 30 baravar ko'p, yolg'on tuzatishlar ko'payadi); SymSpell (xotira ko'p); fonetik model.
+
+## D-015 · "kitboş" qoidasi: davom deb faqat korpusda uchragan so'z hisoblanadi
+- **Sana:** 2026-10-24 (1.0.5)
+- **Nima:** Tuzatishni faqat chastotasi > 0 bo'lgan davom to'sadi (`Suggester.hasContinuation(key, 1)`).
+- **Nega:** Vazifadagi "kitbo → kitob" misoli "davomi bo'lsa tuzatma" sharti bilan to'qnashdi: lug'atda "kitboş" (chastota 0) bor.
+  Lug'atning ~78 ming so'zi (63%) faqat hunspell imlo lug'atidan, korpusda hech uchramagan — ular deyarli har prefiksni "band" qiladi.
+  Kam uchraydigan davom baribir yon joyda taklif qilinadi — foydalanuvchi hech narsa yo'qotmaydi.
+- **Rad etilgan:** shartni so'zma-so'z bajarish (tuzatish deyarli ishlamaydi); chastota 0 so'zlarni lug'atdan olib tashlash (prefiks takliflari kambag'allashadi).
+
+## D-016 · Shaxsiy so'z "ma'lum" = kamida 2 marta yozilgan
+- **Sana:** 2026-10-24 (1.0.5)
+- **Nima:** Tuzatish shartidagi "shaxsiy so'zlarda yo'q" — `count < 2`; shaxsiy davomi bo'lsa ham tuzatish chiqmaydi.
+- **Nega:** Har yozilgan so'z (xato ham) bir marta o'rganiladi; aks holda "kitbo" ikkinchi marta tuzatilmay qolardi. D-005 bilan izchil.
+
+## D-017 · Emoji to'plami: Unicode 15.0, fully-qualified, teri rangisiz
+- **Sana:** 2026-10-24 (1.0.5)
+- **Nima:** `emoji-test.txt` dan `tools/build_emoji.py`; 1870 ta; Android 6+ da `Paint.hasGlyph` bilan ko'rsatilmaydiganlari yashiriladi.
+- **Nega:** 15.0 — eski telefonlarning shriftlari bilan muvozanat; teri rangi variantlari ro'yxatni 3 baravar oshiradi (tanlash oynasi kerak).
+- **Rad etilgan:** emojibase-data (JSON, kattaroq; Unicode manbasi yetarli); teri rangi tanlash oynasi (keyinroq — [[ROADMAP]]); emoji shriftini APK ga qo'shish (hajm ~10 MB).
+
+## D-018 · "Oxirgilar" — SharedPreferences'da, shifrsiz, faqat emojining o'zi
+- **Sana:** 2026-10-24 (1.0.5)
+- **Nima:** Oxirgi 32 emoji; inkognito, parol, email/URL, ism va pochta manzili maydonlarida yozilmaydi; sozlash ekranida tozalash.
+- **Nega:** Emoji ro'yxati matn emas, shaxsiy ma'lumot xavfi past; `allowBackup=false` tufayli telefondan chiqmaydi.
+- **Rad etilgan:** Keystore bilan shifrlash (bu hajm uchun ortiqcha murakkablik); hech saqlamaslik (qulaylik yo'qoladi).
+
+## D-019 · Emoji paneli klaviatura + takliflar qatori balandligida, o'z View'i
+- **Sana:** 2026-10-24 (1.0.5)
+- **Nima:** Panel `CandidateView` va `KeyboardView` o'rniga, ularning yig'indi balandligida ochiladi; faqat ko'rinadigan qatorlar chiziladi.
+- **Nega:** Oyna balandligi sakramaydi (ilova kontenti siljimaydi); (D-002) — RecyclerView yo'q.
+- **Rad etilgan:** `GridView`/`ScrollView` + `TextView` lar (1870 ta View sekin); faqat klaviatura balandligi.
+
+## D-020 · Testlar `tools/run_tests.sh` da, `build-apk.sh` uni chaqiradi
+- **Sana:** 2026-10-24
+- **Nima:** Test buyruqlari bitta skriptda; Windows'da Git Bash bilan ham ishlaydi.
+- **Nega:** `build-apk.sh` Linux vositalarini (aapt, apksigner) talab qiladi — testlarni alohida ishga tushirib bo'lmas edi; takrorlanish yo'q.

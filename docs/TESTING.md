@@ -1,0 +1,69 @@
+# Sinash
+
+Bog'liq: [[ARCHITECTURE]] · [[CHANGELOG]]
+
+## Avtomatik testlar
+```sh
+sh tools/run_tests.sh      # 6 ta to'plam, faqat JDK kerak
+```
+| Test | Nimani tekshiradi |
+|---|---|
+| `TypingLogicTest` | almashtirish, ⌫ bilan bekor qilish, kursor ko'chishi, sekin WebView |
+| `SuggesterTest` | prefiks takliflari, katta-kichik harf, apostrof turlari, tezlik |
+| `PersonalWordsTest` | o'rganish qoidalari, yashirish, saqlash/yuklash, hajm, qo'pol so'zlar filtri |
+| `PredictorTest` | kontekst, n-gram, shaxsiy iboralar, shifrlangan saqlash, kalit yo'qolishi, tezlik |
+| `CorrectorTest` | tuzatish misollari, yolg'on tuzatish yo'qligi, shaxsiy/yashirilgan/qo'pol, tezlik (< 2 ms) |
+| `EmojiTest` | `emoji.txt` toifalari, teri rangisiz, 15.0 chegarasi, filtr, "Oxirgilar" |
+
+Android'ga bog'liq qism (`AlifboIME`, View'lar, `KeystoreCodec`, `SetupActivity`) faqat telefonda — pastdagi ro'yxat.
+
+## Qo'lda sinash (telefonda)
+Har chiqarishdan oldin. Kamida bitta eski (Android 5–8) va bitta yangi (Android 13+) qurilmada. Natijani yozing: ✅ / ❌ + izoh.
+
+### O'rnatish va xavfsizlik
+- [ ] APK o'rnatiladi; sozlash ekranida 1–2 qadamlar ishlaydi (yoqish, tanlash).
+- [ ] Xavfsizlik bo'limi: "Internet ruxsati yöq", "Ilova heç qanday ruxsat sörmaydi".
+- [ ] Android 6+: "AES-256 bilan şifrlangan"; Android 5: "şifrlaş imkoni yöq".
+- [ ] Tizim sozlamalarida ilova ruxsatlari ro'yxati bo'sh.
+
+### Yozish va almashtirish
+- [ ] `sh ch o' g'` → `ş ç ö ğ` (bosh harflar ham: `Sh` → `Ş`).
+- [ ] Almashgandan keyin darhol ⌫ — asl ikki harf qaytadi (`show`); kursor ko'chgandan keyin — oddiy o'chirish.
+- [ ] Ingliz klaviaturasida almashtirish yo'q; bo'sh joy yorlig'i tilni ko'rsatadi.
+- [ ] Email maydonida `shavkat@mail.uz` buzilmaydi; parol maydonida "🔒 Parol", takliflar yo'q.
+- [ ] Gap boshida avtomatik bosh harf; Shift ikki marta — Caps Lock; Shift ushlab harf bosish.
+- [ ] Tugmani bosib turish — qo'shimcha belgi (q → 1); ⌫ bosib turish — tez o'chirish; bo'sh joyni bosib turish — klaviatura tanlash.
+- [ ] Tez ikki barmoq bilan yozish — harflar tushib qolmaydi.
+
+### Takliflar va bashorat
+- [ ] `kit` → kitob…; taklif bosilsa so'z + bo'sh joy; keyin `,` — "kitob, " (ortiqcha bo'sh joy yo'q).
+- [ ] Bo'sh joydan keyin keyingi so'z bashorati ("Assalomu " → alaykum).
+- [ ] Bir so'zni 2 marta yozing — u birinchi taklif bo'ladi; ism (lug'atda yo'q) 2 marta yozilgandan keyin taklif qilinadi.
+- [ ] Taklifni bosib turish — yashiriladi, boshqa chiqmaydi.
+- [ ] Ikki marta tez bo'sh joy — ". ".
+- [ ] Qo'pol so'z taklif qilinmaydi (filtr yoqilgan).
+
+### Tuzatish taklifi (1.0.5)
+- [ ] `kitbo` → o'rtada qalin **kitob**, so'z o'zi almashmaydi; bosilsa "kitob ".
+- [ ] `Kitbo` → **Kitob** (bosh harf saqlanadi); `yaxşi`, `kit` — tuzatish yo'q.
+- [ ] Sozlamada o'chirilsa — tuzatish chiqmaydi.
+
+### Emoji paneli (1.0.5)
+- [ ] Vergulni bosib turish — panel ochiladi (balandlik o'zgarmaydi); belgilar sahifasidagi 🙂 ham.
+- [ ] Tablar almashadi; to'r silliq aylanadi va fling ishlaydi; emoji bosilsa maydonga yoziladi.
+- [ ] ⌫ — emoji butunligicha o'chadi (👨‍👩‍👧 ham); bosib turish — takroriy o'chirish; bo'sh joy ishlaydi; ABC — harflarga.
+- [ ] "Oxirgilar" — yangi emojilar birinchi; panel qayta ochilganda yangilanadi.
+- [ ] Inkognito (Chrome inkognito) / parol / email maydonida emoji — "Oxirgilar"ga qo'shilmaydi.
+- [ ] Sozlash: "Oxirgi emojilarni tozalaş" — bo'shaydi, tugma faolsizlanadi.
+- [ ] "salom" + emoji → keyingi bashorat "salom" dan davom etmaydi (zanjir uzilgan).
+- [ ] Eski telefonda bo'sh kvadrat (tofu) emojilar yo'q (Android 6+).
+
+### Maxfiylik
+- [ ] Inkognito rejimda so'zlar o'rganilmaydi (yozib, keyin oddiy maydonda tekshiring).
+- [ ] Sozlash: "Eslab qolingan sözlar va iboralarni öçiriş" — hisoblagich 0 ga tushadi.
+- [ ] `adb backup` / ko'chirish — shaxsiy fayllar chiqmaydi (`allowBackup=false`).
+
+### Ko'rinish
+- [ ] Tungi rejim — klaviatura, takliflar, emoji paneli bir xil ranglarda; kunduzgi ham.
+- [ ] Android 15+: klaviatura navigatsiya paneli ostida qolmaydi.
+- [ ] Gorizontal holat — tugmalar va emoji to'ri to'g'ri.

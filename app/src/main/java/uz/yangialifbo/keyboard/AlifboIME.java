@@ -666,9 +666,11 @@ public final class AlifboIME extends InputMethodService
         return EmojiRecents.parse(prefs.getString(Settings.EMOJI_RECENT, null)).toArray();
     }
 
-    /** "Oxirgilar"ga yozish mumkinmi: inkognito, parol, email/manzil maydonlarida — yo'q. */
+    /** "Oxirgilar"ga yozish mumkinmi: inkognito, parol, email/sayt, pochta manzili va ism maydonlarida — yo'q (so'zlar kabi). */
     private boolean canRememberEmoji() {
-        return !incognito && !sensitiveField && editorInfo != null && !isTechnicalField(editorInfo);
+        if (incognito || sensitiveField || editorInfo == null || isTechnicalField(editorInfo)) return false;
+        int var = editorInfo.inputType & InputType.TYPE_MASK_VARIATION;
+        return var != InputType.TYPE_TEXT_VARIATION_POSTAL_ADDRESS && var != InputType.TYPE_TEXT_VARIATION_PERSON_NAME;
     }
 
     @Override

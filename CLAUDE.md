@@ -1,0 +1,83 @@
+# Yangi Alifbo — Android klaviaturasi
+
+O'zbek tilining **yangi lotin alifbosi** (ş ç ö ğ) uchun klaviatura + rus va ingliz tillari. Foydalanuvchi odatdagidek
+yozadi (`sh → ş`, `ch → ç`, `o' → ö`, `g' → ğ`), klaviatura o'zi almashtiradi. Kim uchun: yangi alifboda yozmoqchi
+bo'lgan oddiy foydalanuvchilar — maxfiylik birinchi o'rinda (internetsiz, hech qanday ruxsatsiz).
+
+- **Android qismi** — shu repo (`app/`). Java, tashqi kutubxonasiz, Canvas'da chiziladigan o'z View'lari.
+- **Windows qismi** — alohida loyiha, bu repoda YO'Q. Uning `engine.c` qoidalari `Engine.java` bilan bir xil bo'lishi shart.
+- Kod o'qishdan oldin: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Qarorlar tarixi: [docs/DECISIONS.md](docs/DECISIONS.md).
+
+## Arxitektura xaritasi (`app/src/main/java/uz/yangialifbo/keyboard/`)
+| Fayl | Nima qiladi | Bog'liqlik |
+|---|---|---|
+| `AlifboIME` | InputMethodService: tugmalar, maydon turi, o'rganish, takliflar, emoji paneli | hammasini boshqaradi |
+| `KeyboardView` | Tugmalarni chizadi, bosish/uzoq bosish/⌫ takrori, shift-chord | `Layouts`, → `AlifboIME` |
+| `Layouts` | uz/ru/en, sym, sym2 sahifalari; tugma kodlari (CHAR, DEL, EMOJI…) | `KeyboardView` |
+| `CandidateView` | 3 ta taklif: [2] [1 — qalin, o'rtada] [3]; bosish — tanlash, bosib turish — yashirish | → `AlifboIME.onPick/onHide` |
+| `TypingLogic` | Harf yozish, almashtirish, ⌫ bilan bekor qilish (Android'siz) | `Engine` |
+| `Engine` | `sh→ş ch→ç o'→ö g'→ğ` sof funksiya (= Windows `engine.c`) | `TypingLogic`, `Blocklist` |
+| `Predictor` | Takliflar tartibi: tuzatish → shaxsiy tri/bigram → umumiy tri/bigram → shaxsiy so'z → lug'at | `Suggester`, `NgramModel`, `PersonalWords`, `PersonalPhrases`, `Blocklist`, `Corrector` |
+| `Corrector` | Xato so'zga tuzatish nomzodlari (Damerau-Levenshtein 1, klaviatura qo'shniligi) | `Predictor` |
+| `Suggester` | 124k so'zli lug'at (`uz_words.txt`) bitta `char[]` da; prefiks qidiruv, `freq`, `contains` | `Predictor`, `PersonalWords` |
+| `NgramModel` | Umumiy keyingi-so'z modeli (`uz_ngrams.txt`) | `Predictor` |
+| `PersonalWords` | Shaxsiy so'zlar (so'z + soni), yashirilganlar; shifrlangan fayl | `SecureFile`, `KeystoreCodec` |
+| `PersonalPhrases` | Shaxsiy bigram/trigramlar; shifrlangan fayl | `SecureFile`, `KeystoreCodec` |
+| `SecureFile` | Atomar yozish (.tmp + rename), fon oqimi, `Codec` interfeysi | `KeystoreCodec` |
+| `KeystoreCodec` | AES-256-GCM, kalit Android Keystore'da (API 23+), API 21–22 — shifrsiz | `SecureFile` |
+| `Blocklist` | Qo'pol so'zlar filtri — faqat tuzlangan SHA-1 xeshlar (`blocklist.txt`) | `Predictor`, `AlifboIME` |
+| `EmojiView` | Emoji paneli: tablar, aylanadigan to'r, ABC/bo'sh joy/⌫ | `EmojiData`, ranglar `KeyboardView`dan |
+| `EmojiData` / `EmojiRecents` | `emoji.txt` yuklash va toifalar / oxirgi 32 emoji (SharedPreferences) | `AlifboIME`, `EmojiView` |
+| `Settings` | SharedPreferences ("sozlamalar") kalitlari | hammasi |
+| `SetupActivity` | Sozlash ekrani: yoqish, xavfsizlik holati (haqiqiy tekshiruv), sozlamalar, tozalash | `PersonalWords`, `PersonalPhrases`, `KeystoreCodec` |
+
+Boshqa joylar: `app/src/main/assets/` (lug'at, n-gram, blocklist, emoji), `tests/` (Android'siz Java testlar),
+`tools/` (Python generatorlar, `run_tests.sh`), `build-apk.sh` (Gradle'siz APK, Linux), `docs/` (Obsidian vault).
+
+## QAT'IY QOIDALAR (buzilmasin)
+1. **Manifestda hech qanday `<uses-permission>` yo'q** — INTERNET ham. `build-apk.sh` buni tekshiradi; `SetupActivity` buni telefonda ko'rsatadi.
+   Tarmoq kodi (`java.net`, socket, URL) yozilmaydi. `allowBackup=false` va `fullBackupContent=false` qoladi.
+2. **Tashqi kutubxona yo'q** — AndroidX ham. `app/build.gradle.kts` dagi `dependencies` bo'sh qoladi. Faqat `android.jar` API.
+3. **minSdk 21.** Har bir API chaqiruvini darajasi bo'yicha tekshiring; 21 dan yuqori bo'lsa — `Build.VERSION.SDK_INT` tekshiruvi
+   (masalan `Paint.hasGlyph` → 23). `build-apk.sh` android-23 jar bilan, `-source 8 -target 8` kompilyatsiya qiladi.
+4. **Maxfiylik:**
+   - Yozilgan matn (gap, yozishma) hech qayerga saqlanmaydi. Saqlanadi faqat: alohida so'z + soni, 2–3 so'zli iboralar soni,
+     oxirgi 32 emojining o'zi. Vaqt, ilova nomi, gap tartibi saqlanmaydi.
+   - Parol maydonida kursordan oldingi matn ham o'qilmaydi; parol/email/URL/filtr maydonlarida almashtirish va takliflar o'chadi.
+   - Parol, email, manzil, ism maydonlarida va inkognito (`IME_FLAG_NO_PERSONALIZED_LEARNING`) rejimida **hech narsa eslab qolinmaydi**.
+   - Shaxsiy fayllar faqat `getNoBackupFilesDir()` da va `KeystoreCodec` bilan shifrlangan. Keystore ishlamasa — diskka
+     yozilmaydi (hech qachon ochiq matnga qaytilmaydi); o'qib bo'lmagan fayl ustidan yozilmaydi (`loadFailed`).
+   - Kursordan oldin ko'pi bilan 100 belgi o'qiladi (`Predictor.WINDOW`). Bufer o'qilmaydi. Log, analitika yo'q.
+   - Qo'pol so'zlar hech qachon o'rganilmaydi; blocklist APK'da faqat xesh ko'rinishida.
+5. **Kod uslubi:** Java, **lambda'siz** (anonim klasslar), izohlar **o'zbekcha**, UI matnlari yangi alifboda (`söz`, `öçiriş`).
+   Mavjud kodning izoh zichligi va nomlashiga moslang. Android'ga bog'liq bo'lmagan mantiq alohida klassda — test qilish uchun.
+6. Avtomatik almashtirish faqat foydalanuvchi bosgan tugmada; tuzatish **faqat taklif**, so'zni o'zi almashtirmaydi.
+
+## Buyruqlar
+```sh
+sh tools/run_tests.sh                 # barcha testlar (faqat JDK; Windows'da Git Bash) — 6 ta to'plam
+./build-apk.sh                        # Linux: testlar + APK + imzo + ruxsat tekshiruvi → ../dist/YangiAlifbo-Android-<ver>.apk
+gradle assembleDebug                  # Android SDK kerak (local.properties: sdk.dir=...). gradlew repoda yo'q
+tools/build_all.sh <manbalar>         # lug'at + n-gram + blocklist qayta yaratish (manbalar: README'da)
+python3 tools/build_emoji.py emoji-test.txt app/src/main/assets/emoji.txt   # Unicode 15.0 emoji-test.txt dan
+```
+Mahalliy muhit (Windows): JDK 21 (`JAVA_HOME`), Gradle 9.6.0 `~/.gradle/wrapper/dists` da, Android SDK **o'rnatilmagan**.
+Android kodini SDK'siz tip-tekshirish: `E:/AndroidStudio/plugins/design-tools/lib/layoutlib.jar` ga qarshi `javac`
+(`android.os.Build` uchun kichik stub kerak) — bu faqat tekshiruv, APK emas.
+
+Versiya o'zgarsa: `app/build.gradle.kts` (versionCode/versionName) **va** `build-apk.sh` (VERSION_CODE/VERSION_NAME) birga.
+
+## Ish tartibi
+1. Kodni o'qishdan oldin `docs/ARCHITECTURE.md` ga qarang — keyin faqat kerakli fayllarni o'qing.
+2. Yangi mantiq — Android'siz klass + `tests/` da test + `tools/run_tests.sh` ga qo'shish.
+3. Har bir vazifa oxirida `docs/CHANGELOG.md` ni yangilang ("Chiqarilmagan" bo'limiga yoki yangi versiyaga).
+   Muhim qaror qabul qilinsa (yoki rad etilsa) — `docs/DECISIONS.md` ga yangi yozuv (sana, nima, nega, rad etilganlar).
+   Arxitektura o'zgarsa — `docs/ARCHITECTURE.md` va yuqoridagi xarita. Yangi qo'lda sinov kerak bo'lsa — `docs/TESTING.md`.
+4. **Katta o'zgarishdan keyin avtomatik ravishda ikkita agentni ishga tushiring** (parallel, so'ramasdan):
+   - `tester` — barcha testlar, yangi kod uchun testlar, natija jadvali;
+   - `privacy-guard` — QAT'IY QOIDALAR bo'yicha tekshiruv.
+   "Katta o'zgarish" = `app/src/main/` (Java, manifest, assets), `build-apk.sh`, `app/build.gradle.kts` yoki `tools/`
+   dagi generatorlarga tegadigan har qanday o'zgarish (faqat hujjat yoki izoh o'zgarishi bundan mustasno).
+   Ularning topilmalarini foydalanuvchiga yetkazing; privacy-guard muammo topsa — commit qilishdan oldin hal qiling.
+5. Til sifati (lug'at, n-gram, tuzatish) bo'yicha — `linguist`; yangi g'oyalar va raqobatchilar — `product-ideas`.
+6. Commit faqat foydalanuvchi so'raganda. `keystore/` va `*.jks` hech qachon gitga kirmaydi.

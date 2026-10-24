@@ -17,26 +17,8 @@ SRC=app/src/main
 
 rm -rf "$OUT" && mkdir -p "$OUT/gen" "$OUT/classes" ../dist
 
-# 0) Mantiq testlari
-mkdir -p "$OUT/test"
-javac -encoding UTF-8 -d "$OUT/test" $SRC/java/uz/yangialifbo/keyboard/Engine.java \
-      $SRC/java/uz/yangialifbo/keyboard/TypingLogic.java tests/TypingLogicTest.java
-java -cp "$OUT/test" TypingLogicTest
-javac -encoding UTF-8 -d "$OUT/test" $SRC/java/uz/yangialifbo/keyboard/Suggester.java tests/SuggesterTest.java
-java -Dstdout.encoding=UTF-8 -cp "$OUT/test" SuggesterTest $SRC/assets/uz_words.txt
-javac -encoding UTF-8 -d "$OUT/test" $SRC/java/uz/yangialifbo/keyboard/Engine.java $SRC/java/uz/yangialifbo/keyboard/Suggester.java \
-      $SRC/java/uz/yangialifbo/keyboard/Blocklist.java $SRC/java/uz/yangialifbo/keyboard/PersonalWords.java \
-      $SRC/java/uz/yangialifbo/keyboard/SecureFile.java tests/PersonalWordsTest.java
-java -Dstdout.encoding=UTF-8 -cp "$OUT/test" uz.yangialifbo.keyboard.PersonalWordsTest $SRC/assets/uz_words.txt $SRC/assets/blocklist.txt
-K=$SRC/java/uz/yangialifbo/keyboard
-javac -encoding UTF-8 -d "$OUT/test" $K/Engine.java $K/Suggester.java $K/Blocklist.java $K/PersonalWords.java \
-      $K/PersonalPhrases.java $K/NgramModel.java $K/SecureFile.java $K/Predictor.java $K/Corrector.java tests/PredictorTest.java
-java -Dstdout.encoding=UTF-8 -cp "$OUT/test" uz.yangialifbo.keyboard.PredictorTest $SRC/assets/uz_words.txt $SRC/assets/uz_ngrams.txt $SRC/assets/blocklist.txt
-javac -encoding UTF-8 -d "$OUT/test" $K/Engine.java $K/Suggester.java $K/Blocklist.java $K/PersonalWords.java \
-      $K/PersonalPhrases.java $K/NgramModel.java $K/SecureFile.java $K/Predictor.java $K/Corrector.java tests/CorrectorTest.java
-java -Dstdout.encoding=UTF-8 -cp "$OUT/test" uz.yangialifbo.keyboard.CorrectorTest $SRC/assets/uz_words.txt $SRC/assets/blocklist.txt
-javac -encoding UTF-8 -d "$OUT/test" $K/EmojiData.java $K/EmojiRecents.java tests/EmojiTest.java
-java -Dstdout.encoding=UTF-8 -cp "$OUT/test" uz.yangialifbo.keyboard.EmojiTest $SRC/assets/emoji.txt
+# 0) Mantiq testlari (birorta o'tmasa — yig'ish to'xtaydi)
+sh tools/run_tests.sh "$OUT/test"
 
 # 1) Manifestga paket nomi va SDK versiyalarini qo'shamiz (Android Studio bularni build.gradle'dan oladi)
 sed -e "s|<manifest xmlns:android=\"http://schemas.android.com/apk/res/android\">|<manifest xmlns:android=\"http://schemas.android.com/apk/res/android\" package=\"$PKG\" android:versionCode=\"$VERSION_CODE\" android:versionName=\"$VERSION_NAME\">\n    <uses-sdk android:minSdkVersion=\"$MIN_SDK\" android:targetSdkVersion=\"$TARGET_SDK\" />|" \
