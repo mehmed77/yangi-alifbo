@@ -175,3 +175,30 @@ Har yozuv: **sana**, **nima**, **nega**, **rad etilgan variantlar**. Yangi qaror
 - **Rad etilgan:** avtomatik (yozish paytida) kirill → lotin; butun maydonni har doim o'qib turish; konvertatsiyani
   `Engine` ga qo'shish (Windows `engine.c` bilan bir xil qolishi kerak — `Transliterator` alohida, `Engine.combine` dan foydalanadi).
 
+
+## D-024 · 1.1.0 til ma'lumotlari manbalari va litsenziyalari
+- **Sana:** 2026-10-24 (foydalanuvchi tasdiqladi; tahlil — [[LANGUAGE-DATA]])
+- **Nima:**
+  - ru/en lug'at — **wordfreq** large_ru/large_en, eng ko'p ~80 000 so'z (CC BY-SA 4.0; SUBTLEX mualliflari, OpenSubtitles eslatiladi).
+  - ru/en keyingi so'z — **OPUS OpenSubtitles v2024** (tanlanma) + **Tatoeba** (CC BY 2.0 FR). APK'ga faqat so'z juftlari/uchliklari
+    sanog'i kiradi, gaplar emas. Atributsiya: opensubtitles.org havolasi, Lison & Tiedemann 2016.
+  - uz kirill — mavjud lotin lug'ati va n-gramlar kirillga o'giriladi (chastotalar ko'chadi), **uz-hunspell `uz_UZ_Cyrl`** (GPL-3.0) bilan
+    tekshiriladi va to'ldiriladi, + **Leipzig `uzb_community_2017`** (kirill qatorlari; Goldhahn, Eckart, Quasthoff 2012).
+  - Qo'pol so'zlar: en — **LDNOOBW** (CC BY 4.0) + AOSP `possibly_offensive` (Apache-2.0); ru — **python-obscene-words-filter**
+    o'zak-regex va **russian-bad-words** (MIT), LDNOOBW ru bilan solishtiriladi; uz kirill — o'z ro'yxatimiz (D-008) kirillga o'girilgan.
+    Hammasi APK'da faqat tuzlangan xesh ko'rinishida.
+  - Hosila ma'lumot fayllari CC BY-SA 4.0 deb belgilanadi; barcha manbalar va mualliflar ilovaning "Manbalar" bo'limida ko'rsatiladi.
+- **Nega:** suhbat uslubi (subtitr, Twitter, kundalik gaplar) klaviatura bashorati uchun yangilik/ensiklopediyadan muhimroq;
+  barcha tanlangan litsenziyalar bepul GPL-3.0 ilova bilan mos.
+- **Ochiq xavf:** OpenSubtitles tarjimalarining mualliflik huquqi noaniq (OPUS litsenziya ko'rsatmaydi) — faqat yig'ilgan sanoqlar
+  tarqatiladi; e'tiroz bo'lsa zaxira: Tatoeba + Leipzig veb + AOSP bigramlari. Leipzig yuklanadigan korpuslar litsenziya matni
+  (CC BY) qo'lda qayta tasdiqlanishi kerak.
+- **Rad etilgan:** hermitdave/FrequencyWords (en qisqartmalarni bo'lib yuboradi), Norvig (litsenziya yo'q), RNC chastota lug'ati
+  (ochiq litsenziya yo'q), Taiga/DailyDialog/CC-100/OSCAR (litsenziya yo'q yoki NC-SA), kmashrab/uzbek-wordlist (GPL-2.0, eskirgan).
+
+## D-025 · O'zbek kirill joylashuvi: 12 ustun, ҳ va ғ qator oxirida
+- **Sana:** 2026-10-24 (foydalanuvchi tanladi)
+- **Nima:** Windows KBDUZB asosida (ў — щ o'rnida, қ — ы o'rnida), telefon uchun:
+  `й ц у к е н г ш ў з х ҳ` / `ф қ в а п р о л д ж э ғ` / `⇧ я ч с м и т ь б ю ⌫`; uzoq bosish: е→ё, ь→ъ, ш→щ.
+- **Nega:** barcha o'zbek kirill harflari ko'rinib tursin; ЙЦУКЕН rus klaviaturasidan tanish.
+- **Rad etilgan:** 11 ustun + ғ/ҳ faqat uzoq bosishda (tugmalar kengroq, lekin ko'p ishlatiladigan harflar yashirin).

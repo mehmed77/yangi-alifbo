@@ -1,0 +1,84 @@
+# Til ma'lumotlari manbalari (1.1.0 — tadqiqot)
+
+Bog'liq: [[DECISIONS]] · [[ARCHITECTURE]] · [[ROADMAP]]
+
+Maqsad: Rus, Ingliz va O'zbek kirill uchun o'zbekcha kabi to'liq takliflar tizimi (lug'at, keyingi so'z, tuzatish,
+qo'pol so'zlar filtri). Hammasi APK ichida, oflayn. Ilova bepul, ochiq kodli (GPL-3.0 — uz-hunspell sababli).
+Tadqiqot sanasi: 2026-10-24. Har da'vo manbaning o'z sahifasi/LICENSE faylidan tekshirildi; tekshirib bo'lmagani —
+**tasdiqlanmadi**. Hajmlar yuklab olib sanalgan.
+
+## 1. So'z chastotasi ro'yxatlari
+
+| Manba | Tillar | Hajm | Nimadan | Litsenziya (ma'lumot) | Yangilangan | Bepul GPL ilovada |
+|---|---|---|---|---|---|---|
+| [rspeer/wordfreq](https://github.com/rspeer/wordfreq) | ru, en (uz **yo'q**) | large_ru 713 447, large_en 321 180 so'z (small: 61k / 29k) | Vikipediya, subtitr, yangilik, kitob, Twitter (+ en: Reddit, veb) | **CC BY-SA 4.0** (kod Apache-2.0); SUBTLEX mualliflari, OpenSubtitles, Google Books eslatilishi so'ralgan | **Muzlatilgan**: 2024-09 SUNSET.md — ma'lumot ~2021 gacha, yangilanmaydi | ✅ (BY-SA → GPL-3 bir tomonlama mos; atributsiya) |
+| [hermitdave/FrequencyWords](https://github.com/hermitdave/FrequencyWords) | ru, en (uz **yo'q**) | ru_full 1,42M, en_full 1,66M yozuv; 50k ro'yxatlar | OpenSubtitles 2018 | CC BY-SA 4.0 (kod MIT) | 2022-02 | ✅, lekin **en qisqartmalar bo'lingan** ("don", "t") — klaviaturaga yaramaydi |
+| [AOSP LatinIME](https://android.googlesource.com/platform/packages/inputmethods/LatinIME/+/refs/heads/main/dictionaries/) / [Helium314/aosp-dictionaries](https://codeberg.org/Helium314/aosp-dictionaries) | en, ru (uz yo'q) | main_en_US 160 715 so'z + **481 875 bigram**, 1300 "offensive" belgisi; main_ru 220 492 so'z, **bigram 0** | Android klaviaturasining o'z lug'ati | Apache-2.0 (AOSP NOTICE; ro'yxatlarga alohida litsenziya yo'q — amalda Apache) | 2014 | ✅ (eng xavfsiz litsenziya) |
+| [u2b3k/uz-hunspell](https://github.com/u2b3k/uz-hunspell) `uz_UZ_Cyrl.dic` | uz kirill | 95 995 o'zak + affiks qoidalari | Imlo lug'ati | GPL-3.0 (lotin qismini allaqachon ishlatamiz) | 2025-09 | ✅ — lekin **chastota yo'q** |
+| [kmashrab/uzbek-wordlist](https://github.com/kmashrab/uzbek-wordlist) | uz kirill | 46 520 qator (+ ismlar, joylar) | Qo'lda tuzilgan | GPL-2.0 ("or later"mi — tasdiqlanmadi) | 2019 (amalda to'xtagan) | ⚠ — kam foyda |
+| Norvig count_1w/2w | en | 333k so'z, 250k bigram | Google Web Trillion (2006) | Ma'lumot litsenziyasi **yo'q** (LDC) | 2006 | ❌ |
+| RNC chastota lug'ati (Lyashevskaya & Sharov) | ru | lemmalar | Rus milliy korpusi | © ИРЯ РАН, ochiq litsenziya yo'q | 2009 | ❌ |
+
+**Ochiq o'zbek kirill chastota ro'yxati topilmadi.**
+
+## 2. Gaplar korpusi (keyingi so'z — bigram/trigram)
+
+| Manba | Tillar va hajm | Uslub | Litsenziya | Yangilangan | Bepul GPL ilovada |
+|---|---|---|---|---|---|
+| [OPUS OpenSubtitles v2024](https://opus.nlpl.eu) | ru 107M gap, en 1,14 mlrd gap; **uz 667 gap** | **Suhbat (film dialoglari)** | Litsenziya ko'rsatilmagan; opensubtitles.org havolasi + Lison & Tiedemann 2016 iqtibosi so'raladi; "matn bizniki emas" — tarjimalar mualliflik huquqi noaniq | 2024 | ⚠ — faqat **yig'ilgan sanoqlar** (gaplar emas) tarqatilsa xavf past, lekin huquqiy noaniqlik bor |
+| [Tatoeba](https://tatoeba.org) | eng 2,05M, rus ~1,23M, uzb 1 262 | **Kundalik qisqa gaplar** | CC BY 2.0 FR (qismi CC0) | Har hafta | ✅ — toza, lekin kichik |
+| [Leipzig Corpora](https://wortschatz.uni-leipzig.de/en/download) | rus/eng news 2023–2025 1M, rus web 2019 1M, eng web 2018 1M; **uzb_community_2017: 663k gap, ~85% kirill** (yuklab tekshirildi, `E:\lz`) | Yangilik, veb (rasmiy) | Yuklanadigan korpuslar "CC BY" (aniq matni **tasdiqlanmadi** — sayt bot-himoyasi ortida); veb-xizmat CC BY-NC | 2017–2025 | ⚠ — litsenziya matnini qo'lda tasdiqlash kerak |
+| Vikipediya dump | ru, en (uz — lotin) | Ensiklopedik | CC BY-SA 4.0 | Doim | ✅ — lekin uslub klaviaturaga mos emas |
+| Taiga (ru), DailyDialog (en), CC-100/OSCAR, Glot500 | — | — | Litsenziya yo'q / NC-SA / aralash | — | ❌ |
+
+## 3. Qo'pol so'zlar ro'yxati
+
+| Manba | ru | en | uz | Litsenziya |
+|---|---|---|---|---|
+| [LDNOOBW](https://github.com/LDNOOBW/List-of-Dirty-Naughty-Obscene-and-Otherwise-Bad-Words) | 151 | 403 | — | CC BY 4.0 (2024-08) |
+| [denexapp/russian-bad-words](https://github.com/denexapp/russian-bad-words) | 34 fayl, so'z shakllari bilan | — | — | MIT |
+| python-obscene-words-filter (asyncee, PyPI) | o'zak regex + istisnolar ("оскорблять", "употреблять") | — | — | MIT (GitHub repo endi 404, PyPI'da bor) |
+| censor-text/profanity-list | 151 (=LDNOOBW) | 2 487 (ortiqcha bloklaydi) | — | Unlicense (arxivlangan) |
+| AOSP main_en_US `possibly_offensive` | — | 1 300 belgi | — | Apache-2.0 |
+
+**O'zbekcha ochiq ro'yxat yo'q** — mavjud qo'lda tuzilgan ro'yxatimiz (D-008) kirillga o'giriladi.
+Rus tilida so'kinishlar o'zakdan ko'p shakl hosil qiladi — butun so'z xeshi yetmaydi, **o'zak (prefiks) xeshlari** kerak
+(bizning `Blocklist` prefiks xeshni allaqachon qo'llaydi).
+
+## 4. O'zbek kirill klaviatura joylashuvi
+
+Windows **KBDUZB** (= Linux xkb `uz(cyrillic)`), [kbdlayout.info/kbduzb](https://kbdlayout.info/kbduzb) — ЙЦУКЕН, 4 ta almashtirish bilan:
+```
+raqamlar: ё 1 2 3 4 5 6 7 8 9 0 ғ ҳ
+1-qator:  й ц у к е н г ш ў з х ъ        (ў — щ o'rnida)
+2-qator:  ф қ в а п р о л д ж э          (қ — ы o'rnida)
+3-qator:  я ч с м и т ь б ю .
+```
+Gboard'ning "Ўзбекча (кирилл)" joylashuvi rasmiy hujjatda topilmadi — **tasdiqlanmadi** (haqiqiy telefonda ko'rish kerak).
+Telefonda raqamlar qatoridagi ғ ҳ uchun harflar orasida joy kerak.
+
+## 5. Tavsiyalar (har til uchun bittadan)
+
+| Til | Lug'at (so'zlar) | Keyingi so'z (n-gram) | Qo'pol so'zlar | Sabab |
+|---|---|---|---|---|
+| **Rus** | **wordfreq large_ru**, eng ko'p 80 000 so'z | **OpenSubtitles ru** (bir necha mln gap tanlanadi) + **Tatoeba rus** | asyncee o'zak-regex (MIT) + denexapp (MIT), LDNOOBW bilan solishtiriladi | wordfreq — suhbat (subtitr, Twitter) va adabiy matn aralashmasi, ё shakllari bor, GPL bilan mos. N-gram uchun suhbat uslubi muhim — eng yaxshisi subtitr. |
+| **Ingliz** | **wordfreq large_en**, 80 000 so'z | **OpenSubtitles en** (tanlanma) + **Tatoeba eng** | **LDNOOBW en** + AOSP `possibly_offensive` | wordfreq'da qisqartmalar butun (don't, I'm) va chat so'zlari bor; FrequencyWords ularni bo'lib yuboradi. |
+| **O'zbek kirill** | **Mavjud lotin lug'atimizni kirillga o'girish** (chastotalar ko'chadi) + `uz_UZ_Cyrl.dic` bilan tekshirish/to'ldirish | **Mavjud uz n-gramlarni kirillga o'girish** + **Leipzig uzb_community_2017** (haqiqiy kirill matn, lotin/rus qatorlari olib tashlanadi) | Mavjud ro'yxatimiz kirillga o'girilib xeshlanadi | Ochiq kirill chastota manbasi yo'q. O'girishning qiyin joylari: e→е/э, ye→е, ts→тс/ц, y+unli→й/ё/ю/я, s'h→сҳ, ʼ→ъ, rus so'zlari (ь, щ, ц) — istisnolar ro'yxati va hunspell tekshiruvi bilan hal qilinadi. |
+
+**Zaxira variant** (OpenSubtitles qabul qilinmasa): ru/en n-gram — Tatoeba + Leipzig web; en uchun yana AOSP bigramlari
+(Apache-2.0, 482k). Sifat biroz past (rasmiy uslub, 2014), lekin litsenziya to'liq toza.
+
+## 6. Hajm taxmini (APK ≤ 15 MB)
+| | So'zlar | N-gram | APK'da (siqilgan) |
+|---|---|---|---|
+| uz lotin (hozir) | 124k — 1,5 MB | 0,77 MB | ~1 MB |
+| uz kirill | ~124k — ~1,8 MB | ~1 MB | ~1,2 MB |
+| ru | 80k — ~1,3 MB | ~2 MB (kesilgan) | ~1,5 MB |
+| en | 80k — ~0,9 MB | ~2 MB (kesilgan) | ~1,2 MB |
+| **Jami assets** | | | **~5 MB** (hozirgi APK 1,9 MB → ~6–7 MB) |
+
+## 7. Ilovada ko'rsatiladigan atributsiya
+wordfreq (Robyn Speer, CC BY-SA 4.0; SUBTLEX mualliflari, OpenSubtitles) · OPUS OpenSubtitles (opensubtitles.org,
+Lison & Tiedemann 2016) · Tatoeba (CC BY 2.0 FR) · Leipzig Corpora Collection (Goldhahn, Eckart, Quasthoff 2012) ·
+LDNOOBW (CC BY 4.0) · russian-bad-words, obscene-words-filter (MIT) · uz-hunspell (GPL-3.0) · mavjud uz manbalari.
+Hosila ma'lumot fayllari (lug'at, n-gram) **CC BY-SA 4.0** sifatida belgilanadi.
