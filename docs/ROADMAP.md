@@ -6,6 +6,13 @@ Har g'oya: **foyda** (1–5) va **murakkablik** (1–5), qisqa izoh. Har qanday 
 mos bo'lishi shart: ruxsatsiz, kutubxonasiz, minSdk 21, maxfiylik. `linguist` va `product-ideas` agentlari shu faylga yozadi —
 o'z bo'limlariga, sana bilan.
 
+## Play Market oldidan majburiy
+Ommaga chiqarishdan oldin albatta bajarilishi kerak (sanasi bilan; bajarilgach — CHANGELOG'ga va bu yerdan o'chiriladi).
+- [ ] **Sozlash ekranida shaxsiy fayllarni fon oqimida ochish** (2026-10-24). `SetupActivity.refresh()` 4 til × 2 fayl
+      (`PersonalWords/PersonalPhrases.get` — Keystore orqali shifr ochish) ni asosiy oqimda chaqiradi; `get` `synchronized` —
+      klaviatura fon oqimi fayl ochayotgan paytda ekran qotadi. Sekin telefonda **ANR xavfi**. Yechim: fon oqimida yuklash,
+      tugagach `runOnUiThread` bilan sonlarni ko'rsatish ("Yuklanmoqda…" holati bilan).
+
 ## Asosiy rejalar
 | # | G'oya | Foyda | Murakkablik | Izoh |
 |---|---|---|---|---|

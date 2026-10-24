@@ -6,3 +6,4 @@ keystore/
 __pycache__/
 docs/.obsidian/
 tools/.cache/
+*.keystore
