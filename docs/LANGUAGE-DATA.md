@@ -68,6 +68,14 @@ Telefonda raqamlar qatoridagi ғ ҳ uchun harflar orasida joy kerak.
 **Zaxira variant** (OpenSubtitles qabul qilinmasa): ru/en n-gram — Tatoeba + Leipzig web; en uchun yana AOSP bigramlari
 (Apache-2.0, 482k). Sifat biroz past (rasmiy uslub, 2014), lekin litsenziya to'liq toza.
 
+## 5a. Natija: o'zbek kirill (3-bosqich)
+- Korpus: 663 119 gapdan 621 720 o'zbekcha bo'lak (rus/lotin bo'laklar tashlandi), 159 606 so'z shakli.
+- Lug'at: 129 914 so'z (93 620 hunspell o'zagi + korpus shakllari), `uzc_words.txt` 3,0 MB.
+- Lotin ko'rinishi bir xil shakllar guruhlanadi: lotin chastotasini faqat korpusda eng ko'p uchragani oladi; xato yozilishlar
+  (мэн, кэлди, леькин, йордам — 217 ta) tashlandi. Qisqartmalar korpusdagidek (АҚШ, БМТ). 24 harfdan uzun so'zlar yo'q.
+- N-gram: 30 000 kontekst (lotin iboralaridan 40 787 juftlik qo'shildi, ×3 og'irlik — korpus asosan "Озодлик" yangiliklari).
+- Qo'pol so'zlar: 80 qoida (lotin ro'yxatidan barcha kirill variantlari); lug'atdan 9 so'z bloklanadi.
+
 ## 6. Hajm taxmini (APK ≤ 15 MB)
 | | So'zlar | N-gram | APK'da (siqilgan) |
 |---|---|---|---|

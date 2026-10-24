@@ -7,6 +7,19 @@ Format: eng yangisi tepada. Har vazifa oxirida "Chiqarilmagan" bo'limiga yozing;
 
 ## Chiqarilmagan
 ### Qo'shildi
+- **Ўзбекча (kirill) klaviaturasi (D-025, D-027):** 12 ustun — `йцукенгшўзхҳ` / `фқвапролджэғ` / `ячсмитьбю`;
+  uzoq bosish е→ё, ш→щ, ь→ъ; raqamlar qatori va belgilar boshqa klaviaturalar bilan bir xil.
+  To'liq takliflar, keyingi so'z bashorati, tuzatish, shaxsiy o'rganish va qo'pol so'zlar filtri — o'z paketi bilan
+  (`uzc_words.txt` 129 914 so'z, `uzc_ngrams.txt` 30 000 kontekst; uz_UZ_Cyrl + Leipzig kirill korpusi).
+- **🌐 aylanishi:** Özbekça → Ўзбекча → Русский → English; sozlash ekranining "Tillar" bo'limida keraksizini o'chirish
+  (kamida bittasi qoladi).
+- **"Kirillda yozing — yangi lotinda chiqsin"** (sozlamada, standart o'chiq): Ўзбекча klaviaturasida yozilgan matn
+  darhol yangi alifboda tushadi (тош → toş), takliflar o'zbek lotin lug'atidan. Qoidalar "Aa" bilan bitta joyda
+  (`Transliterator.typed`).
+- `tools/build_lang.py uzc`, `tools/lang_uzc.py`; testlar: kirill → lotin qoidalari (56), yozish rejimi, uzc joylashuvi,
+  uzc paketi (lug'at tartibi, ё, rus so'zlari yo'qligi, bashorat, tuzatish, ≤ 2 ms, ≤ 25 MB).
+### O'zgardi
+- `sh → ş` almashtirish faqat Özbekça (lotin) klaviaturasida; Русский/English/Ўзбекча da — yo'q.
 - **Til paketlari (1.1.0, D-026):** `Lang` + `LanguagePack` — har til uchun lug'at, n-gram, qo'pol so'zlar va tuzatgich;
   faqat faol til xotirada, til almashganda fonda yuklanadi. Shaxsiy so'z va iboralar har til uchun alohida shifrlangan
   faylda (o'zbekcha fayl nomi o'zgarmagan). Sozlash ekranida tozalash — til bo'yicha yoki hammasi.

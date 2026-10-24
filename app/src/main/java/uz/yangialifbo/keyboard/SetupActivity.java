@@ -19,6 +19,7 @@ import android.view.View;
 import android.view.inputmethod.InputMethodInfo;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.Button;
+import android.widget.CheckBox;
 import android.widget.CompoundButton;
 import android.widget.EditText;
 import android.widget.LinearLayout;
@@ -113,6 +114,14 @@ public final class SetupActivity extends Activity {
 
         final SharedPreferences prefs = Settings.prefs(this);
 
+        // Tillar
+        LinearLayout cl = card(root);
+        cl.addView(text("Tillar", 17, true, textColor));
+        cl.addView(text("🌐 tugmasi faqat belgilangan tillar orasida almaşadi", 13, false, mutedColor));
+        addLanguageChecks(cl, prefs);
+        cl.addView(toggle(prefs, Settings.CYR_TO_LAT, false,
+                "Kirillda yozing — yangi lotinda çiqsin (Ўзбекча klaviaturasida: Тошкент → Toşkent)"));
+
         // Ko'rinish
         LinearLayout cv = card(root);
         cv.addView(text("Körinişi", 17, true, textColor));
@@ -171,7 +180,7 @@ public final class SetupActivity extends Activity {
               + "• ö ğ ş ç tugmalari klaviaturada alohida ham bor\n"
               + "• Inglizça söz (show): harf almaşgandan keyin darhol ⌫ bosing yoki 🌐 bilan English'ga öting\n"
               + "• Tutuq bilan yozilgan söz özgarmaydi: Is'hoq\n"
-              + "• 🌐 — Özbekça → Русский → English;  böşliqni bosib turiş — boşqa klaviatura\n"
+              + "• 🌐 — Özbekça → Ўзбекча → Русский → English (sozlamada keraksizini öçiriş mumkin);  böşliqni bosib turiş — boşqa klaviatura\n"
               + "• Tugmani bosib turiş — qöşimça belgilar oynasi (s → # ş ś, e → ~ é è …): barmoqni surib tanlang\n"
               + "• Böşliqni çapga-öngga suriş — kursor siljiydi\n"
               + "• Taklif yöq paytda yuqorida asboblar paneli: emoji, tahrirlaş (strelkalar, belgilaş, nusxa, qöyiş), "
@@ -192,8 +201,9 @@ public final class SetupActivity extends Activity {
                 "• Uzbek Corpus Sample — E. Kuriyozov (CC BY 4.0)\n"
               + "• Uzbek sentiment dataset — E. Kuriyozov va boşq.\n"
               + "• UzLiB — Tahrirchi (MIT)\n"
-              + "• uz-hunspell imlo luğati — u2b3k (GPL-3.0)\n"
-              + "Sözlar yangi alifboga ötkazilgan.", 13, false, mutedColor));
+              + "• uz-hunspell imlo luğati (lotin va kirill) — u2b3k (GPL-3.0)\n"
+              + "• Ўзбекча: Leipzig Corpora Collection, uzb_community_2017 — Goldhahn, Eckart, Quasthoff (2012), CC BY\n"
+              + "Özbekça sözlar yangi alifboga ötkazilgan. Hosila luğat va iboralar fayllari — CC BY-SA 4.0.", 13, false, mutedColor));
 
         String ver = "";
         try { ver = getPackageManager().getPackageInfo(getPackageName(), 0).versionName; } catch (Exception ignored) {}
@@ -335,6 +345,35 @@ public final class SetupActivity extends Activity {
         btn.setAllCaps(false);
         btn.setOnClickListener(l);
         return btn;
+    }
+
+    /** Har til uchun belgilash; kamida bittasi qoladi (oxirgisini olib bo'lmaydi). */
+    private void addLanguageChecks(LinearLayout parent, final SharedPreferences prefs) {
+        final CheckBox[] boxes = new CheckBox[Lang.ALL.length];
+        java.util.Set<String> on = Settings.enabledLangs(prefs);
+        for (int i = 0; i < Lang.ALL.length; i++) {
+            CheckBox b = new CheckBox(this);
+            b.setText(Lang.ALL[i].name);
+            b.setTextColor(textColor);
+            b.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
+            b.setChecked(on.contains(Lang.ALL[i].id));
+            boxes[i] = b;
+            parent.addView(b);
+        }
+        for (final CheckBox b : boxes) {
+            b.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+                @Override public void onCheckedChanged(CompoundButton v, boolean checked) {
+                    StringBuilder ids = new StringBuilder();
+                    for (int i = 0; i < boxes.length; i++) {
+                        if (!boxes[i].isChecked()) continue;
+                        if (ids.length() > 0) ids.append(',');
+                        ids.append(Lang.ALL[i].id);
+                    }
+                    if (ids.length() == 0) { b.setChecked(true); return; }   // klaviatura tilsiz qolmasin
+                    prefs.edit().putString(Settings.LANGS, ids.toString()).apply();
+                }
+            });
+        }
     }
 
     /** Mavzu tanlash: tanlangani darhol saqlanadi, klaviatura keyingi oçilişda yangi ranglarda. */

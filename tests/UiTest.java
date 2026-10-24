@@ -154,7 +154,8 @@ public class UiTest {
     static void moreChecks(Layouts.Layout uz, Layouts.Layout uz4, Layouts.Layout ru, Layouts.Layout ru4,
                            Layouts.Layout en, Layouts.Layout sym, Layouts.Layout ed) {
         Layouts.Layout en4 = Layouts.english(false), sym2 = Layouts.symbols2();
-        Layouts.Layout[] all = {uz, uz4, ru, ru4, en, en4, sym, sym2, ed};
+        Layouts.Layout uzc = Layouts.uzbekCyrillic(true), uzc4 = Layouts.uzbekCyrillic(false);
+        Layouts.Layout[] all = {uz, uz4, uzc, uzc4, ru, ru4, en, en4, sym, sym2, ed};
 
         // --- har sahifada: qatorlar bo'sh emas, kengliklar musbat, tugma tuzilishi to'g'ri
         for (Layouts.Layout l : all) {
@@ -187,7 +188,7 @@ public class UiTest {
         }
 
         // --- harflar sahifalari: maxsus tugmalar bittadan, harf qatorlari bir xil kenglikda (tugmalar teng)
-        for (Layouts.Layout l : new Layouts.Layout[]{uz, uz4, ru, ru4, en, en4}) {
+        for (Layouts.Layout l : new Layouts.Layout[]{uz, uz4, uzc, uzc4, ru, ru4, en, en4}) {
             String n = l.id + (l.numberRow ? "+raqam" : "");
             expect(l.letters(), n + ": letters()");
             for (int code : new int[]{Layouts.SHIFT, Layouts.DEL, Layouts.SPACE, Layouts.ENTER, Layouts.GLOBE, Layouts.TO_SYM})
@@ -204,7 +205,7 @@ public class UiTest {
         }
 
         // --- raqamlar qatorisiz: yuqori qatorda 1..9,0 tartib bilan burchakda
-        Layouts.Layout[] l4 = {uz4, en4, ru4};
+        Layouts.Layout[] l4 = {uz4, en4, ru4, uzc4};
         for (int t = 0; t < l4.length; t++) {
             List<Layouts.Key> top = l4[t].rows.get(0);
             for (int i = 0; i < 10; i++) {
@@ -216,11 +217,22 @@ public class UiTest {
         }
         expect(find(en4, "q").more.length == 2 && "%".equals(find(en4, "q").more[1]), "en4: q → 1, %");
         // raqamlar qatori bo'lsa — harf tugmalarida raqam yo'q
-        for (Layouts.Layout l : new Layouts.Layout[]{uz, ru, en})
+        for (Layouts.Layout l : new Layouts.Layout[]{uz, uzc, ru, en})
             for (int ri = 1; ri < l.rows.size(); ri++)
                 for (Layouts.Key k : l.rows.get(ri))
                     if (k.more != null) for (String m : k.more)
                         expect(!(m.length() == 1 && Character.isDigit(m.charAt(0))), l.id + ": " + k.text + " variantida raqam " + m);
+
+        // --- o'zbek kirill (D-025): 12 ustun, ҳ ғ qator oxirida, uzoq bosish е→ё ш→щ ь→ъ
+        expect("йцукенгшўзхҳ".equals(rowText(uzc.rows.get(1))), "uzc: 1-harf qatori " + rowText(uzc.rows.get(1)));
+        expect("фқвапролджэғ".equals(rowText(uzc.rows.get(2))), "uzc: 2-qator " + rowText(uzc.rows.get(2)));
+        expect("ячсмитьбю".equals(rowText(uzc.rows.get(3))), "uzc: 3-qator");
+        expect("ё".equals(find(uzc, "е").alt), "uzc: е → ё");
+        expect(contains(find(uzc, "ш").more, "щ"), "uzc: ш → щ");
+        expect("ъ".equals(find(uzc, "ь").alt), "uzc: ь → ъ");
+        expect(find(uzc, "ъ") != null, "uzc: ъ pastki qatorda (tutuq)");
+        for (String c : new String[]{"ы", "щ"}) expect(find(uzc, c) == null, "uzc: " + c + " tugmasi yo'q (o'zbek alifbosida yo'q)");
+        expect("uzc".equals(uzc.id) && uzc.letters(), "uzc: id va letters()");
 
         // --- row(): ortiqcha bo'sh joylar, bitta belgi, surrogat juft harf sifatida
         List<Layouts.Key> r = Layouts.row("  a   b#  ");

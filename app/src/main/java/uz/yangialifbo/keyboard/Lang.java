@@ -29,7 +29,7 @@ final class Lang {
             new float[]{0f, 0.5f, 1f}, true);
     static final Lang UZ_CYRL = new Lang("uzc", "Ўзбекча", "uzc_words.txt", "uzc_ngrams.txt", "uzc_blocklist.txt", "uzc",
             "абвгдежзийклмнопрстуфхцчшъьэюяўқғҳ", new String[]{"йцукенгшўзхҳ", "фқвапролджэғ", "ячсмитьбю"},
-            new float[]{0f, 0f, 1f}, false);
+            new float[]{0f, 0f, 1.5f}, false);
     static final Lang RU = new Lang("ru", "Русский", "ru_words.txt", "ru_ngrams.txt", "ru_blocklist.txt", "ru",
             "абвгдежзийклмнопрстуфхцчшщъыьэюя", new String[]{"йцукенгшщзх", "фывапролджэ", "ячсмитьбю"},
             new float[]{0f, 0f, 1f}, false);

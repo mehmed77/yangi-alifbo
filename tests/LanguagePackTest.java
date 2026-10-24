@@ -121,6 +121,52 @@ public class LanguagePackTest {
                     + Arrays.toString(np.predict(c, 3)));
         }
 
+        // --- o'zbek kirill paketi (1.1.0, 3-bosqich)
+        System.gc(); Thread.sleep(100);
+        long b2 = rt.totalMemory() - rt.freeMemory();
+        LanguagePack cyr = LanguagePack.load(Lang.UZ_CYRL, disk);
+        System.gc(); Thread.sleep(100);
+        long mb2 = (rt.totalMemory() - rt.freeMemory() - b2) / (1024 * 1024);
+        System.out.printf("uzc paketi: %d so'z, %d kontekst, yuklash %d ms, xotira ~%d MB%n",
+                cyr.dict.size(), cyr.ngrams.size(), cyr.loadMillis, mb2);
+        expect(cyr.usable() && cyr.dict.size() > 100000 && cyr.ngrams.size() > 10000 && cyr.block != null, "uzc paketi to'liq");
+        expect(mb2 <= 25, "uzc paketi xotirasi ≤ 25 MB: " + mb2);
+        expect("Тошкент".equals(cyr.dict.form("тошкент")), "uzc: Тошкент bosh harf bilan");
+        expect("ёмғир".equals(cyr.dict.form(PersonalWords.key("емғир"))), "uzc: еmғир → ёмғир (ё ko'rinishda saqlanadi)");
+        for (String w : new String[]{"китоб", "ўзбекистон", "қишлоқ", "ҳаво", "яхши", "раҳмат", "салом"})
+            expect(cyr.dict.contains(w), "uzc lug'atida: " + w);
+        int cbad = 0, crows = 0;
+        java.io.BufferedReader cbr = new java.io.BufferedReader(new java.io.InputStreamReader(
+                new FileInputStream(new File(assets, Lang.UZ_CYRL.words)), "UTF-8"));
+        String cline, cprev = "";
+        while ((cline = cbr.readLine()) != null) {
+            String key = PersonalWords.key(cline.substring(0, cline.indexOf('\t')));
+            if (key.compareTo(cprev) < 0 || !cyr.dict.contains(key)) cbad++;
+            cprev = key;
+            crows++;
+        }
+        cbr.close();
+        expect(cbad == 0 && crows == cyr.dict.size(), "uzc lug'ati norm tartibida, har so'z topiladi (buzilgan: " + cbad + ")");
+        for (String w : new String[]{"щётка", "что", "ты"}) expect(!cyr.dict.contains(w), "uzc: rus so'zi yo'q — " + w);
+        expect(cyr.block.isBlocked("Қанжиқ") && !cyr.block.isBlocked("китоб") && !cyr.block.isBlocked("салом"), "uzc qo'pol so'zlar filtri");
+
+        Predictor pc = new Predictor();
+        pc.use(cyr);
+        pc.words = PersonalWords.inMemory(); pc.phrases = PersonalPhrases.inMemory();
+        expect(Arrays.asList(pc.predict(Predictor.context("Тош"), 3)).contains("Тошкент"), "uzc: Тош → Тошкент: "
+                + Arrays.toString(pc.predict(Predictor.context("Тош"), 3)));
+        expect(Arrays.asList(pc.predict(Predictor.context("Ассалому "), 3)).contains("алайкум"), "uzc: Ассалому → алайкум: "
+                + Arrays.toString(pc.predict(Predictor.context("Ассалому "), 3)));
+        expect(pc.predict(Predictor.context(""), 3).length == 3, "uzc: gap boshida bashorat bor");
+        expect(Arrays.asList(pc.predict(Predictor.context("тошкнт"), 3)).contains("Тошкент"), "uzc: тошкнт → Тошкент (tuzatish): "
+                + Arrays.toString(pc.predict(Predictor.context("тошкнт"), 3)));
+        long t1 = System.nanoTime();
+        for (int i = 0; i < 200; i++) pc.predict(Predictor.context("Бугун ҳаво жуда я"), 3);
+        double cms = (System.nanoTime() - t1) / 200 / 1e6;
+        System.out.printf("uzc bashorat: %.2f ms%n", cms);
+        expect(cms <= 2, "uzc bitta bashorat ≤ 2 cms: " + cms);
+        cyr = null;
+
         // --- hali ma'lumoti yo'q til: xatosiz, takliflarsiz
         File empty = new File(System.getProperty("java.io.tmpdir"), "lp-bosh-" + System.nanoTime());
         empty.mkdirs();

@@ -76,7 +76,8 @@ public final class AlifboIME extends InputMethodService
     private static final int FLAG_NO_PERSONALIZED_LEARNING = 0x1000000;
     private static final String[] NONE = new String[0];
     private final TypingLogic logic = new TypingLogic();
-    private Layouts.Layout uz, ru, en, letters;          // raqamlar qatori sozlamasiga qarab qayta quriladi
+    private Layouts.Layout uz, uzc, ru, en, letters;     // raqamlar qatori sozlamasiga qarab qayta quriladi
+    private boolean cyrToLat;              // "Kirillda yozing — yangi lotinda chiqsin" (Ўзбекча klaviaturasi, sozlama)
     private final Layouts.Layout sym = Layouts.symbols(), sym2 = Layouts.symbols2(), edit = Layouts.edit();
     private boolean numberRow;
     private boolean selectMode;           // tahrirlash panelida strelkalar matnni belgilaydi
@@ -95,7 +96,11 @@ public final class AlifboIME extends InputMethodService
     private int convStart, convEnd, convCursor, convOrigCursor;
 
     /** Inglizcha klaviaturada almashtirish o'chadi (show, check to'g'ri yoziladi). */
-    private void applyConvert() { logic.convert = fieldConvert && letters != en; }
+    /** sh → ş almashtirish faqat o'zbek lotin klaviaturasida (rus, ingliz, kirillda — yo'q). */
+    private void applyConvert() { logic.convert = fieldConvert && letters == uz; }
+
+    /** Kirill → lotin rejimi shu maydonda ishlaydimi (parol/email/URL/raqam maydonlarida — yo'q, matn kirillda qoladi). */
+    private boolean cyrLatinActive() { return cyrToLat && letters == uzc && fieldConvert; }
     private int lastInputClass = -1;
 
     private final TypingLogic.Editor editor = new TypingLogic.Editor() {
@@ -125,7 +130,9 @@ public final class AlifboIME extends InputMethodService
         super.onCreate();
         prefs = Settings.prefs(this);
         numberRow = prefs.getBoolean(Settings.NUMBER_ROW, true);
+        cyrToLat = prefs.getBoolean(Settings.CYR_TO_LAT, false);
         buildLetters();
+        letters = nextLetters(true);       // sozlamada o'chirilgan til bekorga yuklanmasin
         // Shaxsiy so'zlar: ilovaning yopiq "no_backup" papkasida — zaxiraga ham, boshqa telefonga ham ko'chmaydi
         // Kalit Android Keystore'da — fayllar shifrlangan holda saqlanadi. Shifrni ochish asosiy oqimni sekinlashtirmasligi uchun — fonda.
         loadLanguage(currentLang());
@@ -134,8 +141,14 @@ public final class AlifboIME extends InputMethodService
         }, "emoji").start();
     }
 
-    /** Joriy harflar sahifasining tili (uz, uzc, ru, en). */
+    /**
+     * Joriy harflar sahifasining tili (uz, uzc, ru, en). Kirill → lotin rejimida maydonga lotin matn tushadi —
+     * takliflar va o'rganish o'zbek lotin paketidan.
+     */
     private Lang currentLang() {
+        // Rejim shu maydonda haqiqatan ishlasagina (almashtirish yoqiq): aks holda maydonga kirill tushadi —
+        // kirill so'z lotin fayliga o'rganilmasin va kirill qo'pol so'zlar filtridan o'tib ketmasin
+        if (cyrLatinActive()) return Lang.UZ;
         Lang l = Lang.byId(letters.id);
         return l == null ? Lang.UZ : l;
     }
@@ -240,9 +253,26 @@ public final class AlifboIME extends InputMethodService
     private void buildLetters() {
         String cur = letters != null ? letters.id : prefs.getString(Settings.LAYOUT, "uz");
         uz = Layouts.uzbek(numberRow);
+        uzc = Layouts.uzbekCyrillic(numberRow);
         ru = Layouts.russian(numberRow);
         en = Layouts.english(numberRow);
-        letters = "ru".equals(cur) ? ru : "en".equals(cur) ? en : uz;
+        letters = layoutFor(cur);
+    }
+
+    private Layouts.Layout layoutFor(String id) {
+        return "uzc".equals(id) ? uzc : "ru".equals(id) ? ru : "en".equals(id) ? en : uz;
+    }
+
+    /** 🌐 aylanishi: Özbekça → Ўзбекча → Русский → English, faqat sozlamada yoqilgan tillar. */
+    private Layouts.Layout nextLetters(boolean stay) {
+        java.util.Set<String> on = Settings.enabledLangs(prefs);
+        int cur = 0;
+        for (int i = 0; i < Lang.ALL.length; i++) if (Lang.ALL[i].id.equals(letters.id)) cur = i;
+        for (int k = stay ? 0 : 1; k <= Lang.ALL.length; k++) {
+            Lang l = Lang.ALL[(cur + k) % Lang.ALL.length];
+            if (on.contains(l.id)) return layoutFor(l.id);
+        }
+        return letters;
     }
 
     /** Material You ranglari tizimdan (Android 12+): system_accent1_600 va h.k. */
@@ -349,6 +379,16 @@ public final class AlifboIME extends InputMethodService
         candidates.setHaptics(prefs.getBoolean(Settings.HAPTICS, true));
         boolean nr = prefs.getBoolean(Settings.NUMBER_ROW, true), rebuilt = nr != numberRow;
         if (rebuilt) { numberRow = nr; buildLetters(); applyConvert(); }
+        // Sozlamada til o'chirilgan bo'lsa — keyingi yoqilganiga; rejim o'zgargan bo'lsa — kerakli paket
+        Layouts.Layout allowed = nextLetters(true);
+        if (allowed != letters) {
+            letters = allowed;
+            rebuilt = true;
+            applyConvert();
+            prefs.edit().putString(Settings.LAYOUT, letters.id).apply();
+        }
+        cyrToLat = prefs.getBoolean(Settings.CYR_TO_LAT, false);
+        loadLanguage(currentLang());
         view.setNumberRow(numberRow);
         view.setOneHand(prefs.getInt(Settings.ONE_HAND, KeyboardView.HAND_OFF));
         selectMode = false;
@@ -611,6 +651,7 @@ public final class AlifboIME extends InputMethodService
         if (sensitiveField) s = "🔒 Parol";
         else if (letters == ru) s = "Русский";
         else if (letters == en) s = "English";
+        else if (letters == uzc) s = cyrLatinActive() ? "Ўзбекча → lotin" : "Ўзбекча";
         else s = logic.convert ? "Özbekça" : "Özbekça · almaştirişsiz";
         view.setSpaceLabel(s);
     }
@@ -685,7 +726,7 @@ public final class AlifboIME extends InputMethodService
                 if (isWordChar(key.text)) { onWordCharTyped(); autoSpace = false; }
                 else if (isSeparator(key.text)) { learnCurrentWord(); endChain(endsSentence(key.text)); }
                 else { tainted = true; chainOk = false; autoSpace = false; lastKeyTime = SystemClock.uptimeMillis(); }
-                String t = applyShift(key.text);
+                String t = cyrToLatin(applyShift(key.text));
                 // Aqlli tinish belgisi: taklifdan keyin "so'z ," -> "so'z, "
                 if (autoSpace && ic != null && t.length() == 1 && ".,!?;:".indexOf(t.charAt(0)) >= 0 && textEndsWithSpace()) {
                     lastKeyTime = SystemClock.uptimeMillis();
@@ -753,7 +794,7 @@ public final class AlifboIME extends InputMethodService
             case Layouts.TO_SYM2: view.setLayout(sym2); view.setShift(KeyboardView.SHIFT_OFF); logic.reset(); break;
             case Layouts.TO_ABC:  backToLetters(); break;
             case Layouts.GLOBE:
-                letters = (letters == uz) ? ru : (letters == ru) ? en : uz;   // Özbekça → Русский → English
+                letters = nextLetters(false);      // Özbekça → Ўзбекча → Русский → English (yoqilganlari)
                 applyConvert();
                 prefs.edit().putString(Settings.LAYOUT, letters.id).apply();
                 chainOk = false;
@@ -1058,8 +1099,20 @@ public final class AlifboIME extends InputMethodService
         if (isWordChar(t)) onWordCharTyped();
         else if (isSeparator(t)) { learnCurrentWord(); endChain(endsSentence(t)); }
         else { tainted = true; chainOk = false; lastKeyTime = SystemClock.uptimeMillis(); }
-        logic.typeText(editor, applyShift(t));
+        logic.typeText(editor, cyrToLatin(applyShift(t)));
         afterCharTyped();
+    }
+
+    /**
+     * Kirill → lotin rejimi: bosilgan kirill harf o'rniga lotin matn (Тошкент → Toşkent). Qoidalar — Transliterator
+     * ("Aa" konvertor bilan bir joyda). Kursordan oldingi 1 belgi o'qiladi (е → ye/e, ц → ts/s, сҳ → s'h).
+     */
+    private String cyrToLatin(String t) {
+        if (!cyrLatinActive() || t.length() != 1 || !Transliterator.isCyrillic(t.charAt(0))) return t;
+        InputConnection ic = getCurrentInputConnection();
+        CharSequence b = ic == null || selStart != selEnd ? null : ic.getTextBeforeCursor(1, 0);
+        char prev = b == null || b.length() == 0 ? 0 : b.charAt(0);
+        return Transliterator.typed(prev, t.charAt(0), view.getShift() == KeyboardView.SHIFT_LOCK);
     }
 
     @Override

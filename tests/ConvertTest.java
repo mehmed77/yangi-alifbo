@@ -98,6 +98,56 @@ public class ConvertTest {
             if (!pairSplit) expect(all.startsWith(pre), "prefiks " + i + ": " + pre);
         }
 
+        // --- kirill → lotin qoidalari (1.1.0, alohida to'plam — kamida 40 ta)
+        int before = total;
+        // е: so'z boshida va unlidan keyin → ye; undoshdan keyin → e
+        conv("ер", "yer"); conv("ел", "yel"); conv("енгил", "yengil"); conv("етти", "yetti"); conv("Елка", "Yelka");
+        conv("поезд", "poyezd"); conv("оилаедим", "oilayedim"); conv("уени", "uyeni");
+        conv("мен", "men"); conv("кел", "kel"); conv("бер", "ber"); conv("сен", "sen"); conv("келди", "keldi");
+        // ц: unlidan keyin → ts, aks holda → s
+        conv("сирк", "sirk"); conv("цирк", "sirk"); conv("милиция", "militsiya"); conv("акция", "aksiya");
+        conv("лицей", "litsey"); conv("концерт", "konsert"); conv("станция", "stansiya");
+        // ё / ю / я
+        conv("ёз", "yoz"); conv("йўл", "yöl"); conv("юрак", "yurak"); conv("ярим", "yarim"); conv("дарё", "daryo");
+        conv("аёл", "ayol"); conv("Ёшлар", "Yoşlar"); conv("Юлдуз", "Yulduz"); conv("Яхши", "Yaxşi");
+        // ъ → ' (tutuq), ь tushib qoladi
+        conv("маъно", "ma'no"); conv("санъат", "san'at"); conv("таъсир", "ta'sir"); conv("мўъжиза", "mö'jiza");
+        conv("мебель", "mebel"); conv("секретарь", "sekretar"); conv("июль", "iyul");
+        // ў ғ ш ч
+        conv("ўғил", "öğil"); conv("тоғ", "toğ"); conv("шаҳар", "şahar"); conv("чой", "çoy"); conv("ўқиш", "öqiş");
+        conv("Ғалаба", "Ğalaba"); conv("Ўрик", "Örik"); conv("Чорсу", "Çorsu");
+        // сҳ → s'h (Is'hoq — "sh" ş bo'lib o'qilmasin)
+        conv("Исҳоқ", "Is'hoq"); conv("асҳоб", "as'hob"); conv("исҳол", "is'hol");
+        // katta harflar
+        conv("ШАҲАР", "ŞAHAR"); conv("Шаҳар", "Şahar"); conv("ЁЗУВ", "YOZUV"); conv("Ёзув", "Yozuv"); conv("ЮЛДУЗ", "YULDUZ");
+        conv("ЧОЙ", "ÇOY"); conv("ИСҲОҚ", "IS'HOQ"); conv("ЕР", "YER");
+        expect(total - before >= 40, "kirill qoidalari to'plami ≥ 40 ta: " + (total - before));
+        System.out.println("kirill → lotin: " + (total - before) + " ta qoida testi");
+
+        // --- yozish paytida (Ўзбекча klaviaturasi, "lotinda chiqsin" rejimi): oldingi belgi — maydondagi lotin matn
+        expect("ye".equals(Transliterator.typed((char) 0, 'е', false)), "typed: matn boshida е → ye");
+        expect("ye".equals(Transliterator.typed(' ', 'е', false)), "typed: bo'sh joydan keyin е → ye");
+        expect("ye".equals(Transliterator.typed('o', 'е', false)), "typed: unlidan (lotin o) keyin е → ye");
+        expect("e".equals(Transliterator.typed('k', 'е', false)), "typed: undoshdan keyin е → e");
+        expect("ye".equals(Transliterator.typed('\'', 'е', false)), "typed: tutuqdan keyin е → ye (ob'yekt)");
+        expect("ts".equals(Transliterator.typed('i', 'ц', false)) && "s".equals(Transliterator.typed('n', 'ц', false)), "typed: ц");
+        expect("'h".equals(Transliterator.typed('s', 'ҳ', false)) && "h".equals(Transliterator.typed('a', 'ҳ', false)), "typed: сҳ → s'h");
+        expect("'H".equals(Transliterator.typed('S', 'Ҳ', true)), "typed: СҲ (caps) → S'H");
+        expect("Yo".equals(Transliterator.typed((char) 0, 'Ё', false)) && "YO".equals(Transliterator.typed((char) 0, 'Ё', true)), "typed: Ё — Yo / YO (caps lock)");
+        expect("Ş".equals(Transliterator.typed((char) 0, 'Ш', false)) && "ö".equals(Transliterator.typed('t', 'ў', false)), "typed: Ш → Ş, ў → ö");
+        expect("'".equals(Transliterator.typed('a', 'ъ', false)) && "".equals(Transliterator.typed('l', 'ь', false)), "typed: ъ → ', ь → (yo'q)");
+        expect("7".equals(Transliterator.typed('a', '7', false)) && ",".equals(Transliterator.typed('a', ',', false)), "typed: raqam va belgi o'zgarmaydi");
+        // ketma-ket yozish butun so'z o'girilganiga teng
+        String[] words = {"Тошкент", "поезд", "милиция", "Исҳоқ", "маъно", "ёмғир", "ўғил", "объект"};
+        for (String w : words) {
+            StringBuilder out = new StringBuilder();
+            for (int i = 0; i < w.length(); i++) {
+                char prev = out.length() == 0 ? 0 : out.charAt(out.length() - 1);
+                out.append(Transliterator.typed(prev, w.charAt(i), false));
+            }
+            expect(out.toString().equals(Transliterator.convert(w)), "typed ketma-ket = convert: " + w + " → " + out);
+        }
+
         // --- maydon turlari (android.text.InputType qiymatlari)
         int TEXT = 1, NUMBER = 2, PHONE = 3, DATETIME = 4;
         int PERSON = TEXT | 0x60, EMAIL = TEXT | 0x20, WEB_EMAIL = TEXT | 0xD0, URI = TEXT | 0x10, FILTER = TEXT | 0xB0,

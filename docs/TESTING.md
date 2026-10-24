@@ -24,6 +24,7 @@ Android'ga bog'liq qism (`AlifboIME`, View'lar, `KeystoreCodec`, `SetupActivity`
 | Paket | So'z | Kontekst | Yuklash (JVM, kompyuter) | Xotira (JVM) | Byudjet |
 |---|---|---|---|---|---|
 | uz | 123 861 | 26 009 | 135 ms | ~15 MB | ≤ 300 ms (telefonda, fonda), ≤ 25 MB |
+| uzc | 129 914 | 30 000 | 107 ms | ~22 MB | (40 000 kontekstda 26 MB edi — 30 000 ga kesildi); bashorat 0,17 ms |
 Telefondagi o'lchov (til almashish vaqti, APK hajmi) — 4-bosqich oxirida to'ldiriladi.
 
 ## Qo'lda sinash (telefonda)
@@ -119,3 +120,17 @@ Har chiqarishdan oldin. Kamida bitta eski (Android 5–8) va bitta yangi (Androi
 - [ ] Til yuklanayotganda (🌐 dan darhol keyin) taklifni bosib turish — hech narsa yashirilmaydi, xato yo'q.
 - [ ] Sozlash ekrani: "Eslab qolingan" har til bo'yicha; bitta tilni öçiriş faqat o'shani, "Barça tillar" — hammasini öçiradi;
       ekran ochilishi sekinlashmagan (4 til fayli asosiy oqimda o'qiladi).
+
+### O'zbek kirill klaviaturasi va "Kirillda yozing — lotinda chiqsin" (1.1.0, 3-bosqich)
+- [ ] Sozlamada faqat Ўзбекча yoqilgan: 🌐 bosilganda klaviatura o'zgarmaydi, ilova qulamaydi, takliflar yo'qolmaydi.
+- [ ] Joriy til (masalan ru) Sozlamada o'chirilib, maydonga qaytilganda — keyingi yoqilgan tilga o'tadi, takliflar shu tilda;
+      klaviatura yopilib (telefon qayta yoqilib) ochilganda ham o'chirilgan til qaytib chiqmaydi.
+- [ ] `cyr_to_lat` yoqiq, Ўзбекча: "Тошкент" → "Toşkent", "Исҳоқ" → "Is'hoq", "поезд" → "poyezd"; takliflar va o'rganish
+      o'zbek LOTIN paketidan (Sozlamalar → "Eslab qolingan" — o'zbekcha soni ortadi, kirill soni o'zgarmaydi).
+- [ ] `cyr_to_lat` ni o'chirib/yoqib maydonga qaytish: paket ~0,3 s ichida almashadi (kirill ↔ lotin takliflar).
+- [ ] **Avtomatik almaştiriş O'CHIQ + `cyr_to_lat` YOQIQ**, Ўзбекча: matn kirillda tushadi — takliflar KIRILL bo'lishi,
+      kirill so'zlar o'zbek lotin shaxsiy lug'atiga TUSHMASLIGI, kirill qo'pol so'z o'rganilmasligi kerak
+      (hozirgi kodda xato: `AlifboIME.currentLang()` fieldConvert ni hisobga olmaydi).
+- [ ] Parol/email maydonida Ўзбекча + `cyr_to_lat`: matn kirillda qoladi, takliflar yo'q, hech narsa o'rganilmaydi.
+- [ ] Ўзбекча klaviaturada "Aa" konvertor ko'rinmaydi/ishlamaydi (faqat uz), sh → ş almashtirish yo'q.
+- [ ] Kirill lug'at takliflari: "м" → "мен" (Мэн emas), "АҚШ" katta harflarda, "кел" → "келди" (кэлди emas).

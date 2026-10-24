@@ -28,6 +28,20 @@ final class Settings {
     static final String KEY_PREVIEW = "key_preview";
     /** Bir qo'l rejimi: KeyboardView.HAND_OFF / HAND_LEFT / HAND_RIGHT */
     static final String ONE_HAND = "one_hand";
+    /** Yoqilgan tillar (🌐 aylanishi): vergul bilan id'lar — Lang.ALL tartibida. Standart: hammasi. */
+    static final String LANGS = "langs";
+    /** "Kirillda yozing — yangi lotinda chiqsin" (Ўзбекча klaviaturasida), standart o'chiq */
+    static final String CYR_TO_LAT = "cyr_to_lat";
+
+    /** Yoqilgan tillar to'plami; bo'sh yoki buzilgan bo'lsa — hammasi (klaviatura tilsiz qolmasin). */
+    static java.util.Set<String> enabledLangs(SharedPreferences p) {
+        java.util.Set<String> out = new java.util.HashSet<>();
+        String v = p.getString(LANGS, null);
+        if (v != null) for (String id : v.split(",")) if (Lang.byId(id.trim()) != null) out.add(id.trim());
+        if (out.isEmpty()) for (Lang l : Lang.ALL) out.add(l.id);
+        return out;
+    }
+
     /** Oxirgi 32 ta emoji (faqat emojilar, bo'sh joy bilan) — EmojiRecents */
     static final String EMOJI_RECENT = "emoji_recent";
 

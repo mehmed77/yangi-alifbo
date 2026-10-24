@@ -39,7 +39,7 @@ final class Layouts {
         final boolean numberRow;     // birinchi qator — raqamlar (pastroq chiziladi)
         final List<List<Key>> rows = new ArrayList<>();
         Layout(String id, boolean numberRow) { this.id = id; this.numberRow = numberRow; }
-        boolean letters() { return "uz".equals(id) || "ru".equals(id) || "en".equals(id); }
+        boolean letters() { return "uz".equals(id) || "uzc".equals(id) || "ru".equals(id) || "en".equals(id); }
     }
 
     // ---------- yordamchilar ----------
@@ -104,6 +104,24 @@ final class Layouts {
         r3.add(0, k(SHIFT, 1f)); r3.add(k(DEL, 1f));
         l.rows.add(r3);
         l.rows.add(bottom(true, "'", "ʼ‘’"));
+        return l;
+    }
+
+    // ---------- Ўзбекча (кирилл) ----------
+    /**
+     * Windows KBDUZB asosida (ў — щ o'rnida, қ — ы o'rnida), telefon uchun 12 ustun: ҳ va ғ qator oxirida (D-025).
+     * Uzoq bosish: е → ё, ш → щ, ь → ъ.
+     */
+    static Layout uzbekCyrillic(boolean numberRow) {
+        Layout l = new Layout("uzc", numberRow);
+        addNumbers(l);
+        String top = topRow("й% ц^ у~ к| е[ н] г< ш>щ ў{ з} х ҳ", numberRow);
+        l.rows.add(row(top.replaceFirst("е(\\d?)\\[", "её$1[")));
+        l.rows.add(row("ф@ қ# в& а* п- р+ о= л( д) ж э ғ"));
+        List<Key> r3 = row("я_ ч$ с\" м' и: т; ьъ б/ ю");
+        r3.add(0, k(SHIFT, 1.5f)); r3.add(k(DEL, 1.5f));
+        l.rows.add(r3);
+        l.rows.add(bottom(true, "ъ", null));
         return l;
     }
 

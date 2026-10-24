@@ -59,16 +59,38 @@ final class Transliterator {
             out.append(up ? 'S' : 's').append('\'').append(Character.isUpperCase(next) ? 'H' : 'h');
             return 2;
         }
-        String lat;
-        if (lc == 'е') lat = wordStart(prev) || isVowel(prev) || "ъь".indexOf(Character.toLowerCase(prev)) >= 0 ? "ye" : "e";
-        else if (lc == 'ц') lat = isVowel(prev) ? "ts" : "s";
-        else lat = LAT[CYR.indexOf(lc)];
-        if (!up || lat.isEmpty() || lat.equals("'")) { out.append(lat); return 1; }
         // Katta harf: butun so'z katta (ЮНУС) — hammasi katta; aks holda faqat birinchisi (Юнус → Yunus)
         boolean allCaps = Character.isUpperCase(next) || (Character.isUpperCase(prev) && !Character.isLowerCase(next));
-        if (allCaps || lat.length() == 1) out.append(lat.toUpperCase(java.util.Locale.ROOT));
-        else out.append(Character.toUpperCase(lat.charAt(0))).append(lat, 1, lat.length());
+        out.append(letter(c, prev, allCaps));
         return 1;
+    }
+
+    /**
+     * Bitta kirill harfi → lotin, oldingi belgiga qarab (prev — kirill yoki allaqachon o'girilgan lotin belgi, 0 — matn boshi).
+     * @param allCaps katta harf bo'lsa: ikki harfli moslik ham katta (Ё → YO), aks holda faqat birinchisi (Ё → Yo)
+     */
+    static String letter(char c, char prev, boolean allCaps) {
+        char lc = Character.toLowerCase(c);
+        boolean up = Character.isUpperCase(c);
+        String lat;
+        if (lc == 'е') lat = wordStart(prev) || isVowel(prev) || "ъь'".indexOf(Character.toLowerCase(prev)) >= 0 ? "ye" : "e";
+        else if (lc == 'ц') lat = isVowel(prev) ? "ts" : "s";
+        else if (CYR.indexOf(lc) >= 0) lat = LAT[CYR.indexOf(lc)];
+        else return String.valueOf(c);
+        if (!up || lat.isEmpty() || lat.equals("'")) return lat;
+        if (allCaps || lat.length() == 1) return lat.toUpperCase(java.util.Locale.ROOT);
+        return Character.toUpperCase(lat.charAt(0)) + lat.substring(1);
+    }
+
+    /**
+     * "Kirillda yozing — yangi lotinda chiqsin" rejimi: tugmada bosilgan kirill harf → maydonga tushadigan lotin matn.
+     * prev — maydonda kursordan oldingi belgi (allaqachon lotinda). с dan keyingi ҳ — "'h" (Is'hoq: "sh" ş bo'lib o'qilmasin).
+     * Unlilar ro'yxatida lotin harflari ham bor — е/ц qoidasi lotin matn ustida ham to'g'ri ishlaydi.
+     */
+    static String typed(char prev, char c, boolean capsLock) {
+        if (Character.toLowerCase(c) == 'ҳ' && (prev == 's' || prev == 'S'))
+            return Character.isUpperCase(c) ? "'H" : "'h";
+        return letter(c, prev, capsLock);
     }
 
     private static boolean wordStart(char prev) { return prev == 0 || !Character.isLetter(prev); }

@@ -38,8 +38,15 @@ SOURCES = {
         ("processed.csv", GH + "tahrirchi/uzlib/4fceb392b2269b8fba9b22584d90d6ae081689c6/data/processed.csv",
          "e384d83494a3e800f973f7b8c2c725f76d8fc6a8b92409e969fae7a391fa4bf7", "MIT"),
     ],
-    # 3-bosqich: o'zbek kirill (lotin ma'lumotlari kirillga o'giriladi + uz_UZ_Cyrl + Leipzig uzb_community_2017)
-    "uzc": [],
+    # O'zbek kirill: asos — uz_UZ_Cyrl (imlo) + Leipzig kirill korpusi; lotin lug'atimiz faqat chastota uchun
+    # (kirill → lotin bir ma'noli: ер → yer; teskarisi emas — ye → е/йе, ts → ц/тс)
+    "uzc": [
+        ("uz_UZ_Cyrl.dic", GH + "u2b3k/uz-hunspell/a27cccf4f7dd06734b0bc66d56ce759f9fc28b61/uz_UZ_Cyrl.dic",
+         "516f086f9d2deb28890e13c733192cabeb39b694c18c1b484383d4a1dfbd11d0", "GPL-3.0"),
+        ("uzb_community_2017.tar.gz", "https://downloads.wortschatz-leipzig.de/corpora/uzb_community_2017.tar.gz",
+         "50983a4257238bfa0167e2ae2b3eeb849b9bed72dd59bf0278cd874b3704a6c7",
+         "CC BY (Leipzig Corpora Collection; Goldhahn, Eckart, Quasthoff 2012)"),
+    ],
     # 4-bosqich: wordfreq (CC BY-SA 4.0), OPUS OpenSubtitles v2024 + Tatoeba, LDNOOBW / MIT ro'yxatlar
     "ru": [],
     "en": [],
@@ -96,7 +103,16 @@ def build_uz(src, out):
         os.path.join(out, "blocklist.txt"), words)
 
 
-BUILDERS = {"uz": build_uz}
+def build_uzc(src, out):
+    """O'zbek kirill: hunspell + Leipzig kirill korpusi; chastota va iboralar — tayyor lotin paketidan (avval `uz` quriladi)."""
+    sys.path.insert(0, TOOLS)
+    import lang_uzc
+    assets = os.path.join(ROOT, "app", "src", "main", "assets")
+    lang_uzc.build(src["uz_UZ_Cyrl.dic"], src["uzb_community_2017.tar.gz"], os.path.join(assets, "uz_words.txt"),
+                   os.path.join(assets, "uz_ngrams.txt"), os.path.join(TOOLS, "blocklist_src.txt"), out)
+
+
+BUILDERS = {"uz": build_uz, "uzc": build_uzc}
 
 
 def main():

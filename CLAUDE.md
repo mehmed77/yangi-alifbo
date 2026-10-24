@@ -20,7 +20,7 @@ bo'lgan oddiy foydalanuvchilar — maxfiylik birinchi o'rinda (internetsiz, hech
 | `CandidateView` | 3 ta taklif: [2] [1 — qalin, o'rtada] [3]; taklif yo'q — asboblar paneli | → `AlifboIME.onPick/onHide/onTool` |
 | `TypingLogic` | Harf yozish, almashtirish, ⌫ bilan bekor qilish (Android'siz) | `Engine` |
 | `Engine` | `sh→ş ch→ç o'→ö g'→ğ` sof funksiya (= Windows `engine.c`) | `TypingLogic`, `Blocklist`, `Transliterator` |
-| `Transliterator` | "Aa" konvertor: kirill (Тошкент → Toşkent) va eski lotin → yangi alifbo; URL/email tegilmaydi | `Engine`, → `AlifboIME` |
+| `Transliterator` | Kirill → lotin qoidalari (bitta joy): "Aa" konvertor (Тошкент → Toşkent, eski lotin ham) va Ўзбекча → lotin yozish rejimi (`typed`) | `Engine`, → `AlifboIME` |
 | `Fields` | Maydon turi qoidalari (`inputType`): parol, texnik, almashtirish mumkinmi (Android'siz) | `AlifboIME` |
 | `Predictor` | Takliflar tartibi: tuzatish → shaxsiy tri/bigram → umumiy tri/bigram → shaxsiy so'z → lug'at; `use(LanguagePack)` | `Suggester`, `NgramModel`, `PersonalWords`, `PersonalPhrases`, `Blocklist`, `Corrector`, `Lang` |
 | `Lang` | Til tavsifi: id (uz/uzc/ru/en), assets fayllari, tuzatish alifbosi, klaviatura qatorlari, `canonical()`, shaxsiy fayl qo'shimchasi | hammasi |

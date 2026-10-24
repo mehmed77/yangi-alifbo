@@ -214,3 +214,18 @@ Har yozuv: **sana**, **nima**, **nega**, **rad etilgan variantlar**. Yangi qaror
 - **Rad etilgan:** barcha tillarni bir vaqtda yuklash (xotira); bitta umumiy shaxsiy fayl (tillar aralashadi, alohida tozalab
   bo'lmaydi); ikkilik ma'lumot formati (hozircha matn yetarli: APK'da siqiladi, yuklash 135 ms) — kerak bo'lsa 4-bosqichda.
 
+## D-027 · O'zbek kirill ma'lumotlari: kirill manbalar asos, lotin — faqat chastota; "kirill → lotin" yozish rejimi
+- **Sana:** 2026-10-24 (1.1.0, 3-bosqich; foydalanuvchi talabi)
+- **Nima:**
+  - Lug'at asosi — uz_UZ_Cyrl hunspell o'zaklari va Leipzig `uzb_community_2017` kirill gaplari. Lotin lug'atimiz faqat
+    chastota va tekshiruv uchun: kirill so'z lotinga o'giriladi (bir ma'noli yo'nalish) va lotin chastotasi qo'shiladi.
+  - Lotin → kirill faqat qo'pol so'zlar ro'yxatida (barcha variantlar xeshlanadi — ortiqcha bloklash xavfsiz tomonda).
+  - Lotin n-gramlari kirill modelga faqat har ikki so'z bir ma'noli mos kelsa qo'shiladi, ×3 og'irlik bilan (suhbat uslubi).
+  - Kontekstlar 30 000 ta (xotira ≤ 25 MB).
+  - "Kirillda yozing — yangi lotinda chiqsin" — sozlama, standart o'chiq; qoidalar `Transliterator` da ("Aa" bilan bitta joy).
+  - `sh → ş` faqat o'zbek lotin klaviaturasida.
+- **Nega:** lotin → kirill bir ma'noli emas (ye → е/йе, ts → ц/тс, yo → ё/йо, s'h → сҳ) — lug'atga noto'g'ri so'z kirib qoladi.
+  Katta yoshdagilar tanish kirill klaviaturasida yozib, yangi alifboda matn olishi mumkin.
+- **Rad etilgan:** lotin lug'atini to'liq kirillga o'girish; hunspell affikslarini to'liq yoyish (22 929 qoida, `unmunch` kerak —
+  korpus shakllari va o'zak+qo'shimcha tekshiruvi yetarli); kirill → lotin rejimida kirill lug'atidan taklif (maydonda lotin matn).
+

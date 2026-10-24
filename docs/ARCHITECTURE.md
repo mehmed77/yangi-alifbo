@@ -62,6 +62,15 @@ Lang (o'zgarmas tavsif)              LanguagePack (faol til ma'lumoti, xotirada 
 - `Suggester` lug'ati `norm()` (kichik harf, ё→е) tartibida — "еще" lug'atdagi "ещё" ni topadi, ko'rinishda ё qoladi.
 - Fayl yo'q til (hali qurilmagan) — paket bo'sh, klaviatura takliflarsiz ishlaydi.
 - Qurish: `tools/build_lang.py <til>` — manbalar commit URL + SHA-256 bilan, kesh `tools/.cache/` (gitda yo'q).
+- 🌐: `nextLetters()` — `Lang.ALL` tartibida, `Settings.enabledLangs` dagi keyingi til; maydon ochilganda o'chirilgan
+  til tanlangan bo'lsa — keyingi yoqilganiga.
+- **Ўзбекча → lotin rejimi** (`Settings.CYR_TO_LAT`): `cyrToLatin()` bosilgan kirill harfni `Transliterator.typed(prev, c, capsLock)`
+  bilan lotinga o'giradi (prev — maydondagi 1 belgi); `currentLang()` bu rejimda `Lang.UZ` — takliflar va o'rganish lotin paketida.
+  Parol/email/URL/raqam maydonlarida (`fieldConvert` yo'q) rejim ishlamaydi — matn kirillda qoladi.
+- O'zbek kirill ma'lumotlari (`tools/lang_uzc.py`): so'zlar — Leipzig kirill korpusi (o'zbekcha bo'laklar: ≥70% so'zi
+  hunspell o'zagi/o'zak+qo'shimcha/lotin lug'atida) + uz_UZ_Cyrl o'zaklari; щ/ы li so'zlar — rus (tashlanadi).
+  Chastota = korpus soni + lotin chastotasi (kirill → lotin bir ma'noli). N-gram: korpus + lotin n-gramlari ×3
+  (faqat bir ma'noli mos so'zlar orqali). Qo'pol so'zlar: lotin manba ro'yxatining barcha kirill variantlari.
 
 ## Ma'lumot oqimi: tugmadan taklifgacha
 ```

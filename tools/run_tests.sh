@@ -32,5 +32,8 @@ javac -encoding UTF-8 -d "$OUT" $K/Layouts.java $K/Theme.java tests/UiTest.java
 java -Dstdout.encoding=UTF-8 -cp "$OUT" uz.yangialifbo.keyboard.UiTest
 javac -encoding UTF-8 -d "$OUT" $K/Engine.java $K/Transliterator.java $K/Fields.java tests/ConvertTest.java
 java -Dstdout.encoding=UTF-8 -cp "$OUT" uz.yangialifbo.keyboard.ConvertTest
+# O'zbek kirill lug'ati sifati: lotin chastotasi to'g'ri ko'chgani (tools/lang_uzc.py natijasi)
+javac -encoding UTF-8 -d "$OUT" $K/Engine.java $K/Transliterator.java $K/Suggester.java tests/UzcDataTest.java
+java -Dstdout.encoding=UTF-8 -cp "$OUT" uz.yangialifbo.keyboard.UzcDataTest $A/uzc_words.txt $A/uz_words.txt
 
 echo "OK: barcha testlar o'tdi"
