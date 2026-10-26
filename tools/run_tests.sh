@@ -88,4 +88,8 @@ java -Dstdout.encoding=UTF-8 -cp "$OUT" uz.yangialifbo.keyboard.SkeletonIndexTes
 javac -encoding UTF-8 -d "$OUT" $CORE tests/ContextRankerTest.java
 java -Dstdout.encoding=UTF-8 -cp "$OUT" uz.yangialifbo.keyboard.ContextRankerTest $A
 
+# 1.5.0 integratsiya: tiklash + =N n-gram + emoji 3-o'rin + tuzatish (takrorsiz, tartib), yengil paket/PackStore, harf priori, yuklash vaqti
+javac -encoding UTF-8 -d "$OUT" $CORE $K/SpellLogic.java $K/UzMorph.java $K/PackStore.java tests/Integration150Test.java
+java -Dstdout.encoding=UTF-8 -cp "$OUT" uz.yangialifbo.keyboard.Integration150Test $A
+
 echo "OK: barcha testlar o'tdi"

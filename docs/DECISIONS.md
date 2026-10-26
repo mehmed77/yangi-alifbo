@@ -386,6 +386,8 @@ Har yozuv: **sana**, **nima**, **nega**, **rad etilgan variantlar**. Yangi qaror
   91.2 → 95.4%); aniqlik qoidalari: faqat belgi qo'shiladi (şox ↛ soxta), gap o'rtasidagi bosh harf — faqat atoqli ot varianti,
   to'ldirishda 20×, yozilgan so'z lug'atda f=0 bo'lsa variant ≥ 3 (linguist: jon ↛ jön).
 - **O'lchov (Leipzig 3×2000):** top-1 61.7 → 93.9%, top-3 74.0 → 95.4%, yolg'on 0.45% (qo'lda — ~0.17%), KSR 4.4 → 22.5%.
+  Bigram qoidasi (tester): yozilgan shakl bigramda bo'lsa ham, variant shu kontekstda ≥ RATIO marta ko'p bo'lsa tiklanadi
+  (`Gap yoq` → yöq: gap→yoq 5, gap→yöq 149). Yakuniy: top-1 93.7%, top-3 95.4%, yolg'on 0.38%.
 - **Rad etilgan:** neyron model (hajm, kutubxona); 2 tahrir masofasi (D-014); chastotasi 0 variant (D-015); tiklashni yon
   slotga qo'yish (linguist: top-1 93.9 → 81.2%, D-013 bo'yicha bo'sh joy so'zni almashtirmaydi — zarar faqat ko'rinishda).
 

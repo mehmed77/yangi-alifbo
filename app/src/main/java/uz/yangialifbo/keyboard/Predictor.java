@@ -302,7 +302,17 @@ public final class Predictor {
         long minVar = f0 == 0 && d.contains(key) ? RESTORE_MIN_KNOWN : 1;
         String[] next = base != null && c.prev1 != null ? base.next(bkey(c.prev1)) : new String[0];
         String bk = lang.canonical(c.prefix);
-        for (String w : next) if (w.equals(bk)) return out;          // "... yoq" bigramda bor — ataylab yozilgan
+        // Yozilgan shakl bigramda bor — odatda ataylab yozilgan ("bir oz", "tong otadi"). Lekin korpusda xato yozuv ham uchraydi
+        // (gap→yoq 5, gap→yöq 149): skelet varianti shu kontekstda RESTORE_RATIO marta ko'p bo'lsa — baribir tiklanadi
+        boolean typedInBigram = false;
+        for (String w : next) if (w.equals(bk)) { typedInBigram = true; break; }
+        if (typedInBigram) {
+            String ctx = bkey(c.prev1);
+            int tc = Math.max(1, base.count(ctx, bk));
+            boolean stronger = false;
+            for (String v : s.exact(key, RESTORE_EXACT + 2)) if ((long) base.count(ctx, v) >= (long) RESTORE_RATIO * tc) { stronger = true; break; }
+            if (!stronger) return out;
+        }
         // Aniq variantlar: bigram og'irligi bilan saralanadi
         List<String> ex = s.exact(key, RESTORE_EXACT + 2);
         long[] score = new long[ex.size()];
