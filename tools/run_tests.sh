@@ -13,7 +13,7 @@ rm -rf "$OUT" && mkdir -p "$OUT"
 # Takliflar tizimining Android'siz klasslari (til paketlari bilan)
 CORE="$K/Engine.java $K/Suggester.java $K/Blocklist.java $K/PersonalWords.java $K/PersonalPhrases.java \
       $K/NgramModel.java $K/SecureFile.java $K/Predictor.java $K/Corrector.java $K/Lang.java $K/LanguagePack.java \
-      $K/Transliterator.java $K/EmojiKeywords.java $K/EmojiData.java $K/LetterModel.java"
+      $K/Transliterator.java $K/EmojiKeywords.java $K/EmojiData.java $K/LetterModel.java $K/SkeletonIndex.java"
 
 javac -encoding UTF-8 -d "$OUT" $K/Engine.java $K/TypingLogic.java tests/TypingLogicTest.java
 java -cp "$OUT" TypingLogicTest
@@ -79,5 +79,9 @@ javac -encoding UTF-8 -d "$OUT" $CORE tests/LetterModelTest.java
 java -Dstdout.encoding=UTF-8 -cp "$OUT" uz.yangialifbo.keyboard.LetterModelTest $A
 javac -encoding UTF-8 -d "$OUT" $K/Suggester.java $K/Engine.java $K/Lang.java $K/LetterModel.java $K/TouchDecoder.java tests/TouchDecoderTest.java
 java -Dstdout.encoding=UTF-8 -cp "$OUT" uz.yangialifbo.keyboard.TouchDecoderTest $A $K
+
+# 1.5.0 F1: apostrofsiz yozuvni tiklash — skelet indeksi (togri → töğri, кандай → қандай), faqat taklif
+javac -encoding UTF-8 -d "$OUT" $CORE tests/SkeletonIndexTest.java
+java -Dstdout.encoding=UTF-8 -cp "$OUT" uz.yangialifbo.keyboard.SkeletonIndexTest $A
 
 echo "OK: barcha testlar o'tdi"

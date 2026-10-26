@@ -79,6 +79,7 @@ Lang (o'zgarmas tavsif)              LanguagePack (faol til ma'lumoti, xotirada 
   assets fayl nomlari                  ngrams  NgramModel  ← <til>_ngrams.txt
   alphabet, rows, rowShift             block   Blocklist   ← <til>_blocklist.txt (uz: blocklist.txt)
   personalSuffix ("" | uzc | ru | en)  corrector Corrector(lang)
+                                       skel    SkeletonIndex ← dict dan quriladi (faqat uz/uzc, yengil paketda yo'q)
   canonical(): kichik harf, ' , ё→е; uz — eski lotin → yangi (boshqa tillarda "she" o'zgarmaydi)
 ```
 - `AlifboIME.loadLanguage(lang)` — fon oqimi `til-<id>`: `PersonalWords/PersonalPhrases.get(dir, codec, suffix)` +
@@ -143,6 +144,7 @@ InputConnection.commitText ─► ilova ─► onUpdateSelection(...)
 Predictor.context(getTextBeforeCursor(100))  → prefix, prev1, prev2 ("<s>" — gap boshi, null — vergul va h.k.)
 Predictor.predict(context, 3, shift):
    −1. Transliterator.fixMixed(prefix) — aralash yozuvli so'z (Тoшкент) bo'lsa, tuzatilgani birinchi
+   −½. restorations() — apostrofsiz/diakritikasiz so'z (togri → töğri, кандай → қандай; uz/uzc, ≥2 harf) → SkeletonIndex
    0. corrections()  — prefiks ≥3 harf, lug'atda/shaxsiyda yo'q, korpusda uchragan davomi yo'q → Corrector.correct
    1. PersonalPhrases trigram  2. bigram          (usePersonal bo'lsa)
    3. NgramModel trigram       4. bigram
@@ -211,6 +213,7 @@ Codec:
 | Shaxsiy iboralar | max 20000, taklif uchun ≥2 marta | `PersonalPhrases` |
 | Kontekst oynasi | kursordan oldin 100 belgi | `Predictor.WINDOW` |
 | Tuzatish | ≥3 harf, masofa 1, qo'shni harf bonusi 0.7, shaxsiy +100 | `Corrector`, `Predictor` |
+| Apostrofsiz tiklash | ≥2 harf, variant ≥ 5× yozilgan shakldan (to'ldirishda lug'atdagi shakldan 20×), bigram ×5, ≤ 2 aniq variant | `Predictor.RESTORE_*`, `SkeletonIndex` |
 | Oxirgi emojilar | 32 | `EmojiRecents.MAX` |
 | Uzoq bosish / ⌫ takrori | 380 ms / 50 ms; taklifni yashirish 600 ms | `KeyboardView`, `CandidateView` |
 | Aqlli tegish | langar 70%, σ = 0.40, λ = 0.25, qo'shnilar ≤ 1.5 tugma; siljish n ≤ 800 (+50), nolga tortish 20, kutish ≤ 24 bosish | `TouchDecoder` (TouchEval bilan sozlangan) |

@@ -26,6 +26,7 @@ sh tools/run_tests.sh      # 22 ta to'plam, faqat JDK kerak
 | `EmojiKeywordsTest` | 1.4.0: `emoji_kw_*` tartibi, kalit = `canonical`, emojilar `emoji.txt` da (1–3), hajm ≤ 150 KB, 🖕 yo'q; `yurak/rahmat/haha`; eski alifbo va katta harf (`o'pdim`, `TUGʻILGAN`); oxirgilar ustunligi, filtr (bittasi / hammasi yashirin); buzuq fayl; `LanguagePack` (load/loadLight/fayl yo'q); `emojiFor` (prefiks, bitta bo'sh joy, 2 bo'sh joy, vergul, 1 harf); blocklist; uzc `раҳмат`, ru `спасибо`, en `fire`; top-200 so'zda ≤ 5%; 40 so'zli qabul ro'yxati ≥ 85%; `predict()` o'zgarmaydi; tezlik va xotira |
 | `EmojiKeywordsEdgeTest` | 1.4.0 chekkalar: `emoji_kw_*` formati (BOM, yolg'iz CR, bitta TAB, ortiqcha bo'sh joy, takror kalit/emoji, raqamli va bosh harfli kalit, sarlavhada CLDR litsenziyasi/sha256), har emoji `isEmoji` (onPick → pickEmoji), 4 til lug'atida `isEmoji` so'z yo'q; stop-so'zlar; bir kalitda 3 emoji — recents tartibi, takror recents, recents + filtr; tutuq/apostrof turlari (`maʼlumot`, `ma’lumot`, ``ma`lumot``), gap boshi/KATTA harf/shift; `
 `, TAB, NBSP, emoji, raqam, qavsdan keyin — yo'q; uzc `маълумот`/`юрак`/lotin `rahmat`, ru `ёлка` (ё=е), en `o’clock`; `predict()` hech qachon emoji bermaydi; uzc eng yomon holat < 0.3 ms |
+| `SkeletonIndexTest` | 1.5.0 F1 apostrofsiz yozuvni tiklash: `of` (uz/uzc/ru/en), indeks tartibi va har yozuv skeleti o'zidan farqli (haqiqiy lug'at), `exact`/`prefix` (`togri → töğri`, `yoq → yöq`, `xayot → hayot`, `mano → ma'no`), `restores` (faqat belgi qo'shiladi), Predictor (`Togri → Töğri` birinchi, `ozbekis → Özbekiston`, tutuq ʼ), top-1000 so'zda ≤ 1%, `ota/bor/son/xat/oq` — yo'q, shaxsiy count 2, `correct=false`, ru/en, bigram (soxta model), f=0, blocklist/yashirilgan, atoqli ot (`Biz Mars`), KATTA harf, uzc `кандай/булади/хам`, `fixMixed` → tiklash → tuzatish tartibi, tezlik (o'rtacha < 0.05 ms, p99 < 1 ms), qurish < 300 ms, xotira < 1.5 MB, `predict` +< 0.2 ms |
 | `KeySizeTest` | 1.4.0 `KeySize`: koeffitsientlar, Örta = 258dp aynan, ≤ 50% ekran, landshaft ≤ Örta, pastki chegara, monotonlik, nomlar, yorliqlar sig'ishi (S/XL), bir qo'l doiralari |
 | `KeySizeLayoutTest` | 1.4.0: har joylashuv (uz/uzc/ru/en ± raqamlar qatori, sym, sym2, 3 xil raqamlar paneli, tahrirlash) × 4 daraja × portret/landshaft ekranlar × 6 zichlik — qator ≥ 44dp, raqamlar qatori ≥ 35dp (onMeasure/positionKeys formulasi pikselda); panel/tahrirlash 4 teng qator; emoji paneli to'ri ≥ 2 qator; landshaft ≤ Örta; manba tekshiruvi: surish chegaralari 14/9/24dp va 0.84 o'zgarmagan, `setKeySize` → requestLayout/popup/TalkBack, `setNumberRow` → `setKeySize` tartibi |
 | `UiTest` | 1.3.0: har joylashuvdagi har tugmaning TalkBack nomi, parolda harf aytilmasligi, maxsus nomlar takrorlanmasligi, parolda Nusxa/Kesiş o'chiq; har kod uchun `describe`/`disabled` (noma'lum kod → null), bir qo'l tugmalari, uzc/ru harflari, `TOOL_NAMES` ↔ `CandidateView.TOOL_*` tartibi (manbadan); joylashuvlar (uz/ru/en ± raqamlar qatori, sym, sym2, edit): qatorlar, kengliklar, `alt == more[0]`, variantlar; mavzular kontrasti va id'lari |
@@ -290,6 +291,43 @@ xato). Qolgan yolg'onlar: o'zagi lug'atda yo'q fe'l shakllari (öylandi, sörabd
 `rahmta` (rahm + ta) kabi xato morfologik to'g'ri ko'rinib o'tib ketadi. ru/en — o'lchanmagan (keshdagi manbalar o'qitishda
 ishlatilgan). Tezlik: JVM'da 1 so'z 0.06–0.15 ms (eski telefonda ~10× → < 2 ms).
 
+### Apostrofsiz yozuvni tiklash: oflayn baholash (1.5.0 F1, 2026-10-26)
+`tests/RestoreEval.java` (`run_tests.sh` ga kirmaydi — korpus repoda yo'q). Leipzig `uzb_community_2017` → yangi lotin
+(`Transliterator`), 3 urug' × 2000 gap. Har so'z alohida buziladi (oldingi so'zlar to'g'ri — kontekst); natija so'z oxirida
+(bo'sh joydan oldin) `predict(…, 3)`. Oldin = 1.4.0 `predict()` (skel = null), keyin = F1.
+```
+K=app/src/main/java/uz/yangialifbo/keyboard
+javac -encoding UTF-8 -d /tmp/ev <CORE, SkeletonIndex bilan> tests/RestoreEval.java
+java -cp /tmp/ev uz.yangialifbo.keyboard.RestoreEval app/src/main/assets E:/lz/uzb_community_2017/uzb_community_2017-sentences.txt 2000 1,2,3 15
+```
+| Ssenariy (to'g'ri shakli lug'atda) | So'z | top-1 oldin → keyin | top-3 oldin → keyin | Yolg'on tiklash | KSR (prefiks) |
+|---|---|---|---|---|---|
+| **(a) ö→o, ğ→g, ' tushgan** (qabul) | 10 146 | 61.7% → **93.9%** (f≥1: 96.7%) | 74.0% → **95.4%** (f≥1: 97.2%) | **0.45%** (329 / 73 581) | 4.4% → 22.5% |
+| (b) x↔h | 7 949 | 76.3% → 96.2% | 82.3% → 98.3% | — | 4.6% → 21.2% |
+| (c) uzc ў/қ/ғ/ҳ/ъ (faqat ma'lumot — Leipzig uzc o'qitishda) | 27 435 | 68.1% → 98.5% | 73.6% → 99.0% | 0.53% | — |
+
+**Qabul mezonlari** (top-1 ≥ 85%, top-3 ≥ 95%, yolg'on ≤ 0.5%, `predict` +< 0.2 ms) — bajarildi, top-3 va yolg'on chegaraga
+yaqin. Rejadagi `RATIO = 20` bilan: top-1 89.7%, top-3 **91.2%** (mezon bajarilmaydi), yolg'on 0.42% — lug'at chastotalari
+kichik (`yölga 27 / yolga 3`, `bölmasligi 29 / 2`, `tölib 21 / 2`), 20 baravar haqiqiy tiklashni to'sadi. Sozlash (bir urug' ×
+1000 → 3 × 2000): RATIO 20 / 10 / 8 / 5 / 3 → top-3 91.2 / 91.9 / 92.3 / 95.4 / 95.9%, yolg'on 0.42 / 0.38 / 0.44 / 0.48 / 0.55%.
+Tanlov: `RESTORE_RATIO = 5` + uchta aniqlik qoidasi: (1) tiklash faqat belgi QO'SHADI (`şox ↛ soxta`), (2) gap o'rtasida bosh
+harfli so'z — faqat bosh harfli variant (`Mars ↛ marş`, `Biz Ozbekiston → Özbekiston`), BUTUNLAY KATTA — yo'q (`VAZ`),
+(3) to'ldirishda yozilgan shakl lug'atda bo'lsa — 20 baravar (`qon ↛ qönğiroq`, `hatto ↛ xattot`). Yolg'on 0.48 → 0.45%.
+"to'g'ri shakli lug'atda" ichida 4.8% so'zning chastotasi 0 (faqat hunspell: `tağin`, `ğarib`) — ular hech qachon taklif
+qilinmaydi (D-015 ruhi), top-3 yuqori chegarasi ~95%.
+
+**Yolg'on tiklash — qo'lda tekshiruv (urug' 2, 100 namuna):** ~62 tasi korpusdagi haqiqiy xato — tiklash TO'G'RI (`xeç → heç`,
+`xaqida → haqida`, `raxmat → rahmat`, `halq → xalq`, `suniy → sun'iy`, `etirof → e'tirof` — Leipzig kirill matnida х/ҳ va ъ
+adashtirilgan); ~38 tasi haqiqiy yolg'on: `oz → öz` (1288 / 253), `jon → jön` (lug'atda `jon` f=0!), `tasi → ta'sir`,
+`baza → ba'zan`, `olis → oliş`, `otgan → ötgan`, `ong → öng`, `tus → tuş`, `Boz/böz`. Ya'ni haqiqiy yolg'on ≈ 0.17% so'z.
+Qolgan top-1 xatolari: chastotasi 0 variantlar, ikki ma'noli juftlar (`tort/tört`, `ot/öt`, `qoşiqlari` — ikkalasi f=1),
+gap o'rtasidagi bosh harfli so'z lug'atda kichik harf bilan (`Ozga`, `Kozi`).
+
+**Tezlik va xotira (JVM, kompyuter):** `exact`/`prefix` o'rtacha 0.019 ms, p99 0.105 ms (maksimum faqat GC to'xtashida > 1 ms);
+`predict` +0.07 ms (`SkeletonIndexTest` sintetik so'zlar), korpusda +0.00–0.01 ms; indeks qurish uz 95–150 ms (52 818 so'z),
+uzc 53–170 ms (40 089 so'z) — fon oqimida, `loadMillis` ga kirmaydi (`skel.buildMillis`); xotira faqat `int[]`: uz 206 KB,
+uzc 156 KB (byudjet 1.5 MB). APK: +0 (yangi assets yo'q).
+
 ### Imlo tekshiruvi — telefonda (1.3.0)
 - [ ] Sozlash ekrani → "Imlo tekşiruvini yoqiş" → tizim ekrani ochiladi (yoki til va kiritish); "Yangi Alifbo" tanlanadi;
       qaytganda holat "✓ Yoqilgan".
@@ -365,3 +403,12 @@ ishlatilgan). Tezlik: JVM'da 1 so'z 0.06–0.15 ms (eski telefonda ~10× → < 2
       kadr vaqti — o'chiq/yoqiq solishtiring).
 - [ ] Diskka hech narsa yozilmaydi: 200 harf yozib, `adb shell run-as uz.yangialifbo.keyboard ls -la files no_backup shared_prefs` —
       yangi fayl yo'q, `sozlamalar.xml` da faqat `touch_model`.
+### Apostrofsiz yozuvni tiklash (1.5.0 F1)
+- [ ] Özbekça: `togri` yozing → o'rtada qalin `töğri`, yon joyda `tori` (tuzatish) yoki davom; bosilsa `töğri ` yoziladi.
+- [ ] `Togri` (gap boshida) → `Töğri`; `ozbekis` → takliflarda `Özbekiston`, `Özbekistonda`; `mano` → `maʼno` (tutuq yoqiq bo'lsa).
+- [ ] `xayot` → `hayot`; `hursand` → `xursand`; `tugilgan` → `tuğilgan`; `yoq` → `yöq`.
+- [ ] Ўзбекча: `кандай` → `қандай`, `булади` → `бўлади`, `хам` → `ҳам`.
+- [ ] Chiqmasligi kerak: `ota`, `bor`, `son`, `oq`, `xat`; gap o'rtasida `Mars`, `Roza`; `VAZ`; Русский/English klaviaturada.
+- [ ] `yoq` ni 2 marta takliflarsiz yozib bo'sh joy bosing (o'rganilsin) → keyin `yoq` da `yöq` taklif qilinmaydi.
+- [ ] Sozlamada "tuzatish" o'chirilsa — tiklash ham yo'q; parol/email maydonida takliflar baribir yo'q.
+- [ ] Til almashgandan keyin (🌐) birinchi takliflar kechikmaydi (indeks fonda quriladi, eski telefonda ~1 s gacha).

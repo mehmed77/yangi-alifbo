@@ -23,6 +23,9 @@ final class LanguagePack {
     final long loadMillis;      // o'lchov uchun (testlar va TESTING.md)
     /** Harf modeli — ehtimoliy tegish (1.5.0 F2, TouchDecoder); yengil paketda va fayl yo'q bo'lsa — null. */
     LetterModel letters;
+    // Apostrofsiz yozuvni tiklash indeksi (F1) — lug'atdan quriladi (fon oqimida), faqat uz/uzc; yengil paketda null.
+    // Qurish vaqti loadMillis ga kirmaydi — skel.buildMillis.
+    final SkeletonIndex skel;
 
     private LanguagePack(Lang lang, Suggester dict, NgramModel ngrams, Blocklist block, EmojiKeywords emojiKw,
                          boolean light, long loadMillis) {
@@ -30,6 +33,7 @@ final class LanguagePack {
         this.corrector = new Corrector(lang);
         this.light = light;
         this.loadMillis = loadMillis;
+        this.skel = light ? null : SkeletonIndex.build(dict, lang.id);
     }
 
     /** Uchala faylni o'qiydi; har birining xatosi alohida — biri bo'lmasa qolganlari ishlaydi. Fon oqimida chaqiriladi. */

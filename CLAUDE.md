@@ -26,6 +26,7 @@ bo'lgan oddiy foydalanuvchilar — maxfiylik birinchi o'rinda (internetsiz, hech
 | `Predictor` | Takliflar tartibi: tuzatish → shaxsiy tri/bigram → umumiy tri/bigram → shaxsiy so'z → lug'at; `use(LanguagePack)` | `Suggester`, `NgramModel`, `PersonalWords`, `PersonalPhrases`, `Blocklist`, `Corrector`, `Lang` |
 | `Lang` | Til tavsifi: id (uz/uzc/ru/en), assets fayllari, tuzatish alifbosi, klaviatura qatorlari, `canonical()`, shaxsiy fayl qo'shimchasi | hammasi |
 | `LanguagePack` | Faol til ma'lumoti: lug'at + n-gram + qo'pol so'zlar + tuzatgich; fonda yuklanadi; `loadLight` — n-gramsiz (imlo tekshiruvi) | `PackStore`, `Predictor` |
+| `SkeletonIndex` | Apostrofsiz yozuvni tiklash (togri → töğri, кандай → қандай): skelet bo'yicha tartiblangan `int[]` (lug'atdan quriladi, uz/uzc); qaror — `Predictor.restorations` (faqat taklif) | `Suggester`, → `Predictor`, `LanguagePack` |
 | `Corrector` | Xato so'zga tuzatish nomzodlari (Damerau-Levenshtein 1, klaviatura qo'shniligi) — har til uchun nusxa | `Predictor`, `LanguagePack` |
 | `Suggester` | 124k so'zli lug'at (`uz_words.txt`) bitta `char[]` da; prefiks qidiruv, `freq`, `contains` | `Predictor`, `PersonalWords` |
 | `NgramModel` | Umumiy keyingi-so'z modeli (`uz_ngrams.txt`) | `Predictor` |
