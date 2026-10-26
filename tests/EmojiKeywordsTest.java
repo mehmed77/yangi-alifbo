@@ -150,8 +150,8 @@ public class EmojiKeywordsTest {
 
         // --- 9. emojiFor: so'z yozilayotganda, bitta bo'sh joydan keyin; 2 bo'sh joy, vergul — yo'q
         Predictor pu = predictor(uzPack);
-        expect("🙏".equals(emojiFor(pu, "Katta Rahmat")), "Rahmat (bosh harf) → 🙏");
-        expect("❤️".equals(emojiFor(pu, "yurak")), "prefiks yurak → ❤️");
+        expect("🙏".equals(emojiFor(pu, "Katta Rahmat ")), "Rahmat (bosh harf) + bo'sh joy → 🙏");
+        expect("🎉".equals(emojiFor(pu, "tabriklayman")), "yozilayotgan tabriklayman (davomi yo'q) → 🎉 (" + emojiFor(pu, "tabriklayman") + ")");
         expect(emojiFor(pu, "yu") == null, "prefiks yu (kalit emas) → null");
         expect(emojiFor(pu, "y") == null, "1 harf → null");
         expect("❤️".equals(emojiFor(pu, "yurak ")), "\"yurak \" (bitta bo'sh joy) → ❤️");
@@ -159,14 +159,14 @@ public class EmojiKeywordsTest {
         expect(emojiFor(pu, "yurak, ") == null, "\"yurak, \" → null");
         expect(emojiFor(pu, "yurak. ") == null, "\"yurak. \" → null");
         expect(emojiFor(pu, "") == null && emojiFor(pu, " ") == null, "bo'sh matn → null");
-        expect("😘".equals(emojiFor(pu, "o'pdim")), "o'pdim (eski alifbo) → 😘");
+        expect("😘".equals(emojiFor(pu, "o'pdim ")), "o'pdim (eski alifbo) → 😘");
         expect("🎂".equals(emojiFor(pu, "tug'ilgan ")), "tug'ilgan + bo'sh joy → 🎂");
-        expect("🎂".equals(emojiFor(pu, "TUGʻILGAN")), "TUGʻILGAN → 🎂");
+        expect("🎂".equals(emojiFor(pu, "TUGʻILGAN ")), "TUGʻILGAN → 🎂");
         pu.emojiRecents = Collections.singletonList("💙");
-        expect("💙".equals(emojiFor(pu, "yurak")), "emojiFor recents [💙] → 💙");
+        expect("💙".equals(emojiFor(pu, "yurak ")), "emojiFor recents [💙] → 💙");
         pu.emojiRecents = null;
         pu.emojiFilter = none;
-        expect(emojiFor(pu, "yurak") == null, "emojiFor: filtr hammasini yashirsa → null");
+        expect(emojiFor(pu, "yurak ") == null, "emojiFor: filtr hammasini yashirsa → null");
         pu.emojiFilter = null;
 
         // --- 10. Qo'pol so'z (blocklist xeshi bor) → emoji yo'q; yashirilgan so'z ham
@@ -181,18 +181,18 @@ public class EmojiKeywordsTest {
         LanguagePack uzcPack = LanguagePack.load(Lang.UZ_CYRL, disk);
         Predictor pc = predictor(uzcPack);
         expect(uzcPack.emojiKw != null, "uzc: emoji jadvali (uz fayli) yuklandi");
-        expect("🙏".equals(emojiFor(pc, "раҳмат")), "uzc: раҳмат → 🙏 (" + emojiFor(pc, "раҳмат") + ")");
+        expect("🙏".equals(emojiFor(pc, "раҳмат ")), "uzc: раҳмат → 🙏 (" + emojiFor(pc, "раҳмат ") + ")");
         expect("🎂".equals(emojiFor(pc, "туғилган ")), "uzc: туғилган → 🎂");
-        expect("🍵".equals(emojiFor(pc, "Чой")), "uzc: Чой → 🍵");
+        expect("🍵".equals(emojiFor(pc, "Чой ")), "uzc: Чой → 🍵");
         LanguagePack ruPack = LanguagePack.load(Lang.RU, disk);
         Predictor pr = predictor(ruPack);
-        expect("🙏".equals(emojiFor(pr, "спасибо")), "ru: спасибо → 🙏 (" + emojiFor(pr, "спасибо") + ")");
+        expect("🙏".equals(emojiFor(pr, "спасибо ")), "ru: спасибо → 🙏 (" + emojiFor(pr, "спасибо ") + ")");
         expect("🙏".equals(emojiFor(pr, "Спасибо ")), "ru: Спасибо + bo'sh joy → 🙏");
-        expect("❤️".equals(emojiFor(pr, "люблю")), "ru: люблю → ❤️");
+        expect("❤️".equals(emojiFor(pr, "люблю ")), "ru: люблю → ❤️");
         LanguagePack enPack = LanguagePack.load(Lang.EN, disk);
         Predictor pe = predictor(enPack);
-        expect("🔥".equals(emojiFor(pe, "fire")), "en: fire → 🔥 (" + emojiFor(pe, "fire") + ")");
-        expect("🙏".equals(emojiFor(pe, "Thanks")), "en: Thanks → 🙏");
+        expect("🔥".equals(emojiFor(pe, "fire ")), "en: fire → 🔥 (" + emojiFor(pe, "fire ") + ")");
+        expect("🙏".equals(emojiFor(pe, "Thanks ")), "en: Thanks → 🙏");
         expect(emojiFor(pe, "the ") == null && emojiFor(pe, "and") == null, "en: the/and → null");
 
         // --- 7. Umumiy so'zlar: uz lug'atining eng chastotali 200 so'zidan ≤ 5% emoji oladi
@@ -218,7 +218,7 @@ public class EmojiKeywordsTest {
             StringBuilder ex = new StringBuilder();
             for (int i = 0; i < 200 && i < rows.size(); i++) {
                 String w = ws.get((int) rows.get(i)[1]);
-                if (emojiFor(pp, w) != null) { hits++; ex.append(w).append(' '); }
+                if (emojiFor(pp, w + " ") != null) { hits++; ex.append(w).append(' '); }
             }
             expect(hits <= 10, f[1] + ": top-200 so'zdan ≤ 5% emoji oladi (" + hits + ": " + ex + ")");
             if (f[1].equals("uz")) {
@@ -242,12 +242,86 @@ public class EmojiKeywordsTest {
         int good = 0;
         StringBuilder miss = new StringBuilder();
         for (String[] t : accept) {
-            String e = emojiFor(pu, t[0]);
+            String e = emojiFor(pu, t[0] + " ");
             if (e != null && Arrays.asList(t[1].split(" ")).contains(e)) good++;
             else miss.append(t[0]).append('→').append(e).append(' ');
         }
         expect(accept.length == 40 && good * 100 >= 85 * accept.length, "40 ta uz so'z: top-1 ≥ 85% (" + good + "/40; xato: " + miss + ")");
         System.out.println("  qabul: " + good + "/40 mos; mos emas: " + miss.toString().trim());
+
+        // --- Yozish paytida: qisqa kalit (it, oh) va davomi ko'p ishlatiladigan so'z — faqat so'z tugagach (linguist, 2026-10-26)
+        expect(emojiFor(pu, "it") == null && "🐶".equals(emojiFor(pu, "it ")), "it: yozilayotganda null, bo'sh joydan keyin 🐶");
+        expect(emojiFor(pu, "oh") == null, "oh: yozilayotganda null (< 4 harf)");
+        expect(emojiFor(pu, "kör") == null && emojiFor(pu, "kör ") == null, "kör (kördim boshi) — o'chirilgan kalit");
+        Predictor noDict = predictor(uzPack);
+        noDict.dict = null;
+        expect(emojiFor(noDict, "tabriklayman") == null && "🎉".equals(emojiFor(noDict, "tabriklayman ")),
+                "lug'at yo'q — yozish paytida emoji yo'q, bo'sh joydan keyin bor");
+
+        // --- Qabul mezoni (linguist): uz top-3000 so'zdan emoji ≤ 6%; top-1000 da yozish paytida chiqib-yo'qolish ≤ 20
+        {
+            List<long[]> rows = new ArrayList<>();
+            List<String> ws = new ArrayList<>();
+            try (BufferedReader r = new BufferedReader(new InputStreamReader(new FileInputStream(new File(assets, "uz_words.txt")), "UTF-8"))) {
+                String line;
+                while ((line = r.readLine()) != null) {
+                    int t = line.indexOf('\t');
+                    if (t <= 0) continue;
+                    rows.add(new long[]{Long.parseLong(line.substring(t + 1).trim()), ws.size()});
+                    ws.add(line.substring(0, t));
+                }
+            }
+            Collections.sort(rows, new java.util.Comparator<long[]>() {
+                @Override public int compare(long[] x, long[] y) { return Long.compare(y[0], x[0]); }
+            });
+            int hits3000 = 0, flicker = 0;
+            StringBuilder fex = new StringBuilder();
+            for (int i = 0; i < 3000 && i < rows.size(); i++) {
+                String w = ws.get((int) rows.get(i)[1]);
+                if (emojiFor(pu, w + " ") != null) hits3000++;
+                if (i >= 1000) continue;
+                for (int n = 2; n < w.length(); n++)
+                    if (emojiFor(pu, w.substring(0, n)) != null) {
+                        flicker++;
+                        if (fex.length() < 200) fex.append(w).append(':').append(w, 0, n).append(' ');
+                    }
+            }
+            expect(hits3000 * 100 <= 6 * 3000, "uz top-3000: emoji ≤ 6% (" + hits3000 + " = " + String.format("%.1f%%", hits3000 / 30.0) + ")");
+            expect(flicker <= 20, "uz top-1000: yozish paytida chiqib-yo'qolish ≤ 20 (" + flicker + ": " + fex + ")");
+            System.out.printf("  uz top-3000 da emoji: %d (%.1f%%), top-1000 chiqib-yo'qolish: %d (%s)%n", hits3000, hits3000 / 30.0, flicker, fex.toString().trim());
+        }
+
+        // --- Linguist ro'yxati: o'chirilgan kalitlar, almashtirilgan birinchi emoji, olib tashlangan emojilar
+        String[] removed = {"kör", "top", "er", "kir", "man", "lotin", "tan", "uşlab", "köriş", "oçiq", "oç", "böliş", "hayot",
+                "ma'lumot", "maxsus", "turiş", "tik", "töq", "oyi", "böş", "guruh", "tabiiy", "içki", "mariya", "ölim", "ölgan",
+                "dafn", "q'işt", "q'iştin", "intellegent", "ingalatsiya", "noutbook", "ninza", "jaxl", "hafa", "kxanda", "til", "olma"};
+        for (String k : removed) expect(uz.lookup(k, 3, null, null).length == 0, "o'chirilgan kalit: " + k);
+        expect(emojiFor(pu, "Mariya ") == null && emojiFor(pu, "q'işt ") == null, "Mariya, q'işt (bo'sh joydan keyin) → null");
+        String[][] firstIs = {
+            {"it", "🐶"}, {"xat", "✉️"}, {"dori", "💊"}, {"dengiz", "🌊"}, {"bayroq", "🚩"}, {"boy", "💰"}, {"yoğ", "🧈"},
+            {"din", "🕌"}, {"noqulay", "😬"}, {"xavotirda", "😟"}, {"töliq", "💯"}, {"xotin", "👩"}, {"baxtsiz", "😔"},
+            {"zerikarli", "🥱"}, {"gol", "⚽"}, {"hmm", "🤔"}, {"çiroq", "💡"}, {"pivo", "🍺"}, {"hazil", "😄"},
+            {"doktor", "🧑‍⚕️"}, {"yonğin", "🔥"}, {"bahor", "🌸"}, {"qiş", "❄️"}, {"yoz", "☀️"}, {"osmon", "☁️"},
+            {"boğ", "🌳"}, {"baxt", "😊"}, {"oh", "😮"}, {"roziman", "👍"}, {"mamnun", "😊"}, {"jiddiy", "😐"},
+            {"tinç", "😌"}, {"askar", "🪖"}, {"erkaklar", "👨"}, {"ayollar", "👩"}, {"xonim", "👩"}, {"qörqinçli", "😱"},
+            {"xayrli", "🙏"},
+            // qo'shilganlar
+            {"ota", "👨"}, {"otajon", "👨"}, {"qizim", "👧"}, {"öğlim", "👦"}, {"kasal", "🤒"}, {"kasalman", "🤒"},
+            {"tuzaling", "🙏"}, {"juma", "🕌"}, {"namoz", "🤲"}, {"röza", "🌙"}, {"iftor", "🌙"}, {"hayitingiz", "🌙"},
+            {"tabriklar", "🎉"}, {"ofarin", "👏"}, {"balli", "👏"}, {"yaşa", "💪"}, {"qiziq", "🤔"}, {"uyaldim", "🙈"},
+            {"kuldirma", "😂"}, {"kuldirding", "😂"}, {"inşaalloh", "🤲"}, {"inşalloh", "🤲"}, {"uxlang", "😴"}, {"sport", "⚽"},
+        };
+        for (String[] t : firstIs) expect(t[1].equals(first(uz, t[0])), "uz: " + t[0] + " → " + t[1] + " (" + first(uz, t[0]) + ")");
+        String[][] dropped = {{"yoğ", "🐖"}, {"töliq", "🫃"}, {"töliq", "🫄"}, {"pivo", "🫚"}, {"hazil", "💩"}, {"xonim", "🥟"},
+                {"kostyum", "🧛"}, {"olti", "🔯"}, {"xayrli", "🌞"}};
+        for (String[] t : dropped)
+            expect(!Arrays.asList(uz.lookup(t[0], 3, null, null)).contains(t[1]), "uz: " + t[0] + " dan " + t[1] + " olib tashlangan");
+        EmojiKeywords ruKw = load("emoji_kw_ru.txt"), enKw = load("emoji_kw_en.txt");
+        String[][] ruFirst = {{"спокойной", "🌙"}, {"лол", "😂"}, {"ахах", "😂"}, {"жаль", "😔"}, {"пж", "🙏"}, {"елка", "🎄"}};
+        for (String[] t : ruFirst) expect(t[1].equals(first(ruKw, t[0])), "ru: " + t[0] + " → " + t[1] + " (" + first(ruKw, t[0]) + ")");
+        expect("🎄".equals(emojiFor(pr, "ёлка ")), "ru: ёлка (ё) → 🎄");
+        String[][] enFirst = {{"omg", "😱"}, {"wow", "😮"}, {"pls", "🙏"}, {"ty", "🙏"}, {"night", "🌙"}};
+        for (String[] t : enFirst) expect(t[1].equals(first(enKw, t[0])), "en: " + t[0] + " → " + t[1] + " (" + first(enKw, t[0]) + ")");
 
         // --- 13. predict() emojiKw dan qat'i nazar o'zgarmaydi
         String[] probes = {"", "Salom ", "rahmat", "yurak ", "tuğilgan kuning ", "kit", "Men "};

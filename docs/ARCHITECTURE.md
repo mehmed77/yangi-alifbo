@@ -151,7 +151,8 @@ Takliflar faqat: o'zbekcha klaviatura, `fieldSuggest`, sozlama yoqilgan, tanlov 
 `EmojiRecents.add` → SharedPreferences. `ABC` → `showKeyboard()`; bo'sh joy va ⌫ — oddiy `onKey`.
 
 **Emoji taklifi (1.4.0, F2).** `updateSuggestions()` oxirida `predict()` dan keyin `Predictor.emojiFor(c)`: so'z = yozilayotgan
-prefiks (≥ 2 harf) yoki matn oxiri aynan `so'z + bitta bo'sh joy` bo'lsa (`Context.oneSpaceAfterPrev`) oldingi so'z;
+prefiks (kalit ≥ 4 harf va lug'atdagi davomlari undan ≥ 2 baravar kam — `maktab`→`maktabga` yozilayotganda emoji chiqib-
+yo'qolmasin) yoki matn oxiri aynan `so'z + bitta bo'sh joy` bo'lsa (`Context.oneSpaceAfterPrev`) oldingi so'z (≥ 2 harf);
 kalit = `lang.canonical` (Ўзбекча — avval `Transliterator.convert`, keyin `Lang.UZ.canonical`); qo'pol/yashirilgan so'z — yo'q.
 `EmojiKeywords.lookup(kalit, 1, emojiFilter, oxirgilar)` — yaqinda ishlatilgan emoji ustun, `Paint.hasGlyph` filtri
 (emoji ro'yxati yuklanmagan bo'lsa taklif yo'q). Topilsa — 3-o'rin (o'ng) almashadi. Bosilsa `onPick` → `pickEmoji`:
