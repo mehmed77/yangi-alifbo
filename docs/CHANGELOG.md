@@ -7,6 +7,23 @@ Format: eng yangisi tepada. Har vazifa oxirida "Chiqarilmagan" bo'limiga yozing;
 
 ## Chiqarilmagan
 
+## 1.4.0 — 2026-10-26 (versionCode 12)
+Funksiyalarni `product-ideas` agenti tanladi (raqobatchilar tahlili — [[ROADMAP]] "1.4.0 rejasi"), uchta kod agenti parallel
+yozdi, `tester`, `privacy-guard` va `linguist` tekshirdi.
+### Qo'shildi
+- **Summa/son so'z bilan (D-036):** raqamdan keyin takliflar o'rnida `bir million ikki yuz ellik ming` (bosilsa almashadi) va
+  `(…) söm` (→ `1250000 (bir million ikki yuz ellik ming) söm`, kasrda `… söm 05 tiyin`). Özbekça, Ўзбекча, Русский
+  (`двадцать одна тысяча один`, `сума/сумов`), English. So'zlashuvda `ming yuz`, gap boshida va hujjatda `bir ming bir yuz`.
+  Karta, telefon, sana, vaqt, `0,50`, kursor raqam o'rtasida bo'lsa — chiqmaydi; parol va texnik maydonlarda o'chiq.
+- **O'zbekcha emoji taklifi (D-037):** `Rahmat ` → 🙏, `yurak ` → ❤️, `tuğilgan ` → 🎂 (3-taklif o'rnida). Eski alifboda,
+  Ўзбекча, Русский va English'da ham. Manba — Unicode CLDR (Unicode License V3) + qo'lda tuzilgan o'zbekcha ro'yxat; linguist
+  tekshiruvidan keyin chastotali so'zlardan emoji olganlar 15% → 5.9%, noo'rin mosliklar (kör → 🧑‍🦯, ölim) olib tashlandi.
+- **Klaviatura ölçami (D-038):** Kiçik · Örta · Katta · Juda katta (Sozlamalar → Körinişi). Kattada harflar qalin, Juda kattada
+  burchak belgilarisiz; klaviatura ekranning yarmidan oshmaydi, landshaftda Örta'dan kattalashmaydi. Örta — 1.3.x bilan aynan.
+### O'zgardi
+- Emoji "oxirgilar" — "Köp yozadigan sözlarim" o'chiq bo'lsa ham yozilmaydi (privacy-guard).
+- `.gitattributes`: `*.sh` va assets `*.txt` — doim LF (Windows checkout APK'ga CRLF kiritmasin).
+
 ## 1.3.1 — 2026-10-26 (versionCode 11)
 ### Tuzatildi
 - **Imlo tekshiruvi ruscha/inglizcha telefonda ishlamasdi (D-035):** Android so'zni tizim tilida yuboradi — ruscha telefonda

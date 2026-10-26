@@ -1,0 +1,3 @@
+# Linux skriptlari va ilova ma'lumotlari — doim LF (Windows checkout CRLF qilmasin: APK hajmi, build-apk.sh)
+*.sh text eol=lf
+app/src/main/assets/*.txt -text

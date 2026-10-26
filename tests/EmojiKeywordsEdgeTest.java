@@ -170,14 +170,15 @@ public class EmojiKeywordsEdgeTest {
         // ---------- 5. emojiFor: tutuq va apostrof turlari, katta harf, gap boshi
         LanguagePack uzPack = LanguagePack.load(Lang.UZ, disk);
         Predictor pu = predictor(uzPack);
-        String malumot = first(uz, "ma'lumot");
-        expect(malumot != null, "uz: ma'lumot kaliti bor (" + malumot + ")");
-        for (String w : new String[]{"ma'lumot", "maʼlumot", "ma’lumot", "ma`lumot", "MAʼLUMOT", "Maʼlumot "})
+        // "ma'lumot" linguist bo'yicha kalitlardan olib tashlangan — tutuqli kalit sifatida "a'zo"; yozish paytidagi qoida
+        // (kalit ≥ 4 harf va davomlari kam) sababli tekshiruv so'z tugagach — bo'sh joy bilan
+        String malumot = first(uz, "a'zo");
+        expect(malumot != null, "uz: a'zo kaliti bor (" + malumot + ")");
+        for (String w : new String[]{"a'zo ", "aʼzo ", "a’zo ", "a`zo ", "AʼZO ", "Aʼzo "})
             expect(malumot != null && malumot.equals(emojiFor(pu, w)), "tutuq turi: \"" + w + "\" → " + malumot + " (" + emojiFor(pu, w) + ")");
-        String azo = first(uz, "a'zo");
-        expect(azo != null && azo.equals(emojiFor(pu, "aʼzo")), "aʼzo (U+02BC) → " + azo);
+        expect(emojiFor(pu, "ma'lumot ") == null, "ma'lumot — linguist bo'yicha emoji yo'q");
         pu.tutuq = true;     // tutuq sozlamasi faqat ko'rinish — emoji natijasi o'zgarmaydi
-        expect(malumot != null && malumot.equals(emojiFor(pu, "maʼlumot")), "tutuq sozlamasi yoqiq — natija o'zgarmaydi");
+        expect(malumot != null && malumot.equals(emojiFor(pu, "aʼzo ")), "tutuq sozlamasi yoqiq — natija o'zgarmaydi");
         pu.tutuq = false;
         // So'z chetidagi apostrof: kalit qirqilgan so'z bo'yicha
         expect("❤️".equals(emojiFor(pu, "yurak'")), "yurak' (oxirida apostrof) → ❤️ (" + emojiFor(pu, "yurak'") + ")");
@@ -222,7 +223,7 @@ public class EmojiKeywordsEdgeTest {
         Predictor pc = predictor(uzcPack);
         expect("🙏".equals(emojiFor(pc, "РАҲМАТ")), "uzc: РАҲМАТ (bosh harf) → 🙏");
         expect("🙏".equals(emojiFor(pc, "Салом. Раҳмат ")), "uzc: gap boshi + bo'sh joy → 🙏");
-        expect(malumot != null && malumot.equals(emojiFor(pc, "маълумот")), "uzc: маълумот (ъ → tutuq) → " + malumot + " (" + emojiFor(pc, "маълумот") + ")");
+        expect(malumot != null && malumot.equals(emojiFor(pc, "аъзо ")), "uzc: аъзо (ъ → tutuq) → " + malumot + " (" + emojiFor(pc, "аъзо ") + ")");
         expect("❤️".equals(emojiFor(pc, "юрак")), "uzc: юрак → ❤️ (" + emojiFor(pc, "юрак") + ")");
         expect(emojiFor(pc, "ва") == null && emojiFor(pc, "бу ") == null, "uzc: ва/бу → null");
         // Lotin so'z kirill tilida ham: Transliterator lotinni o'zgartirmaydi (aralash yozuv)

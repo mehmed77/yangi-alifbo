@@ -346,3 +346,35 @@ Har yozuv: **sana**, **nima**, **nega**, **rad etilgan variantlar**. Yangi qaror
   variant (ingliz faqat taniydi): Leipzig o'zbekcha matnida 0.55–0.63% belgilangan (ingliz so'zlari endi yolg'on emas).
 - **Rad etilgan:** faqat sessiya tilida tekshirish (asosiy holatda ishlamaydi); `spellchecker.xml` da subtype'larni
   ko'paytirish (tizim baribir telefon tilidagi subtype'ni tanlaydi); har bir paketni teng huquqli belgilovchi qilish (yuqoridagi o'lchov).
+
+## D-036 · Summa/son so'z bilan (NumberWords)
+- **Sana:** 2026-10-26 (1.4.0, product-ideas F1)
+- **Nima:** kursor raqamdan keyin turganda takliflar qatorida [so'zlar | (…) söm]; tillar uz/uzc/ru/en, qoidalar kodda (assets 0).
+  So'zlashuvda har guruhdagi `bir yuz` → `yuz`, aynan `bir ming` → `ming`; gap boshida va valyuta tugmasida hujjat uslubi
+  (`bir yuz`, `bir ming`). Tiyin ikki xonali (`05 tiyin`). Kursordan oldin 32 belgi (< `Predictor.WINDOW`), kursordan keyin
+  1 belgi (raqam o'rtasi), faqat takliflar mumkin bo'lgan maydonda; o'rganilmaydi, saqlanmaydi.
+- **Nega:** ishonchnoma, tilxat, to'lov hujjatlarida summa so'z bilan majburiy; o'zbekcha vosita hech qayerda topilmadi.
+- **Rad etilgan:** avtomatik almashtirish (QAT'IY QOIDA 6 — faqat taklif); lug'atdan son jadvali; alohida uzc jadvali
+  (`Transliterator.toCyrillic` yetarli); butun qism 0 (`0,50` → "(nol) söm") — linguist.
+
+## D-037 · O'zbekcha emoji taklifi (EmojiKeywords, CLDR)
+- **Sana:** 2026-10-26 (1.4.0, product-ideas F2; linguist tekshiruvi bilan)
+- **Nima:** so'z kalitga aynan mos kelsa 3-taklif emoji bilan almashadi. Manba — CLDR `release-48` annotations (Unicode License
+  V3, to'liq matn [[LANGUAGE-DATA]] §9) + qo'lda tuzilgan ro'yxat (`tools/emoji_kw_extra_*.txt`, `kalit -` / `kalit -🐖` —
+  o'chirish). Yozilayotgan so'zga emoji faqat kalit ≥ 4 harf va lug'atdagi davomlari ≥ 2 baravar kam bo'lsa, aks holda bo'sh
+  joydan keyin. Chastotali so'zlar (top-300 — faqat qo'lda ro'yxatdan, 300–3000 — CLDR'dan faqat tts nomi bo'lsa). Blocklist
+  xeshiga tushgan kalitlar fayldan chiqariladi (qo'pol so'z APK'da ochiq matnda yo'q), 🖕 yo'q. Alohida sozlama yo'q
+  ("Takliflar"ga bog'liq). Emoji o'rganilmaydi; "oxirgilar"ga D-018 qoidasi + `learn` bilan yoziladi.
+- **O'lchov:** uz top-3000 so'zdan emoji olganlar 15% → 5.9%; yozish paytida chiqib-yo'qolish 183 → 4.
+- **Rad etilgan:** CLDR `annotationsDerived` (hajm); HashMap (xotira); hamma so'zga emoji faqat bo'sh joydan keyin (foydali
+  holatlar yo'qolardi); chastotali so'zlarga qattiq taqiq (`olov`, `baliq` kabi aniq otlar yo'qolardi).
+
+## D-038 · Klaviatura o'lchami Kiçik/Örta/Katta/Juda katta (KeySize)
+- **Sana:** 2026-10-26 (1.4.0, product-ideas F3)
+- **Nima:** bitta int sozlama `key_size`. Qator ×0.85/1.0/1.15/1.30, harf ×0.92/1.0/1.15/1.30, Katta+ qalin, Juda katta —
+  burchak belgilarisiz. Portretda takliflar qatori + klaviatura ≤ ekranning 50%, landshaftda ≤ Örta; Örta va Kiçik hech qachon
+  kichraytirilmaydi (Örta = 1.3.x aynan, 258dp — regressiya yo'q). Surish chegaralari (14/9/24dp) va bir qo'l kengligi
+  o'lchamga bog'liq emas (D-034). Emoji paneli D-019 bo'yicha avtomatik.
+- **Nega:** keksalar va ko'rishi pastlar (Nicolau & Jorge 2012: kattaroq tugma — xato 26% → 16.6%); Samsung One UI 8.5 o'lcham
+  tugmasini asboblar panelidan olib tashladi — sozlamada aniq tanlov.
+- **Rad etilgan:** erkin foiz slayderi (85–130%) — 4 daraja sodda va test qilinadi; tugma enini kattalashtirish — ekran eni cheklangan.
