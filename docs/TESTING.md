@@ -4,7 +4,7 @@ Bog'liq: [[ARCHITECTURE]] · [[CHANGELOG]]
 
 ## Avtomatik testlar
 ```sh
-sh tools/run_tests.sh      # 22 ta to'plam, faqat JDK kerak
+sh tools/run_tests.sh      # 23 ta to'plam, faqat JDK kerak
 ```
 | Test | Nimani tekshiradi |
 |---|---|
@@ -29,6 +29,7 @@ sh tools/run_tests.sh      # 22 ta to'plam, faqat JDK kerak
 | `SkeletonIndexTest` | 1.5.0 F1 apostrofsiz yozuvni tiklash: `of` (uz/uzc/ru/en), indeks tartibi va har yozuv skeleti o'zidan farqli (haqiqiy lug'at), `exact`/`prefix` (`togri → töğri`, `yoq → yöq`, `xayot → hayot`, `mano → ma'no`), `restores` (faqat belgi qo'shiladi), Predictor (`Togri → Töğri` birinchi, `ozbekis → Özbekiston`, tutuq ʼ), top-1000 so'zda ≤ 1%, `ota/bor/son/xat/oq` — yo'q, shaxsiy count 2, `correct=false`, ru/en, bigram (soxta model), f=0, blocklist/yashirilgan, atoqli ot (`Biz Mars`), KATTA harf, uzc `кандай/булади/хам`, `fixMixed` → tiklash → tuzatish tartibi, tezlik (o'rtacha < 0.05 ms, p99 < 1 ms), qurish < 300 ms, xotira < 1.5 MB, `predict` +< 0.2 ms |
 | `KeySizeTest` | 1.4.0 `KeySize`: koeffitsientlar, Örta = 258dp aynan, ≤ 50% ekran, landshaft ≤ Örta, pastki chegara, monotonlik, nomlar, yorliqlar sig'ishi (S/XL), bir qo'l doiralari |
 | `KeySizeLayoutTest` | 1.4.0: har joylashuv (uz/uzc/ru/en ± raqamlar qatori, sym, sym2, 3 xil raqamlar paneli, tahrirlash) × 4 daraja × portret/landshaft ekranlar × 6 zichlik — qator ≥ 44dp, raqamlar qatori ≥ 35dp (onMeasure/positionKeys formulasi pikselda); panel/tahrirlash 4 teng qator; emoji paneli to'ri ≥ 2 qator; landshaft ≤ Örta; manba tekshiruvi: surish chegaralari 14/9/24dp va 0.84 o'zgarmagan, `setKeySize` → requestLayout/popup/TalkBack, `setNumberRow` → `setKeySize` tartibi |
+| `ContextRankerTest` | 1.5.0 F3: `backoff` (tri/T3, 0.4·bi/T2, 0.16·uni/U, 0); soxta manba — top-8 dan tashqaridagi bigram/trigram davomi lug'at chastotasidan oldin, exclude, prefiks; `NgramModel` `=N` (total, eski formatda yig'indi, buzilgan `=x`, N < yig'indi) va 4 til fayli yangi formatda; yaqinlik (bir xil son — yaqinda yozilgani oldin; "Dil" → bugungi 3 marta > oy oldingi 10 marta), inkognito = shaxsiy ma'lumotsiz natija; shaxsiy ibora 1 marta — ta'sirsiz, 2 marta — birinchi; tartib `fixMixed` → `im → I'm` → tuzatish → ranker, takrorsiz; gap boshi ro'yxati; soxta blocklist, yashirilgan va qo'pol so'z; haqiqiy paketlar (`Купи мо` → молока, `Can you sp` → speak, `Bolalar maktabga kel` → kelmadi — 9–16-o'rindagi davomlar; ROADMAP misollari ma'lumotda bo'lsagina); bosh harf, KATTA harf, atoqli ot; deterministik, teng ballda qisqasi/alifbo; tezlik (4 til, o'rtacha < 0.5 ms, eng sekin kirish < 3 ms) |
 | `UiTest` | 1.3.0: har joylashuvdagi har tugmaning TalkBack nomi, parolda harf aytilmasligi, maxsus nomlar takrorlanmasligi, parolda Nusxa/Kesiş o'chiq; har kod uchun `describe`/`disabled` (noma'lum kod → null), bir qo'l tugmalari, uzc/ru harflari, `TOOL_NAMES` ↔ `CandidateView.TOOL_*` tartibi (manbadan); joylashuvlar (uz/ru/en ± raqamlar qatori, sym, sym2, edit): qatorlar, kengliklar, `alt == more[0]`, variantlar; mavzular kontrasti va id'lari |
 | `LetterModelTest` | 1.5.0 F2 harf modeli: `*_letters.txt` formati (4 til: sarlavha, har kontekst bir marta, faqat alifbo harflari, sonlar > 0, ≤ 80 KB); yig'indi 1 ± 1e-4 (1000 tasodifiy kontekst, alifbodan tashqari belgi); raqam/defis — so'z boshi; ko'rilmagan kontekst → quyi daraja (kichik model bilan aniq qiymat); `^` so'z boshi; katta harf, `ʼ`; `kito → b`, `assal → o`, `s → h ≫ g` (sh odati), uzc `кито → б`, ru `сегодн → я`, `спасиб → о`, en `th → e`; `LanguagePack` (load — bor, loadLight — yo'q, fayl yo'q — qolgani ishlaydi); buzuq fayl; yuklash < 30 ms, `next` < 0.02 ms, xotira < 300 KB |
 | `TouchDecoderTest` | 1.5.0 F2 ehtimoliy tegish: har tugma markazi → o'sha tugma (4 til × 200 prior); langar ichida (20 000 bosish, prior boshqa harfga 1) — o'zgarmaydi; `b|n`, `q|w` chegarasi; tekis prior — eng yaqin; alifbo → tugma tartibi; `prior = null` — 10 000 bosishda 100% eng yaqin; 1.5 tugmadan uzoq harf tanlanmaydi; harf bo'lmagan tugma o'zgarmaydi; `undoInWord` → `wordBoundary` gacha eng yaqin; siljish (+0.2·h, 300 bosish ±10%, n ≤ 800, juda uzoq bosish e'tiborsiz, `resetOffsets`), siljish dekoderda ishlaydi; `record`/⌫/`setLearn(false)`/> 24/`dropPending`/`setKeys`; uzc 12 ustun (ҳ, ғ, э qo'shnilar); manba: `java.io.File`, `SharedPreferences`, `FileOutputStream`, `java.net`, `Log.` yo'q; `resolve` < 0.02 ms |
@@ -86,6 +87,52 @@ muhim. Telefondagi kechikish — qo'lda (pastda).
 **Til almashish:** paket fonda yuklanadi; JVM'da 107–175 ms (≤ 300 ms); emulyatorda 🌐 dan keyin 1 s ichida takliflar chiqdi.
 Skrinshotlar: `docs/screenshots/1.1.0-{uz,uzc,ru,en}.png`.
 Telefondagi o'lchov (til almashish vaqti, APK hajmi) — 4-bosqich oxirida to'ldiriladi.
+
+### Bashorat sifati — oflayn o'lchov (1.5.0 F3, `tests/PredictEval.java`, 2026-10-26)
+Matn o'qitishda ishlatilmagan: uz — Leipzig kirill gaplari → lotin (uz lotin Leipzig'dan qurilmaydi), uzc — Leipzig gap raqami
+`%25==0` (n-gramdan ajratilgan; lug'at chastotasiga kiradi — ikkala variantga bir xil), ru/en — Tatoeba `%50==0` (n-gramdan
+ajratilgan); linguist — har tilda 20 ta chat gapi (`PredictEval.LINGUIST`). Gaplar aralashtirilgan (hujjat tartibi yo'q).
+Metrika: keyingi so'z top-3; so'zning 1/2/3 harfidan keyin top-3; KSR (Trnka & McCoy 2008: so'z top-3 da chiqishi bilan bosiladi,
+1 bosish = so'z + bo'sh joy). Algoritm: **1.4.0** = joriy `Predictor` (`contextRank=false`), **F3** = `-Df3=1` (`ContextRanker`);
+ma'lumot: **eski** = `YA_NGRAM_OLD=1` (8 davom, `=N` siz; uz/ru/en — 1.4.0 fayli bilan bayt-bayt bir xil), **yangi** = `=N` + 16 davom.
+
+| Til, to'plam | Algoritm / n-gram | Keyingi | 1 harf | **2 harf** | 3 harf | **KSR** |
+|---|---|---|---|---|---|---|
+| uz Leipzig (3 urug' × 2000 gap, ~28.6k so'z; urug'lar farqi ≤ 0.4 pp) s1 | 1.4.0 / eski | 5.9 | 16.3 | 24.4 | 39.9 | 29.2 |
+| | 1.4.0 / yangi | 5.9 | 16.8 | 24.7 | 40.0 | 29.3 |
+| | F3 / eski | 6.0 | 16.3 | 24.5 | 39.9 | 29.2 |
+| | F3 / yangi | 6.0 | 16.8 | 24.7 | 40.0 | 29.3 |
+| uz Leipzig s2 / s3 (1.4.0 eski → F3 yangi) | | 5.8→5.8 / 6.2→6.3 | 16.2→16.6 / 16.6→17.0 | 24.5→24.7 / 24.8→25.0 | 40.1→40.2 / 40.0→40.1 | 29.2→29.3 / 29.3→29.4 |
+| uz linguist (78 so'z) | 1.4.0 / eski → 1.4.0 / yangi → F3 / yangi | 23.1 → 23.1 → 23.1 | 41.0 → 50.0 → 50.0 | 60.5 → 65.8 → 65.8 | 78.5 → 81.5 → 81.5 | 54.2 → 56.8 → 56.8 |
+| uzc Leipzig (2000) | 1.4.0 / eski → 1.4.0 / yangi → F3 / yangi | 16.6 → 16.6 → 16.5 | 31.0 → 33.0 → 32.9 | 41.6 → 43.2 → 43.2 | 56.1 → 57.0 → 57.0 | 44.2 → 44.9 → 44.9 |
+| uzc linguist | ″ | 23.1 → 23.1 → 23.1 | 38.5 → 46.2 → 46.2 | 55.3 → 59.2 → 59.2 | 76.9 → 80.0 → 80.0 | 50.7 → 53.2 → 53.2 |
+| ru Tatoeba (2000) | ″ | 24.3 → 24.3 → 24.2 | 42.1 → 45.4 → 45.4 | 50.0 → 52.5 → 52.5 | 56.7 → 58.5 → 58.5 | 40.3 → 41.6 → 41.5 |
+| ru linguist (88) | ″ | 39.8 → 39.8 → **38.6** | 61.5 → 62.8 → 62.8 | 66.2 → 67.6 → 67.6 | 73.3 → 75.0 → 75.0 | 54.2 → 54.7 → 54.5 |
+| en Tatoeba (2000) | ″ | 31.6 → 31.6 → 31.4 | 51.6 → 56.2 → 56.1 | 58.6 → 61.7 → 61.6 | 74.4 → 75.8 → 75.8 | 47.5 → 48.9 → 48.9 |
+| en linguist (117) | ″ | 54.7 → 54.7 → 54.7 | 79.3 → 80.2 → 80.2 | 86.0 → 88.2 → 88.2 | 94.8 → 96.6 → 96.6 | 61.6 → 62.3 → 62.3 |
+
+**Shaxsiy model** (1000 gap bilan oldindan o'rgatib, o'lchash paytida ham har so'zdan keyin o'rganib; 2000 gap; 1.4.0 / yangi → F3 / yangi):
+uz — 2 harf 34.9 → 34.7, KSR 34.1 → 34.0; uzc — 44.4 → 44.2, 44.8 → 44.7 (1 harf 34.6 → 33.3); ru — 56.0 → 56.0, 42.2 → 42.3
+(keyingi 20.2 → 20.4); en — 69.4 → 69.2, 50.7 → 50.6 (keyingi 28.4 → 29.7, 1 harf 61.0 → 58.4).
+
+**Xulosa (qabul mezoni: uz 2 harf ≥ +3 pp, keyingi ≥ +2 pp, KSR ≥ +1.5 pp; ru/en hech qayerda −1 pp dan ko'p tushmaydi): BAJARILMADI.**
+- Ma'lumot qismi (`=N`, 16 davom) — barqaror foyda: 2 harf uz +0.3 (Leipzig) / +5.3 (linguist), uzc +1.6, ru +2.5, en +3.1 pp;
+  KSR +0.1…+2.6 pp; keyingi so'z o'zgarmaydi. U 1.4.0 algoritmi bilan ham to'liq olinadi.
+- Algoritm qismi (`ContextRanker`) — o'z hissasi ~0: −0.2…+0.1 pp, ru linguist keyingi so'z −1.2 pp (88 dan 1 so'z),
+  shaxsiy rejimda en 1 harf −2.6 pp. Sabab: 1.4.0 ham kontekst davomlarini (endi 16 ta) lug'atdan oldin qo'yadi; havzaga
+  qo'shiladigan yangi ma'lumot yo'q (saqlanmagan davom sanog'i noma'lum). Leipzig (yangilik uslubi) kontekstlari uz modelida kam.
+- Yaqinda ishlatilganlik: qo'shiluvchi variant (ROADMAP: `RECENCY·exp`, 0.002…0.2) 2 harfni 1.5–9 pp tushirdi; ko'paytiruvchi
+  variant (`PUNI·son/jami·(1+3·e^(−Δ/100))`) −0.1…−0.7 pp. Aralashtirilgan gaplarda kesh foydasini o'lchab bo'lmaydi
+  (Kuhn & De Mori — hujjat ichidagi takror); izchil matn to'plami kerak.
+- Qaror (ROADMAP: "bajarilmasa — faqat ma'lumot qismi"): yangi n-gram fayllari qabul, `Predictor.contextRank = false`
+  (1.4.0 tartibi, yangi faylda natija `1.4.0 / yangi` qatori bilan aynan bir xil); `ContextRanker` kodi va testi qoldi.
+- Tezlik (JVM, kompyuter): bitta bashorat o'rtacha 0.04–0.08 ms (1.4.0), 0.07–0.14 ms (F3); `ContextRankerTest` — 4 til,
+  F3 o'rtacha ≤ 0.13 ms, eng sekin kirish ≤ 0.24 ms (mezon < 0.5 / < 3 ms; < 2 ms ham bajarildi). PredictEval "maks"
+  (bitta chaqiruv, 2–240 ms) — GC/JIT sakrashlari, ikkala algoritmda ham.
+- Xotira (JVM, `LanguagePackTest`/`LangQualityTest`): uz ~14, uzc ~16–17, ru ~13, en ~12 MB (1.1.0: 15/22/22/22) — davom so'zlari
+  yuklashda bitta `String` nusxasiga keltirildi. Yuklash 200–630 ms (JVM, sovuq; mashina yuklangan paytda).
+- Qayta o'lchash: `python tools/build_lang.py <til>` (`YA_NGRAM_OLD=1` — eski format), ajratilgan gaplar — Leipzig/Tatoeba
+  arxividan gap raqami bo'yicha; `java -cp … PredictEval <assets> <til> <gaplar.txt|-> 2000 <urug'> <shaxsiy 0|1>` (`-Df3=1`).
 
 ## Qo'lda sinash (telefonda)
 Har chiqarishdan oldin. Kamida bitta eski (Android 5–8) va bitta yangi (Android 13+) qurilmada. Natijani yozing: ✅ / ❌ + izoh.

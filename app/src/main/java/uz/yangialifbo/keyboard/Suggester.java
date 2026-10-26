@@ -209,4 +209,17 @@ public final class Suggester {
     int lengthAt(int i) { return start[i + 1] - start[i]; }
 
     char normAt(int i, int k) { return norm(data[start[i] + k]); }
+
+    private volatile long totalFreq = -1;
+
+    /** Barcha so'zlar chastotasi yig'indisi (unigram maxraji — ContextRanker). Birinchi chaqiruvda hisoblanadi. */
+    public long totalFreq() {
+        long t = totalFreq;
+        if (t < 0) {
+            t = 0;
+            for (int i = 0; i < count; i++) t += freq[i];
+            totalFreq = t;
+        }
+        return t;
+    }
 }

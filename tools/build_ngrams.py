@@ -9,9 +9,13 @@ O'zbek tili agglyutinativ — model so'zlarni qo'shimchalari bilan to'liq shakld
   python3 build_ngrams.py <uz_words.txt> <chiqish.txt> <korpus1> [korpus2 ...]
 
 Chiqish formati (har qator — bitta kontekst):
-  "<s>\\tso'z:soni so'z:soni ..."          gap boshi
-  "so'z1\\tso'z:soni ..."                  bigram (so'z1 dan keyin)
-  "so'z1 so'z2\\tso'z:soni ..."            trigram
+  "<s>\\t=N so'z:soni so'z:soni ..."       gap boshi
+  "so'z1\\t=N so'z:soni ..."               bigram (so'z1 dan keyin)
+  "so'z1 so'z2\\t=N so'z:soni ..."         trigram
+  =N — kontekstning jami soni (saqlanmagan davomlar ham): stupid backoff maxraji (ContextRanker, 1.5.0).
+  Eski ilova ":" siz tokenni o'tkazib yuboradi — format orqaga mos.
+Eng ko'p uchraydigan DENSE_CONTEXTS kontekstda 16 tagacha davom (qolganlarida 8).
+YA_NGRAM_OLD=1 — 1.4.0 formati (8 davom, =N siz) — faqat oflayn baholash uchun (tests/PredictEval).
 """
 import collections
 import re
@@ -20,7 +24,10 @@ import sys
 sys.path.insert(0, __import__("os").path.dirname(__file__))
 from build_dict import normalize, to_new_alphabet, STOP_NAMES, parse_corpus_arg  # noqa: E402
 
+OLD = __import__("os").environ.get("YA_NGRAM_OLD") == "1"
 TOP_NEXT = 8          # har kontekst uchun eng ko'p uchraydigan 8 ta keyingi so'z
+TOP_NEXT_DENSE = 8 if OLD else 16   # chastotali kontekstlarda — 16 (kontekstli to'ldirish, ROADMAP 1.5.0 F3)
+DENSE_CONTEXTS = 5000
 MIN_BI = 2            # kamida 2 marta uchragan juftlik
 MIN_TRI = 2
 SENT_SPLIT = re.compile(r"[.!?…\n\"«»“”„—–]+")
@@ -64,18 +71,32 @@ def main(words_path, out, *corpora):
                             if i >= 2 and seq[i - 2] is not None:
                                 tri[seq[i - 2] + " " + a][w] += weight
 
+    # Kontekst jami soni (=N) — barcha davomlar (MIN_BI dan kamlari ham); eng chastotalilari 16 davom oladi
+    totals = {}
+    for table in (bi, tri):
+        for ctx, nxt in table.items():
+            totals[ctx] = sum(nxt.values())
+    dense = set(sorted(totals, key=lambda k: (-totals[k], k))[:DENSE_CONTEXTS])
+
+    def row(ctx, nxt, minc):
+        top = [(w, c) for w, c in nxt.most_common(TOP_NEXT_DENSE if ctx in dense else TOP_NEXT) if c >= minc]
+        if not top:
+            return None
+        head = "" if OLD else f"={totals[ctx]} "
+        return ctx + "\t" + head + " ".join(f"{w}:{c}" for w, c in top)
+
     lines = []
     for ctx, nxt in bi.items():
-        top = [(w, c) for w, c in nxt.most_common(TOP_NEXT) if c >= MIN_BI]
-        if top:
-            lines.append(ctx + "\t" + " ".join(f"{w}:{c}" for w, c in top))
+        r = row(ctx, nxt, MIN_BI)
+        if r:
+            lines.append(r)
     nbi = len(lines)
     for ctx, nxt in tri.items():
-        top = [(w, c) for w, c in nxt.most_common(TOP_NEXT) if c >= MIN_TRI]
-        if top:
-            lines.append(ctx + "\t" + " ".join(f"{w}:{c}" for w, c in top))
+        r = row(ctx, nxt, MIN_TRI)
+        if r:
+            lines.append(r)
     lines.sort()
-    with open(out, "w", encoding="utf-8") as f:
+    with open(out, "w", encoding="utf-8", newline="\n") as f:
         f.write("\n".join(lines) + "\n")
     print(f"bigram kontekstlar: {nbi}, trigram kontekstlar: {len(lines) - nbi}")
     for ctx in ["<s>", "men", "katta", "rahmat", "assalomu", "qanday", "bu", "tuğilgan", "hozir"]:
