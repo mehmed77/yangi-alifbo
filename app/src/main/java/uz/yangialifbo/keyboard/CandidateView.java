@@ -76,7 +76,7 @@ final class CandidateView extends View {
     private String numWords;        // raqam so'z bilan (chap zona; kasr bo'lsa null — faqat o'ng tugma)
     private String numAction;       // "(…) söm" tugmasi; null — raqam holati yo'q
     private static final float NUM_SPLIT = 0.72f;
-    static final String NUM_ACTION_NAME = "Söm bilan qöşiş";
+    private String numActionName = NumberWords.actionName("uz");   // o'ng tugmaning TalkBack nomi (tilga qarab)
 
     CandidateView(Context c, Listener l) {
         super(c);
@@ -122,6 +122,11 @@ final class CandidateView extends View {
     boolean choosing() { return choices != null; }
 
     /** Raqam holati: words — so'z bilan (null — chap zona yo'q), action — o'ng tugma yozuvi; action null — holat o'chadi. */
+    void setNumber(String words, String action, String actionName) {
+        if (actionName != null) numActionName = actionName;
+        setNumber(words, action);
+    }
+
     void setNumber(String words, String action) {
         if (action == null) words = null;
         if ((words == null ? numWords == null : words.equals(numWords)) && (action == null ? numAction == null : action.equals(numAction))) return;
@@ -278,7 +283,7 @@ final class CandidateView extends View {
     private String slotName(int slot) {
         if (choices != null) return slot < choices.length ? choices[slot] : null;
         if (hint != null) return null;
-        if (numberShown()) return slot == 0 ? numWords : slot == 1 ? NUM_ACTION_NAME : null;
+        if (numberShown()) return slot == 0 ? numWords : slot == 1 ? numActionName : null;
         if (toolsShown()) return slot < Layouts.TOOL_NAMES.length ? Layouts.TOOL_NAMES[slot] : null;
         return slot < SLOTS ? wordAt(slot) : null;
     }

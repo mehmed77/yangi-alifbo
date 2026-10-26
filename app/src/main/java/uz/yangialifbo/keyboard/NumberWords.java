@@ -63,7 +63,7 @@ final class NumberWords {
         // Raqamdan oldingi belgi
         if (start > 0) {
             char p = before.charAt(start - 1);
-            if (!(p == ' ' || p == ' ' || p == '\n' || "(«\"„“".indexOf(p) >= 0)) return null;
+            if (!(space(p) || p == '\n' || "(«\"„“".indexOf(p) >= 0)) return null;
             int j = start - 1;
             while (j >= 0 && space(before.charAt(j))) j--;
             if (j >= 0 && j < start - 1 && digit(before.charAt(j))) return null;   // "12  500" — noto'g'ri guruh
@@ -88,6 +88,7 @@ final class NumberWords {
         if (groups > 0 && group != 3) return null;
         if (digits > 1 && first == 0) return null;                 // 007, 0012
         if (whole < 100 && (cents < 0 || sep == '.')) return null; // 12, 26.10
+        if (whole == 0) return null;                               // 0,50 — "(nol) söm" emas
         return new Amount(whole, cents, start, n - start);
     }
 
@@ -112,21 +113,30 @@ final class NumberWords {
         return "(…) söm";
     }
 
+    /** O'ng tugmaning TalkBack nomi (tugma yozuvi qavs bo'lgani uchun alohida). */
+    static String actionName(String langId) {
+        if ("uzc".equals(langId)) return "Сўм билан қўшиш";
+        if ("ru".equals(langId)) return "Добавить прописью";
+        if ("en".equals(langId)) return "Add in words";
+        return "Söm bilan qöşiş";
+    }
+
     /**
      * Raqamdan keyin qo'shiladigan matn (hujjat uslubi, kichik harf): "(uç yuz ellik ming) söm 50 tiyin";
-     * ru — "(…) сумов 50 тийинов"; en — "(… and 50/100)". 0 tiyin yozilmaydi.
+     * ru — "(…) сумов 50 тийинов"; en — "(… and 50/100)". 0 tiyin yozilmaydi, 1–9 — ikki xonali (02 tiyin).
      */
     static String currency(Amount a, String langId) {
         if (a == null) return null;
         String w = words(a.whole, langId, true);
         if (w == null) return null;
         boolean c = a.cents > 0;
+        String cc = (a.cents < 10 ? "0" : "") + a.cents;   // hujjatda ikki xonali: 02 tiyin
         if ("ru".equals(langId))
             return "(" + w + ") " + ruForm(a.whole, "сум", "сума", "сумов")
-                    + (c ? " " + a.cents + " " + ruForm(a.cents, "тийин", "тийина", "тийинов") : "");
-        if ("en".equals(langId)) return "(" + w + (c ? " and " + a.cents + "/100" : "") + ")";
-        if ("uzc".equals(langId)) return "(" + w + ") сўм" + (c ? " " + a.cents + " тийин" : "");
-        return "(" + w + ") söm" + (c ? " " + a.cents + " tiyin" : "");
+                    + (c ? " " + cc + " " + ruForm(a.cents, "тийин", "тийина", "тийинов") : "");
+        if ("en".equals(langId)) return "(" + w + (c ? " and " + cc + "/100" : "") + ")";
+        if ("uzc".equals(langId)) return "(" + w + ") сўм" + (c ? " " + cc + " тийин" : "");
+        return "(" + w + ") söm" + (c ? " " + cc + " tiyin" : "");
     }
 
     /** Birinchi harf katta (gap boshi): "bir ming" → "Bir ming". */
@@ -148,16 +158,13 @@ final class NumberWords {
             int g = (int) (n / div % 1000);
             if (g == 0) continue;
             int h = g / 100, t = g / 10 % 10, o = g % 10;
-            if (h > 0) add(b, UZ_ONES[h]).append(" yuz");
+            // So'zlashuvda "bir" tushadi: yuz ellik, ming yuz, ikki ming yuz (lekin "yigirma bir ming", "bir million")
+            if (h > 0) { if (h > 1 || formal) add(b, UZ_ONES[h]); add(b, "yuz"); }
             if (t > 0) add(b, UZ_TENS[t]);
-            if (o > 0) add(b, UZ_ONES[o]);
+            if (o > 0 && !(o == 1 && g == 1 && s == 1 && !formal)) add(b, UZ_ONES[o]);
             if (s > 0) add(b, UZ_SCALE[s]);
         }
-        String r = b.toString();
-        // So'zlashuvda boshidagi "bir" tushadi: yuz ellik, ming beş yuz (lekin "bir million")
-        if (!formal && (r.equals("bir yuz") || r.startsWith("bir yuz ") || r.equals("bir ming") || r.startsWith("bir ming ")))
-            r = r.substring(4);
-        return r;
+        return b.toString();
     }
 
     private static StringBuilder add(StringBuilder b, String w) {

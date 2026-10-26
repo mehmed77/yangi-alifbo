@@ -268,3 +268,13 @@ ishlatilgan). Tezlik: JVM'da 1 so'z 0.06–0.15 ms (eski telefonda ~10× → < 2
 - [ ] Parol maydonida, email/URL maydonida, takliflar o'chiq bo'lsa, telefon/raqam paneli maydonlarida — chiqmaydi.
 - [ ] 360dp ekranda `999999999999999` — chap matn kichrayadi, sig'masa `…`; bosilganda to'liq matn yoziladi.
 - [ ] TalkBack: chap zona so'zlarni aytadi, o'ng — "Söm bilan qöşiş"; ikki marta bosish ishlaydi.
+- [ ] TalkBack: raqam o'zgarganda (`1250` → `12500`) yangi so'zlar aytiladi (eski tugun qolmaydi); kasrda faqat bitta tugun
+      (o'ng), chap zona fokuslanmaydi. English'da o'ng tugma nomi — tekshiring (`( … )` söm qo'shmaydi).
+- [ ] Kursor raqam O'RTASIDA (`1250|000` — kursorni barmoq bilan qo'ying): nima chiqadi? Chap bosilsa `…ellik 000` qolmasligi kerak.
+- [ ] Matn belgilangan (`1250000` ni belgilang) — raqam holati chiqmaydi; belgilash olinsa — qaytadi.
+- [ ] Belgilar 2-sahifasida (sym2) raqamdan keyin ham chiqadi; tahrirlash panelida (✂) chiqmaydi.
+- [ ] Ko'rsatilgandan keyin matn tashqaridan o'zgarsa (masalan ilova maydonni tozalasa) — bosish hech narsa qilmaydi, oddiy takliflar qaytadi.
+- [ ] Chap/o'ng bosilgandan keyin: inkognito/oddiy rejimda raqam so'zlari shaxsiy lug'atga tushmasligi (keyingi `bir` yozilganda
+      `million` bashorat qilinmasligi); Shift bir martalik bo'lsa — o'chadi; avto-katta harf to'g'ri.
+- [ ] Raqam holatida klaviaturani yopib, parol maydonini oching — raqam tugmasi ko'rinmaydi (eski holat qolmaydi).
+- [ ] Telefon raqamini qo'lda bo'shliq bilan yozish: `90 123` paytida vaqtincha `töqson ming bir yuz yigirma uç` chiqishi qabul qilinadimi.

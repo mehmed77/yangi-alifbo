@@ -7,3 +7,4 @@ __pycache__/
 docs/.obsidian/
 tools/.cache/
 *.keystore
+.claude/worktrees/

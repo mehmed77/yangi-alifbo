@@ -445,7 +445,11 @@ public final class AlifboIME extends InputMethodService
         if (view != null) view.cancelPress();
         swipeEnd = -1;
         swipeText = null;
-        if (candidates != null) { candidates.setSuggestions(NONE); candidates.setHint(null); candidates.setChoices(null); }
+        numAmount = null;
+        numLang = null;
+        if (candidates != null) {
+            candidates.setSuggestions(NONE); candidates.setHint(null); candidates.setChoices(null); candidates.setNumber(null, null);
+        }
         if (personal != null) personal.save();
         if (phrases != null) phrases.save();
     }
@@ -546,6 +550,12 @@ public final class AlifboIME extends InputMethodService
                 && l != null && (l == letters || l == sym || l == sym2)) {
             before = ic.getTextBeforeCursor(NumberWords.WINDOW, 0);
             a = NumberWords.trailing(before);
+            if (a != null) {
+                // Kursor raqam o'rtasida (1250|000) yoki so'zga yopishgan (1250|abc) — summa emas
+                CharSequence after = ic.getTextAfterCursor(1, 0);
+                if (after != null && after.length() == 1 && (Character.isLetterOrDigit(after.charAt(0)) || ",.".indexOf(after.charAt(0)) >= 0))
+                    a = null;
+            }
         }
         if (a == null) { candidates.setNumber(null, null); return false; }
         String lang = currentLang().id;
@@ -558,7 +568,7 @@ public final class AlifboIME extends InputMethodService
         }
         numAmount = a;
         numLang = lang;
-        candidates.setNumber(w, NumberWords.actionLabel(lang));
+        candidates.setNumber(w, NumberWords.actionLabel(lang), NumberWords.actionName(lang));
         return true;
     }
 
@@ -570,7 +580,10 @@ public final class AlifboIME extends InputMethodService
         numAmount = null;
         candidates.setNumber(null, null);
         InputConnection ic = getCurrentInputConnection();
-        if (ic == null || a == null || lang == null || selStart != selEnd) { updateSuggestions(); return; }
+        if (ic == null || a == null || lang == null || selStart != selEnd || !suggestOn || !fieldSuggest || sensitiveField) {
+            updateSuggestions();
+            return;
+        }
         ic.beginBatchEdit();
         // Ko'rsatilgandan keyin matn o'zgargan bo'lsa (ilova o'zi yozdi) — hech narsa qilinmaydi
         CharSequence before = ic.getTextBeforeCursor(NumberWords.WINDOW, 0);
@@ -1217,6 +1230,7 @@ public final class AlifboIME extends InputMethodService
     /** "Oxirgilar"ga yozish mumkinmi: inkognito, parol, email/sayt, pochta manzili va ism maydonlarida — yo'q (so'zlar kabi). */
     private boolean canRememberEmoji() {
         if (incognito || sensitiveField || editorInfo == null || isTechnicalField(editorInfo)) return false;
+        if (!prefs.getBoolean(Settings.LEARN, true)) return false;      // "eslab qolish" o'chiq — emoji ham eslab qolinmaydi
         int var = editorInfo.inputType & InputType.TYPE_MASK_VARIATION;
         return var != InputType.TYPE_TEXT_VARIATION_POSTAL_ADDRESS && var != InputType.TYPE_TEXT_VARIATION_PERSON_NAME;
     }
