@@ -96,4 +96,8 @@ java -Dstdout.encoding=UTF-8 -cp "$OUT" uz.yangialifbo.keyboard.Integration150Te
 javac -encoding UTF-8 -d "$OUT" $CORE $K/Layouts.java $K/TouchDecoder.java tests/LayoutGeometryTest.java
 java -Dstdout.encoding=UTF-8 -cp "$OUT" uz.yangialifbo.keyboard.LayoutGeometryTest $K
 
+# 1.6.0 F2: noto'g'ri joylashuvda yozilgan so'z (ghbdtn → привет) — joylashuv Layouts dan, swap_<til>.txt, faqat taklif
+javac -encoding UTF-8 -d "$OUT" $CORE $K/Layouts.java $K/UzMorph.java $K/LayoutSwap.java tests/LayoutSwapTest.java
+java -Dstdout.encoding=UTF-8 -cp "$OUT" uz.yangialifbo.keyboard.LayoutSwapTest $A
+
 echo "OK: barcha testlar o'tdi"

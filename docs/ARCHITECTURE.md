@@ -154,11 +154,27 @@ Predictor.predict(context, 3, shift):
       PUNI·son/jami·(1 + RECENCY·e^(−Δ/TAU)) (Δ — PersonalWords "last" soatidan; inkognitoda 0); teng ballda qisqasi, alifbo]
    7. prefiks bo'sh va kontekst bo'yicha hech narsa yo'q (vergul, noma'lum so'z) — gap boshi ro'yxati (<s>)
    — har nomzod: prefiksga mos, takrorlanmagan, Blocklist va yashirilganlar filtri; display() — katta-kichik harf
+AlifboIME.swapSuggestion() (1.6.0 F2, updateSuggestions oxiri) — noto'g'ri joylashuvda yozilgan so'z: prefiks (yoki bitta
+   bo'sh joydan oldingi so'z) faol tilda "o'lik" → LayoutSwap.decide(…, swap_<boshqa yozuvdagi til>) → topilsa o'rtaga (0-element)
              ▼
 CandidateView.setSuggestions(String[]) — 0-element o'rtada qalin
   ├─ bosish        → AlifboIME.onPick: joriy so'z o'chiriladi, "so'z " yoziladi, o'rganiladi (o'zimiz yozgan bo'lsa)
-  └─ bosib turish  → onHide: PersonalWords.hide + PersonalPhrases.forget
+  │                  (almashtirish taklifi — pickSwap: so'z almashadi, o'rganilmaydi, switchTo(til))
+  └─ bosib turish  → onHide: PersonalWords.hide + PersonalPhrases.forget (almashtirish taklifi — faqat sessiyada, swapMuted)
 ```
+
+### Noto'g'ri joylashuvda yozilgan so'z (1.6.0 F2, `LayoutSwap`)
+- Faqat boshqa yozuvdagi juft (lotin uz/en ↔ kirill ru/uzc): `ghbdtn` (uz/en) → `привет`, `ыфдщь` (ru) → `salom`,
+  `sfylfq` (uz) → `қандай`. Faqat taklif (D-013): bosilsa so'z almashadi va klaviatura o'sha tilga o'tadi (`switchTo`).
+- Moslash tugma joyi bo'yicha — `LayoutSwap.grid()` `Layouts` dagi haqiqiy joylashuvdan (harf qatorlari = `Lang.rows`, pastki qator:
+  uz `' ş`, ru/uzc `ъ`, en `'`). uz'da klaviatura almashtirgan harflar ikkala yo'l bilan: ş → {ş, sh}, ç → {ç, ch}, ö → {ö, o'}, ğ → {ğ, g'}.
+- Boshqa til lug'ati yuklanmaydi (D-026): `LayoutSwap.Words` — `swap_<til>.txt` (top 15 000 so'z, uz 22 000) dan 64-bit FNV-1a
+  xeshlar `long[]` (≤ 172 KB/til). Yuklanadi faqat joriy tildan boshqa yozuvdagi yoqilgan tillar (`loadSwapWords`, oqim "almaş",
+  ko'pi bilan 2 til); til almashganda keraksizi bo'shatiladi. O'zbek lotin maqsadda ro'yxatda yo'q shakl — o'zak (ro'yxatda) +
+  qo'shimchalar bo'lsa ham (`UzMorph.analyzable`, ≥ 5 harf).
+- Ishga tushmaydi: faol tilda ma'lum (lug'at yoki shaxsiy ≥ 2) yoki yozilayotganda davomi bor, < 3 harf, KATTA HARF, raqam,
+  parol/texnik/inkognito maydon, "Kirillda yozing — lotinda chiqsin" (D-027). Yangi o'qish yo'q (o'sha 100 belgi; `pickSwap` — 64,
+  `onPick` bilan bir xil), hech narsa saqlanmaydi.
 Takliflar faqat: o'zbekcha klaviatura, `fieldSuggest`, sozlama yoqilgan, tanlov yo'q.
 
 ## Emoji oqimi
@@ -201,6 +217,7 @@ Codec:
 | `blocklist.txt` | assets | `p <xesh>` (prefiks) yoki `e <xesh>` (aynan); xesh = SHA-1(`"ya1:" + so'z`) ning birinchi 16 hex belgisi |
 | `emoji.txt` | assets | `# izoh`, `@toifa` qatori, keyingi qatorda emojilar bo'sh joy bilan (CLDR tartibi) |
 | `emoji_kw_{uz,ru,en}.txt` | assets | `# manba` + `kalit<TAB>e1 e2 e3` (1–3 emoji), kalit `Lang.canonical` ko'rinishida, `String.compareTo` tartibida; uzc uz faylini ishlatadi (`tools/build_emoji_kw.py`) |
+| `swap_{uz,uzc,ru,en}.txt` | assets | `# manba sha256` + front coding: `<umumiy prefiks uzunligi><qolgan qism><daraja>`; kalit `Lang.canonical`, `String.compareTo` tartibida; daraja `0`–`9` (chastota o'nligi), `A`–`J` — xuddi shu, lekin bosh harfli shakl; `tools/build_swap_words.py` (lug'atdan, o'z blocklist'i bilan) |
 | `{uz,uzc,ru,en}_letters.txt` | assets | `# manba` + `kontekst<TAB>c:soni …` (`_` — unigram, `^` — so'z boshi, kontekst ≤ 4 belgi; sonlar kontekst ichida ~1000/~100 ga keltirilgan), ≤ 80 KB; `tools/build_letter_lm.py` (lug'atdan) |
 | `shaxsiy_sozlar.dat` | no_backup | shifrlangan; ichida: `v1<TAB>clock`, `h<TAB>kalit`, `w<TAB>kalit<TAB>shakl<TAB>soni<TAB>mid<TAB>cap<TAB>last` |
 | `shaxsiy_iboralar.dat` | no_backup | shifrlangan; ichida: `v1<TAB>clock`, `kontekst<TAB>so'z<TAB>soni<TAB>last` |
@@ -218,6 +235,7 @@ Codec:
 | Kontekst oynasi | kursordan oldin 100 belgi | `Predictor.WINDOW` |
 | Tuzatish | ≥3 harf, masofa 1, qo'shni harf bonusi 0.7, shaxsiy +100 | `Corrector`, `Predictor` |
 | Apostrofsiz tiklash | ≥2 harf, variant ≥ 5× yozilgan shakldan (to'ldirishda lug'atdagi shakldan 20×), bigram ×5, ≤ 2 aniq variant | `Predictor.RESTORE_*`, `SkeletonIndex` |
+| Noto'g'ri joylashuv | ≥ 3 harf (moslangan), ≤ 8 nomzod, top 15 000 so'z (uz 22 000), uz o'zak+qo'shimcha ≥ 5 harf | `LayoutSwap` |
 | Oxirgi emojilar | 32 | `EmojiRecents.MAX` |
 | Uzoq bosish / ⌫ takrori | 380 ms / 50 ms; taklifni yashirish 600 ms | `KeyboardView`, `CandidateView` |
 | Aqlli tegish | langar 70%, σ = 0.40, λ = 0.25, qo'shnilar ≤ 1.5 tugma; siljish n ≤ 800 (+50), nolga tortish 20, kutish ≤ 24 bosish | `TouchDecoder` (TouchEval bilan sozlangan) |

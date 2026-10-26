@@ -22,6 +22,7 @@ bo'lgan oddiy foydalanuvchilar — maxfiylik birinchi o'rinda (internetsiz, hech
 | `TypingLogic` | Harf yozish, almashtirish, tutuq ʼ, ⌫ bilan bekor qilish, maslahat matni, ⌫ dan surish uzunligi (Android'siz) | `Engine` |
 | `Engine` | `sh→ş ch→ç o'→ö g'→ğ` sof funksiya (= Windows `engine.c`) | `TypingLogic`, `Blocklist`, `Transliterator` |
 | `Transliterator` | Alifbo o'girish qoidalari (bitta joy): "Aa" konvertor (Тошкент → Toşkent, eski lotin ham; teskari: → Ўзбекча, → eski lotin), Ўзбекча → lotin yozish rejimi (`typed`), aralash yozuvli so'z (`fixMixed`) | `Engine`, → `AlifboIME`, `Predictor` |
+| `LayoutSwap` | Noto'g'ri joylashuvda yozilgan so'z (`ghbdtn → привет`, `ыфдщь → salom`): tugma joyi bo'yicha moslash (`Layouts` dan), boshqa til `swap_<til>.txt` xeshlari — faqat taklif (Android'siz) | `Layouts`, `Lang`, `UzMorph`, → `AlifboIME` |
 | `Fields` | Maydon turi qoidalari (`inputType`): parol, texnik, almashtirish mumkinmi (Android'siz) | `AlifboIME` |
 | `Predictor` | Takliflar tartibi: `fixMixed` → en qisqartma → tuzatish → shaxsiy tri/bigram → umumiy tri/bigram → gap boshi → shaxsiy so'z → lug'at (`contextRank` — `ContextRanker`, o'chiq); `use(LanguagePack)` | `ContextRanker`, `Suggester`, `NgramModel`, `PersonalWords`, `PersonalPhrases`, `Blocklist`, `Corrector`, `Lang` |
 | `ContextRanker` | 1.5.0: barcha nomzodlar (shaxsiy/umumiy tri/bigram, lug'at, shaxsiy so'z) bitta havzada ball bilan — stupid backoff + shaxsiy model + yaqinda ishlatilganlik (`last`) (Android'siz); `Predictor.contextRank=false` — mezon bajarilmadi | `Predictor` (Source) |
