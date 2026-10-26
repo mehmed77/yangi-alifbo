@@ -526,6 +526,7 @@ public final class AlifboIME extends InputMethodService
     // ---------- so'z takliflari (faol til paketi bo'yicha) ----------
     private void updateSuggestions() {
         if (candidates == null) return;
+        swapShown = null;                  // eski "noto'g'ri joylashuv" taklifi erta qaytishda ham qolib ketmasin
         view.setTouchPrior(null, null);
         touchPack = null;
         if (showNumberWords()) return;
@@ -934,7 +935,8 @@ public final class AlifboIME extends InputMethodService
 
     @Override
     public void onPick(String word) {
-        if (word.equals(swapShown) && pickSwap()) return;
+        // Boshqa joylashuvdagi so'z taklifi: oddiy taklif yo'liga HECH QACHON tushmaydi (o'rganilmasin — privacy-guard)
+        if (swapShown != null && word.equals(swapShown)) { if (!pickSwap()) updateSuggestions(); return; }
         if (EmojiData.isEmoji(word)) { pickEmoji(word); return; }
         convOrig = null;
         candidates.setHint(null);
