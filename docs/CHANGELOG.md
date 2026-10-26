@@ -7,6 +7,14 @@ Format: eng yangisi tepada. Har vazifa oxirida "Chiqarilmagan" bo'limiga yozing;
 
 ## Chiqarilmagan
 
+## 1.5.2 — 2026-10-26 (versionCode 15)
+### Tuzatildi (tester)
+- Tuzatish taklifi uchun klaviatura geometriyasi: Shift kengaygach 3-qator yarim tugmaga surildi (`Lang.UZ.rowShift` 1 → 1.5) —
+  avval `z` `a` bilan, `ç` `k` bilan qo'shni deb hisoblanardi.
+- TalkBack: böşliqda "ikki marta bosib ushlab turish" — til almashtirish (🌐 tugmasi olib tashlangach yagona yo'l edi);
+  "bosib turilsa — til" faqat haqiqatan til almashadigan holatda aytiladi.
+- Yangi testlar: `LayoutGeometryTest` (Lang qatorlari ↔ haqiqiy joylashuv), UiTest pastki qator, KeySizeLayoutTest pastki qator enlari.
+
 ## 1.5.1 — 2026-10-26 (versionCode 14)
 ### O'zgardi (foydalanuvchilar talabi, D-042)
 - **ş pastki qatorga:** tutuq `'` yonida (`?123 , . [böşliq] ' ş ⏎`) — yangi alifbo belgilari bir qatorda. 3-qatorda harflar

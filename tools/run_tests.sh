@@ -92,4 +92,8 @@ java -Dstdout.encoding=UTF-8 -cp "$OUT" uz.yangialifbo.keyboard.ContextRankerTes
 javac -encoding UTF-8 -d "$OUT" $CORE $K/SpellLogic.java $K/UzMorph.java $K/PackStore.java tests/Integration150Test.java
 java -Dstdout.encoding=UTF-8 -cp "$OUT" uz.yangialifbo.keyboard.Integration150Test $A
 
+# 1.5.1: pastki qator (🌐 yo'q, ş tutuq yonida) — Layouts ↔ Lang.rows/rowShift ↔ Corrector ↔ TouchDecoder; bosib turish/surish manbada
+javac -encoding UTF-8 -d "$OUT" $CORE $K/Layouts.java $K/TouchDecoder.java tests/LayoutGeometryTest.java
+java -Dstdout.encoding=UTF-8 -cp "$OUT" uz.yangialifbo.keyboard.LayoutGeometryTest $K
+
 echo "OK: barcha testlar o'tdi"

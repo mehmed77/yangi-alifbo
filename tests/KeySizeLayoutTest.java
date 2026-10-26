@@ -170,6 +170,33 @@ public class KeySizeLayoutTest {
                 expect(ok, l.id + ": qator balandligi daraja bilan o'sadi (lv " + lv + " → " + (lv + 1) + ")");
             }
 
+        // --- 5b. 1.5.1 (D-042): pastki qator (🌐 yo'q, uz'da ş) — bir qo'l rejimida (0.84 eni) ham tugmalar yetarli keng.
+        // positionKeys: unit = (areaW − 2dp) / qator kengligi; tor ekran 320dp
+        for (boolean nr : new boolean[]{true, false}) {
+            for (Layouts.Layout l : new Layouts.Layout[]{Layouts.uzbek(nr), Layouts.uzbekCyrillic(nr), Layouts.russian(nr), Layouts.english(nr)}) {
+                String n = "1.5.1 " + l.id + (nr ? "+raqam" : "");
+                List<Layouts.Key> b = l.rows.get(l.rows.size() - 1);
+                float bw = 0, lw = 0;
+                for (Layouts.Key k : b) bw += k.width;
+                for (Layouts.Key k : l.rows.get(l.numberRow ? 1 : 0)) lw += k.width;
+                for (float screen : new float[]{320, 360, 411}) {
+                    for (boolean oneHand : new boolean[]{false, true}) {
+                        float area = screen * (oneHand ? 0.84f : 1f) - 2;
+                        float unitB = area / bw, unitL = area / lw;
+                        String at = n + " " + (int) screen + "dp" + (oneHand ? " bir qo'l" : "");
+                        for (Layouts.Key k : b) {
+                            if (k.code == Layouts.CHAR)
+                                expect(unitB * k.width >= 20f, at + ": pastki '" + k.text + "' eni ≥ 20dp (" + unitB * k.width + ")");
+                            if (k.code == Layouts.SPACE)
+                                expect(unitB * k.width >= 3 * unitL, at + ": bo'sh joy ≥ 3 harf eni (surish va bosib turish uchun)");
+                        }
+                        // pastki qator harf tugmasi yuqori harf tugmasidan sezilarli tor emas (en: 11 va 10 ustun — 0.9)
+                        expect(unitB >= 0.9f * unitL, at + ": pastki tugma ≥ 0.9 harf tugmasi");
+                    }
+                }
+            }
+        }
+
         // --- 6. Manba tekshiruvi (Android klasslari — kompilyatsiya qilinmaydi, matn sifatida o'qiladi)
         File k = new File(a.length > 0 ? a[0] : "app/src/main/java/uz/yangialifbo/keyboard");
         String kv = read(new File(k, "KeyboardView.java"));

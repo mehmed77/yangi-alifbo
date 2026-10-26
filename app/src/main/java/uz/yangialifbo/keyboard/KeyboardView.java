@@ -732,6 +732,8 @@ final class KeyboardView extends View {
 
     /** TalkBack nomi: harf — ekrandagidek (Shift bo'lsa katta), parolda "Belgi"; boshqalari — Layouts.describe. */
     private String a11yName(Layouts.Key k) {
+        // Bo'sh joy: "bosib turilsa — til" faqat haqiqatan til almashadigan holatda (bir nechta til, harflar sahifasi)
+        if (k.code == Layouts.SPACE && !(spaceGlobe && layout != null && layout.letters())) return "Böşliq";
         return k.code == Layouts.CHAR && !password ? shown(k.text) : Layouts.describe(k, password);
     }
 
@@ -765,14 +767,21 @@ final class KeyboardView extends View {
             n.setEnabled(!Layouts.disabled(k.code, password));
             n.setClickable(true);
             n.addAction(AccessibilityNodeInfo.ACTION_CLICK);
+            // Bo'sh joy: TalkBack'da "ikki marta bosib ushlab turish" — til almashtirish (🌐 tugmasi yo'q, D-042)
+            if (k.code == Layouts.SPACE) { n.setLongClickable(true); n.addAction(AccessibilityNodeInfo.ACTION_LONG_CLICK); }
             return n;
         }
 
         @Override public boolean performAction(int id, int action, Bundle args) {
             if (id == View.NO_ID) return performAccessibilityAction(action, args);
             List<Layouts.Key> keys = a11yKeys();
-            if (id < 0 || id >= keys.size() || action != AccessibilityNodeInfo.ACTION_CLICK) return false;
+            if (id < 0 || id >= keys.size()) return false;
             Layouts.Key k = keys.get(id);
+            if (action == AccessibilityNodeInfo.ACTION_LONG_CLICK && k.code == Layouts.SPACE) {
+                listener.onLongKey(k);
+                return true;
+            }
+            if (action != AccessibilityNodeInfo.ACTION_CLICK) return false;
             if (Layouts.disabled(k.code, password)) return false;
             listener.onKey(k);
             sendA11y(id, AccessibilityEvent.TYPE_VIEW_CLICKED);
