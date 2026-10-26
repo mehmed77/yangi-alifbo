@@ -422,3 +422,17 @@ Har yozuv: **sana**, **nima**, **nega**, **rad etilgan variantlar**. Yangi qaror
   almashtiradi — tanish usul, pastki qatorda joy bo'shaydi.
 - **Rad etilgan:** ş ni ç o'rniga va ç ni pastga (ç kam ishlatiladi, lekin ikkalasini ham ko'chirish odatni ko'proq buzadi);
   🌐 ni uzoq bosishga yashirish (topilishi qiyin) — belgi burchakda ko'rinib turadi.
+
+## D-043 · Ovozli yozish — keyinga qoldirildi (arxitektura tahlili saqlanadi)
+- **Sana:** 2026-10-26 (foydalanuvchilar talabi; foydalanuvchi qarori — keyinroq)
+- **Holat:** foydalanuvchi QAT'IY QOIDA 1–2 ni ovoz funksiyasi uchun foydalanuvchining ixtiyoriga qoldirishga rozi (mikrofon va
+  internet — faqat xohlaganlarga), xavfsizlik birinchi o'rinda. Amalga oshirish keyinga qoldirildi.
+- **Muhim texnik fakt:** Android'da INTERNET ruxsatini foydalanuvchi yoqib-o'chira olmaydi (o'rnatishda avtomatik beriladi);
+  RECORD_AUDIO — foydalanuvchi beradi. Klaviaturaga INTERNET qo'shilsa "ruxsatsiz" kafolati telefon darajasida yo'qoladi.
+- **Tavsiya etilgan arxitektura:** alohida ilova "Yangi Alifbo Ovoz" (o'z paketi, faqat ovoz uchun ruxsatlar); asosiy klaviatura
+  0 ruxsat bilan qoladi; 🎤 tugmasi ovoz ilovasini chaqiradi, u yozilgan matnni ko'rmaydi, faqat ovoz → matn qaytaradi.
+- **Tanish variantlari (tanlanmagan):** (1) telefonda oflayn — Whisper/Vosk (o'zbekcha), model 40–250 MB, SHA-256 bilan bir marta
+  yuklash yoki ilova ichida, ovoz telefondan chiqmaydi, native kutubxona kerak; (2) bulutli ASR — sifat yuqori, lekin ovoz
+  chiqadi, API kalitini APK'ga joylab bo'lmaydi → o'z proksi serveri, to'lov, server xavfsizligi; (3) tizim ovozli kiritishiga
+  o'tish (`switchInputMethod`) — ruxsatsiz, lekin tanishni Google qiladi.
+- **Rad etilgan:** klaviatura APK'siga to'g'ridan-to'g'ri INTERNET/RECORD_AUDIO qo'shish (asosiy maxfiylik kafolati yo'qoladi).
