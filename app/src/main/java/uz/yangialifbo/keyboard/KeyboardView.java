@@ -43,7 +43,8 @@ final class KeyboardView extends View {
 
     private static final int LONG_PRESS_MS = 350;
     private static final int REPEAT_START_MS = 380, REPEAT_MS = 50;
-    private static final float ROW_DP = 52, NUMBER_ROW_DP = 42, CURSOR_STEP_DP = 9, DEL_STEP_DP = 24, ONE_HAND_WIDTH = 0.84f;
+    // Surish chegaralari va bir qo'l kengligi klaviatura o'lchamiga bog'liq emas (D-034 — sinalgan qiymatlar)
+    private static final float CURSOR_STEP_DP = 9, DEL_STEP_DP = 24, ONE_HAND_WIDTH = 0.84f;
 
     private final Listener listener;
     private final Handler handler = new Handler(Looper.getMainLooper());
@@ -65,6 +66,9 @@ final class KeyboardView extends View {
     private boolean haptics = true;
     private boolean preview = true;       // bosilgan harf tugma ustida kattalashib ko'rinadi
     private boolean numberRow;            // balandlik raqamlar qatori bilan hisoblanadi (sahifa almashganda sakramasin)
+    // Klaviatura o'lchami (KeySize): qator balandligi, harf koeffitsienti, qalin harf, burchak belgilari
+    private float rowDp = KeySize.ROW_DP, numberRowDp = KeySize.NUMBER_ROW_DP, labelScale = 1f;
+    private boolean bold, cornerHints = true;
     private int oneHand = HAND_OFF;
     private boolean selectMode;           // tahrirlash panelida "Belgilash" yoqilgan
     private final List<Layouts.Key> handKeys = new ArrayList<>();
@@ -139,6 +143,23 @@ final class KeyboardView extends View {
         invalidate();
     }
 
+    /** Klaviatura o'lchami (KeySize.effectiveScale va boshqalar); o'zgarmagan bo'lsa — hech narsa qilinmaydi. */
+    void setKeySize(float scale, float labelScale, boolean bold, boolean hints) {
+        float r = KeySize.rowDp(scale), nr = KeySize.numberRowDp(scale);
+        if (r == rowDp && nr == numberRowDp && labelScale == this.labelScale && bold == this.bold && hints == cornerHints) return;
+        rowDp = r;
+        numberRowDp = nr;
+        this.labelScale = labelScale;
+        this.bold = bold;
+        cornerHints = hints;
+        cancelPress();
+        if (popup != null) popup.setLabelScale(labelScale);
+        hoverKey = -1;
+        sendAccessibilityEvent(AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED);   // tugmalar chegaralari o'zgardi
+        requestLayout();       // onLayout → positionKeys: tugma joylari (va TalkBack chegaralari) yangi balandlikda
+        invalidate();
+    }
+
     void setNumberRow(boolean on) {
         if (on != numberRow) { numberRow = on; requestLayout(); }
     }
@@ -157,7 +178,7 @@ final class KeyboardView extends View {
     @Override
     protected void onMeasure(int wSpec, int hSpec) {
         int w = MeasureSpec.getSize(wSpec);
-        int h = (int) ((4 * ROW_DP + (numberRow ? NUMBER_ROW_DP : 0) + 8) * dp);
+        int h = (int) ((4 * rowDp + (numberRow ? numberRowDp : 0) + 8) * dp);
         setMeasuredDimension(w, h);
     }
 
@@ -200,7 +221,7 @@ final class KeyboardView extends View {
     }
 
     private float rowWeight(int ri) {
-        return ri == 0 && layout.numberRow ? NUMBER_ROW_DP / ROW_DP : 1f;
+        return ri == 0 && layout.numberRow ? numberRowDp / rowDp : 1f;
     }
 
     // ---------- chizish ----------
@@ -297,26 +318,28 @@ final class KeyboardView extends View {
         String label = textFor(k.code);
         float size;
         Typeface tf = medium;
-        if (label != null) size = 14.5f * dp;
-        else if (k.code == Layouts.SPACE && "pad".equals(layout.id)) { label = "␣"; size = 20 * dp; tf = regular; }   // raqamlar paneli: tor tugma
+        if (label != null) size = 14.5f * dp * labelScale;
+        else if (k.code == Layouts.SPACE && "pad".equals(layout.id)) { label = "␣"; size = 20 * dp * labelScale; tf = regular; }   // raqamlar paneli: tor tugma
         else if (k.code == Layouts.SPACE) {
             label = k == pressed && drag.active() ? "◀   ▶" : spaceLabel;   // surish paytida — kursor rejimi ko'rinadi
-            size = 13 * dp; color = theme.hint; tf = regular;
+            size = 13 * dp * labelScale; color = theme.hint; tf = regular;
         }
         else {
             label = shown(k.text);
             boolean number = layout.numberRow && layout.rows.get(0).contains(k);
-            size = Math.min(number ? 19 * dp : 23 * dp, rect.height() * 0.55f);
+            size = Math.min((number ? 19 * dp : 23 * dp) * labelScale, rect.height() * 0.55f);
             tf = regular;
         }
+        if (bold) tf = Typeface.DEFAULT_BOLD;       // Katta / Juda katta: qalin harflar (o'qish oson)
         textPaint.setTypeface(tf);
         textPaint.setTextSize(size);
         while (textPaint.measureText(label) > rect.width() - 6 * dp && size > 9 * dp) { size -= dp; textPaint.setTextSize(size); }
         textPaint.setColor(color);
-        float ty = cy - (textPaint.descent() + textPaint.ascent()) / 2 + (k.alt != null ? 1.5f * dp : 0);
+        boolean hint = k.alt != null && k.code == Layouts.CHAR && cornerHints;
+        float ty = cy - (textPaint.descent() + textPaint.ascent()) / 2 + (hint ? 1.5f * dp : 0);
         c.drawText(label, cx, ty, textPaint);
 
-        if (k.alt != null && k.code == Layouts.CHAR) {
+        if (hint) {
             hintPaint.setTextSize(10.5f * dp);
             hintPaint.setColor(onAccent ? theme.onAccent : theme.hint);
             c.drawText(k.alt, rect.right - 4 * dp, rect.top + 12 * dp, hintPaint);

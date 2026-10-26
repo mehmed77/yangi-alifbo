@@ -60,4 +60,8 @@ java -Dstdout.encoding=UTF-8 -cp "$OUT" uz.yangialifbo.keyboard.PackStoreTest $A
 javac -encoding UTF-8 -d "$OUT" $K/Engine.java $K/Transliterator.java $K/NumberWords.java tests/NumberWordsTest.java
 java -Dstdout.encoding=UTF-8 -cp "$OUT" uz.yangialifbo.keyboard.NumberWordsTest
 
+# 1.4.0: klaviatura o'lchami S/M/L/XL (Örta = hozirgi o'lcham aynan, ekranning ≤ 50%)
+javac -encoding UTF-8 -d "$OUT" $K/KeySize.java $K/Layouts.java tests/KeySizeTest.java
+java -Dstdout.encoding=UTF-8 -cp "$OUT" uz.yangialifbo.keyboard.KeySizeTest
+
 echo "OK: barcha testlar o'tdi"

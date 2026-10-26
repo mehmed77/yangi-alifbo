@@ -114,6 +114,7 @@ public final class SetupActivity extends Activity {
 
         LinearLayout look = card(root, "Körinişi");
         look.addView(themeRow(prefs));
+        look.addView(sizeRow(prefs));
         look.addView(toggle(prefs, Settings.NUMBER_ROW, true, "Raqamlar qatori"));
         look.addView(toggle(prefs, Settings.TOOLBAR, true, "Asboblar paneli"));
         look.addView(toggle(prefs, Settings.KEY_PREVIEW, true, "Bosilgan harfni kattalaştiriş"));
@@ -452,6 +453,38 @@ public final class SetupActivity extends Activity {
                                 prefs.edit().putString(Settings.THEME, list.get(which)[0]).apply();
                                 show.run();
                                 d.dismiss();
+                            }
+                        })
+                        .show();
+            }
+        });
+        return row;
+    }
+
+    /** Klaviatura ölçami: bitta qator ("Klaviatura ölçami — Örta"), bosilsa 4 variantli tanlash oynasi (KeySize). */
+    private TextView sizeRow(final SharedPreferences prefs) {
+        final TextView row = text("", 15, false, textColor);
+        row.setPadding(0, (int) (12 * dp), 0, (int) (12 * dp));
+        final Runnable show = new Runnable() {
+            @Override public void run() {
+                row.setText("Klaviatura ölçami — " + KeySize.name(prefs.getInt(Settings.KEY_SIZE, KeySize.DEFAULT)));
+            }
+        };
+        show.run();
+        row.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                String[] names = new String[KeySize.XL + 1];
+                for (int i = 0; i < names.length; i++) names[i] = KeySize.name(i);
+                int sel = KeySize.clamp(prefs.getInt(Settings.KEY_SIZE, KeySize.DEFAULT));
+                new android.app.AlertDialog.Builder(SetupActivity.this)
+                        .setTitle("Klaviatura ölçami")
+                        .setSingleChoiceItems(names, sel, new android.content.DialogInterface.OnClickListener() {
+                            @Override public void onClick(android.content.DialogInterface d, int which) {
+                                prefs.edit().putInt(Settings.KEY_SIZE, which).apply();
+                                show.run();
+                                d.dismiss();
+                                android.widget.Toast.makeText(SetupActivity.this, "Klaviaturani oçib köring",
+                                        android.widget.Toast.LENGTH_SHORT).show();
                             }
                         })
                         .show();

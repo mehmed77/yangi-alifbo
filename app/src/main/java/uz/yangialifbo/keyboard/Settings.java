@@ -26,6 +26,8 @@ final class Settings {
     static final String NUMBER_ROW = "number_row";
     static final String TOOLBAR = "toolbar";
     static final String KEY_PREVIEW = "key_preview";
+    /** Klaviatura o'lchami: KeySize.S / M / L / XL (int, standart M — hozirgi o'lcham) */
+    static final String KEY_SIZE = "key_size";
     /** Bir qo'l rejimi: KeyboardView.HAND_OFF / HAND_LEFT / HAND_RIGHT */
     static final String ONE_HAND = "one_hand";
     /** Yoqilgan tillar (🌐 aylanishi): vergul bilan id'lar — Lang.ALL tartibida. Standart: hammasi. */
