@@ -1,0 +1,149 @@
+# O'zbekcha suhbat so'zlari -> emoji (qo'lda tuzilgan, loyiha litsenziyasi). tools/build_emoji_kw.py birinchi o'ringa qo'yadi.
+# Format: kalit (yangi alifboda, bitta so'z) va 1–3 emoji. Eski alifboda yozilgan kalit ham yangisiga o'giriladi.
+# Faqat kundalik, aniq ma'noli so'zlar: umumiy so'z (bu, bor, yaxşi) emojiga aylanmasin.
+
+# Minnatdorlik, iltimos, uzr
+rahmat 🙏 😊 🤗
+raxmat 🙏 😊 🤗
+minnatdorman 🙏 😊
+taşakkur 🙏 😊
+iltimos 🙏 🥺
+keçirasiz 🙏 😔
+uzr 🙏 😔
+afsus 😔 😢
+
+# Salomlaşiş, xayrlaşiş
+salom 👋 😊
+assalomu 👋 🤝
+assalomualaykum 👋 🤝
+vaalaykum 👋 🤝
+xayr 👋 😊
+hayr 👋 😊
+körişguncha 👋 🤗
+xayrli 🌞 🙏
+tuningiz 🌙 😴
+
+# Tabrik, bayram
+tabriklayman 🎉 🥳 💐
+tabrik 🎉 🥳 💐
+tabriklaymiz 🎉 🥳 💐
+qutlayman 🎉 💐 🥳
+muborak 🎉 🌙 💐
+bayram 🎉 🥳 🎊
+bayramingiz 🎉 🥳 💐
+bayraming 🎉 🥳 💐
+tuğilgan 🎂 🎉 🎁
+sovğa 🎁
+arça 🎄
+navröz 🌷 🌸 🎉
+ramazon 🌙 🤲
+hayit 🌙 🎉 🤲
+töy 💍 🎉 🥳
+kelin 👰 💍
+kuyov 🤵 💍
+nikoh 💍 💒
+omad 🍀 🤞
+omadingizni 🍀 🤞
+omadli 🍀 🤞
+
+# Sevgi
+sevaman ❤️ 😍 🥰
+sevgi ❤️ 💕 😍
+sevgilim ❤️ 😘 🥰
+yurak ❤️ 💙 💖
+yuragim ❤️ 💖 💙
+jonim ❤️ 😘 🥰
+azizim ❤️ 🥰
+öpdim 😘 💋
+öpaman 😘 💋
+quçoqlayman 🤗 ❤️
+soğindim 🥺 ❤️ 😔
+soğinçim 🥺 ❤️
+
+# Kulgi, his-tuyğu
+haha 😂 🤣 😄
+hahaha 😂 🤣
+xaxa 😂 🤣
+xaxaxa 😂 🤣
+kulgi 😂 🤣 😄
+kulgili 😂 🤣
+kuldim 😂 🤣
+kulaman 😂 😄
+yiği 😢 😭
+yiğladim 😭 😢
+yiğlayman 😭 😢
+xafa 😔 😢 😞
+xafaman 😔 😢
+zerikdim 😒 😑
+çarçadim 😩 😴
+uyqu 😴 💤
+uxlayman 😴 💤
+qörqdim 😱 😨
+hayron 😮 😲
+jahlim 😠 😡
+xursand 😊 😄 🥳
+xursandman 😊 😄
+baxtli 😊 🥰
+uyat 🙈 😳
+öylayapman 🤔
+bilmadim 🤷 🤔
+voy 😱 😮
+vooy 😱 😮
+ura 🥳 🎉 🙌
+zör 🔥 👍 💪
+zörsan 🔥 👍 💪
+ajoyib 🤩 👏 🔥
+barakalla 👏 👍 🙌
+malades 👏 👍
+qoyil 👏 🔥 💪
+mayli 👌 👍
+xöp 👌 👍
+okey 👌 👍
+kelişdik 🤝 👌
+
+# Ovqat, içimlik
+çoy 🍵 ☕
+kofe ☕
+non 🍞 🫓
+oş 🍛 🍚
+palov 🍛 🍚
+manti 🥟
+somsa 🥟
+şaşlik 🍢 🍖
+qovun 🍈
+tarvuz 🍉
+olma 🍎 🍏
+uzum 🍇
+ovqat 🍽️ 😋
+mazali 😋 🤤
+şirinlik 🍰 🍬
+tort 🎂 🍰
+muzqaymoq 🍦 🍨
+
+# Kundalik
+özbekiston 🇺🇿
+toşkent 🇺🇿 🏙️
+vatan 🇺🇿 ❤️
+oila 👨‍👩‍👧‍👦 ❤️
+ona 👩 ❤️
+onajon 👩 ❤️ 🌹
+dada 👨 ❤️
+bola 👶 🧒
+maktab 🏫 📚
+dars 📚 ✏️
+imtihon 📝 📚
+pul 💰 💵
+telefon 📱
+musiqa 🎵 🎶
+futbol ⚽
+gul 🌹 💐 🌸
+gözal 😍 🌹
+quyoş ☀️ 🌞
+yomğir 🌧️ ☔
+qor ❄️ ☃️
+sovuq 🥶 ❄️
+issiq 🥵 ☀️
+maşina 🚗
+duo 🤲 🙏
+inşoolloh 🤲 🙏
+omin 🤲 🙏

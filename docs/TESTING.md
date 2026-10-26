@@ -22,6 +22,7 @@ sh tools/run_tests.sh      # 17 ta to'plam, faqat JDK kerak
 | `SpellLogicTest` | 1.3.0 imlo tekshiruvi: to'g'ri so'z, eski alifbo, qo'shimchali shakl, opechatka, raqam/URL/email/@/#, QISQARTMA, kirill, Blocklist (soxta filtr bilan), shaxsiy so'z, defis, yolg'iz qo'shimcha, gap o'rtasidagi bosh harf, `UzMorph`, skelet (xayotga), `tokens`, tezlik (< 0.5 ms); chekka holatlar: `tokens` (tab/
 , emoji, yolg'iz surrogat, apostrof turlari ichida va chetida — ʻ ʼ tirnoq yolg'on chiziq bermasin, 400k belgi), `sentenceStart`/`hyphenated` matn chegarasida, null/bo'sh/faqat belgi, 24+ harf (< 2 ms), O'ZBEKISTON (4 apostrof), aralash yozuv uz/ru/en, `UzMorph` 40 harf (< 5 ms, chaqiruvlar chegarasi, 5 qo'shimcha) |
 | `PackStoreTest` | 1.3.0: klaviatura yuklanmagan (Gboard) — yengil paket o'zi yuklanadi va ishlaydi; klaviatura bilan bitta nusxa; 8 parallel oqim — bir marta yuklash; 2 daqiqadan keyin tashlash; `release` → boshqa til, `release(MAX/2)` (onDestroy), to'liq paketga tegmasligi, `dropFull` → qayta `full`, Opener xato/null/RuntimeException — bo'sh paket, `check` OK, istisno yo'q |
+| `EmojiKeywordsTest` | 1.4.0: `emoji_kw_*` tartibi, kalit = `canonical`, emojilar `emoji.txt` da (1–3), hajm ≤ 150 KB, 🖕 yo'q; `yurak/rahmat/haha`; eski alifbo va katta harf (`o'pdim`, `TUGʻILGAN`); oxirgilar ustunligi, filtr (bittasi / hammasi yashirin); buzuq fayl; `LanguagePack` (load/loadLight/fayl yo'q); `emojiFor` (prefiks, bitta bo'sh joy, 2 bo'sh joy, vergul, 1 harf); blocklist; uzc `раҳмат`, ru `спасибо`, en `fire`; top-200 so'zda ≤ 5%; 40 so'zli qabul ro'yxati ≥ 85%; `predict()` o'zgarmaydi; tezlik va xotira |
 | `UiTest` | 1.3.0: har joylashuvdagi har tugmaning TalkBack nomi, parolda harf aytilmasligi, maxsus nomlar takrorlanmasligi, parolda Nusxa/Kesiş o'chiq; har kod uchun `describe`/`disabled` (noma'lum kod → null), bir qo'l tugmalari, uzc/ru harflari, `TOOL_NAMES` ↔ `CandidateView.TOOL_*` tartibi (manbadan); joylashuvlar (uz/ru/en ± raqamlar qatori, sym, sym2, edit): qatorlar, kengliklar, `alt == more[0]`, variantlar; mavzular kontrasti va id'lari |
 
 Android'ga bog'liq qism (`AlifboIME`, View'lar, `KeystoreCodec`, `SetupActivity`) faqat telefonda — pastdagi ro'yxat.
@@ -81,6 +82,12 @@ Har chiqarishdan oldin. Kamida bitta eski (Android 5–8) va bitta yangi (Androi
 - [ ] Sozlash: "Oxirgi emojilarni tozalaş" — bo'shaydi, tugma faolsizlanadi.
 - [ ] "salom" + emoji → keyingi bashorat "salom" dan davom etmaydi (zanjir uzilgan).
 - [ ] Eski telefonda bo'sh kvadrat (tofu) emojilar yo'q (Android 6+).
+
+### Emoji taklifi (1.4.0)
+- [ ] `Rahmat` yozing → o'ngda 🙏; bosing → `Rahmat 🙏`, so'z o'rganiladi. `yurak` + bo'sh joy → ❤️ → faqat emoji qo'shiladi.
+- [ ] `o'pdim` (eski alifbo) → 😘; Ўзбекча `раҳмат` → 🙏; Русский `спасибо` → 🙏; English `fire` → 🔥.
+- [ ] Panelda 💙 tanlang, keyin `yurak` → 💙 (oxirgilar ustun). Inkognito/parol/email — emoji "Oxirgilar"ga tushmaydi.
+- [ ] Emoji taklifini bosib turish — hech narsa yashirilmaydi. "Takliflar" o'chiq — emoji ham yo'q. Android 6+ da taklifda tofu yo'q.
 
 ### Maxfiylik
 - [ ] Inkognito rejimda so'zlar o'rganilmaydi (yozib, keyin oddiy maydonda tekshiring).

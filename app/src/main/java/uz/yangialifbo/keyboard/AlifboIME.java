@@ -46,6 +46,7 @@ public final class AlifboIME extends InputMethodService
     private FrameLayout root;              // container + ustidagi popup qatlami
     private KeyPopupView popup;
     private volatile EmojiData emojis;     // emoji ro'yxati fonda yuklanadi
+    private volatile EmojiData.Filter emojiFilter;   // telefon ko'rsata oladigan emojilar (Android 6+); emoji taklifi ham shunga qaraydi
     private boolean emojiShown;
     private final Handler main = new Handler(Looper.getMainLooper());
     private static final Layouts.Key SPACE_KEY = new Layouts.Key(Layouts.SPACE, null, null, 1f);
@@ -210,6 +211,7 @@ public final class AlifboIME extends InputMethodService
                 @Override public boolean show(String e) { return p.hasGlyph(e); }
             };
         }
+        emojiFilter = filter;              // emojis dan oldin: emojis != null bo'lsa filtr ham tayyor
         try (java.io.InputStream in = getAssets().open("emoji.txt")) {
             emojis = EmojiData.load(in, filter);
         } catch (Exception ignored) {
@@ -507,7 +509,17 @@ public final class AlifboIME extends InputMethodService
         predictor.usePersonal = personalOn;
         predictor.correct = prefs.getBoolean(Settings.CORRECT, true);
         predictor.tutuq = tutuq;
-        candidates.setSuggestions(predictor.predict(c, 3, view.getShift() != KeyboardView.SHIFT_OFF));
+        String[] s = predictor.predict(c, 3, view.getShift() != KeyboardView.SHIFT_OFF);
+        // Emoji taklifi — 3-o'rin (o'ng): so'z kalitga aynan mos kelsa. Emoji ro'yxati yuklanmagan bo'lsa — yo'q (filtr noma'lum)
+        predictor.emojiKw = emojis != null ? lp.emojiKw : null;
+        predictor.emojiFilter = emojiFilter;
+        predictor.emojiRecents = predictor.emojiKw == null ? null : java.util.Arrays.asList(recentEmojis());
+        String e = predictor.emojiFor(c);
+        if (e != null) {
+            if (s.length < 3) s = java.util.Arrays.copyOf(s, 3);   // bo'sh o'rinlar null — CandidateView chizmaydi
+            s[2] = e;
+        }
+        candidates.setSuggestions(s);
     }
 
     private boolean rude(String w) {
@@ -622,6 +634,7 @@ public final class AlifboIME extends InputMethodService
 
     @Override
     public void onHide(String word) {
+        if (EmojiData.isEmoji(word)) return;   // emoji shaxsiy lug'atda yashirilmaydi
         convOrig = null;
         // Taklifni bosib turish: bu so'z boshqa taklif qilinmaydi (inkognito rejimda hech narsa yozilmaydi)
         if (incognito || personal == null || activePack() == null) return;   // til hali yuklanmoqda — eski tilga yozilmasin
@@ -633,6 +646,7 @@ public final class AlifboIME extends InputMethodService
 
     @Override
     public void onPick(String word) {
+        if (EmojiData.isEmoji(word)) { pickEmoji(word); return; }
         convOrig = null;
         candidates.setHint(null);
         InputConnection ic = getCurrentInputConnection();
@@ -1152,6 +1166,36 @@ public final class AlifboIME extends InputMethodService
             r.add(emoji);
             prefs.edit().putString(Settings.EMOJI_RECENT, r.serialize()).apply();
         }
+    }
+
+    /**
+     * Takliflar qatoridagi emoji: so'z yozilayotgan bo'lsa — so'z odatdagidek tugaydi (o'rganiladi) va "so'z 🙏",
+     * bo'sh joydan keyin — faqat emoji. Emojining o'zi o'rganilmaydi; "oxirgilar"ga — onEmoji qoidasi bilan.
+     */
+    private void pickEmoji(String e) {
+        convOrig = null;
+        candidates.setHint(null);
+        InputConnection ic = getCurrentInputConnection();
+        if (ic == null) return;
+        ic.beginBatchEdit();
+        boolean word = Suggester.currentWord(ic.getTextBeforeCursor(64, 0)).length() > 0;
+        if (word) learnCurrentWord();
+        endChain(false);
+        ownStart = -1;
+        tainted = false;
+        autoSpace = false;
+        expectJump = true;                 // emoji bir necha belgi (ZWJ ketma-ketligi) — kursor ko'proq siljiydi
+        lastKeyTime = SystemClock.uptimeMillis();
+        logic.reset();
+        ic.commitText(word ? " " + e : e, 1);
+        ic.endBatchEdit();
+        if (canRememberEmoji()) {
+            EmojiRecents r = EmojiRecents.parse(prefs.getString(Settings.EMOJI_RECENT, null));
+            r.add(e);
+            prefs.edit().putString(Settings.EMOJI_RECENT, r.serialize()).apply();
+        }
+        if (view.getShift() == KeyboardView.SHIFT_ONCE) view.setShift(KeyboardView.SHIFT_OFF);
+        updateSuggestions();
     }
 
     @Override
