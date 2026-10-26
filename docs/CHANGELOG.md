@@ -7,6 +7,13 @@ Format: eng yangisi tepada. Har vazifa oxirida "Chiqarilmagan" bo'limiga yozing;
 
 ## Chiqarilmagan
 
+## 1.3.1 — 2026-10-26 (versionCode 11)
+### Tuzatildi
+- **Imlo tekshiruvi ruscha/inglizcha telefonda ishlamasdi (D-035):** Android so'zni tizim tilida yuboradi — ruscha telefonda
+  `kitbo` rus lug'atida tekshirilib, belgilanmasdi. Endi til so'z yozuvi bo'yicha: lotin so'z — o'zbek (va ingliz) lug'atida,
+  kirill — rus. Ingliz so'zlari (`and`, `meeting`) o'zbek lug'ati tufayli yolg'on xato bo'lmaydi (ingliz lug'ati ularni taniydi).
+  Yengil paketlar soni — 3 tagacha (ru + uz + en).
+
 ## 1.3.0 — 2026-10-26 (versionCode 10)
 ### Qo'shildi
 - **Butun tizim uchun imlo tekshiruvi (D-032, D-033):** Telegram, Word va boshqa ilovalarda — hatto boshqa klaviatura

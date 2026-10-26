@@ -221,6 +221,9 @@ java -Xmx2g -cp /tmp/ev uz.yangialifbo.keyboard.SpellEval app/src/main/assets E:
 | MIN_FREQ=50, qoidasiz | 0.75% | ~0.61% | 20% | 65% / 63% |
 | **MIN_FREQ=10 + defis + qo'shimcha + bosh harf + morfologiya (1.3.0)** | **0.63%** (Java: 0.67 / 0.59 / 0.62) | **~0.32%** | **45%** | **81% / 81%** |
 
+**1.3.1 (D-035), ruscha telefon holati** (lotin so'z — o'zbek + ingliz, ingliz faqat taniydi): 0.63 / 0.55 / 0.59% belgilangan
+— o'zbekcha matnda o'zgarmadi; en top-1000 so'z endi belgilanmaydi (faqat o'zbek lug'ati bilan — 15.7% edi).
+
 Maqsad (< 2% yolg'on) bajarildi. Kamida bitta qizil chiziqli gaplar: 15–17% → 7–9% (ularning yarmidan ko'pi — korpusdagi haqiqiy
 xato). Qolgan yolg'onlar: o'zagi lug'atda yo'q fe'l shakllari (öylandi, sörabdi), ruscha so'zlar (svet). Ma'lum cheklov:
 `rahmta` (rahm + ta) kabi xato morfologik to'g'ri ko'rinib o'tib ketadi. ru/en — o'lchanmagan (keshdagi manbalar o'qitishda
@@ -230,6 +233,7 @@ ishlatilgan). Tezlik: JVM'da 1 so'z 0.06–0.15 ms (eski telefonda ~10× → < 2
 - [ ] Sozlash ekrani → "Imlo tekşiruvini yoqiş" → tizim ekrani ochiladi (yoki til va kiritish); "Yangi Alifbo" tanlanadi;
       qaytganda holat "✓ Yoqilgan".
 - [ ] **Gboard** (bizning klaviatura emas) bilan Telegram'da: `kitbo maktb` — qizil chiziq; bosilsa `kitob`, `maktab`.
+      **Telefon tili ruscha va inglizcha bo'lganda ham** (1.3.1, D-035); ruscha telefonda `превет` → привет, `meeting ok` — chiziq yo'q.
 - [ ] `shahar o'g'il Toşkentdagilarga BMT iPhone @user #teg 2026` — chiziq yo'q.
 - [ ] Gap o'rtasidagi ism (`bugun Roza keldi`) — chiziq yo'q; `yam-yaşil` — chiziq yo'q.
 - [ ] Tizim tili ruscha bo'lsa: `превет` → привет; inglizcha: `becuase` → because.

@@ -185,6 +185,112 @@ public class SpellLogicTest {
                 "skelet: bo'sh / uzunlik farqi / ikki farq — yo'q");
     }
 
+    /** route/checkAll chekka holatlari (tester): ʻ ʼ, bosh harf, QISQARTMA, yolg'iz qo'shimcha, null paket/lug'atsiz, personal. */
+    static void routeEdge(LanguagePack uz, LanguagePack ru, LanguagePack en) {
+        Lang[] UZEN = {Lang.UZ, Lang.EN}, ENUZ = {Lang.EN, Lang.UZ}, RUO = {Lang.RU};
+        // --- route: tutuq/apostrof chetda va ichida, faqat apostrof, bosh harf, kirill bosh harf, ё, urg'u belgisi
+        expect(Arrays.equals(SpellLogic.route(Lang.RU, "ʻyaxshiʼ"), UZEN), "route: ʻyaxshiʼ → uz, en");
+        expect(Arrays.equals(SpellLogic.route(Lang.RU, "Oʻzbekiston"), UZEN), "route: Oʻzbekiston → uz, en");
+        expect(Arrays.equals(SpellLogic.route(Lang.RU, "o'g'il"), UZEN), "route: o'g'il (ASCII ') → uz, en");
+        expect(SpellLogic.route(Lang.RU, "ʻʼ").length == 0 && SpellLogic.route(Lang.RU, "'").length == 0
+                && SpellLogic.route(Lang.RU, "").length == 0, "route: faqat apostrof / bo'sh — yo'q");
+        expect(Arrays.equals(SpellLogic.route(Lang.RU, "KITOB"), UZEN) && Arrays.equals(SpellLogic.route(Lang.EN, "Kitob"), ENUZ),
+                "route: bosh harf yozuvni o'zgartirmaydi");
+        expect(Arrays.equals(SpellLogic.route(Lang.RU, "ПРЕВЕТ"), RUO) && Arrays.equals(SpellLogic.route(Lang.RU, "ёлка"), RUO)
+                && Arrays.equals(SpellLogic.route(Lang.RU, "приве́т"), RUO), "route: kirill bosh harf, ё, urg'u belgisi → ru");
+        expect(Arrays.equals(SpellLogic.route(Lang.RU, "Ўзбек"), RUO) && SpellLogic.route(Lang.UZ, "Ўзбек").length == 0,
+                "route: o'zbek kirill harflari — ru telefonda ru, uz telefonda yo'q");
+        expect(Arrays.equals(SpellLogic.route(Lang.UZ, "kitob"), UZEN), "route: uz telefon lotin → uz, en");
+        expect(Arrays.equals(SpellLogic.route(Lang.RU, "şaharçada"), UZEN), "route: ş ç (Latin Extended-A) — lotin");
+        expect(SpellLogic.route(Lang.RU, "αβγ").length == 0, "route: yunon — yo'q");
+        expect(SpellLogic.route(Lang.RU, "kitob2026").length == 2, "route: raqam hisoblanmaydi");
+        expect(SpellLogic.route(Lang.RU, "Tошкент").length == 0, "route: aralash (lotin T + kirill) — yo'q");
+
+        boolean[] fRu = {true, SpellLogic.mayFlag(Lang.RU, Lang.EN)};
+        LanguagePack[] latRu = {uz, en}, latEn = {en, uz};
+        boolean[] fEn = {true, true};
+        // --- checkAll: ʻ ʼ chetda (tirnoq) va ichida — yolg'on xato emas
+        for (String w : new String[]{"ʻsalomʼ", "salomʼ", "ʻkitob", "maʼno", "oʻgʻil", "Oʻzbekiston", "o'zbek"}) {
+            expect(!SpellLogic.checkAll(w, latRu, null, fRu, false, false).typo, "ru telefon: '" + w + "' — belgilanmaydi");
+            expect(!SpellLogic.checkAll(w, latEn, null, fEn, false, false).typo, "en telefon: '" + w + "' — belgilanmaydi");
+        }
+        expect(SpellLogic.checkAll("ʻkitboʼ", latRu, null, fRu, false, true).typo, "ru telefon: ʻkitboʼ — xato");
+        // --- bosh harf: gap boshida xato, takliflar ham bosh harf bilan; gap o'rtasida — atoqli ot deb olinadi
+        SpellLogic.Result rc = SpellLogic.checkAll("Kitbo", latRu, null, fRu, false, true);
+        expect(rc.typo && Arrays.asList(rc.suggestions).contains("Kitob"), "ru telefon: Kitbo (gap boshi) → Kitob: " + Arrays.toString(rc.suggestions));
+        expect(!SpellLogic.checkAll("Kitbo", latRu, null, fRu, false, false).typo, "ru telefon: Kitbo (gap o'rtasi) — atoqli ot");
+        // --- QISQARTMA: hammasi katta — hech qaysi sessiyada belgilanmaydi
+        for (String w : new String[]{"KITBO", "BMT", "SSSR", "NATO"}) {
+            expect(!SpellLogic.checkAll(w, latRu, null, fRu, false, true).typo, "ru telefon: " + w + " — qisqartma");
+            expect(!SpellLogic.checkAll(w, latEn, null, fEn, false, true).typo, "en telefon: " + w + " — qisqartma");
+        }
+        expect(!SpellLogic.checkAll("ПРЕВЕТ", new LanguagePack[]{ru}, null, new boolean[]{true}, false, true).typo, "ru: ПРЕВЕТ — qisqartma");
+        // --- yolg'iz qo'shimcha (Toşkent -dagi): uz paketi taniydi — en telefonda en birinchi bo'lsa ham
+        for (String w : new String[]{"dagi", "lar", "larning", "ning", "dan", "nçi"}) {
+            expect(!SpellLogic.checkAll(w, latRu, null, fRu, false, false).typo, "ru telefon: qo'shimcha '" + w + "' — belgilanmaydi");
+            expect(!SpellLogic.checkAll(w, latEn, null, fEn, false, false).typo, "en telefon: qo'shimcha '" + w + "' — belgilanmaydi");
+        }
+        expect(!SpellLogic.checkAll("harakt", latRu, null, fRu, true, false).typo, "ru telefon: defisli bo'lak — belgilanmaydi");
+        // --- @nik, #teg, raqamli, domen — tekshirilmaydi
+        for (String w : new String[]{"@kitbo", "#kitbo", "kitbo2", "kitbo.uz"})
+            expect(!SpellLogic.checkAll(w, latRu, null, fRu, false, true).typo, "ru telefon: '" + w + "' — tekshirilmaydi");
+
+        // --- packs[i] == null va lug'atsiz paket: NPE yo'q, qolgan paket ishlaydi
+        LanguagePack noDict = LanguagePack.loadLight(Lang.UZ, new LanguagePack.Opener() {
+            @Override public InputStream open(String name) throws IOException { throw new IOException("yo'q"); }
+        });
+        expect(noDict.dict == null, "lug'atsiz paket yaratildi");
+        SpellLogic.Result r0 = SpellLogic.check("kitbo", noDict, null, false, true);
+        expect(r0 == SpellLogic.UNSURE && !r0.known && !r0.typo, "check: lug'atsiz — UNSURE");
+        expect(SpellLogic.check("kitbo", null, null, false, true) == SpellLogic.UNSURE, "check: null paket — UNSURE");
+        expect(SpellLogic.check(null, uz, null, false, true) == SpellLogic.UNSURE, "check: null so'z — UNSURE");
+        expect(SpellLogic.OK.known && !SpellLogic.OK.typo && !SpellLogic.UNSURE.known, "OK.known=true, UNSURE.known=false");
+        try {
+            expect(!SpellLogic.checkAll("kitbo", new LanguagePack[]{null, en}, null, fRu, false, true).typo,
+                    "ru telefon: uz=null, en faqat taniydi — belgilanmaydi");
+            expect(SpellLogic.checkAll("kitbo", new LanguagePack[]{null, uz}, null, new boolean[]{false, true}, false, true).typo,
+                    "null paketdan keyin uz — belgilaydi");
+            expect(!SpellLogic.checkAll("becuase", new LanguagePack[]{noDict, en}, null, fRu, false, true).typo,
+                    "ru telefon: uz lug'atsiz, en becuase — en belgilay olmaydi");
+            expect(SpellLogic.checkAll("becuase", new LanguagePack[]{noDict, en}, null, null, false, true).typo,
+                    "mayFlag=null — hammasi belgilaydi");
+            expect(!SpellLogic.checkAll("salom", new LanguagePack[]{noDict, uz}, null, fEn, false, true).typo, "lug'atsiz + uz: salom — to'g'ri");
+            expect(SpellLogic.checkAll("kitbo", new LanguagePack[]{null, null}, null, fEn, false, true) == SpellLogic.UNSURE,
+                    "ikkalasi null — UNSURE");
+        } catch (RuntimeException e) { expect(false, "checkAll null paket bilan istisno: " + e); }
+
+        // --- personal: massiv null, element null, ikkinchi tilning shaxsiy so'zi ham taniydi
+        SpellLogic.Known hasKitbo = new SpellLogic.Known() {
+            @Override public boolean contains(String key) { return key.equals("kitbo"); }
+        };
+        expect(SpellLogic.checkAll("kitbo", latRu, new SpellLogic.Known[]{null, null}, fRu, false, true).typo, "personal {null,null} — xato");
+        expect(!SpellLogic.checkAll("kitbo", latRu, new SpellLogic.Known[]{hasKitbo, null}, fRu, false, true).typo, "uz shaxsiy so'zi — OK");
+        expect(!SpellLogic.checkAll("kitbo", latRu, new SpellLogic.Known[]{null, hasKitbo}, fRu, false, true).typo, "en shaxsiy so'zi ham taniydi");
+        expect(!SpellLogic.checkAll("Kitbo", latRu, new SpellLogic.Known[]{hasKitbo, null}, fRu, false, true).typo, "shaxsiy so'z bosh harf bilan — OK");
+
+        // --- takliflar: takrorsiz, ≤ MAX_SUGGESTIONS, typo → known=false; birinchi paketdagisi oldin
+        String[] probe = {"kitbo", "maktb", "becuase", "tezt", "rahmta", "hellp", "worlld", "salmo", "Kitbo", "teh"};
+        for (String w : probe) {
+            for (int v = 0; v < 2; v++) {
+                SpellLogic.Result r = SpellLogic.checkAll(w, v == 0 ? latEn : latRu, null, null, false, true);
+                if (!r.typo) continue;
+                java.util.HashSet<String> seen = new java.util.HashSet<>(Arrays.asList(r.suggestions));
+                expect(r.suggestions.length > 0 && r.suggestions.length <= SpellLogic.MAX_SUGGESTIONS && seen.size() == r.suggestions.length,
+                        "takliflar takrorsiz va ≤5: " + w + " " + Arrays.toString(r.suggestions));
+                expect(!r.known, "typo=true bo'lsa known=false: " + w);
+            }
+        }
+        SpellLogic.Result first = SpellLogic.checkAll("kitbo", latRu, null, null, false, true);
+        SpellLogic.Result uzOnly = SpellLogic.check("kitbo", uz, null, false, true);
+        expect(first.suggestions.length > 0 && first.suggestions[0].equals(uzOnly.suggestions[0]),
+                "ru telefon: birinchi taklif uz paketidan: " + Arrays.toString(first.suggestions));
+
+        // --- ma'lumot uchun (assert emas): en telefonda kirill so'z
+        Lang[] cyrEn = SpellLogic.route(Lang.EN, "превет");
+        System.out.println("en telefon kirill: route=" + cyrEn.length + " paket, mayFlag(EN,RU)=" + SpellLogic.mayFlag(Lang.EN, Lang.RU)
+                + ", lotin+yunon 'kitobα' route=" + SpellLogic.route(Lang.RU, "kitobα").length);
+    }
+
     public static void main(String[] a) throws Exception {
         final File assets = new File(a[0]);
         LanguagePack uz = light(assets, Lang.UZ);
@@ -287,6 +393,34 @@ public class SpellLogicTest {
         expect(!SpellLogic.hyphenated(s, s.indexOf("Roza"), 4), "defis yo'q");
 
         edgeCases(uz, ru, en);
+
+        // --- so'z yozuvi bo'yicha til tanlash (telefon tili ruscha bo'lsa ham o'zbekcha lotin so'z tekshiriladi)
+        expect(java.util.Arrays.equals(SpellLogic.route(Lang.RU, "kitbo"), new Lang[]{Lang.UZ, Lang.EN}), "ru telefon: lotin → uz, en");
+        expect(java.util.Arrays.equals(SpellLogic.route(Lang.RU, "превет"), new Lang[]{Lang.RU}), "ru telefon: kirill → ru");
+        expect(java.util.Arrays.equals(SpellLogic.route(Lang.EN, "kitbo"), new Lang[]{Lang.EN, Lang.UZ}), "en telefon: lotin → en, uz");
+        expect(SpellLogic.route(Lang.UZ, "салом").length == 0, "uz telefon: kirill — tekshirilmaydi");
+        expect(SpellLogic.route(Lang.RU, "Тoшкент").length == 0 && SpellLogic.route(Lang.RU, "2026").length == 0, "aralash/harfsiz — yo'q");
+        expect(SpellLogic.route(Lang.RU, "maʼno")[0] == Lang.UZ, "tutuq harf hisoblanmaydi — lotin");
+        expect(SpellLogic.mayFlag(Lang.RU, Lang.UZ) && SpellLogic.mayFlag(Lang.RU, Lang.RU) && !SpellLogic.mayFlag(Lang.RU, Lang.EN)
+                && SpellLogic.mayFlag(Lang.EN, Lang.EN), "mayFlag: uz va sessiya tili belgilaydi, boshqasi — faqat taniydi");
+        LanguagePack[] latRu = {uz, en};
+        boolean[] fRu = {true, SpellLogic.mayFlag(Lang.RU, Lang.EN)};
+        SpellLogic.Result rk = SpellLogic.checkAll("kitbo", latRu, null, fRu, false, true);
+        expect(rk.typo && Arrays.asList(rk.suggestions).contains("kitob"), "ru telefon: kitbo → kitob: " + Arrays.toString(rk.suggestions));
+        expect(SpellLogic.checkAll("maktb", latRu, null, fRu, false, true).typo, "ru telefon: maktb — xato");
+        for (String w : new String[]{"and", "for", "you", "meeting", "have", "shahar", "Toşkentdagilarga", "sudi"})
+            expect(!SpellLogic.checkAll(w, latRu, null, fRu, false, true).typo, "ru telefon: '" + w + "' — belgilanmaydi");
+        expect(!SpellLogic.checkAll("raisning", latRu, null, fRu, false, true).typo
+                || !Arrays.asList(SpellLogic.checkAll("raisning", latRu, null, fRu, false, true).suggestions).contains("raising"),
+                "ru telefon: ingliz lug'ati o'zbekcha so'zga ingliz taklifini bermaydi");
+        expect(SpellLogic.checkAll("превет", new LanguagePack[]{ru}, null, new boolean[]{true}, false, true).typo, "ru telefon: превет — xato");
+        LanguagePack[] latEn = {en, uz};
+        expect(SpellLogic.checkAll("becuase", latEn, null, new boolean[]{true, true}, false, true).typo, "en telefon: becuase — xato");
+        expect(!SpellLogic.checkAll("salom", latEn, null, new boolean[]{true, true}, false, true).typo, "en telefon: o'zbekcha salom — to'g'ri");
+        expect(SpellLogic.checkAll("kitbo", latEn, null, new boolean[]{true, true}, false, true).typo, "en telefon: kitbo — xato (uz belgilaydi)");
+        expect(!SpellLogic.checkAll("kitbo", new LanguagePack[0], null, null, false, true).typo, "paketsiz — belgilanmaydi");
+
+        routeEdge(uz, ru, en);
 
         // --- tezlik: 1 so'z < 0.5 ms (eski telefonda ~10× sekin → < 5 ms)
         String[] words = {"kitbo", "salom", "maktb", "Toşkentdagilarga", "shahar", "qwzxv", "rahmta", "kitoblarimiz"};

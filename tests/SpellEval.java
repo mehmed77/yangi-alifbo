@@ -44,9 +44,14 @@ public class SpellEval {
         Collections.shuffle(pool, new Random(seed));
         List<String> sample = pool.subList(0, Math.min(want, pool.size()));
 
-        LanguagePack uz = LanguagePack.loadLight(Lang.UZ, new LanguagePack.Opener() {
+        LanguagePack.Opener op = new LanguagePack.Opener() {
             @Override public InputStream open(String name) throws IOException { return new FileInputStream(new File(assets, name)); }
-        });
+        };
+        LanguagePack uz = LanguagePack.loadLight(Lang.UZ, op);
+        // a[5] = "multi": ruscha/inglizcha telefon holati — lotin so'z o'zbek + ingliz lug'atida (SpellLogic.route/checkAll)
+        boolean multi = a.length > 5 && a[5].equals("multi");
+        LanguagePack[] packs = multi ? new LanguagePack[]{uz, LanguagePack.loadLight(Lang.EN, op)} : new LanguagePack[]{uz};
+        boolean[] flag = multi ? new boolean[]{true, SpellLogic.mayFlag(Lang.RU, Lang.EN)} : null;   // ruscha telefon
         int words = 0, flagged = 0, badSentences = 0;
         List<String> examples = new ArrayList<>();
         long t0 = System.nanoTime();
@@ -56,7 +61,7 @@ public class SpellEval {
             for (int[] t : SpellLogic.tokens(lat)) {
                 String w = lat.substring(t[0], t[0] + t[1]);
                 words++;
-                SpellLogic.Result res = SpellLogic.check(w, uz, null, SpellLogic.hyphenated(lat, t[0], t[1]),
+                SpellLogic.Result res = SpellLogic.checkAll(w, packs, null, flag, SpellLogic.hyphenated(lat, t[0], t[1]),
                         SpellLogic.sentenceStart(lat, t[0]));
                 if (!res.typo) continue;
                 flagged++;

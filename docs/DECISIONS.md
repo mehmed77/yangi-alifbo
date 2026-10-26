@@ -310,6 +310,8 @@ Har yozuv: **sana**, **nima**, **nega**, **rad etilgan variantlar**. Yangi qaror
   **Qabul qilingan kichik xavf:** istalgan ilova tanlangan imlo tekshiruviga so'z yuborib, lug'atda yo'q so'z belgilanmasa —
   u shaxsiy so'zlarda ekanini bilishi mumkin (faqat ha/yo'q; so'zlar taklif sifatida qaytmaydi — AOSP LatinIME kabi). Shuning
   uchun shaxsiy so'zlar faqat "Köp yozadigan sözlarim" (`learn`) yoqiq bo'lsa ishlatiladi (privacy-guard, 2026-10-26).
+  1.3.1 dan (D-035) so'z yozuviga qarab bir nechta tilning shaxsiy fayli o'qiladi (lotin — uz + en, kirill — ru); xavf turi
+  o'zgarmaydi (subtype'lar avval ham uchala til uchun bor edi), `learn` har chaqiruvda qayta tekshiriladi.
   Tarmoq yo'q — natija telefondan chiqmaydi.
 - **Nega:** foydalanuvchi o'zi tanlagan klaviaturadan qat'i nazar o'zbekcha imlo yordami; boshqa ilovalar matni
   klaviaturadagidan ham nozikroq — shuning uchun faqat o'qish.
@@ -331,3 +333,16 @@ Har yozuv: **sana**, **nima**, **nega**, **rad etilgan variantlar**. Yangi qaror
 - **Nega:** bir jarayonda ikkita bir xil paket (~15 MB) bo'lmasin; imlo tekshiruvi klaviaturaga bog'liq bo'lmasin.
 - **Rad etilgan:** imlo tekshiruvi faqat klaviaturaning faol tilida (Gboard foydalanuvchisi uchun ishlamas edi); har sessiyaga
   alohida paket (xotira, qayta yuklash); alohida jarayon (`android:process`) — umumiy kesh yo'qoladi.
+
+## D-035 · Imlo tekshiruvi tilni so'z yozuvi bo'yicha tanlaydi (sessiya tili emas)
+- **Sana:** 2026-10-26 (1.3.1; foydalanuvchi telefonida — HONOR, tizim tili ruscha — qizil chiziq chiqmadi)
+- **Nima:** `SpellLogic.route(sessiya, so'z)`: lotin so'z → [uz, en] (inglizcha telefonda [en, uz]), kirill → [ru] faqat ruscha
+  telefonda (o'zbek va inglizcha telefonda — tekshirilmaydi: inglizchada rus belgilay olmasdi, ~22 MB bekor yuklanardi); `checkAll`: birorta paket so'zni tanisa (`Result.known`) — to'g'ri; xato faqat belgilay oladigan
+  paketda (`mayFlag`: o'zbek yoki sessiya tili) nomzod bo'lsa. Ruscha telefonda ingliz lug'ati faqat "taniydi".
+  `PackStore` yengil paketlari — LRU, ko'pi bilan 3. Shaxsiy so'zlar har til uchun alohida (faqat o'qish, D-032 shartlari bilan).
+- **Nega:** Android `Session.getLocale()` — tizim tili; o'zbek foydalanuvchilarining ko'pchiligida telefon ruscha/inglizcha.
+- **O'lchov:** o'zbek lotin so'zni faqat o'zbek lug'atida tekshirish — en top-1000 so'zning 15.7% i yolg'on xato
+  (`and→band`, `for→bor`); ingliz lug'ati ham belgilasa — o'zbekcha matnda 0.63% → 0.87% (`raisning→raising`). Tanlangan
+  variant (ingliz faqat taniydi): Leipzig o'zbekcha matnida 0.55–0.63% belgilangan (ingliz so'zlari endi yolg'on emas).
+- **Rad etilgan:** faqat sessiya tilida tekshirish (asosiy holatda ishlamaydi); `spellchecker.xml` da subtype'larni
+  ko'paytirish (tizim baribir telefon tilidagi subtype'ni tanlaydi); har bir paketni teng huquqli belgilovchi qilish (yuqoridagi o'lchov).

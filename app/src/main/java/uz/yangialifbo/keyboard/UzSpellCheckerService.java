@@ -25,7 +25,8 @@ public final class UzSpellCheckerService extends SpellCheckerService {
     private final Runnable release = new Runnable() {
         @Override public void run() {
             PackStore s = PackStore.INSTANCE;
-            if (!s.release(SystemClock.uptimeMillis()) && s.hasLight()) main.postDelayed(this, PackStore.LIGHT_TTL_MS);
+            s.release(SystemClock.uptimeMillis());
+            if (s.hasLight()) main.postDelayed(this, PackStore.LIGHT_TTL_MS);
         }
     };
 
@@ -44,40 +45,66 @@ public final class UzSpellCheckerService extends SpellCheckerService {
         super.onDestroy();
     }
 
-    /** Tizim tili → til paketi: uz (lotin), ru, en. Boshqa til (va o'zbek kirill) — tekshirilmaydi. */
+    /**
+     * Tizim tili → sessiya tili (uz, ru, en). Qaysi lug'atda tekshirish — so'z yozuvi bo'yicha (SpellLogic.route): ruscha
+     * telefonda ham lotin so'z o'zbek lug'atida. Boshqa tizim tili — tekshirilmaydi (nemischa so'zlar yolg'on xato bo'lmasin).
+     */
     static Lang langFor(String locale) {
         String l = locale == null ? "" : locale.toLowerCase(java.util.Locale.ROOT);
-        if (l.startsWith("uz")) return l.contains("cyrl") ? null : Lang.UZ;
+        if (l.startsWith("uz")) return Lang.UZ;            // uz_Cyrl ham: o'zbek sessiyasida kirill so'z tekshirilmaydi
         if (l.startsWith("ru")) return Lang.RU;
         if (l.startsWith("en")) return Lang.EN;
         return null;
     }
 
     private final class UzSession extends Session {
-        private Lang lang;                    // null — bu tilni tekshirmaymiz (hech narsa belgilanmaydi)
-        private SpellLogic.Known personal;    // shaxsiy so'zlar — faqat o'qish; Keystore ishlamasa null
+        private Lang lang;                    // sessiya tili; null — bu tilni tekshirmaymiz (hech narsa belgilanmaydi)
+        private boolean personalOn;           // shaxsiy so'zlar ishlatiladimi (faqat o'qish)
+        private final java.util.Map<Lang, SpellLogic.Known> personal = new java.util.HashMap<>();
 
         @Override
         public void onCreate() {
             lang = langFor(getLocale());
-            personal = null;
             // Shaxsiy so'zlar faqat "eslab qolish" yoqiq va Keystore ishlasa: boshqa ilova "bu so'z shaxsiy lug'atdami" degan
             // ha/yo'q signalini ko'ra oladi (so'zlarning o'zi hech qachon qaytmaydi) — foydalanuvchi o'chirsa, bu ham yo'q (D-032)
-            if (lang == null || !Settings.prefs(UzSpellCheckerService.this).getBoolean(Settings.LEARN, true)
-                    || KeystoreCodec.status() != 0) return;
-            final PersonalWords pw = PersonalWords.get(getNoBackupFilesDir(), KeystoreCodec.get(), lang.personalSuffix);
-            personal = new SpellLogic.Known() {
-                @Override public boolean contains(String key) { return pw.count(key) >= PersonalWords.MIN_COUNT; }
-            };
+            personalOn = lang != null && Settings.prefs(UzSpellCheckerService.this).getBoolean(Settings.LEARN, true)
+                    && KeystoreCodec.status() == 0;
+        }
+
+        /** Shu tilning shaxsiy so'zlari (faqat count o'qiladi); kerak bo'lganda bir marta ochiladi. */
+        private synchronized SpellLogic.Known personalFor(Lang l) {
+            // "Eslab qolish" ochiq sessiya davomida o'chirilsa ham darhol to'xtaydi (SharedPreferences xotirada — arzon)
+            if (!personalOn || !Settings.prefs(UzSpellCheckerService.this).getBoolean(Settings.LEARN, true)) return null;
+            SpellLogic.Known k = personal.get(l);
+            if (k == null) {
+                final PersonalWords pw = PersonalWords.get(getNoBackupFilesDir(), KeystoreCodec.get(), l.personalSuffix);
+                k = new SpellLogic.Known() {
+                    @Override public boolean contains(String key) { return pw.count(key) >= PersonalWords.MIN_COUNT; }
+                };
+                personal.put(l, k);
+            }
+            return k;
         }
 
         private SpellLogic.Result check(String word) { return check(word, false, true); }
 
+        /** So'z yozuviga qarab tegishli paket(lar)da tekshiriladi (SpellLogic.route). */
         private SpellLogic.Result check(String word, boolean hyphen, boolean sentenceStart) {
             if (lang == null) return SpellLogic.OK;
-            LanguagePack p = PackStore.INSTANCE.forSpell(lang, assets, SystemClock.uptimeMillis());
-            if (p.light) { main.removeCallbacks(release); main.postDelayed(release, PackStore.LIGHT_TTL_MS + 1000); }
-            return SpellLogic.check(word, p, personal, hyphen, sentenceStart);
+            Lang[] langs = SpellLogic.route(lang, word);
+            if (langs.length == 0) return SpellLogic.OK;
+            LanguagePack[] packs = new LanguagePack[langs.length];
+            SpellLogic.Known[] known = new SpellLogic.Known[langs.length];
+            boolean[] flag = new boolean[langs.length];
+            boolean light = false;
+            for (int i = 0; i < langs.length; i++) {
+                packs[i] = PackStore.INSTANCE.forSpell(langs[i], assets, SystemClock.uptimeMillis());
+                known[i] = personalFor(langs[i]);
+                flag[i] = SpellLogic.mayFlag(lang, langs[i]);
+                light |= packs[i].light;
+            }
+            if (light) { main.removeCallbacks(release); main.postDelayed(release, PackStore.LIGHT_TTL_MS + 1000); }
+            return SpellLogic.checkAll(word, packs, known, flag, hyphen, sentenceStart);
         }
 
         private SuggestionsInfo info(SpellLogic.Result r, int limit, int cookie, int seq) {

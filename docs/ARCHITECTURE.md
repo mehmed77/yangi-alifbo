@@ -92,14 +92,16 @@ Lang (o'zgarmas tavsif)              LanguagePack (faol til ma'lumoti, xotirada 
 Boshqa ilova (Telegram, Word…; har qanday klaviatura) ─► tizim TextServicesManager ─► UzSpellCheckerService (bizning jarayon)
   Session.onCreate: getLocale() → Lang (uz*, ru, en; boshqasi — tekshirmaydi); Keystore ishlasa — PersonalWords (faqat count)
   onGetSuggestions / onGetSentenceSuggestionsMultiple (binder oqimlari)
-     └─ SpellLogic.tokens(gap) → har so'z SpellLogic.check(so'z, PackStore.forSpell(lang), shaxsiy)
+     └─ SpellLogic.tokens(gap) → har so'z: SpellLogic.route(sessiya, so'z) — til YOZUV bo'yicha (D-035): lotin → uz + en,
+        kirill → ru → SpellLogic.checkAll(so'z, PackStore.forSpell(til)…, mayFlag) — birortasi tanisa to'g'ri;
+        har paketda SpellLogic.check:
           skip (raqam, URL, @, #, QISQARTMA, iPhone, uz'da kirill) → canonical → lug'atda/shaxsiyda? → Corrector 1-masofa
           (chastota ≥ MIN_FREQ, qo'pol so'z yo'q) → nomzod yo'q = to'g'ri
      └─ javob: faqat xato so'zlar (SuggestionsInfo LOOKS_LIKE_TYPO + takliflar); matn hech qayerga yozilmaydi
 ```
 **PackStore** (D-033) — klaviatura va imlo tekshiruvi uchun bitta thread-safe ombor: `full` — klaviaturaning faol tili
 (bittasi, D-026); `light` — imlo tekshiruvi uchun boshqa til yoki klaviatura umuman yuklanmagan holat (foydalanuvchi Gboard
-bilan yozadi): lug'at + filtr, n-gramsiz, ko'pi bilan bittasi, 2 daqiqa ishlatilmasa tashlanadi. Klaviatura shu tilni
+bilan yozadi): lug'at + filtr, n-gramsiz, ko'pi bilan 3 ta (LRU: ru + uz + en), 2 daqiqa ishlatilmasa tashlanadi. Klaviatura shu tilni
 to'liq yuklasa yengili tashlanadi; klaviatura yopilsa (`onDestroy`) — `dropFull`.
 
 ## Ma'lumot oqimi: tugmadan taklifgacha

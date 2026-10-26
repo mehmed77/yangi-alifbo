@@ -31,11 +31,62 @@ final class SpellLogic {
 
     static final class Result {
         final boolean typo;
+        final boolean known;          // so'z tanildi (lug'atda, shaxsiy, to'g'ri shakl, tekshirilmaydigan turdagi) — boshqa til paketi
+                                      // uni xato deb belgilay olmaydi; false + typo=false — "bilmayman" (nomzod yo'q, alifbosi boshqa)
         final String[] suggestions;
-        Result(boolean typo, String[] suggestions) { this.typo = typo; this.suggestions = suggestions; }
+        Result(boolean typo, boolean known, String[] suggestions) { this.typo = typo; this.known = known; this.suggestions = suggestions; }
     }
 
-    static final Result OK = new Result(false, new String[0]);
+    static final Result OK = new Result(false, true, new String[0]);
+    static final Result UNSURE = new Result(false, false, new String[0]);
+
+    /**
+     * So'z qaysi til paketlarida tekshiriladi — tizim tili (sessiya) emas, so'zning YOZUVI bo'yicha. Telefon ruscha bo'lsa ham
+     * o'zbekcha lotin so'z o'zbek lug'atida tekshiriladi. Lotin so'z — o'zbek va ingliz (birinchisi asosiy: takliflar avval
+     * undan): ingliz so'zi (and, for) o'zbek lug'atida yolg'on xato bo'lmasin (o'lchov: en top-1000 dan 15.7%). Kirill so'z —
+     * rus — faqat ruscha telefonda (o'zbek va inglizcha sessiyada tekshirilmaydi).
+     */
+    static Lang[] route(Lang session, String word) {
+        boolean cyr = false, lat = false;
+        for (int i = 0; i < word.length(); i++) {
+            char c = word.charAt(i);
+            if (!Character.isLetter(c) || Engine.isApostrophe(c)) continue;
+            if (c >= 0x400 && c <= 0x4FF) cyr = true; else if (c < 0x250) lat = true;
+        }
+        if (cyr == lat) return new Lang[0];                 // harfsiz yoki aralash — tekshirilmaydi
+        // Kirill — faqat ruscha telefonda (u yerda rus belgilay oladi); inglizcha telefonda ru belgilay olmasdi (mayFlag),
+        // ~22 MB paket bekorga yuklanardi; o'zbek telefonda — o'zbek kirill imlo uchun hali o'lchanmagan
+        if (cyr) return session == Lang.RU ? new Lang[]{Lang.RU} : new Lang[0];
+        return session == Lang.EN ? new Lang[]{Lang.EN, Lang.UZ} : new Lang[]{Lang.UZ, Lang.EN};
+    }
+
+    /**
+     * Shu til paketi xato belgilay oladimi yoki faqat "taniyman" deya oladi. O'zbek va sessiya tili — belgilaydi; boshqasi
+     * (ruscha telefonda ingliz) faqat tanish uchun: o'lchov — ingliz lug'ati o'zbekcha matnda yolg'on chiziqni 0.63% → 0.87% ga
+     * oshirardi (raisning → raising, Klinton → Clinton).
+     */
+    static boolean mayFlag(Lang session, Lang l) { return l == Lang.UZ || l == session; }
+
+    /**
+     * Bir nechta paket bo'yicha: birortasi so'zni tanisa — to'g'ri; hech biri tanimasa va belgilay oladigan (mayFlag) paketda
+     * nomzod bo'lsa — xato (takliflar paketlar tartibida, takrorsiz, ko'pi bilan MAX_SUGGESTIONS); aks holda — belgilanmaydi.
+     * @param personal, mayFlag null yoki packs bilan bir xil uzunlikda; mayFlag null — hammasi belgilay oladi
+     */
+    static Result checkAll(String raw, LanguagePack[] packs, Known[] personal, boolean[] mayFlag, boolean hyphen,
+                           boolean sentenceStart) {
+        java.util.LinkedHashSet<String> sugg = new java.util.LinkedHashSet<>();
+        boolean typo = false;
+        for (int i = 0; i < packs.length; i++) {
+            Result r = check(raw, packs[i], personal == null ? null : personal[i], hyphen, sentenceStart);
+            if (r.known) return OK;
+            if (r.typo && (mayFlag == null || mayFlag[i])) { typo = true; for (String s : r.suggestions) sugg.add(s); }
+        }
+        if (!typo) return UNSURE;
+        String[] out = new String[Math.min(MAX_SUGGESTIONS, sugg.size())];
+        int k = 0;
+        for (String s : sugg) { if (k == out.length) break; out[k++] = s; }
+        return new Result(true, false, out);
+    }
 
     /** Bitta so'z, kontekstsiz (tizim faqat so'z yuborgan): gap boshi deb olinadi, defis yo'q. */
     static Result check(String raw, LanguagePack p, Known personal) { return check(raw, p, personal, false, true); }
@@ -46,14 +97,14 @@ final class SpellLogic {
      * @param sentenceStart so'z gap boshida (sentenceStart) — bosh harf atoqli ot belgisi emas
      */
     static Result check(String raw, LanguagePack p, Known personal, boolean hyphen, boolean sentenceStart) {
-        if (p == null || p.dict == null || raw == null) return OK;
+        if (p == null || p.dict == null || raw == null) return UNSURE;
         if (raw.indexOf('@') >= 0 || raw.indexOf('#') >= 0) return OK;   // @nik, #teg — trim'dan oldin
         final String w = trim(raw);
         if (skip(w, p.lang)) return OK;
         final String key = p.lang.canonical(w);
         final Suggester d = p.dict;
         if (d.contains(key) || (personal != null && personal.contains(key))) return OK;
-        if (!p.corrector.canCorrect(key)) return OK;
+        if (!p.corrector.canCorrect(key)) return UNSURE;          // boshqa alifbo yoki juda qisqa/uzun — bilmayman
         boolean uz = p.lang == Lang.UZ;
         if (uz && (hyphen || UzMorph.DETACHED.contains(key))) return OK;
         final Blocklist block = p.block;
@@ -65,7 +116,7 @@ final class SpellLogic {
                 return Math.log(1 + f);
             }
         });
-        if (cands.isEmpty()) return OK;
+        if (cands.isEmpty()) return UNSURE;                        // noma'lum, lekin nomzod yo'q — belgilanmaydi
         if (!sentenceStart && Character.isUpperCase(w.charAt(0))) {
             // Gap o'rtasida bosh harf — odatda atoqli ot; nomzod ham atoqli ot bo'lsa (Yepropa → Yevropa) — baribir xato
             boolean properCand = false;
@@ -84,7 +135,7 @@ final class SpellLogic {
             String form = d.form(cands.get(i));
             out[i] = Suggester.matchCase(form == null ? cands.get(i) : form, w);
         }
-        return new Result(true, out);
+        return new Result(true, false, out);
     }
 
     /** So'z boshi va oxiridagi harf bo'lmagan belgilar (tinish, tirnoq, apostrof — ʻ ʼ ham) olib tashlanadi. */
