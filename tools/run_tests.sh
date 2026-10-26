@@ -56,4 +56,8 @@ javac -encoding UTF-8 -d "$OUT" $CORE $K/SpellLogic.java $K/UzMorph.java $K/Pack
 java -Dstdout.encoding=UTF-8 -cp "$OUT" uz.yangialifbo.keyboard.SpellLogicTest $A
 java -Dstdout.encoding=UTF-8 -cp "$OUT" uz.yangialifbo.keyboard.PackStoreTest $A
 
+# 1.4.0: summa/son so'z bilan — uz/uzc/ru/en, hujjat shakli, karta/telefon/sana rad etilishi
+javac -encoding UTF-8 -d "$OUT" $K/Engine.java $K/Transliterator.java $K/NumberWords.java tests/NumberWordsTest.java
+java -Dstdout.encoding=UTF-8 -cp "$OUT" uz.yangialifbo.keyboard.NumberWordsTest
+
 echo "OK: barcha testlar o'tdi"

@@ -22,6 +22,7 @@ sh tools/run_tests.sh      # 17 ta to'plam, faqat JDK kerak
 | `SpellLogicTest` | 1.3.0 imlo tekshiruvi: to'g'ri so'z, eski alifbo, qo'shimchali shakl, opechatka, raqam/URL/email/@/#, QISQARTMA, kirill, Blocklist (soxta filtr bilan), shaxsiy so'z, defis, yolg'iz qo'shimcha, gap o'rtasidagi bosh harf, `UzMorph`, skelet (xayotga), `tokens`, tezlik (< 0.5 ms); chekka holatlar: `tokens` (tab/
 , emoji, yolg'iz surrogat, apostrof turlari ichida va chetida — ʻ ʼ tirnoq yolg'on chiziq bermasin, 400k belgi), `sentenceStart`/`hyphenated` matn chegarasida, null/bo'sh/faqat belgi, 24+ harf (< 2 ms), O'ZBEKISTON (4 apostrof), aralash yozuv uz/ru/en, `UzMorph` 40 harf (< 5 ms, chaqiruvlar chegarasi, 5 qo'shimcha) |
 | `PackStoreTest` | 1.3.0: klaviatura yuklanmagan (Gboard) — yengil paket o'zi yuklanadi va ishlaydi; klaviatura bilan bitta nusxa; 8 parallel oqim — bir marta yuklash; 2 daqiqadan keyin tashlash; `release` → boshqa til, `release(MAX/2)` (onDestroy), to'liq paketga tegmasligi, `dropFull` → qayta `full`, Opener xato/null/RuntimeException — bo'sh paket, `check` OK, istisno yo'q |
+| `NumberWordsTest` | 1.4.0 summa/son so'z bilan: uz (yuz/bir yuz, ming/bir ming, 999 trillion), uzc, ru (одна/две/пять тысяч, сум/сума/сумов, тийин), en (twenty-one); `currency` (kasr, 0 tiyin), `trailing` — topadi (`Summa 1250000`, `(1500`, `1 250 000`, NBSP) va rad etadi (karta, telefon, `+998…`, sana, vaqt, `ali1990`, `007`, `12`, `A-123`, `№123`, 16 raqam); manfiy/MAX+1 → null; 1..10000 × 4 til shakli; tezlik (< 0.05 ms) |
 | `UiTest` | 1.3.0: har joylashuvdagi har tugmaning TalkBack nomi, parolda harf aytilmasligi, maxsus nomlar takrorlanmasligi, parolda Nusxa/Kesiş o'chiq; har kod uchun `describe`/`disabled` (noma'lum kod → null), bir qo'l tugmalari, uzc/ru harflari, `TOOL_NAMES` ↔ `CandidateView.TOOL_*` tartibi (manbadan); joylashuvlar (uz/ru/en ± raqamlar qatori, sym, sym2, edit): qatorlar, kengliklar, `alt == more[0]`, variantlar; mavzular kontrasti va id'lari |
 
 Android'ga bog'liq qism (`AlifboIME`, View'lar, `KeystoreCodec`, `SetupActivity`) faqat telefonda — pastdagi ro'yxat.
@@ -249,3 +250,14 @@ ishlatilgan). Tezlik: JVM'da 1 so'z 0.06–0.15 ms (eski telefonda ~10× → < 2
 - [ ] API 21–22 emulyatorda (Keystore yo'q): shaxsiy so'z (masalan 2 marta yozilgan `kitbo`) — baribir belgilanadi
       (shaxsiy so'zlar ishlatilmaydi), ilova yiqilmaydi; API 23+ da shu so'z belgilanmaydi.
 - [ ] Inkognito / parol maydonida imlo — tizim o'zi so'ramaydi; agar so'rasa ham hech narsa saqlanmaydi (`adb shell ls files/no_backup` — o'zgarish yo'q).
+
+### Summa/son so'z bilan (1.4.0)
+- [ ] Telegram: `1250000` → takliflar o'rnida `[bir million ikki yuz ellik ming | (…) söm]`; chap → `bir million ikki yuz ellik ming `,
+      o'ng → `1250000 (bir million ikki yuz ellik ming) söm `. Bo'sh joy bosilsa — oddiy takliflar qaytadi.
+- [ ] `?123` sahifasidan yozilgan raqamda ham chiqadi; gap boshida `1500` → chap `Bir ming beş yuz`.
+- [ ] `350000,50` → faqat `(…) söm` (butun qator) → `(uç yuz ellik ming) söm 50 tiyin`.
+- [ ] Русский: `21001` → `двадцать одна тысяча один` · `(…) сум`; Ўзбекча: `2026` → `икки минг йигирма олти`; English: `1250`.
+- [ ] Chiqmasligi kerak: `8600 1234 5678 9012`, `+998901234567`, `90 123 45 67`, `26.10.2026`, `10:30`, `ali1990`, `12`, `007`.
+- [ ] Parol maydonida, email/URL maydonida, takliflar o'chiq bo'lsa, telefon/raqam paneli maydonlarida — chiqmaydi.
+- [ ] 360dp ekranda `999999999999999` — chap matn kichrayadi, sig'masa `…`; bosilganda to'liq matn yoziladi.
+- [ ] TalkBack: chap zona so'zlarni aytadi, o'ng — "Söm bilan qöşiş"; ikki marta bosish ishlaydi.

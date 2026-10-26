@@ -42,6 +42,11 @@ qo'yib yuborilganda `done` → `commitText("")`, 0 so'z — bekor. Matn (≤ 100
 (`swipeText`, faqat xotirada); parol maydonida ishlamaydi (D-031).
 Maslahatlar: `CandidateView.setHint` — takliflar o'rnida, keyingi tugmagacha (`sh → ş · ⌫ — bekor` — `TypingLogic.hint()`,
 `Settings.HINTS_LEFT` marta; "Aa" dan keyin `⌫ — asl holiga qaytariş`).
+Summa/son so'z bilan (1.4.0): `updateSuggestions` boshida `showNumberWords()` — takliflar shartlari (parol/texnik maydon emas),
+harflar va sym/sym2 sahifalarida kursordan oldin 32 belgi → `NumberWords.trailing` (karta, telefon, sana, vaqt, `ali1990` rad
+etiladi) → `CandidateView.setNumber(words, label)`. `onNumber(0)` — raqam so'z bilan almashadi (gap boshida `Bir ming…`),
+`onNumber(1)` — ` (…) söm [N tiyin]` qo'shiladi. `numAmount` faqat xotirada; hech narsa o'rganilmaydi va saqlanmaydi.
+Tillar: uz (yangi alifbo), uzc (`Transliterator.toCyrillic`), ru (jins, ko'plik), en.
 Telefon/raqam/sana maydonlari — `Layouts.numpad(PAD_PHONE|PAD_NUMBER|PAD_DATE)` (id `pad`, harflar sahifasi emas).
 
 ## Ishga tushish
