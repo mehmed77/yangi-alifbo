@@ -19,6 +19,7 @@ final class KeyPopupView extends View {
     private final Paint text = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final RectF rect = new RectF();
     private Theme theme;
+    private float labelScale = 1f;          // klaviatura o'lchami (KeySize.labelScale) — harf chegarasi shunga mos
 
     private String preview;                 // bosilgan harf (null — ko'rinmaydi)
     private final RectF previewRect = new RectF();
@@ -46,6 +47,7 @@ final class KeyPopupView extends View {
     }
 
     void setTheme(Theme t) { theme = t; invalidate(); }
+    void setLabelScale(float s) { labelScale = s; invalidate(); }
 
     void showPreview(String label, float l, float t, float r, float b) {
         preview = label;
@@ -93,13 +95,13 @@ final class KeyPopupView extends View {
         if (preview != null) {
             bubble(c, previewRect, radius);
             text.setColor(theme.text);
-            text.setTextSize(Math.min(previewRect.height() * 0.55f, 30 * dp));
+            text.setTextSize(Math.min(previewRect.height() * 0.55f, 30 * dp * labelScale));
             float cy = previewRect.centerY() - (text.descent() + text.ascent()) / 2;
             c.drawText(preview, previewRect.centerX(), cy, text);
         }
         if (more != null) {
             bubble(c, moreRect, radius);
-            text.setTextSize(Math.min(moreRect.height() * 0.45f, 24 * dp));
+            text.setTextSize(Math.min(moreRect.height() * 0.45f, 24 * dp * labelScale));
             float cy = moreRect.centerY() - (text.descent() + text.ascent()) / 2;
             for (int i = 0; i < more.length; i++) {
                 float l = moreRect.left + i * cellW;

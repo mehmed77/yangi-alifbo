@@ -406,6 +406,10 @@ public final class AlifboIME extends InputMethodService
         cyrToLat = prefs.getBoolean(Settings.CYR_TO_LAT, false);
         loadLanguage(currentLang());
         view.setNumberRow(numberRow);
+        int ks = prefs.getInt(Settings.KEY_SIZE, KeySize.DEFAULT);   // klaviatura o'lchami — ekranga qarab cheklanadi
+        android.util.DisplayMetrics dm = getResources().getDisplayMetrics();
+        view.setKeySize(KeySize.effectiveScale(ks, dm.heightPixels / dm.density, getResources().getConfiguration().orientation
+                == Configuration.ORIENTATION_LANDSCAPE, numberRow), KeySize.labelScale(ks), KeySize.bold(ks), KeySize.cornerHints(ks));
         view.setOneHand(prefs.getInt(Settings.ONE_HAND, KeyboardView.HAND_OFF));
         selectMode = false;
         view.setSelectMode(false);

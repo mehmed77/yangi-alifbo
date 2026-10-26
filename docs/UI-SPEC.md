@@ -9,13 +9,15 @@ kirish imkoniyatlari (TalkBack) bo'yicha yagona ma'lumotnoma. Kod o'zgarsa — s
 | Qism | Qiymat | Joyi |
 |---|---|---|
 | Takliflar / asboblar qatori | 44dp | `CandidateView.onMeasure` |
-| Harf qatori | 52dp; raqamlar qatori — 42dp; pastdan 8dp | `KeyboardView.ROW_DP`, `NUMBER_ROW_DP` |
+| Harf qatori | Örta: 52dp; raqamlar qatori — 42dp; pastdan 8dp (258dp jami) | `KeySize.ROW_DP`, `NUMBER_ROW_DP` → `KeyboardView.rowDp` |
+| Klaviatura ölçami | Kiçik ×0.85 · **Örta ×1.0** · Katta ×1.15 · Juda katta ×1.30 (harf: ×0.92/1.0/1.15/1.30); Katta+ — qalin harf; Juda katta — burchak belgilarisiz. Portretda 44dp + klaviatura ≤ ekranning 50% (Örta va Kiçik kichraytirilmaydi), landshaftda ≤ Örta, pastki chegara ×0.75 | `KeySize`, `KeyboardView.setKeySize` |
+| Harf o'lchami | harf 23dp, raqamlar qatori 19dp (≤ 55% tugma balandligi), yozuvli tugma 14.5dp, bo'sh joy 13dp — hammasi × harf koeffitsienti; sig'masa 9dp gacha kichrayadi. Bosilgan harf ≤ 30dp, variantlar ≤ 24dp (× koeffitsient) | `drawLabel`, `KeyPopupView` |
 | Tugma ichki chekkasi | gorizontal 3dp, vertikal 4.5dp; burchak radiusi 7dp; soya 1.2dp pastga | `KeyboardView` |
 | Barcha sahifalar balandligi | bir xil (harflar sahifasi bo'yicha) — sahifa almashganda oyna sakramaydi | `positionKeys` |
 | Emoji paneli | takliflar qatori + klaviatura balandligi (D-019) | `EmojiView` |
-| Bir qo'l rejimi | tugmalar kenglikning 84% ida, bo'sh chetda ⇄ va ⤢ (56dp gacha doira) | `ONE_HAND_WIDTH` |
-| Bo'sh joyda surish | 14dp chegara, 9dp — bitta belgi (D-034) | `CursorDrag` |
-| ⌫ dan surish | 24dp — bitta so'z | `DEL_STEP_DP` |
+| Bir qo'l rejimi | tugmalar kenglikning 84% ida, bo'sh chetda ⇄ va ⤢ (56dp gacha doira) — o'lchamga bog'liq emas | `ONE_HAND_WIDTH` |
+| Bo'sh joyda surish | 14dp chegara, 9dp — bitta belgi (D-034); o'lchamga bog'liq emas | `CursorDrag` |
+| ⌫ dan surish | 24dp — bitta so'z; o'lchamga bog'liq emas | `DEL_STEP_DP` |
 
 ## Mavzular
 `Theme.ALL`: Tizimga mos · Material You (Android 12+, `system_<palitra>_<ton>` — `getIdentifier`) · Oçiq · Qoronği ·
