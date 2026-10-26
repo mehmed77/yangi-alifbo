@@ -378,3 +378,34 @@ Har yozuv: **sana**, **nima**, **nega**, **rad etilgan variantlar**. Yangi qaror
 - **Nega:** keksalar va ko'rishi pastlar (Nicolau & Jorge 2012: kattaroq tugma — xato 26% → 16.6%); Samsung One UI 8.5 o'lcham
   tugmasini asboblar panelidan olib tashladi — sozlamada aniq tanlov.
 - **Rad etilgan:** erkin foiz slayderi (85–130%) — 4 daraja sodda va test qilinadi; tugma enini kattalashtirish — ekran eni cheklangan.
+
+## D-039 · Apostrofsiz yozuvni tiklash (SkeletonIndex)
+- **Sana:** 2026-10-26 (1.5.0, product-ideas F1 — ilmiy asos: Náplava va b., LREC 2018 diakritika tiklash bazasi)
+- **Nima:** skelet sinflari (ö/ğ/ş/ç/x↔h/' ; uzc ў/қ/ғ/ҳ/ъ) bo'yicha lug'at indeksi (`int[]`, uz ~206 KB, fonda quriladi);
+  `Predictor.restorations()` — lug'at + bigram, faqat TAKLIF (D-013), tuzatishdan oldin. RATIO 20 → 5 (RestoreEval: top-3
+  91.2 → 95.4%); aniqlik qoidalari: faqat belgi qo'shiladi (şox ↛ soxta), gap o'rtasidagi bosh harf — faqat atoqli ot varianti,
+  to'ldirishda 20×, yozilgan so'z lug'atda f=0 bo'lsa variant ≥ 3 (linguist: jon ↛ jön).
+- **O'lchov (Leipzig 3×2000):** top-1 61.7 → 93.9%, top-3 74.0 → 95.4%, yolg'on 0.45% (qo'lda — ~0.17%), KSR 4.4 → 22.5%.
+- **Rad etilgan:** neyron model (hajm, kutubxona); 2 tahrir masofasi (D-014); chastotasi 0 variant (D-015); tiklashni yon
+  slotga qo'yish (linguist: top-1 93.9 → 81.2%, D-013 bo'yicha bo'sh joy so'zni almashtirmaydi — zarar faqat ko'rinishda).
+
+## D-040 · Ehtimoliy tegish (TouchDecoder + LetterModel)
+- **Sana:** 2026-10-26 (1.5.0, F2 — Goodman va b. 2002; Gunawardana va b., IUI 2010; Henze, CHI 2012; Sivek & Riley 2022)
+- **Nima:** tugma markazining 70% i (langar) — doim o'sha harf; chetda Gauss tegish modeli × statik harf modeli (4/5-gram, lug'atdan,
+  har til ≤ 80 KB). σ=0.40, λ=0.25 (TouchEval bilan tanlangan). Qator siljishi 4 × (n, Σdx, Σdy) — faqat xotirada, yangi maydonda
+  va maydon yopilganda (kutilayotgan bosishlar) tozalanadi; "eslab qolish" o'chiq bo'lsa o'rganilmaydi. Parol/texnik/inkognito
+  maydonlarida o'chiq. ⌫ bosilsa — so'z oxirigacha o'chadi. Sozlama "Aqlli tegiş".
+- **O'lchov (simulyatsiya, σ=0.45):** harf xatosi −16%; tasodifiy (parolga o'xshash) satrlarda +2.3–2.6% (≤ 3%); aniq yozuvchida
+  (σ=0.35) tasodifiy satrlar +4.6–6% — qabul qilindi (parol maydonida o'chiq, sozlamada o'chiriladi).
+- **Rad etilgan:** λ=0.5 (tasodifiy satrlarda +6.9%); GP tegish modeli va bosim; siljishni diskka saqlash.
+
+## D-041 · N-gram `=N` + 16 davom; ContextRanker yozildi, lekin o'chiq
+- **Sana:** 2026-10-26 (1.5.0, F3 — Brants va b. 2007 stupid backoff; Kuhn & De Mori 1990 kesh; Fowler va b., CHI 2015)
+- **Nima:** har kontekstga jami soni (`=N`), eng chastotali 5000 kontekstda 16 davom; baholash uchun ajratilgan gaplar (Leipzig %25,
+  Tatoeba %50) n-gramga kirmaydi; eski format bilan moslik (`YA_NGRAM_OLD=1` — 1.4.0 fayllari bayt-bayt bir xil).
+- **O'lchov (PredictEval):** 2 harfdan to'ldirish ru +2.5, en +3.0, uzc +1.6 pp, uz Leipzig +0.3 pp; KSR +0.1…+2.6 pp. Yangi
+  `ContextRanker` ning o'z hissasi −0.2…+0.1 pp — qabul mezoni bajarilmadi, spetsifikatsiya bo'yicha faqat ma'lumot qismi yoqildi
+  (`Predictor.contextRank = false`). Yaqinlik (kesh) qo'shiluvchi variantda 1.5–9 pp zarar berdi.
+- **APK:** n-gram +~660 KB (1.5.0 rejasidagi +300 KB dan ko'p) — qabul qilindi: APK ~8 MB, LANGUAGE-DATA §6 chegarasi 15 MB;
+  xotira kamaydi (davom so'zlari bitta nusxada).
+- **Rad etilgan:** qabul chegarasini pasaytirish; to'liq Kneser-Ney (hajm); qurilmadagi neyron model (kutubxona).
