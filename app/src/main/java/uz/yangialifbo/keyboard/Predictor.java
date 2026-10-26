@@ -14,6 +14,7 @@ import java.util.Set;
  *   1. Shaxsiy trigram, shaxsiy bigram, umumiy trigram, umumiy bigram (prefiksga mos)
  *   2. Kontekst bo'yicha hech narsa yo'q (verguldan keyin) — gap boshi ro'yxati
  *   3. (so'z yozilayotgan bo'lsa) foydalanuvchi ko'p yozgan so'zlar, keyin umumiy lug'at
+ *   4. (faqat uz, bo'sh qolgan o'rinlar) lug'atda yo'q qo'shimchali shakl — Suffixes (1.6.0 F1)
  *   contextRank = true (1.5.0 F3, hozircha o'chiq) — 1 va 3 o'rniga ContextRanker: barcha nomzodlar bitta havzada ball bilan.
  *
  * So'z boshi yozilmagan bo'lsa (bo'sh joydan keyin) — keyingi so'z bashorat qilinadi,
@@ -45,6 +46,16 @@ public final class Predictor {
     public List<String> emojiRecents;
     // Apostrofsiz yozuvni tiklash (F1): til paketidagi skelet indeksi (faqat uz/uzc; boshqa tilda null — tiklash yo'q)
     public SkeletonIndex skel;
+    // Qo'shimchali shakllar (1.6.0 F1): faqat uz to'liq paketda (boshqa tilda null — o'zgarishsiz). Ikki bayroq alohida
+    // o'lchanadi (SuffixEval, docs/TESTING.md): suffixComplete — bo'sh o'rinlarga yaratilgan shakl (universitetlarimizd →
+    // universitetlarimizda); suffixGuard — lug'atda yo'q, lekin to'g'ri tuzilgan so'z (jamiyati) tuzatilmaydi (skelet farqidan tashqari).
+    public Suffixes sfx;
+    public boolean suffixComplete = true;
+    public boolean suffixGuard = true;
+    /** UzMorph/Suffixes uchun lug'at chastotasi (yo'q bo'lsa −1). */
+    private final UzMorph.Dict md = new UzMorph.Dict() {
+        @Override public int freq(String key) { Suggester d = dict; return d == null ? -1 : d.freq(key); }
+    };
 
     /** Kursordan oldingi matndan olingan kontekst. */
     public static final class Context {
@@ -95,6 +106,7 @@ public final class Predictor {
         lang = p.lang;
         corrector = p.corrector;
         skel = p.skel;
+        sfx = p.suffixes;
     }
 
     /** So'z yozilayotganda emoji uchun kalit kamida shuncha harf (qisqa kalitlar — it, oh, er — faqat so'z tugagach). */
@@ -256,6 +268,10 @@ public final class Predictor {
             }
             if (dict != null) for (String w : dict.suggest(c.prefix, n + 6)) take1(PersonalWords.key(w), pref, keys, seen, n);
         }
+        // Qo'shimchali shakl (1.6.0 F1): lug'atda davomi yetmagan so'z — faqat bo'sh qolgan o'rinlarga (lug'at birinchi)
+        if (!contextRank && suffixComplete && sfx != null && !c.prefix.isEmpty() && keys.size() < n && dict != null)
+            for (String k : sfx.complete(lang.canonical(c.prefix), n - keys.size(), md, seen))
+                if (!rudeStem(k)) take1(k, "", keys, seen, n);
 
         String[] out = new String[keys.size()];
         for (int i = 0; i < out.length; i++) out[i] = i == 0 && fix != null ? fix : display(keys.get(i), c);
@@ -344,6 +360,19 @@ public final class Predictor {
         return out;
     }
 
+    /**
+     * Yaratilgan shaklning o'zagi qo'pol so'zmi: blocklist'da faqat aniq shakl ("e") bo'lsa ham o'zak + qo'shimcha o'tmasin.
+     * Lug'atdagi har bir bosh qism (≥ 2 harf) tekshiriladi — xesh faqat lug'at so'zlari uchun hisoblanadi.
+     */
+    private boolean rudeStem(String k) {
+        if (!blockRude || block == null) return false;
+        for (int i = 2; i < k.length(); i++) {
+            String p = k.substring(0, i);
+            if ((dict.freq(p) >= 0 || dict.freq(p + "moq") >= 0) && block.isBlocked(p)) return true;
+        }
+        return false;
+    }
+
     /** Lug'atdagi ko'rinishi kichik harf bilan boshlanadi (atoqli ot emas). */
     private boolean lowerForm(String key) {
         String f = dict.form(key);
@@ -362,6 +391,13 @@ public final class Predictor {
             return s;
         }
     };
+
+    /**
+     * suffixGuard: to'g'ri tuzilgan so'zga ham nomzod shu chastotadan ko'p bo'lsa tuzatish qoladi (lug'atda ~625 so'z, f ≥ 100).
+     * SuffixEval (TESTING.md): korpusdagi to'g'ri shakllarga tuzatish 35% → ~1%, sintetik opechatka top-3 98.2% saqlanadi;
+     * bu qoidasiz top-3 94.5% (−3.7 pp — mezon ≤ −1 pp bajarilmasdi).
+     */
+    static final int SUFFIX_KEEP_FREQ = 100;
 
     /**
      * Tuzatish faqat so'z kamida 3 harf bo'lsa va na lug'atda, na shaxsiy so'zlarda bo'lsa, na shu so'z bilan
@@ -385,7 +421,17 @@ public final class Predictor {
                 @Override public boolean contains(String k) { return d.contains(k); }
             }).isEmpty()) return none;
         }
-        List<String> out = corrector.candidates(key, n, scorer);
+        // Lug'atda yo'q, lekin o'zak + qo'shimchalar (jamiyati, sudi) — xato emas: faqat h/x, ş/s… skelet farqi qoladi
+        // (xayotga → hayotga, SpellLogic qoidasi); nomzodlar kengroq olinadi — skelet nomzodi top-n dan tashqarida bo'lmasin
+        boolean guard = suffixGuard && sfx != null && Suffixes.wellFormed(key, md);
+        List<String> out = corrector.candidates(key, guard ? Math.max(n, 12) : n, scorer);
+        if (guard) {
+            // Juda ko'p ishlatiladigan so'zning opechatkasi (bizing → bizning, qolan → qolgan) tuzilishi to'g'ri ko'rinsa ham qoladi
+            List<String> sk = new ArrayList<>();
+            for (String c : out)
+                if (sk.size() < n && (UzMorph.skeletonPair(key, c) || d.freq(c) >= SUFFIX_KEEP_FREQ)) sk.add(c);
+            out = sk;
+        }
         if (cont > 0) {
             List<String> strong = new ArrayList<>();
             for (String c : out) if ((long) d.freq(c) >= (long) lang.contRatio * cont) strong.add(c);
