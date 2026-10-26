@@ -170,12 +170,18 @@ final class EmojiSearch {
                 return d != 0 ? d : a - b;
             }
         });
+        // Navbat bilan: avval har kalitning 1-emojisi, keyin 2-si … — bitta kalit (head 🤕 🤯 🗣️) butun qatorni egallamasin
+        int nk = Math.min(keys.size(), max * 2);           // ko'pi bilan shuncha kalit o'qiladi
+        String[][] es = new String[nk][];
+        int depth = 0;
+        for (int j = 0; j < nk; j++) { es[j] = kw.emojis(keys.get(j)); depth = Math.max(depth, es[j].length); }
         List<String> lvl = new ArrayList<>();
-        for (int i : keys) {
-            for (String e : kw.emojis(i))
+        for (int r = 0; r < depth && out.size() + lvl.size() < max * 2; r++)
+            for (int j = 0; j < nk; j++) {
+                if (r >= es[j].length) continue;
+                String e = es[j][r];
                 if (!e.isEmpty() && !lvl.contains(e) && !out.contains(e) && (filter == null || filter.show(e))) lvl.add(e);
-            if (out.size() + lvl.size() >= max * 2) break;   // yetarli — qolgan kalitlar o'qilmaydi
-        }
+            }
         if (recents != null)
             for (String r : recents)
                 if (lvl.contains(r)) add(out, r, max);

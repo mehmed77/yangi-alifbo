@@ -123,10 +123,13 @@ Hosila ma'lumot fayllari (lug'at, n-gram) **CC BY-SA 4.0** sifatida belgilanadi.
   har kalitga ≤ 6 emoji. Saqlanadi: stop-ro'yxat (CLDR kalitlari uchun), `emoji_kw_extra_*` dagi o'chirishlar (`kör`, `ölim`, `man` …),
   blocklist xeshi, 🖕 yo'q. Qo'shimcha: `tools/emoji_search_extra_{uz,ru,en}.txt` — qo'lda tuzilgan kundalik so'zlar (uz 255, ru 150,
   en 154 qator; loyiha litsenziyasi), birinchi turadi.
-- **2026-10-26 holati:** CLDR keshi (`tools/.cache/cldr/`) asosiy nusxada topilmadi va yuklab olinmadi — jadval `-` rejimida
-  qurilgan: asos = `emoji_kw_*` (CLDR'ning chastota filtridan o'tgan qismi) + qo'lda qo'shimchalar. Kesh tiklangach
-  `build_emoji_search.py tools/.cache/cldr …` CLDR'ning filtrlangan kalitlarini ham qo'shadi (bu yo'l hali ishga tushirilmagan).
-- Hajm: uz 2211 kalit / 39 KB, ru 3434 / 85 KB, en 2672 / 48 KB; APK'da siqilgan +75.6 KB. Litsenziya — §8 va §9 bilan bir xil.
+- Qurilgan (2026-10-26): `python -I tools/build_emoji_search.py tools/.cache/cldr app/src/main/assets/emoji.txt app/src/main/assets/`
+  — CLDR release-48 bir marta yuklab olindi (SHA-256 `SOURCES` bilan mos), kesh `tools/.cache/cldr/` da (gitga kirmaydi).
+  Shu kesh bilan `build_emoji_kw.py` qayta ishga tushirilganda `emoji_kw_*` bayt-bayt o'zgarmadi (takrorlanuvchanlik tasdiqlandi).
+  `-` rejimi (kesh yo'q) — asos `emoji_kw_*` (zaxira yo'l).
+- `emoji_search_extra_uz.txt` oxirida CLDR filtrisiz qaytargan noo'rin mosliklar olib tashlangan (linguist ROADMAP ro'yxati):
+  `noqulay`/`xavotirda` 🫦, `baxtsiz` 🐈‍⬛, `zerikarli` 🪴, `hmm` 😥, `xotin` 👩‍⚖️ 👩‍🍳, `din` ⛪, `gol` 🥍.
+- Hajm: uz 2460 kalit / 45 KB, ru 3803 / 95 KB, en 3409 / 63 KB; APK'da siqilgan +88.5 KB. Litsenziya — §8 va §9 bilan bir xil.
 
 ## 8a. Harf modeli — ehtimoliy tegish (1.5.0, F2)
 - Manba: **faqat bizning lug'atlar** (`{uz,uzc,ru,en}_words.txt`, og'irlik = korpus chastotasi, 0 → 1) — yangi yuklash yo'q,

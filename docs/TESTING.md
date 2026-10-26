@@ -47,28 +47,31 @@ kirmaydi). Ikki to'plam, ikkalasini linguist kalit fayllariga qaramasdan foydala
   `emoji_search_*` va qo'shimcha fayllarni ochmagan, 1-to'plam so'zlari/o'zaklari takrorlanmaydi; jadval unga moslanmagan.
   **Qaror shu to'plam bo'yicha.**
 
-success@6 (birinchi 6 natijada kutilgan emojilardan biri), chegaralar o'zgartirilmagan:
+success@6 (birinchi 6 natijada kutilgan emojilardan biri), chegaralar o'zgartirilmagan. Bosqichlar: **A** — takliflar jadvali
+`emoji_kw_*`; **B** — `emoji_search_*` CLDR'siz (`emoji_kw_*` + qo'lda qo'shimchalar, commit 18a0c61); **C** — `emoji_search_*`
+CLDR release-48 bilan, chastota filtrisiz, prefiks tartibi eski; **D** — C + prefiks darajasida navbat bilan (har kalitning 1-emojisi,
+keyin 2-si) — yakuniy.
 
-| Guruh | Mezon | 1-to'plam: emoji_kw | 1-to'plam: emoji_search | holdout: emoji_kw | **holdout: emoji_search** |
-|---|---|---|---|---|---|
-| uz to'liq so'z (40) | ≥ 90% | 85.0% | 100% | 77.5% | **90.0%** ✓ |
-| uz 3 harf (40) | ≥ 70% | 80.0% | 97.5% | 77.5% | **85.0%** ✓ |
-| uz eski alifbo (20) | ≥ 85% | 70.0% | 95.0% | 60.0% | **75.0%** ✗ |
-| ru (35) | ≥ 90% | 85.7% | 94.3% | 71.4% | **94.3%** ✓ |
-| en (35) | ≥ 90% | 74.3% | 100% | 37.1% | **85.7%** ✗ |
-| nozik (20) — noo'rin 0 | 100% | 100% | 100% | 100% | **100%** ✓ |
+| Guruh | Mezon | holdout A | holdout B | holdout C | **holdout D** | 1-to'plam D (ifloslangan) |
+|---|---|---|---|---|---|---|
+| uz to'liq so'z (40) | ≥ 90% | 77.5% | 90.0% | 95.0% | **95.0%** ✓ | 100% |
+| uz 3 harf (40) | ≥ 70% | 77.5% | 85.0% | 82.5% | **90.0%** ✓ | 95.0% |
+| uz eski alifbo (20) | ≥ 85% | 60.0% | 75.0% | 75.0% | **85.0%** ✓ (chegarada) | 90.0% |
+| ru (35) | ≥ 90% | 71.4% | 94.3% | 94.3% | **94.3%** ✓ | 100% |
+| en (35) | ≥ 90% | 37.1% | 85.7% | 94.3% | **97.1%** ✓ | 97.1% |
+| nozik (20) — noo'rin 0 | 100% | 100% | 100% | 100% | **100%** ✓ | 100% |
 
-(`emoji_kw` ustunlari — o'zak darajasi bilan; o'zaksiz 1-variant 1-to'plamda: 82.5 / 80.0 / 70.0 / 82.9 / 74.3%.)
+(1-to'plam A/B: 85.0/80.0/70.0/85.7/74.3% → 100/97.5/95.0/94.3/100%.)
 
-**Mustaqil to'plamda mezon qisman bajarildi:** eski alifbo 75% (< 85) va en 85.7% (< 90). Holdout'da o'tmaganlar — jadvalda kalit
-yo'q: uz `politsiya`, `köylak`, `soat`, `og'riq` (oğriq), `kiy…`, `shl…` (şlyapa), `pis…` (pişloq), `cha…` (çaqmoq), `o'r…`
-(örmon); ru `часы`, `одежда`; en `police` (→ 💅), `bike`, `clock`, `house` (→ 🏘️), `mou…` (mountain → 🗻 🐁). Sabab: CLDR keshi
-(`tools/.cache/cldr/`) asosiy nusxada yo'q va yuklab olinmadi — `emoji_search_*` CLDR'ning chastota filtridan o'tgan qismi
-(`emoji_kw_*`) + qo'lda qo'shimchalardan qurildi (LANGUAGE-DATA §8c). `police`, `clock`, `house`, `bike` — CLDR en'da bor so'zlar,
-chastota filtri ularni olib tashlagan; kesh bilan qayta qurish kerak (`build_emoji_search.py tools/.cache/cldr …`), keyin holdout
-qayta o'lchanadi. Holdout'ga qarab qo'shimcha yozilmadi (yozilsa — u ham ifloslanadi, yangi holdout kerak bo'ladi).
+**Halollik izohi:** D (navbat bilan tartib) `run_tests` dagi spetsifikatsiya testi `en hea → ❤️` yiqilgani uchun qilindi (CLDR'dan
+`head`, `hear`, `heal` kalitlari 3 tadan emoji bilan qatorni egallagan), C hali o'lchanmagan edi, lekin holdout'ning B natijasi va o'tmaganlar
+ro'yxati (jumladan `mou` → 🗻 🐁) ko'rilgan edi. U umumiy qoida (qidiruv jadvali yoki holdout so'zlariga bog'liq emas), ammo eski alifbo mezoni aynan shu
+o'zgarish bilan 75 → 85% ga yetdi (17/20 — chegarada, bitta so'rov farqi). Qat'iy mustaqil baho uchun yangi holdout kerak.
+Jadval holdout'ga moslanmagan: C/D dagi qo'lda o'zgarish faqat linguist ROADMAP'da noo'rin deb belgilagan 8 moslikni olib tashlash.
+Holdout D da o'tmaganlar: uz `soat`, `og'riq`, `kiy…` (kiyim), `kam…` (kamalak), `o'r…` (örmon), `cha…` (çaqmoq); ru `часы`,
+`одежда`; en `clock` (→ 🔃 🔁 🔂).
 Tezlik: `search` o'rtacha 0.02–0.05 ms, maks < 0.5 ms (JVM, 1003 prefiks). Xotira: qidiruv jadvali faqat qidiruv ochiq paytda.
-APK: `emoji_search_*` siqilgan +75.6 KB (uz 19.3, ru 34.4, en 21.9 KB; xom 39 + 85 + 48 KB), cheklov ≤ 120 KB.
+APK: `emoji_search_*` siqilgan +88.5 KB (uz 22.1, ru 38.1, en 28.3 KB; xom 45 + 95 + 63 KB), cheklov ≤ 120 KB.
 
 ### Ehtimoliy tegish: oflayn o'lchov (1.5.0 F2, 2026-10-26)
 Simulyator (Fowler 2015 uslubi): Leipzig `uzb_community_2017` → yangi lotin (uz harf modeli undan qurilmagan), 2000 gap

@@ -132,7 +132,7 @@ public class EmojiSearchTest {
         }
         EmojiKeywords lvl = text("kul\t😂 😄\nkulgi\t🤣 😆\nkulgili\t😹\n");
         String[] noRec = EmojiSearch.search(lvl, "kul", 6, null, null);
-        expect(Arrays.equals(noRec, new String[]{"😂", "😄", "🤣", "😆", "😹"}), "tartib: aniq → qisqa prefiks → uzun: " + show(noRec));
+        expect(Arrays.equals(noRec, new String[]{"😂", "😄", "🤣", "😹", "😆"}), "tartib: aniq → prefiks navbat bilan (qisqa kalit oldin): " + show(noRec));
         String[] withRec = EmojiSearch.search(lvl, "kul", 6, null, Arrays.asList("😹", "😄"));
         expect(Arrays.equals(withRec, new String[]{"😄", "😂", "😹", "🤣", "😆"}),
                 "oxirgilar o'z darajasida birinchi (daraja oshmaydi): " + show(withRec));

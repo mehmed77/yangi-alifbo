@@ -269,3 +269,13 @@ kök 🔵 💙 🟦
 sariq 🟡 💛 🟨
 pushti 💗 🩷 🌸
 binafşa 🟣 💜
+
+# --- CLDR (chastota filtrisiz) qaytargan noo'rin mosliklar — linguist 2026-10-26 ro'yxati (ROADMAP, F2 emoji): qidiruvda ham yo'q
+noqulay -🫦
+xavotirda -🫦
+baxtsiz -🐈‍⬛
+zerikarli -🪴
+hmm -😥
+xotin -👩‍⚖️ -👩‍🍳
+din -⛪
+gol -🥍
