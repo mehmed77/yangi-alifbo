@@ -64,5 +64,8 @@ final class Lang {
         return sb.toString();
     }
 
+    /** Harf modeli fayli (ehtimoliy tegish, LetterModel; tools/build_letter_lm.py). */
+    String lettersFile() { return id + "_letters.txt"; }
+
     @Override public String toString() { return id; }
 }

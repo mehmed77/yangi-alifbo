@@ -117,6 +117,15 @@ Hosila ma'lumot fayllari (lug'at, n-gram) **CC BY-SA 4.0** sifatida belgilanadi.
   yozish paytida emoji chiqib-yo'qolishi 183 → 4 (chegara 20) — `Predictor.emojiFor` yozilayotgan so'zga faqat kalit ≥ 4 harf va
   lug'atdagi davomlari ≥ 2 baravar kam bo'lsa emoji beradi; qisqa so'zlar (`it`, `oh`) — bo'sh joydan keyin.
 
+## 8a. Harf modeli — ehtimoliy tegish (1.5.0, F2)
+- Manba: **faqat bizning lug'atlar** (`{uz,uzc,ru,en}_words.txt`, og'irlik = korpus chastotasi, 0 → 1) — yangi yuklash yo'q,
+  litsenziya lug'atnikidan o'zgarmaydi (uz — GPL-3.0 hunspell + korpus; hosila fayllar CC BY-SA 4.0, §7). Fayl sarlavhasida
+  manba lug'atning SHA-256 si. Foydalanuvchi matni ishlatilmaydi.
+- uz: har so'z teng yarim og'irlik bilan ikki ko'rinishda — yangi alifbo (`töğri`) va yozilish odati (`to'g'ri`): `sh/ch/o'/g'` yozuvchi
+  uchun `s` dan keyin `h` ehtimoli nol bo'lmasin.
+- Qurish: `python3 tools/build_letter_lm.py all` (~30 s). Uni/bi/trigram to'liq; 3–4 harfli kontekstlar — og'irlik × KL / bayt bo'yicha
+  80 KB gacha. Hajm (2026-10-26): har til ≈ 80 KB (uz 2295 kontekst, uzc 2104, ru 1826, en 2695), APK ichida ≈ 39 KB (siqilgan).
+
 ## 9. Unicode License V3 (CLDR emoji nomlari va `emoji.txt` — to'liq matn, litsenziya talabi)
 ```
 UNICODE LICENSE V3

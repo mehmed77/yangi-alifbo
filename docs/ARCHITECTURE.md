@@ -47,6 +47,17 @@ harflar va sym/sym2 sahifalarida kursordan oldin 32 belgi → `NumberWords.trail
 etiladi) → `CandidateView.setNumber(words, label)`. `onNumber(0)` — raqam so'z bilan almashadi (gap boshida `Bir ming…`),
 `onNumber(1)` — ` (…) söm [N tiyin]` qo'shiladi. `numAmount` faqat xotirada; hech narsa o'rganilmaydi va saqlanmaydi.
 Tillar: uz (yangi alifbo), uzc (`Transliterator.toCyrillic`), ru (jins, ko'plik), en.
+Ehtimoliy tegish (1.5.0 F2): `KeyboardView.positionKeys` oxirida harflar sahifasidagi harf tugmalari geometriyasi → `TouchDecoder.setKeys`
+(bir qo'l rejimi va `KeySize` bilan; geometriya o'zgarsa siljish tozalanadi). `updateSuggestions` boshida prior tozalanadi, keyin
+(`touch_model` yoqiq, `fieldSuggest`, inkognito emas, joylashuv = paket tili) `lp.letters.next(c.prefix, alphabet)` → `setTouchPrior`
+(takliflar o'chiq bo'lsa — faqat 5 belgi o'qiladi); `onKey(CHAR)` da darhol `touchPrefix + harf` (≤ 4 harf, xotirada — tez
+ikki barmoqli yozishda `onUpdateSelection` kutilmaydi); bo'sh prefiks (taklif tanlandi, kursor ko'chdi) — `touchWordStart()`. `ACTION_DOWN`/`POINTER_DOWN` → `keyAtDown` = `keyAt` + `decoder.resolve`: langar
+(markazning 70% eni/bo'yi) ichida — o'sha harf; chetda — argmax [−d²/2σ² + λ·log p] (σ = 0.40, λ = 0.25, qo'shnilar ≤ 1.5 tugma).
+Preview, tebranish, variantlar oynasi hal qilingan tugmaga mos; o'sha joyda qimirlash sirpanish emas (`rawDown → decodedDown`),
+boshqa tugmaga sirpanish — oddiy `keyAt`. ⌫ bosilsa (`startPress`) — so'z oxirigacha dekoder o'chiq va so'z o'rganilmaydi; bo'sh joy,
+Enter, tinish belgisi — `wordBoundary()` (so'z ⌫ siz bo'lsa kutilayotgan ≤ 24 bosish (qator, dx, dy — harfsiz) siljishga qo'shiladi).
+Siljish: 4 qator × (n ≤ 800, Σdx, Σdy), faqat xotirada; `learnField` bo'lmasa o'rganilmaydi; yangi maydon (`!restarting`) va
+parolda `resetTouch()`. Mantiq — sof `TouchDecoder`/`LetterModel` (testlar, oflayn baholash `tests/TouchEval.java`).
 Telefon/raqam/sana maydonlari — `Layouts.numpad(PAD_PHONE|PAD_NUMBER|PAD_DATE)` (id `pad`, harflar sahifasi emas).
 
 ## Ishga tushish
@@ -184,10 +195,11 @@ Codec:
 | `blocklist.txt` | assets | `p <xesh>` (prefiks) yoki `e <xesh>` (aynan); xesh = SHA-1(`"ya1:" + so'z`) ning birinchi 16 hex belgisi |
 | `emoji.txt` | assets | `# izoh`, `@toifa` qatori, keyingi qatorda emojilar bo'sh joy bilan (CLDR tartibi) |
 | `emoji_kw_{uz,ru,en}.txt` | assets | `# manba` + `kalit<TAB>e1 e2 e3` (1–3 emoji), kalit `Lang.canonical` ko'rinishida, `String.compareTo` tartibida; uzc uz faylini ishlatadi (`tools/build_emoji_kw.py`) |
+| `{uz,uzc,ru,en}_letters.txt` | assets | `# manba` + `kontekst<TAB>c:soni …` (`_` — unigram, `^` — so'z boshi, kontekst ≤ 4 belgi; sonlar kontekst ichida ~1000/~100 ga keltirilgan), ≤ 80 KB; `tools/build_letter_lm.py` (lug'atdan) |
 | `shaxsiy_sozlar.dat` | no_backup | shifrlangan; ichida: `v1<TAB>clock`, `h<TAB>kalit`, `w<TAB>kalit<TAB>shakl<TAB>soni<TAB>mid<TAB>cap<TAB>last` |
 | `shaxsiy_iboralar.dat` | no_backup | shifrlangan; ichida: `v1<TAB>clock`, `kontekst<TAB>so'z<TAB>soni<TAB>last` |
 | shifr konteyneri | — | `"YAE1"` + IV (12 bayt) + shifrmatn + GCM teg (128 bit). `YAE1` siz — eski shifrsiz fayl |
-| `sozlamalar` | SharedPreferences | `auto_convert, backspace_undo, auto_caps, haptics, layout, suggest, learn, block_rude, learn_phrases, double_space, correct, tutuq, space_cursor` (ha/yo'q, til), `hints_left` (son), `emoji_recent` (emojilar bo'sh joy bilan) |
+| `sozlamalar` | SharedPreferences | `auto_convert, backspace_undo, auto_caps, haptics, layout, suggest, learn, block_rude, learn_phrases, double_space, correct, tutuq, space_cursor, touch_model` (ha/yo'q, til), `hints_left` (son), `emoji_recent` (emojilar bo'sh joy bilan) |
 
 **Kalit (key):** `PersonalWords.key(w)` — kichik harf + barcha apostroflar `'` ga. Alifbo o'zgartirilmaydi
 (maydondagi matn allaqachon yangi alifboda). `Blocklist.canonical` esa eski alifboni ham yangisiga o'giradi.
@@ -201,6 +213,7 @@ Codec:
 | Tuzatish | ≥3 harf, masofa 1, qo'shni harf bonusi 0.7, shaxsiy +100 | `Corrector`, `Predictor` |
 | Oxirgi emojilar | 32 | `EmojiRecents.MAX` |
 | Uzoq bosish / ⌫ takrori | 380 ms / 50 ms; taklifni yashirish 600 ms | `KeyboardView`, `CandidateView` |
+| Aqlli tegish | langar 70%, σ = 0.40, λ = 0.25, qo'shnilar ≤ 1.5 tugma; siljish n ≤ 800 (+50), nolga tortish 20, kutish ≤ 24 bosish | `TouchDecoder` (TouchEval bilan sozlangan) |
 
 ## Lug'atlar qanday yaratiladi
 `tools/build_all.sh <manbalar>` → `build_dict.py` (korpus chastotalari + hunspell tekshiruvi + imlo lug'atidagi

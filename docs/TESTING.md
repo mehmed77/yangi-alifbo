@@ -29,8 +29,47 @@ sh tools/run_tests.sh      # 22 ta to'plam, faqat JDK kerak
 | `KeySizeTest` | 1.4.0 `KeySize`: koeffitsientlar, Örta = 258dp aynan, ≤ 50% ekran, landshaft ≤ Örta, pastki chegara, monotonlik, nomlar, yorliqlar sig'ishi (S/XL), bir qo'l doiralari |
 | `KeySizeLayoutTest` | 1.4.0: har joylashuv (uz/uzc/ru/en ± raqamlar qatori, sym, sym2, 3 xil raqamlar paneli, tahrirlash) × 4 daraja × portret/landshaft ekranlar × 6 zichlik — qator ≥ 44dp, raqamlar qatori ≥ 35dp (onMeasure/positionKeys formulasi pikselda); panel/tahrirlash 4 teng qator; emoji paneli to'ri ≥ 2 qator; landshaft ≤ Örta; manba tekshiruvi: surish chegaralari 14/9/24dp va 0.84 o'zgarmagan, `setKeySize` → requestLayout/popup/TalkBack, `setNumberRow` → `setKeySize` tartibi |
 | `UiTest` | 1.3.0: har joylashuvdagi har tugmaning TalkBack nomi, parolda harf aytilmasligi, maxsus nomlar takrorlanmasligi, parolda Nusxa/Kesiş o'chiq; har kod uchun `describe`/`disabled` (noma'lum kod → null), bir qo'l tugmalari, uzc/ru harflari, `TOOL_NAMES` ↔ `CandidateView.TOOL_*` tartibi (manbadan); joylashuvlar (uz/ru/en ± raqamlar qatori, sym, sym2, edit): qatorlar, kengliklar, `alt == more[0]`, variantlar; mavzular kontrasti va id'lari |
+| `LetterModelTest` | 1.5.0 F2 harf modeli: `*_letters.txt` formati (4 til: sarlavha, har kontekst bir marta, faqat alifbo harflari, sonlar > 0, ≤ 80 KB); yig'indi 1 ± 1e-4 (1000 tasodifiy kontekst, alifbodan tashqari belgi); raqam/defis — so'z boshi; ko'rilmagan kontekst → quyi daraja (kichik model bilan aniq qiymat); `^` so'z boshi; katta harf, `ʼ`; `kito → b`, `assal → o`, `s → h ≫ g` (sh odati), uzc `кито → б`, ru `сегодн → я`, `спасиб → о`, en `th → e`; `LanguagePack` (load — bor, loadLight — yo'q, fayl yo'q — qolgani ishlaydi); buzuq fayl; yuklash < 30 ms, `next` < 0.02 ms, xotira < 300 KB |
+| `TouchDecoderTest` | 1.5.0 F2 ehtimoliy tegish: har tugma markazi → o'sha tugma (4 til × 200 prior); langar ichida (20 000 bosish, prior boshqa harfga 1) — o'zgarmaydi; `b|n`, `q|w` chegarasi; tekis prior — eng yaqin; alifbo → tugma tartibi; `prior = null` — 10 000 bosishda 100% eng yaqin; 1.5 tugmadan uzoq harf tanlanmaydi; harf bo'lmagan tugma o'zgarmaydi; `undoInWord` → `wordBoundary` gacha eng yaqin; siljish (+0.2·h, 300 bosish ±10%, n ≤ 800, juda uzoq bosish e'tiborsiz, `resetOffsets`), siljish dekoderda ishlaydi; `record`/⌫/`setLearn(false)`/> 24/`dropPending`/`setKeys`; uzc 12 ustun (ҳ, ғ, э qo'shnilar); manba: `java.io.File`, `SharedPreferences`, `FileOutputStream`, `java.net`, `Log.` yo'q; `resolve` < 0.02 ms |
 
 Android'ga bog'liq qism (`AlifboIME`, View'lar, `KeystoreCodec`, `SetupActivity`) faqat telefonda — pastdagi ro'yxat.
+
+### Ehtimoliy tegish: oflayn o'lchov (1.5.0 F2, 2026-10-26)
+Simulyator (Fowler 2015 uslubi): Leipzig `uzb_community_2017` → yangi lotin (uz harf modeli undan qurilmagan), 2000 gap
+(~230 000 harf). Har harf: tugma markazi + Gauss shovqini σ·(tugma eni/bo'yi) + tizimli siljish dy = +0.1·bo'y (Henze 2012);
+tugma 1 : 1.4, raqamlar qatori yuqorida, Shift/⌫ va pastki qatorga tushish — harf emas (ikkalasida ham xato). Oldin — oddiy eng yaqin
+tugma, keyin — `TouchDecoder` + `LetterModel`; siljish xato bermagan so'zlardan o'rganiladi (⌫ siz so'z modeli). Ikkita yozish odati:
+`ş/ç/ö/ğ` tugmasi va `sh/ch/o'/g'` (Engine almashtiradi). Tasodifiy satrlar — tugmadagi harflardan tekis, 8–12 harf (parolga o'xshash).
+```
+export PATH="$JAVA_HOME/bin:$PATH"; K=app/src/main/java/uz/yangialifbo/keyboard
+javac -encoding UTF-8 -d /tmp/te $K/Engine.java $K/Suggester.java $K/Transliterator.java $K/Lang.java $K/LetterModel.java $K/TouchDecoder.java tests/TouchEval.java
+java -cp /tmp/te uz.yangialifbo.keyboard.TouchEval app/src/main/assets E:/lz/uzb_community_2017/uzb_community_2017-sentences.txt 2000 1
+java -cp /tmp/te uz.yangialifbo.keyboard.TouchEval <assets> <korpus> 2000 1 grid 0.15,0.2,0.25,0.3 0.6,0.7,0.8 0.35,0.4,0.45   # panjara
+```
+**Yakuniy parametrlar: langar 0.70, σ = 0.40, λ = 0.25** (urug' 1 da panjara bo'yicha tanlangan, urug' 2 da tekshirilgan).
+
+| σ shovqin | Yozuv | CER oldin | CER keyin (urug' 1 / 2) | Nisbiy | So'z xatosi oldin → keyin | Langar ichida o'zgargan |
+|---|---|---|---|---|---|---|
+| 0.35 | ş tugmasi | 28.2% | 20.5% / 20.5% | **−27.5% / −27.8%** | 84% → 72% | 0 / 89 278 |
+| **0.45** | **ş tugmasi** | **45.2%** | **37.9% / 37.8%** | **−16.1% / −16.2%** | 95% → 91% | **0 / 61 313** |
+| 0.45 | sh/ch odati | 45.6% | 37.8% / 37.6% | −16.9% / −17.1% | 95% → 90% | 0 / 63 114 |
+| 0.55 | ş tugmasi | 57.7% | 51.7% / 51.8% | −10.3% / −10.3% | 98% → 96% | 0 / 43 835 |
+
+| Tasodifiy satrlar (parolga o'xshash) | σ = 0.35 | **σ = 0.45** | σ = 0.55 |
+|---|---|---|---|
+| CER nisbiy o'zgarishi (urug' 1 / 2) | +4.6% / +6.0% | **+2.3% / +2.6%** | +0.8% / +0.7% |
+
+Hissalar (σ = 0.45): harf modeli −15.3%, qator siljishi yolg'iz (λ = 0) −0.2…−0.8% (simulyatsiyada siljish butun 2000 gapda
+o'rganiladi; ilovada har yangi maydonda tozalanadi — haqiqiy hissasi bundan kam). Tezlik: `next + setPrior + resolve` ≈ 0.002 ms (JVM).
+
+**Qabul mezonlari (ROADMAP F2):** σ = 0.45 da CER ≥ 15% nisbiy kam — **bajarildi** (−16.1 / −16.2%); tasodifiy satrlarda +≤ 3% —
+σ = 0.45 da **bajarildi** (+2.3 / +2.6%), lekin σ = 0.35 da (aniqroq barmoq) +4.6 / +6.0% — mezon faqat σ = 0.45 uchun yozilgan,
+halol qayd: aniq yozuvchida lug'atsiz satrlar (ism, qisqartma) biroz yomonlashadi; parol/email/URL maydonida dekoder baribir o'chiq.
+Langar ichida 0 o'zgarish — **bajarildi**. Panjaradan: σ = 0.45, λ = 0.5 (spetsifikatsiya boshlang'ich qiymati) — −20.2% lekin
+tasodifiy satrlar +6.9% (mezondan tashqari) → λ·σ² ≈ 0.04 ga kamaytirildi. Langar 0.6 — −16.5%/+2.6% (deyarli bir xil), 0.8 —
+mezonga yetmaydi (−14.3%); 0.70 qoldi (spetsifikatsiya). Harf modeli: trigram (≤ 2 harf) → 4/5-gram (byudjet ichida) — −15.7% → −16.1%.
+Simulyatsiyadagi mutlaq CER yuqori (σ = 0.45 tugma — juda katta shovqin; Fowler 2015 dagi 38% WER bilan bir tartibda); nisbiy natija
+muhim. Telefondagi kechikish — qo'lda (pastda).
 
 ### O'lchovlar (1.1.0)
 | Paket | So'z | Kontekst | Yuklash (JVM, kompyuter) | Xotira (JVM) | Byudjet |
@@ -310,3 +349,19 @@ ishlatilgan). Tezlik: JVM'da 1 so'z 0.06–0.15 ms (eski telefonda ~10× → < 2
       `million` bashorat qilinmasligi); Shift bir martalik bo'lsa — o'chadi; avto-katta harf to'g'ri.
 - [ ] Raqam holatida klaviaturani yopib, parol maydonini oching — raqam tugmasi ko'rinmaydi (eski holat qolmaydi).
 - [ ] Telefon raqamini qo'lda bo'shliq bilan yozish: `90 123` paytida vaqtincha `töqson ming bir yuz yigirma uç` chiqishi qabul qilinadimi.
+
+### Aqlli tegish (1.5.0 F2)
+- [ ] `kito` yozib, barmoqni `b` va `n` orasiga (n tomonga yaqin) qo'ying → `b` (preview ham `b`, tebranish bitta); `n` markaziga
+      aniq bosilsa — `n` yoziladi (langar). Uzoq bosish variantlari (`n` → `ñ`) hal qilingan tugma bo'yicha ochiladi.
+- [ ] Hal qilingan tugmada barmoqni ozgina qimirlatish — boshqa harfga "sakramaydi"; aniq boshqa tugmaga sirpantirilsa — o'sha (oddiy).
+- [ ] ⌫ bilan harf o'chirilsa — shu so'z oxirigacha chegara bosishlari oddiy eng yaqin tugma; bo'sh joydan keyin yana yoqiq.
+- [ ] Parol, email, URL, raqam maydonida va inkognito (Chrome yashirin tab) — oddiy eng yaqin tugma (chegaraga bosib tekshiring).
+- [ ] Sozlash → Yoziş → "Aqlli tegiş" o'chirilsa — oddiy eng yaqin tugma; yoqilsa — qaytadi (klaviaturani qayta oching).
+- [ ] Bir qo'l rejimi (chap/o'ng) va Kiçik/Juda katta o'lchamda: chegara bosishlari to'g'ri tugmaga (geometriya `positionKeys` dan).
+- [ ] Tez ikki barmoqli yozish (`POINTER_DOWN`): har bosish alohida hal qilinadi, harflar tushib qolmaydi.
+- [ ] Ўзбекча (12 ustun, ҳ/ғ chetda), Русский, English — chegaralar; "Kirillda yozib lotinda" rejimida dekoder o'chiq (paket tili ≠ joylashuv).
+- [ ] TalkBack: teginib o'rganishda tugma nomlari o'zgarmagan, ikki marta bosish — o'sha tugma (dekoder TalkBack yo'liga tegmaydi).
+- [ ] Kechikish: bosishdan preview gacha sezilarli farq yo'q (Android 5, 8, 15; `adb shell setprop debug.hwui.profile true` bilan
+      kadr vaqti — o'chiq/yoqiq solishtiring).
+- [ ] Diskka hech narsa yozilmaydi: 200 harf yozib, `adb shell run-as uz.yangialifbo.keyboard ls -la files no_backup shared_prefs` —
+      yangi fayl yo'q, `sozlamalar.xml` da faqat `touch_model`.
