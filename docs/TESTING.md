@@ -4,7 +4,7 @@ Bog'liq: [[ARCHITECTURE]] · [[CHANGELOG]]
 
 ## Avtomatik testlar
 ```sh
-sh tools/run_tests.sh      # 23 ta to'plam, faqat JDK kerak
+sh tools/run_tests.sh      # 24 ta to'plam, faqat JDK kerak
 ```
 | Test | Nimani tekshiradi |
 |---|---|
@@ -32,6 +32,7 @@ sh tools/run_tests.sh      # 23 ta to'plam, faqat JDK kerak
 | `ContextRankerTest` | 1.5.0 F3: `backoff` (tri/T3, 0.4·bi/T2, 0.16·uni/U, 0); soxta manba — top-8 dan tashqaridagi bigram/trigram davomi lug'at chastotasidan oldin, exclude, prefiks; `NgramModel` `=N` (total, eski formatda yig'indi, buzilgan `=x`, N < yig'indi) va 4 til fayli yangi formatda; yaqinlik (bir xil son — yaqinda yozilgani oldin; "Dil" → bugungi 3 marta > oy oldingi 10 marta), inkognito = shaxsiy ma'lumotsiz natija; shaxsiy ibora 1 marta — ta'sirsiz, 2 marta — birinchi; tartib `fixMixed` → `im → I'm` → tuzatish → ranker, takrorsiz; gap boshi ro'yxati; soxta blocklist, yashirilgan va qo'pol so'z; haqiqiy paketlar (`Купи мо` → молока, `Can you sp` → speak, `Bolalar maktabga kel` → kelmadi — 9–16-o'rindagi davomlar; ROADMAP misollari ma'lumotda bo'lsagina); bosh harf, KATTA harf, atoqli ot; deterministik, teng ballda qisqasi/alifbo; tezlik (4 til, o'rtacha < 0.5 ms, eng sekin kirish < 3 ms) |
 | `UiTest` | 1.3.0: har joylashuvdagi har tugmaning TalkBack nomi, parolda harf aytilmasligi, maxsus nomlar takrorlanmasligi, parolda Nusxa/Kesiş o'chiq; har kod uchun `describe`/`disabled` (noma'lum kod → null), bir qo'l tugmalari, uzc/ru harflari, `TOOL_NAMES` ↔ `CandidateView.TOOL_*` tartibi (manbadan); joylashuvlar (uz/ru/en ± raqamlar qatori, sym, sym2, edit): qatorlar, kengliklar, `alt == more[0]`, variantlar; mavzular kontrasti va id'lari |
 | `LetterModelTest` | 1.5.0 F2 harf modeli: `*_letters.txt` formati (4 til: sarlavha, har kontekst bir marta, faqat alifbo harflari, sonlar > 0, ≤ 80 KB); yig'indi 1 ± 1e-4 (1000 tasodifiy kontekst, alifbodan tashqari belgi); raqam/defis — so'z boshi; ko'rilmagan kontekst → quyi daraja (kichik model bilan aniq qiymat); `^` so'z boshi; katta harf, `ʼ`; `kito → b`, `assal → o`, `s → h ≫ g` (sh odati), uzc `кито → б`, ru `сегодн → я`, `спасиб → о`, en `th → e`; `LanguagePack` (load — bor, loadLight — yo'q, fayl yo'q — qolgani ishlaydi); buzuq fayl; yuklash < 30 ms, `next` < 0.02 ms, xotira < 300 KB |
+| `LayoutSwapTest` | 1.6.0 F2 noto'g'ri joylashuv: joylashuv `Layouts` dan = `Lang.rows`, pastki qator (`' ş` ↔ `ъ`), ö↔х ğ↔ж ç↔б '↔ъ, yetmaydigan tugmalar; `ghbdtn` (EN/UZ→RU) = [привет], `ыфдщь` (RU→UZ/EN) = [salom], `ещырлуте` → `Toşkent`, `Ghbdtn` → `Привет`; kengaytma `çjr` ∋ срок (decide — eng ko'p ishlatiladigani), `cş` ∋ сыр; `öjhjij` → хорошо, `ğtkfnm` → желать; `sfylfq` → қандай; uz o'zak+qo'shimcha (`kitoblarimizdagi`), en'da — yo'q; raqam/belgi/`э` → bo'sh, ≤ 8 nomzod; `crossScript`; null holatlar (lug'at so'zi, davomi bor, < 3 harf, KATTA, raqam, shaxsiy); 4 fayl: xesh to'qnashuvi yo'q, hajm, qo'pol so'z yo'q (o'z `Blocklist` i), qaytma (8 juft), o'z tilidagi top-2000 so'z hech qachon almashmaydi; `load` < 50 ms, `decide` < 0.05 ms, xotira < 200 KB |
 | `TouchDecoderTest` | 1.5.0 F2 ehtimoliy tegish: har tugma markazi → o'sha tugma (4 til × 200 prior); langar ichida (20 000 bosish, prior boshqa harfga 1) — o'zgarmaydi; `b|n`, `q|w` chegarasi; tekis prior — eng yaqin; alifbo → tugma tartibi; `prior = null` — 10 000 bosishda 100% eng yaqin; 1.5 tugmadan uzoq harf tanlanmaydi; harf bo'lmagan tugma o'zgarmaydi; `undoInWord` → `wordBoundary` gacha eng yaqin; siljish (+0.2·h, 300 bosish ±10%, n ≤ 800, juda uzoq bosish e'tiborsiz, `resetOffsets`), siljish dekoderda ishlaydi; `record`/⌫/`setLearn(false)`/> 24/`dropPending`/`setKeys`; uzc 12 ustun (ҳ, ғ, э qo'shnilar); manba: `java.io.File`, `SharedPreferences`, `FileOutputStream`, `java.net`, `Log.` yo'q; `resolve` < 0.02 ms |
 
 Android'ga bog'liq qism (`AlifboIME`, View'lar, `KeystoreCodec`, `SetupActivity`) faqat telefonda — pastdagi ro'yxat.
@@ -375,6 +376,54 @@ gap o'rtasidagi bosh harfli so'z lug'atda kichik harf bilan (`Ozga`, `Kozi`).
 uzc 53–170 ms (40 089 so'z) — fon oqimida, `loadMillis` ga kirmaydi (`skel.buildMillis`); xotira faqat `int[]`: uz 206 KB,
 uzc 156 KB (byudjet 1.5 MB). APK: +0 (yangi assets yo'q).
 
+### Noto'g'ri joylashuvda yozilgan so'z: oflayn baholash (1.6.0 F2, 2026-10-26)
+`tests/SwapEval.java` (`run_tests.sh` ga kirmaydi — korpus repoda yo'q). Faqat o'qitishda ishlatilmagan gaplar (D-041): uz/uzc —
+Leipzig `uzb_community_2017` gap raqami `% 25 == 0` (11 244 gap; uz — kirill → yangi lotin), ru/en — Tatoeba `% 50 == 0`
+("raqam<TAB>gap" fayli bz2 dan Python bilan ajratildi: ru 24 767, en 40 543 gap). 3 urug' × 2000 so'z (R) / 2000 gap (FP).
+```
+javac -encoding UTF-8 -d /tmp/ev <CORE> $K/Layouts.java $K/UzMorph.java $K/LayoutSwap.java tests/SwapEval.java
+java -cp /tmp/ev uz.yangialifbo.keyboard.SwapEval app/src/main/assets E:/lz/uzb_community_2017/uzb_community_2017-sentences.txt ru_hold.txt en_hold.txt 2000 1,2,3 8
+```
+**R** — mo'ljallangan tilning so'zi (≥ 3 harf) faol til joylashuvida tugma joyi bo'yicha "yozildi" (uz joylashuvida `Engine`
+almashtirishi ham; o'zbekcha ş boshqa joylashuvda `sh` deb yoziladi) → `decide` to'g'ri so'zni qaytardi. "Qamrovda" — yetmaydigan
+tugmasi yo'q so'zlar ichida (qamrov alohida); "bo'sh joydan keyin" — so'z tugagach (faqat lug'at tekshiriladi); "yozish oxirida" —
+oxirgi harfdan keyin, davomi bor bo'lsa ko'rsatilmaydi. **FP** — to'g'ri yozilgan gaplarda (ismlar, lug'atdan tashqari shakllar
+bilan) faol til = shu til, maqsad — boshqa yozuvdagi barcha tillar.
+
+| Juft (maqsad@faol) | Qamrov | **R** bo'sh joydan keyin | R yozish oxirida | Noto'g'ri so'z | Ro'yxatda | R (ro'yxatdagi) |
+|---|---|---|---|---|---|---|
+| ru@uz | 91.2% | **82.2%** | 78.5% | 0.0% | 82.7% | 99.4% |
+| ru@en | 70.9% (х ъ ж э б ю yo'q) | **80.2%** | 78.8% | 0.0% | 83.3% | 96.3% |
+| uz@ru | 99.2% | **83.4%** | 83.2% | 0.0% | 70.8% | 99.6% |
+| en@ru (mezon ≥ 75%) | 100% | **93.2%** | 86.9% | 0.0% | 94.2% | 99.0% |
+| uzc@uz | 83.9% (ҳ э ғ ю yo'q) | **80.6%** | 79.8% | 0.0% | 81.0% | 99.5% |
+| uz@uzc | 99.2% | **83.5%** | 82.4% | 0.0% | 70.8% | 99.9% |
+
+| Faol til | So'zlar | FP: tugagan so'z | FP: yozish davomida (prefiks ham) |
+|---|---|---|---|
+| uz | 84 503 | 0 (0.000%) | 10 (0.012%) |
+| uzc | 84 503 | 5 (0.006%) — `Ашт → Fin`, `Авф → Fda`, `Сив → Cbd` (qisqartmalar) | 18 (0.021%) |
+| ru | 34 300 | 0 | 1 (0.003%) |
+| en | 45 928 | 0 | 0 |
+
+**Qabul mezonlari** (R ≥ 80%, en maqsadida ≥ 75%; FP ≤ 0.1%; `updateSuggestions` +≤ 0.2 ms; APK +≤ 220 KB) — **bajarildi**,
+R "bo'sh joydan keyin" bo'yicha (taklif so'z tugagach albatta chiqadi); "yozish oxirida" ru@uz/ru@en/uzc@uz 78.5–79.8% — qisqa so'zlar
+faol tilda davomga ega (`xnj` → что: uz'da `xnj…` yo'q, lekin `tot` → ещё — uz `tot` so'z; `еру` → the — ru `ерунда`), ular bo'sh joydan
+keyin chiqadi. ru@en va uzc@uz chegaraga yaqin (80.2%, 80.6%); asosiy yo'qotish — ro'yxatda yo'q so'zlar (top 15 000 dan tashqari).
+`decide` o'rtacha 0.015–0.023 ms (3 mln chaqiruv, JVM), `LayoutSwapTest` sintetik 0.002 ms.
+
+**Sozlash (halol):** spetsifikatsiyadagi top 15 000 bilan uz maqsadida R faqat 66.2% edi — ro'yxat Leipzig so'zlarining 66.5% ini
+qamraydi (agglyutinativ til; ro'yxatdagilar 99.6% tiklanadi). Qadamlar: (1) so'z tugagach davom tekshirilmaydi (ru@uz 78.5 → 82.2%,
+en@ru 86.9 → 93.2%); (2) uz maqsadida o'zak (ro'yxatda) + qo'shimchalar zanjiri (`UzMorph.analyzable`, ≥ 5 harf) — 66.3 → 79.7%,
+FP o'zgarmadi; (3) uz ro'yxati 15 000 → 20 000 / **22 000** / 25 000: R 82.6 / **83.4** / 84.6%, fayl 113 / **124** / 142 KB —
+22 000 tanlandi (APK chegarasi: 25 000 da siqilgan assets 215 KB + kod > 220 KB). FP hamma variantda bir xil. `MIN_LETTERS = 4`
+yoki top 5000 kerak bo'lmadi (FP 0.1% dan ancha past).
+**Hajm:** `swap_uz` 124 KB, `uzc` 119 KB, `ru` 109 KB, `en` 80 KB (har biri ≤ 150 KB); APK ichida siqilgan 63 + 53 + 52 + 44 = 211 KB;
+debug APK 8 111 736 → 8 333 037 bayt (+216 KB, asosiy repodagi 1.5.2 yig'masiga nisbatan). Xotira: uz 172 KB, boshqalari 117 KB;
+bir vaqtda ko'pi bilan 2 til (uz faol: ru + uzc = 234 KB; ru faol: uz + en = 289 KB). `Words.load` 2–7 ms (JVM).
+**Cheklovlar:** ru/uzc ning yetmaydigan tugmalari (en'dan х ъ ж э б ю; uz'dan ҳ э ғ ю; ru'dan э ю) bo'lgan so'z — taklif yo'q;
+ё → е ko'rinishda (`всё` → `все`); uzc FP o'lchovi biroz optimistik (ajratilgan gaplar uzc so'z sanog'iga kirgan, D-041).
+
 ### Imlo tekshiruvi — telefonda (1.3.0)
 - [ ] Sozlash ekrani → "Imlo tekşiruvini yoqiş" → tizim ekrani ochiladi (yoki til va kiritish); "Yangi Alifbo" tanlanadi;
       qaytganda holat "✓ Yoqilgan".
@@ -459,6 +508,21 @@ uzc 156 KB (byudjet 1.5 MB). APK: +0 (yangi assets yo'q).
 - [ ] `yoq` ni 2 marta takliflarsiz yozib bo'sh joy bosing (o'rganilsin) → keyin `yoq` da `yöq` taklif qilinmaydi.
 - [ ] Sozlamada "tuzatish" o'chirilsa — tiklash ham yo'q; parol/email maydonida takliflar baribir yo'q.
 - [ ] Til almashgandan keyin (🌐) birinchi takliflar kechikmaydi (indeks fonda quriladi, eski telefonda ~1 s gacha).
+
+### Noto'g'ri joylashuvda yozilgan so'z (1.6.0 F2)
+- [ ] Sozlamada Özbekça + Русский yoqiq, Özbekça klaviatura: `ghbdtn` → o'rtada qalin `привет`; bosilsa `привет ` yoziladi va
+      klaviatura Русский'ga o'tadi (bo'sh joy yorlig'i "Русский"). So'z o'rganilmaydi (keyin `ghbdtn` yana taklif qilinadi).
+- [ ] `Ghbdtn` → `Привет`; `ghbdtn` + bo'sh joy → keyin ham o'rtada `привет`; bosilsa `ghbdtn ` → `привет ` (bo'sh joy ikkilanmaydi).
+- [ ] Almashtirish bo'lgan harflar: `c h j r` (ekranda `çjr`) → `срок`; `ö j h j i j` → `хорошо`; `ğ t k f n m` → `желать`.
+- [ ] Русский klaviatura: `ыфдщь` → `salom`, bosilsa Özbekça'ga o'tadi; `Ещырлуте` → `Toşkent`. English yoqiq bo'lsa ham
+      (Lang.ALL tartibida birinchi — Özbekça).
+- [ ] Ўзбекча yoqiq, Özbekça klaviatura: `sfylfq` → `қандай`, bosilsa Ўзбекча'ga o'tadi.
+- [ ] Chiqmasligi kerak: oddiy o'zbekcha so'zlar (`salom`, `kitob`, `Toşkentda`), ism (`Ravşan`), `PDF`, `abc123`, 2 harf;
+      Özbekça + English (bir yozuv); parol/email/URL maydoni; inkognito; takliflar o'chiq; "Kirillda yozing — lotinda chiqsin" rejimi.
+- [ ] Taklifni bosib turish → shu so'z uchun bu maydonda boshqa chiqmaydi; boshqa maydonga o'tilsa — yana chiqadi (diskka yozilmagan).
+- [ ] Taklif ko'rsatilgach matn o'zgarsa (ilova o'zi yozdi) va baribir bosilsa — so'z oddiy taklif kabi yoziladi, til almashmaydi.
+      Til almashgandan keyin böşliqni bosib turish (D-042) odatdagidek ishlaydi.
+- [ ] Til almashgach (böşliqni bosib turish) birinchi so'zlarda taklif kechikmaydi (so'z to'plami fonda, 2–20 ms).
 
 ### Pastki qator va bo'sh joyni bosib turish (1.5.1, D-042)
 - [ ] Özbekça: 3-qator `⇧ z x c v b n m ç ⌫` (⇧ va ⌫ keng), pastki qator `?123 , . [bo'sh joy] ' ş ⏎`; 🌐 tugmasi yo'q.

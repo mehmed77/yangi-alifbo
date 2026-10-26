@@ -126,6 +126,13 @@ Hosila ma'lumot fayllari (lug'at, n-gram) **CC BY-SA 4.0** sifatida belgilanadi.
 - Qurish: `python3 tools/build_letter_lm.py all` (~30 s). Uni/bi/trigram to'liq; 3–4 harfli kontekstlar — og'irlik × KL / bayt bo'yicha
   80 KB gacha. Hajm (2026-10-26): har til ≈ 80 KB (uz 2295 kontekst, uzc 2104, ru 1826, en 2695), APK ichida ≈ 39 KB (siqilgan).
 
+## 8c. Noto'g'ri joylashuv so'zlari (1.6.0, F2)
+- `swap_{uz,uzc,ru,en}.txt` — `tools/build_swap_words.py app/src/main/assets/`: **faqat bizning lug'atlar** (`<til>_words.txt`)
+  dan chastota bo'yicha top 15 000 (uz — 22 000: agglyutinativ, qamrov o'lchovi [[TESTING]]), ≥ 3 harf, faqat harf va apostrof;
+  shu tilning qo'pol so'zlar xeshiga tushganlari chiqariladi (ru 14, en 52, uz/uzc 0). Litsenziya lug'atlarnikidan o'zgarmaydi
+  (D-024; uz — GPL-3.0 hunspell + korpus, hosila CC BY-SA 4.0, §7). Sarlavhada manba lug'atning SHA-256 si; deterministik.
+- Hajm: uz 124, uzc 119, ru 109, en 80 KB; APK ichida siqilgan ≈ 211 KB. Ilovada so'zlar emas, 64-bit xeshlar (`long[]`).
+
 ## 8b. N-gram formati 1.5.0 (`=N`, 16 davom, baholash uchun ajratilgan gaplar)
 - Har kontekst qatorida `=N` — kontekstning jami soni (saqlanmagan, bir martalik davomlar ham): stupid backoff maxraji
   (`ContextRanker`). Eng chastotali 5000 kontekstda 16 tagacha davom, qolganlarida 8 (`DENSE_CONTEXTS`, `TOP_NEXT_DENSE`).

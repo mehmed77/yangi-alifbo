@@ -109,6 +109,16 @@ public final class AlifboIME extends InputMethodService
     // "Aa" dan keyingi ⌫ — asl matn qaytadi. Faqat xotirada, keyingi tugmagacha (hech qayerga yozilmaydi).
     private String convOrig;
     private int convStart, convEnd, convCursor, convOrigCursor;
+    // Noto'g'ri joylashuvda yozilgan so'z (1.6.0 F2, LayoutSwap): boshqa yozuvdagi yoqilgan tillarning kichik so'z to'plami
+    // (Lang.ALL indeksi; faqat joriy tildan boshqa yozuvdagilari — to'liq paket emas, D-026). Ko'rsatilgan taklif va
+    // "bu sessiyada ko'rsatma" ro'yxati — faqat xotirada, hech qayerga yozilmaydi.
+    private volatile LayoutSwap.Words[] swapWords = new LayoutSwap.Words[Lang.ALL.length];
+    private String swapNeed = "";         // qaysi tillar yuklangan/yuklanmoqda ("uzc,ru,")
+    private Lang swapFor;                 // shu faol til uchun
+    private String swapShown, swapTyped;  // ko'rsatilgan taklif va almashtiriladigan so'z
+    private Lang swapTarget;
+    private boolean swapAfterSpace;
+    private final java.util.Set<String> swapMuted = new java.util.HashSet<>();
 
     /** Inglizcha klaviaturada almashtirish o'chadi (show, check to'g'ri yoziladi). */
     /** sh → ş almashtirish faqat o'zbek lotin klaviaturasida (rus, ingliz, kirillda — yo'q). */
@@ -415,6 +425,7 @@ public final class AlifboIME extends InputMethodService
         }
         cyrToLat = prefs.getBoolean(Settings.CYR_TO_LAT, false);
         loadLanguage(currentLang());
+        loadSwapWords();
         view.setNumberRow(numberRow);
         int ks = prefs.getInt(Settings.KEY_SIZE, KeySize.DEFAULT);   // klaviatura o'lchami — ekranga qarab cheklanadi
         android.util.DisplayMetrics dm = getResources().getDisplayMetrics();
@@ -460,6 +471,7 @@ public final class AlifboIME extends InputMethodService
         swipeText = null;
         numAmount = null;
         numLang = null;
+        swapMuted.clear(); swapShown = null;
         // Ehtimoliy tegish: kutilayotgan bosishlar va so'z boshi tashlanadi (qator yig'indisi — faqat sonlar, keyingi maydonda tozalanadi)
         touchPrefix = null;
         if (view != null) view.touchWordStart();
@@ -552,7 +564,153 @@ public final class AlifboIME extends InputMethodService
             if (s.length < 3) s = java.util.Arrays.copyOf(s, 3);   // bo'sh o'rinlar null — CandidateView chizmaydi
             s[2] = e;
         }
+        s = swapSuggestion(lp, c, s, e != null);
         candidates.setSuggestions(s);
+    }
+
+    // ---------- noto'g'ri joylashuvda yozilgan so'z (LayoutSwap, 1.6.0 F2) ----------
+    /**
+     * Joriy tildan boshqa yozuvdagi yoqilgan tillarning so'z to'plami (uz faol: ru, uzc; ru faol: uz, en) — fonda, faqat kerakli
+     * tillar; keraksizi darhol bo'shatiladi. Kamida ikki xil yozuvdagi til yoqilmagan bo'lsa — hech narsa yuklanmaydi.
+     */
+    private void loadSwapWords() {
+        final Lang cur = currentLang();
+        swapFor = cur;
+        java.util.Set<String> on = Settings.enabledLangs(prefs);
+        final boolean[] need = new boolean[Lang.ALL.length];
+        StringBuilder key = new StringBuilder();
+        for (int i = 0; i < Lang.ALL.length; i++) {
+            Lang l = Lang.ALL[i];
+            if (on.contains(l.id) && LayoutSwap.crossScript(cur, l)) { need[i] = true; key.append(l.id).append(','); }
+        }
+        final String want = key.toString();
+        if (want.equals(swapNeed)) return;
+        swapNeed = want;
+        final LayoutSwap.Words[] have = swapWords.clone();
+        for (int i = 0; i < have.length; i++) if (!need[i]) have[i] = null;
+        swapWords = have;
+        if (want.isEmpty()) return;
+        new Thread(new Runnable() {
+            @Override public void run() {
+                final LayoutSwap.Words[] got = have.clone();
+                for (int i = 0; i < got.length; i++) {
+                    if (!need[i] || got[i] != null) continue;
+                    try (java.io.InputStream in = getAssets().open("swap_" + Lang.ALL[i].id + ".txt")) {
+                        got[i] = LayoutSwap.Words.load(in);
+                    } catch (Exception ignored) {
+                        // fayl yo'q — shu til uchun taklif bo'lmaydi
+                    }
+                }
+                main.post(new Runnable() {
+                    @Override public void run() {
+                        if (!want.equals(swapNeed)) return;    // bu orada til yoki sozlama o'zgardi
+                        swapWords = got;
+                        if (view != null) updateSuggestions();
+                    }
+                });
+            }
+        }, "almaş").start();
+    }
+
+    /**
+     * Joriy so'z (yoki bitta bo'sh joydan oldingi so'z) faol tilda "o'lik", lekin xuddi shu tugmalar boshqa yozuvdagi yoqilgan
+     * tilda tez-tez so'z bo'lsa (ghbdtn → привет) — o'rtadagi taklif o'sha so'z, qolganlari suriladi (emoji 3-o'rinda qoladi).
+     * Faqat taklif (D-013). Yangi o'qish yo'q — o'sha 100 belgilik kontekst; parol/texnik/inkognito maydonda va "Kirillda
+     * yozing — lotinda chiqsin" rejimida (D-027) ishlamaydi; hech narsa saqlanmaydi va o'rganilmaydi.
+     */
+    private String[] swapSuggestion(LanguagePack lp, Predictor.Context c, String[] s, boolean emoji) {
+        swapShown = null;
+        if (lp == null || !suggestOn || !fieldSuggest || sensitiveField || incognito || cyrLatinActive() || !lp.usable()
+                || view.getKeyboardLayout() != letters) return s;
+        if (lp.lang != swapFor) loadSwapWords();         // til almashdi (böşliqni bosib turish) — kerakli to'plamlar
+        final boolean after = c.prefix.isEmpty();
+        String typed = after ? (c.oneSpaceAfterPrev ? c.prev1 : null) : c.prefix;
+        if (typed == null || typed.isEmpty() || NgramModel.START.equals(typed) || swapMuted.contains(PersonalWords.key(typed)))
+            return s;
+        final Suggester dict = lp.dict;
+        final PersonalWords pw = personal;
+        // Faol tilda ma'lum: lug'atda yoki foydalanuvchi ≥ 2 marta yozgan; so'z tugagach davomi endi ahamiyatsiz
+        LayoutSwap.Known known = new LayoutSwap.Known() {
+            @Override public boolean known(String k) { return dict.contains(k) || (pw != null && pw.count(k) >= 2); }
+            @Override public boolean hasContinuation(String k) { return !after && dict.hasContinuation(k, 0); }
+        };
+        LayoutSwap.Words[] ws = swapWords;
+        for (int i = 0; i < Lang.ALL.length; i++) {
+            Lang t = Lang.ALL[i];
+            if (ws[i] == null || !LayoutSwap.crossScript(lp.lang, t)) continue;
+            if (t == Lang.UZ_CYRL && cyrToLat && fieldConvert) continue;   // Ўзбекча klaviaturasi bu yerda lotin yozadi
+            String r = LayoutSwap.decide(typed, lp.lang, t, ws[i], known);
+            if (r == null) continue;
+            String[] out = new String[3];
+            out[0] = r;
+            int k = 1;
+            for (int j = 0; j < s.length && k < (emoji ? 2 : 3); j++) {
+                if (s[j] == null || (emoji && j == 2) || s[j].equalsIgnoreCase(r)) continue;
+                out[k++] = s[j];
+            }
+            if (emoji && s.length > 2) out[2] = s[2];
+            swapShown = r;
+            swapTyped = typed;
+            swapTarget = t;
+            swapAfterSpace = after;
+            return out;
+        }
+        return s;
+    }
+
+    /**
+     * Almashtirish taklifi tanlandi: so'z (yoki "so'z + bo'sh joy") hali ham o'sha bo'lsa — almashadi va klaviatura o'sha tilga
+     * o'tadi. O'rganilmaydi. Matn o'zgargan bo'lsa — false (oddiy taklif sifatida davom etadi).
+     */
+    private boolean pickSwap() {
+        String shown = swapShown, typed = swapTyped;
+        Lang target = swapTarget;
+        boolean after = swapAfterSpace;
+        swapShown = null;
+        InputConnection ic = getCurrentInputConnection();
+        if (ic == null || shown == null || typed == null || target == null || selStart != selEnd) return false;
+        ic.beginBatchEdit();
+        // onPick bilan bir xil: kursordan oldin 64 belgi
+        CharSequence before = ic.getTextBeforeCursor(64, 0);
+        String b = before == null ? "" : before.toString();
+        if (after) b = b.endsWith(" ") ? b.substring(0, b.length() - 1) : "";
+        String raw = Suggester.currentWord(b);
+        boolean ok = !raw.isEmpty() && (after ? Suggester.trimApostrophes(raw) : raw).equals(typed);
+        if (ok) {
+            ic.deleteSurroundingText(raw.length() + (after ? 1 : 0), 0);
+            ic.commitText(shown + " ", 1);
+        }
+        ic.endBatchEdit();
+        if (!ok) return false;
+        // O'rganilmaydi (personal.learn chaqirilmaydi)
+        convOrig = null;
+        candidates.setHint(null);
+        endChain(false);
+        logic.reset();
+        autoSpace = true;
+        ownStart = -1;
+        tainted = false;
+        expectJump = true;
+        lastKeyTime = SystemClock.uptimeMillis();
+        if (view.getShift() == KeyboardView.SHIFT_ONCE) view.setShift(KeyboardView.SHIFT_OFF);
+        switchTo(target);
+        updateAutoShift();
+        return true;
+    }
+
+    /** Aniq tilga o'tish (switchLanguage dagi qadamlar) — faqat sozlamada yoqilgan til. */
+    private void switchTo(Lang l) {
+        if (!Settings.enabledLangs(prefs).contains(l.id) || l.id.equals(letters.id)) { updateSuggestions(); return; }
+        letters = layoutFor(l.id);
+        applyConvert();
+        prefs.edit().putString(Settings.LAYOUT, letters.id).apply();
+        chainOk = false;
+        ownStart = -1;
+        loadLanguage(currentLang());
+        view.setLayout(letters);
+        logic.reset();
+        updateSpaceLabel();
+        updateSuggestions();
     }
 
     /**
@@ -762,6 +920,8 @@ public final class AlifboIME extends InputMethodService
 
     @Override
     public void onHide(String word) {
+        // Almashtirish taklifi — faqat shu sessiyada ko'rsatilmaydi (diskka yozilmaydi)
+        if (word.equals(swapShown)) { swapMuted.add(PersonalWords.key(swapTyped)); swapShown = null; updateSuggestions(); return; }
         if (EmojiData.isEmoji(word)) return;   // emoji shaxsiy lug'atda yashirilmaydi
         convOrig = null;
         // Taklifni bosib turish: bu so'z boshqa taklif qilinmaydi (inkognito rejimda hech narsa yozilmaydi)
@@ -774,6 +934,7 @@ public final class AlifboIME extends InputMethodService
 
     @Override
     public void onPick(String word) {
+        if (word.equals(swapShown) && pickSwap()) return;
         if (EmojiData.isEmoji(word)) { pickEmoji(word); return; }
         convOrig = null;
         candidates.setHint(null);
