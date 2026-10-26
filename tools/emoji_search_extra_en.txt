@@ -1,0 +1,166 @@
+# Extra keys for emoji SEARCH (1.6.0 F3) — everyday words by topic, hand-made (project license).
+# tools/build_emoji_search.py puts them first. Does NOT affect suggestions (emoji_kw_en.txt). Format as emoji_kw_extra_en.txt.
+
+# --- feelings
+laugh 😂 🤣 😆 😄
+laughing 😂 🤣 😆
+lol 😂 🤣
+funny 😂 🤣 😆
+smile 😊 🙂 😃 😄
+happy 😊 😄 😁 🥳
+joy 😂 😊 🥳
+cry 😭 😢
+crying 😭 😢
+tears 😢 😭 💧
+sad 😢 😞 😔
+angry 😠 😡 🤬
+mad 😠 😡
+scared 😨 😱 😰
+fear 😨 😱
+surprised 😮 😲 😯
+shy 😳 🙈
+tired 😩 😫 😴
+bored 😑 🥱
+sleep 😴 💤 🛌
+sleepy 😴 🥱
+think 🤔 💭
+love ❤️ 😍 🥰 💕
+heart ❤️ 💖 💗
+kiss 😘 💋 😚
+hug 🤗 🫂
+cool 😎 🆒 🔥
+awesome 🤩 🔥 👍
+great 👍 👌 💯
+win 🏆 🥇 ✌️
+luck 🍀 🤞 ✨
+pray 🙏 🤲
+
+# --- talk and holidays
+hello 👋 😊
+hi 👋 😊
+bye 👋
+thanks 🙏 😊
+sorry 🙏 😔
+yes 👍 ✅
+no 👎 ❌ 🙅
+ok 👌 👍
+congrats 🎉 🥳 🎊
+congratulations 🎉 🥳 🎊
+celebrate 🎉 🥳 🎊 🍾
+celebration 🎉 🥳 🎊
+party 🎉 🥳 🎊
+birthday 🎂 🎉 🥳 🎁
+cake 🎂 🍰
+gift 🎁 🎀
+present 🎁
+flowers 💐 🌹 🌷
+rose 🌹
+wedding 💍 👰 🤵
+christmas 🎄 🎅
+holiday 🎉 🏖️
+
+# --- people and things
+family 👪 ❤️
+mom 👩 🤱
+dad 👨
+baby 👶 🍼
+friend 🤝 👫
+friends 🤝 👫 👭
+hand ✋ 🖐️ 👋
+eyes 👀 👁️
+strong 💪
+sport 🏃 ⚽ 🏋️
+football ⚽ 🏈
+soccer ⚽ 🥅
+run 🏃 👟
+game 🎮 🎲 🕹️
+music 🎵 🎶 🎧
+song 🎤 🎵
+dance 💃 🕺
+movie 🎬 🍿
+photo 📷 📸
+phone 📱 ☎️
+computer 💻 🖥️
+mail ✉️ 📩
+money 💰 💵 💸
+work 💼 🧑‍💼 👨‍💻
+job 💼 🧑‍💼
+office 🏢 💼
+school 🏫 🎒 📚
+book 📖 📚 📕
+study 📚 🎓 📝
+exam 📝 ✍️
+doctor 🧑‍⚕️ 👨‍⚕️ 👩‍⚕️
+sick 🤒 🤧 😷
+medicine 💊 💉
+hospital 🏥
+home 🏠 🏡
+car 🚗 🚙
+bus 🚌
+train 🚆 🚄
+plane ✈️ 🛫
+travel ✈️ 🧳 🗺️
+sea 🌊 🏖️
+beach 🏖️ 🌊
+mountain ⛰️ 🏔️
+city 🏙️ 🌆
+
+# --- food
+food 🍽️ 🍲 😋
+yummy 😋 🤤
+delicious 😋 🤤 👌
+bread 🍞
+rice 🍚 🍛
+meat 🥩 🍖
+chicken 🍗 🐔
+fish 🐟 🐠
+egg 🥚 🍳
+milk 🥛
+tea 🍵 ☕
+coffee ☕
+water 💧 🚰
+juice 🧃
+sweets 🍬 🍭 🍰
+candy 🍬 🍭
+chocolate 🍫
+icecream 🍦 🍨
+fruit 🍎 🍇 🍉
+apple 🍎 🍏
+grapes 🍇
+watermelon 🍉
+banana 🍌
+orange 🍊
+strawberry 🍓
+pizza 🍕
+burger 🍔
+
+# --- nature
+cat 🐱 🐈
+dog 🐶 🐕
+horse 🐴 🐎
+bird 🐦 🕊️
+sun ☀️ 🌞
+sunny ☀️ 🌞
+hot 🥵 ☀️ 🔥
+cold 🥶 ❄️
+snow ❄️ 🌨️ ☃️
+rain 🌧️ ☔ 🌦️
+rainy 🌧️ ☔
+cloud ☁️ ⛅
+wind 💨 🌬️
+storm ⛈️ 🌩️
+rainbow 🌈
+tree 🌳 🌲
+fire 🔥
+summer ☀️ 🏖️
+winter ❄️ ⛄
+spring 🌷 🌸 🌱
+autumn 🍂 🍁
+night 🌙 🌃
+morning 🌅 ☀️
+star ⭐ 🌟 ✨
+moon 🌙 🌛
+red 🔴 ❤️ 🟥
+green 🟢 💚
+blue 🔵 💙
+yellow 🟡 💛

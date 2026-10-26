@@ -61,6 +61,7 @@ Boşqalar: ?123 , . [   böşliq 🌐   ] extra ⏎
 - **Emoji paneli** — D-019.
 
 ## Takliflar qatori holatlari (ustuvorlik tartibida)
+0. **Emoji qidiruvi** (1.6.0 F3) — eng ustun; pastdagi "Emoji qidiruvi" bo'limi.
 1. Tanlov ("Aa" bosib turilganda): `Ўзбекча · Yangi lotin · Eski: oʻ sh`.
 2. Maslahat: `sh → ş · ⌫ — bekor`, `⌫ — asl holiga qaytariş`, bo'sh joyda surish paytida `◀ ▶`.
 3. Raqam (kursor `1250000|` dan keyin, 1.4.0): [so'z bilan, qalin, 72% — 17→11dp, sig'masa `…`] [`(…) söm` — `keySpecial` fonli
@@ -68,6 +69,31 @@ Boşqalar: ?123 , . [   böşliq 🌐   ] extra ⏎
    TalkBack: chap — so'zlarning o'zi, o'ng — "Söm bilan qöşiş". Bosib turish yo'q.
 4. Takliflar: [2] [1 — qalin] [3].
 5. Asboblar: Emoji · Tahrirlaş · Aa · Bir qöl · Sozlamalar · Yaşiriş.
+
+## Emoji qidiruvi (1.6.0 F3, `EmojiSearch`)
+Emoji panelining pastki qatori: `[ABC 1.5] [🔍 1.3] [  böşliq 3.7  ] [⌫ 1.5]` (🔍 — `Icons.SEARCH`, `EmojiView.SEARCH` kodi).
+🔍 bosilsa panel yopiladi, o'rnida **harflar** (joriy til), takliflar qatori — **qidiruv qatori**; oyna balandligi o'zgarmaydi (D-019):
+```
+[🔍 yur|          ][ ❤️ ][ 💙 ][ 🫀 ][ 💖 ][ 💞 ][ ♥️ ][ ✕ ]
+ so'z zonasi 32%     emoji kataklari: ≥ 38dp, ≤ 6 ta      44dp
+```
+- So'z zonasi: lupa + yozilgan so'z (kichik harf, yozilganidek) + `|`; bo'sh — xira `Emoji qidiriş`; sig'masa boshi `…`.
+  320dp ekranda: so'z 102dp, 4 katak × 43dp, ✕ 44dp; 411dp da — 6 katak × 39dp.
+- Natija yo'q — emoji zonasida xira `Topilmadi`. Bo'sh so'z — oxirgi emojilar.
+- Tugmalar: harf, apostrof, böşliq — so'zga (≤ 24 belgi); raqam/tinish belgisi, Shift, ?123, tahrirlash — e'tiborsiz;
+  ⌫ — oxirgi belgi, bo'sh so'zda — **emoji paneliga**; ⌫ bosib turish — so'z o'chadi (bo'shda hech narsa); Enter — **harflarga**
+  (odatiy takliflar); vergulni bosib turish — emoji paneliga; böşliqni bosib turish — til almashadi, so'z yangi til bo'yicha
+  qayta qidiriladi; böşliqda surish va ⌫ dan surish — ishlamaydi (maydon matniga tegilmaydi).
+- Emoji bosilsa — maydonga yoziladi (`onEmoji`, "oxirgilar" — D-018), qidiruv ochiq qoladi; ✕ — emoji paneliga.
+- **Hech qachon:** qidiruv harfi ilovaga (`commitText`/`sendKeyEvent`) tushmaydi, o'rganilmaydi, saqlanmaydi; maydon matni o'qilmaydi;
+  `TypingLogic`, almashtirish, takliflar, aqlli tegish siljishini o'rganish — qidiruv paytida o'chiq. Maydon almashsa yoki klaviatura
+  yopilsa so'z tashlanadi.
+- Qidiruv tartibi: aniq kalit → prefiks (≥ 2 harf) → diakritikasiz prefiks (`ozbek` → özbek, `o'pich` = öpiç) → o'zak (oxiridan
+  1–2 harf, qolgani ≥ 4: `uxlaş` → uxlayman); prefiks darajalarida navbat bilan (qisqa kalitlarning 1-emojisi, keyin 2-si);
+  ko'p so'z — kesishma; har darajada oxirgilar birinchi. Ўзбекча — lotinga o'girilib uz
+  jadvalidan; Русский/English — o'z jadvali. Jadval — `emoji_search_<til>.txt` (takliflar jadvalidan keng, LANGUAGE-DATA §8c).
+- TalkBack: so'z zonasi — "Qidiriş: yur" (bo'sh — "Emoji qidiriş", bosilmaydi), emoji — emojining o'zi (TalkBack nomini o'zi aytadi;
+  `emoji.txt` da nom yo'q), ✕ — "Yopiş". Emoji panelining pastki qatori: "Harflarga qaytiş", "Emoji qidiriş", "Böşliq", "Öçiriş".
 
 ## Sozlash ekrani — imlo tekshiruvi
 "Yozish" bo'limida: "Imlo tekşiruvi (boşqa ilovalarda ham)" + holat qatori (yoqilgan — yashil "✓ Yoqilgan…", aks holda yo'l:
@@ -89,5 +115,6 @@ havolasi (AOSP imlo ekrani → til va kiritish → sozlamalar). Tizimda qizil ch
 
 Asboblar qatori: Emoji · Tahrirlaş paneli · Aa — alifboga ögiriş · Bir qöl rejimi · Sozlamalar · Klaviaturani yaşiriş
 (`Layouts.TOOL_NAMES`); takliflar — so'zning o'zi; maslahat — qator nomi sifatida.
+Emoji qidiruvi va emoji panelining pastki qatori — yuqoridagi "Emoji qidiruvi" bo'limi (`EmojiView.BTN_NAMES`).
 Nomlar `Layouts.describe` da (sof funksiya) — `UiTest` har joylashuvdagi har tugmaning nomi borligini va maxsus tugmalar
 nomlari takrorlanmasligini tekshiradi.

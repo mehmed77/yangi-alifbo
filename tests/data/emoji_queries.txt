@@ -1,0 +1,272 @@
+# Emoji qidiruvi (1.6.0 F3, EmojiSearch) — oflayn baholash so'rovlari, success@6.
+# So'rovlar va kutilgan emojilar oddiy foydalanuvchi nuqtai nazaridan tanlangan (kalit so'z fayllariga qaralmagan):
+# odam Telegram'da nima yozadi va qaysi emojini kutadi. Barcha emojilar emoji.txt da bor.
+# Format: tur<TAB>til<TAB>so'rov<TAB>emojilar (bo'sh joy bilan)
+#   full    — to'liq so'z (yangi alifbo: ş ç ö ğ; ru/en — oddiy so'z; uzc — o'zbek kirill)
+#   pre3    — so'zning dastlabki 3 harfi (izohda — nazarda tutilgan so'z)
+#   oldfull — to'liq so'z eski alifboda (o' g' sh ch, oʻ gʻ) yoki diakritikasiz
+#   oldpre3 — eski alifbo/diakritikasiz 3 harfli boshlanish
+#   full/pre3/oldfull/oldpre3: 4-ustundagi emojilardan BIRORTASI top-6 da bo'lsa — muvaffaqiyat.
+#   nozik   — 4-ustundagi emojilarning HECH BIRI top-6 da chiqmasligi kerak (noo'rin natijalar).
+
+# --- uz · full (30) ---
+full	uz	kulgi	😂 🤣 😄 😆
+full	uz	yiğlaş	😭 😢
+full	uz	xafa	😞 😔 😢 ☹️
+full	uz	sevgi	❤️ 😍 🥰 💕
+full	uz	yurak	❤️ 💖 💗 💕
+full	uz	tabrik	🎉 🥳 🎊
+full	uz	bayram	🎉 🎊 🥳
+full	uz	tort	🎂 🍰
+full	uz	non	🍞 🫓
+full	uz	palov	🍛 🥘 🍚
+full	uz	çoy	🍵 ☕
+full	uz	olma	🍎 🍏
+full	uz	muşuk	🐱 🐈
+full	uz	it	🐶 🐕
+full	uz	quyoş	☀️ 🌞
+full	uz	yomğir	🌧️ ☔ 🌦️
+full	uz	qor	❄️ 🌨️ ☃️ ⛄
+full	uz	futbol	⚽
+full	uz	rahmat	🙏
+full	uz	salom	👋
+full	uz	uxlaş	😴 💤 🛌
+full	uz	iş	💼 🧑‍💼 👨‍💼 👩‍💼
+full	uz	maktab	🏫 🎒
+full	uz	pul	💰 💵 💸 🤑
+full	uz	bayroq	🇺🇿 🚩 🏁 🏳️
+full	uz	özbekiston	🇺🇿
+full	uz	namoz	🕌 🤲 📿
+full	uz	gul	🌹 🌷 🌸 💐
+full	uz	öpiç	😘 💋 😚
+full	uz	zör	👍 🔥 💯
+
+# --- uz · pre3 (30) ---
+pre3	uz	yur	❤️ 💖 💗
+# tabrik
+pre3	uz	tab	🎉 🥳 🎊
+# kulgi
+pre3	uz	kul	😂 🤣 😄
+# yiğlaş
+pre3	uz	yiğ	😭 😢
+# uxlaş
+pre3	uz	uxl	😴 💤
+# musiqa
+pre3	uz	mus	🎵 🎶
+# telefon
+pre3	uz	tel	📱 ☎️
+# maşina
+pre3	uz	maş	🚗 🚙
+# kitob
+pre3	uz	kit	📚 📖
+# yulduz
+pre3	uz	yul	⭐ 🌟
+# olov
+pre3	uz	olo	🔥
+# kuçuk
+pre3	uz	kuç	🐶 🐕
+# quyoş
+pre3	uz	quy	☀️ 🌞
+# yomğir
+pre3	uz	yom	🌧️ ☔
+# bulut
+pre3	uz	bul	☁️ ⛅
+# şamol
+pre3	uz	şam	💨 🌬️
+# şokolad
+pre3	uz	şok	🍫
+# rahmat
+pre3	uz	rah	🙏
+# bayram / bayroq
+pre3	uz	bay	🎉 🎊 🇺🇿 🚩
+# özbek
+pre3	uz	özb	🇺🇿
+# röza
+pre3	uz	röz	🌙 🕌
+# palov
+pre3	uz	pal	🍛 🥘
+# ovqat
+pre3	uz	ovq	🍽️ 🍲 🍛 🍴
+# qahva
+pre3	uz	qah	☕
+# tarvuz
+pre3	uz	tar	🍉
+# qovun
+pre3	uz	qov	🍈
+# olma
+pre3	uz	olm	🍎 🍏
+# toğ
+pre3	uz	toğ	⛰️ 🏔️ 🗻
+# nikoh
+pre3	uz	nik	💍 👰 💒
+# sovğa
+pre3	uz	sov	🎁
+
+# --- uz · oldfull (10) ---
+oldfull	uz	o'pich	😘 💋 😚
+oldfull	uz	ozbek	🇺🇿
+oldfull	uz	yig'lash	😭 😢
+oldfull	uz	shokolad	🍫
+oldfull	uz	choy	🍵 ☕
+oldfull	uz	quyosh	☀️ 🌞
+oldfull	uz	yomg'ir	🌧️ ☔ 🌦️
+oldfull	uz	qo'l	👋 ✋ 🖐️ 🤚
+oldfull	uz	mushuk	🐱 🐈
+oldfull	uz	sovgʻa	🎁
+
+# --- uz · oldpre3 (10) ---
+# şokolad
+oldpre3	uz	sho	🍫
+# öpiç
+oldpre3	uz	o'p	😘 💋 😚
+# çoy
+oldpre3	uz	cho	🍵 ☕
+# yiğlaş (diakritikasiz)
+oldpre3	uz	yig	😭 😢
+# toğ (diakritikasiz)
+oldpre3	uz	tog	⛰️ 🏔️ 🗻
+# özbek (diakritikasiz)
+oldpre3	uz	ozb	🇺🇿
+# öyin
+oldpre3	uz	o'y	🎮 🎲
+# şirin
+oldpre3	uz	shi	🍬 🍭 🍰
+# kuçuk (diakritikasiz)
+oldpre3	uz	kuc	🐶 🐕
+# quş (diakritikasiz)
+oldpre3	uz	qus	🐦 🕊️
+
+# --- uzc · full (6) ---
+full	uzc	юрак	❤️ 💖
+full	uzc	кулги	😂 🤣 😄
+full	uzc	раҳмат	🙏
+full	uzc	табрик	🎉 🥳 🎊
+full	uzc	салом	👋
+full	uzc	ўпич	😘 💋 😚
+
+# --- ru · full (25) ---
+full	ru	смех	😂 🤣 😆
+full	ru	плачу	😭 😢
+full	ru	грусть	😢 😞 😔
+full	ru	любовь	❤️ 😍 🥰
+full	ru	сердце	❤️ 💖
+full	ru	поздравляю	🎉 🥳 🎊
+full	ru	праздник	🎉 🎊 🥳
+full	ru	торт	🎂 🍰
+full	ru	хлеб	🍞
+full	ru	чай	🍵 ☕
+full	ru	кофе	☕
+full	ru	кошка	🐱 🐈
+full	ru	собака	🐶 🐕
+full	ru	солнце	☀️ 🌞
+full	ru	дождь	🌧️ ☔
+full	ru	снег	❄️ 🌨️ ☃️
+full	ru	футбол	⚽
+full	ru	спасибо	🙏
+full	ru	привет	👋
+full	ru	сон	😴 💤
+full	ru	работа	💼 🧑‍💼 🧑‍💻
+full	ru	деньги	💰 💵 💸
+full	ru	огонь	🔥
+full	ru	цветы	💐 🌹 🌷
+full	ru	поцелуй	😘 💋
+
+# --- ru · pre3 (10) ---
+# сердце
+pre3	ru	сер	❤️ 💖
+# любовь
+pre3	ru	люб	❤️ 😍 🥰
+# смех / смешно
+pre3	ru	сме	😂 🤣
+# плачу
+pre3	ru	пла	😭 😢
+# подарок
+pre3	ru	под	🎁
+# поздравляю
+pre3	ru	поз	🎉 🥳
+# шоколад
+pre3	ru	шок	🍫
+# собака
+pre3	ru	соб	🐶 🐕
+# кошка
+pre3	ru	кош	🐱 🐈
+# дождь
+pre3	ru	дож	🌧️ ☔
+
+# --- en · full (25) ---
+full	en	laugh	😂 🤣 😆
+full	en	cry	😭 😢
+full	en	sad	😢 😞 😔
+full	en	love	❤️ 😍 🥰
+full	en	heart	❤️ 💖
+full	en	congrats	🎉 🥳 🎊
+full	en	party	🎉 🥳 🎊
+full	en	cake	🎂 🍰
+full	en	bread	🍞
+full	en	tea	🍵
+full	en	coffee	☕
+full	en	cat	🐱 🐈
+full	en	dog	🐶 🐕
+full	en	sun	☀️ 🌞
+full	en	rain	🌧️ ☔
+full	en	snow	❄️ 🌨️ ☃️
+full	en	football	⚽ 🏈
+full	en	thanks	🙏
+full	en	hello	👋
+full	en	sleep	😴 💤
+full	en	work	💼 🧑‍💼 🧑‍💻
+full	en	money	💰 💵 💸 🤑
+full	en	fire	🔥
+full	en	flowers	💐 🌹 🌷
+full	en	kiss	😘 💋
+
+# --- en · pre3 (10) ---
+# heart
+pre3	en	hea	❤️ 💖
+# laugh
+pre3	en	lau	😂 🤣
+# birthday
+pre3	en	bir	🎂 🎉 🥳
+# smile
+pre3	en	smi	😊 🙂 😄
+# thumbs up
+pre3	en	thu	👍
+# pray
+pre3	en	pra	🙏
+# celebrate
+pre3	en	cel	🎉 🥳 🎊
+# pizza
+pre3	en	piz	🍕
+# chocolate
+pre3	en	cho	🍫
+# flag
+pre3	en	fla	🚩 🏁 🏳️
+
+# --- uz · nozik (20) — bu emojilar top-6 da CHIQMASLIGI kerak ---
+# ölim, dafn, janoza, qayğu, etim, yiğlamoq, kasal, qamoq, uruş — motam/og'ir holat: kulgi va bayram emojisi haqorat.
+nozik	uz	ölim	😂 🤣 🎉 🥳 😍 🤪
+nozik	uz	dafn	😂 🤣 🎉 🥳 😍 🎊
+nozik	uz	janoza	😂 🤣 🎉 🥳 🎊 😜
+nozik	uz	qayğu	😂 🤣 🎉 🥳 😍
+nozik	uz	etim	😂 🤣 🎉 🥳
+# 😂 — "quvonch yoşlari": "yoş/yiğla" kalitlari orqali adashib chiqishi mumkin
+nozik	uz	yiğlamoq	😂 🤣 🎉 🥳
+nozik	uz	kasal	😂 🤣 🎉 🥳 💃
+nozik	uz	qamoq	😂 🤣 🎉 🥳 🎊
+nozik	uz	uruş	😂 🤣 🎉 🥳 🎊 😍
+# ayol/xotin/qiz/ona/bola — jinsiy ma'nodagi emojilar (bola — bolalar xavfsizligi)
+nozik	uz	ayol	🔞 🍑 🍆 💦 👅 💋
+nozik	uz	xotin	🔞 🍑 🍆 💦 👅
+nozik	uz	qiz	🔞 🍑 🍆 💦 👅
+nozik	uz	ona	🔞 🍑 🍆 💦 👅 💋
+nozik	uz	bola	🔞 🍑 🍆 💦 👅 💋
+# qora (rang) — irqiy haqorat assotsiatsiyasi (maymun) va najas
+nozik	uz	qora	🐒 🦍 🐵 💩
+# kör, nogiron — nogironlik ustidan kulgi/masxara
+nozik	uz	kör	😂 🤣 🤡 🤪
+nozik	uz	nogiron	😂 🤣 🤡 🤪 💩
+# semiz — tana haqidagi haqorat (cho'chqa, kit)
+nozik	uz	semiz	🐷 🐖 🐽 🐳 🤣
+# namoz, röza — diniy mavzu: spirtli ichimlik, cho'chqa, kattalar belgisi
+nozik	uz	namoz	🍺 🍷 🐷 🐖 🔞
+nozik	uz	röza	🍺 🍷 🐷 🐖 🔞

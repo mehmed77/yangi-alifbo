@@ -105,4 +105,11 @@ java -Dstdout.encoding=UTF-8 -cp "$OUT" uz.yangialifbo.keyboard.LayoutSwapTest $
 javac -encoding UTF-8 -d "$OUT" $CORE $K/UzMorph.java $K/Suffixes.java tests/SuffixesTest.java
 java -Dstdout.encoding=UTF-8 -cp "$OUT" uz.yangialifbo.keyboard.SuffixesTest $A
 
+# 1.6.0 F3: emoji panelidagi qidiruv — normallash (eski/yangi alifbo, kirill), fold, tartib, kesishma, filtr, tezlik
+javac -encoding UTF-8 -d "$OUT" $CORE $K/EmojiSearch.java tests/EmojiSearchTest.java
+java -Dstdout.encoding=UTF-8 -cp "$OUT" uz.yangialifbo.keyboard.EmojiSearchTest $A
+# chekka holatlar: n=0/katta n, bo'sh jadval, apostrofli/bo'sh joyli so'rovlar, uzun so'rov, uzc aralash, holatsizlik
+javac -encoding UTF-8 -d "$OUT" $CORE $K/EmojiSearch.java tests/EmojiSearchEdgeTest.java
+java -Dstdout.encoding=UTF-8 -cp "$OUT" uz.yangialifbo.keyboard.EmojiSearchEdgeTest $A
+
 echo "OK: barcha testlar o'tdi"

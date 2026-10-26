@@ -14,7 +14,8 @@ FrameLayout root (pastdan navigatsiya paneli insets bilan surilgan; fon = mavzu 
 ├── LinearLayout (vertikal)
 │   ├── CandidateView   44dp  — [2-taklif] [1-taklif, qalin] [3-taklif]; taklif yo'q bo'lsa — asboblar paneli
 │   ├── KeyboardView    4 × 52dp (+ raqamlar qatori 42dp) + 8dp — balandlik barcha sahifalarda bir xil
-│   └── EmojiView       (GONE; ochilganda yuqoridagi ikkitasi GONE, balandligi = ikkalasining yig'indisi)
+│   └── EmojiView       (GONE; ochilganda yuqoridagi ikkitasi GONE, balandligi = ikkalasining yig'indisi;
+│                        🔍 — panel yopilib, harflar + CandidateView qidiruv qatori)
 └── KeyPopupView      — shaffof qatlam: bosilgan harf ko'rinishi va uzoq bosish variantlari oynasi.
                         Takliflar qatori ustiga chiqa olishi uchun alohida; bosishlarni qabul qilmaydi;
                         onMeasure'da 0 qaytaradi (aks holda FrameLayout butun ekranga cho'ziladi).
@@ -198,6 +199,21 @@ so'z bo'lsa `learnCurrentWord()` + `" " + emoji`, aks holda faqat emoji; emoji o
 bilan (onEmoji bilan bir xil). `onHide` emojini e'tiborsiz qoldiradi. Alohida sozlama yo'q — "Takliflar" o'chsa emoji ham yo'q.
 Jadval `LanguagePack.load` da ixtiyoriy yuklanadi (`loadLight` — yo'q).
 
+**Emoji qidiruvi (1.6.0 F3).** `EmojiView` pastki qatoridagi 🔍 → `onEmojiKey(EmojiView.SEARCH)` → `startEmojiSearch()`:
+`emojiQuery = new StringBuilder()` (faqat xotirada), `showKeyboard()` + `backToLetters()`, Shift o'chiq, tegish priori `null`,
+tegish siljishi o'rganilmaydi (`setTouch(touchOn, false)`). Shu paytda:
+- `onKey` — `Layouts.disabled` dan keyin darhol `emojiSearchKey(key)` va `return`: `InputConnection`, `TypingLogic`, o'rganish
+  zanjiri chaqirilmaydi. `onMoreKey` (ş, é) ham so'zga; `onDeleteRepeat` — so'z belgisi; `onDeleteSwipe`, `onCursor`,
+  `onCursorDrag` — e'tiborsiz; `onLongKey` vergul — emoji paneli.
+- `updateSuggestions()` boshida `refreshEmojiSearch()` va `return` — kursordan oldingi matn o'qilmaydi:
+  `EmojiSearch.search(activePack().emojiKw, EmojiSearch.normalize(so'z, currentLang()), 6, emojiFilter, oxirgilar)` →
+  `CandidateView.setEmojiSearch(so'z, natija)` (ustuvorlik: qidiruv > tanlov > maslahat > raqam > takliflar > asboblar).
+- `onEmojiSearchPick(e)` → mavjud `onEmoji(e)` (D-018); `onEmojiSearchClose()` / bo'sh so'zda ⌫ → `endEmojiSearch(true)` →
+  emoji paneli; Enter → `endEmojiSearch(false)` → harflar. `onStartInputView`/`onFinishInputView` — `emojiQuery = null`.
+`EmojiSearch` — Android'siz sof klass (`normalize`, `fold`, `search`), `EmojiKeywords.lowerBound` bilan. Jadval — alohida
+`assets/emoji_search_<til>.txt` (`AlifboIME.loadSearchKw`, fonda, faqat qidiruv ochiq paytda xotirada; yuklanguncha —
+`activePack().emojiKw`). Takliflar qatori eski `emoji_kw_*` ni ishlatadi.
+
 ## Saqlash va shifrlash
 ```
 PersonalWords/PersonalPhrases.save()  (dirty ≥ 20/30 bo'lsa yoki maydon yopilganda)
@@ -221,6 +237,7 @@ Codec:
 | `uz_ngrams.txt` | assets | `kontekst<TAB>=N so'z:soni so'z:soni …` — `=N` kontekst jami soni (1.5.0; yo'q bo'lsa — saqlangan sonlar yig'indisi, eski ilova `:` siz tokenni o'tkazib yuboradi); eng chastotali 5000 kontekstda 16 tagacha davom, qolganlarida 8; kontekst `<s>`, `so'z` yoki `so'z1 so'z2`; kichik harf |
 | `blocklist.txt` | assets | `p <xesh>` (prefiks) yoki `e <xesh>` (aynan); xesh = SHA-1(`"ya1:" + so'z`) ning birinchi 16 hex belgisi |
 | `emoji.txt` | assets | `# izoh`, `@toifa` qatori, keyingi qatorda emojilar bo'sh joy bilan (CLDR tartibi) |
+| `emoji_search_{uz,ru,en}.txt` | assets | `emoji_kw` formati, 1–6 emoji; qidiruv uchun — chastota filtrisiz + `tools/emoji_search_extra_*` (`tools/build_emoji_search.py`) |
 | `emoji_kw_{uz,ru,en}.txt` | assets | `# manba` + `kalit<TAB>e1 e2 e3` (1–3 emoji), kalit `Lang.canonical` ko'rinishida, `String.compareTo` tartibida; uzc uz faylini ishlatadi (`tools/build_emoji_kw.py`) |
 | `swap_{uz,uzc,ru,en}.txt` | assets | `# manba sha256` + front coding: `<umumiy prefiks uzunligi><qolgan qism><daraja>`; kalit `Lang.canonical`, `String.compareTo` tartibida; daraja `0`–`9` (chastota o'nligi), `A`–`J` — xuddi shu, lekin bosh harfli shakl; `tools/build_swap_words.py` (lug'atdan, o'z blocklist'i bilan) |
 | `{uz,uzc,ru,en}_letters.txt` | assets | `# manba` + `kontekst<TAB>c:soni …` (`_` — unigram, `^` — so'z boshi, kontekst ≤ 4 belgi; sonlar kontekst ichida ~1000/~100 ga keltirilgan), ≤ 80 KB; `tools/build_letter_lm.py` (lug'atdan) |

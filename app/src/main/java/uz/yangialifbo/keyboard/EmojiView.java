@@ -13,24 +13,34 @@ import android.view.MotionEvent;
 import android.view.VelocityTracker;
 import android.view.View;
 import android.view.ViewConfiguration;
+import android.view.ViewParent;
+import android.view.accessibility.AccessibilityEvent;
+import android.view.accessibility.AccessibilityManager;
+import android.view.accessibility.AccessibilityNodeInfo;
+import android.view.accessibility.AccessibilityNodeProvider;
 import android.widget.OverScroller;
 
 /**
- * Emoji paneli (tashqi kutubxonasiz): tepada toifa tablari, o'rtada aylantiriladigan to'r, pastda ABC, bo'sh joy, ⌫.
+ * Emoji paneli (tashqi kutubxonasiz): tepada toifa tablari, o'rtada aylantiriladigan to'r, pastda ABC, 🔍, bo'sh joy, ⌫.
  * Tez chizilishi uchun faqat ko'rinib turgan qatorlar chiziladi, onDraw ichida obyekt yaratilmaydi.
  */
 final class EmojiView extends View {
 
     interface Listener {
         void onEmoji(String emoji);
-        void onEmojiKey(int code);         // Layouts.TO_ABC, Layouts.SPACE, Layouts.DEL
+        void onEmojiKey(int code);         // Layouts.TO_ABC, Layouts.SPACE, Layouts.DEL, EmojiView.SEARCH
         void onDeleteRepeat();             // ⌫ bosib turilganda
     }
 
     private static final int REPEAT_START_MS = 380, REPEAT_MS = 50;
-    private static final int BTN_ABC = 0, BTN_SPACE = 1, BTN_DEL = 2;
-    private static final float[] BTN_WIDTH = {1.5f, 5f, 1.5f};
-    private static final String[] BTN_LABEL = {"ABC", "", "⌫"};
+    /** 🔍 — emoji qidiruvi (1.6.0 F3); Layouts kodlari bilan to'qnashmaydi. */
+    static final int SEARCH = -100;
+    private static final int BTN_ABC = 0, BTN_SEARCH = 1, BTN_SPACE = 2, BTN_DEL = 3, BTNS = 4;
+    private static final float[] BTN_WIDTH = {1.5f, 1.3f, 3.7f, 1.5f};
+    private static final String[] BTN_LABEL = {"ABC", "", "", "⌫"};
+    /** TalkBack nomlari (UI-SPEC). */
+    static final String[] BTN_NAMES = {"Harflarga qaytiş", "Emoji qidiriş", "Böşliq", "Öçiriş"};
+    private static final int[] BTN_CODES = {Layouts.TO_ABC, SEARCH, Layouts.SPACE, Layouts.DEL};
 
     private final Listener listener;
     private final Handler handler = new Handler(Looper.getMainLooper());
@@ -38,6 +48,7 @@ final class EmojiView extends View {
     private final Paint emojiPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint textPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint iconPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final RectF rect = new RectF();
     private final OverScroller scroller;
     private final int touchSlop, minFling, maxFling;
@@ -204,20 +215,31 @@ final class EmojiView extends View {
         if (tab < n) c.drawRect(tab * tw + tw * 0.2f, tabH - 3 * dp, (tab + 1) * tw - tw * 0.2f, tabH, fill);
     }
 
+    private float btnUnit(float w) {
+        float sum = 0;
+        for (float bw : BTN_WIDTH) sum += bw;
+        return (w - 6 * dp) / sum;
+    }
+
     private float btnLeft(int b, float w) {
-        float unit = (w - 6 * dp) / (BTN_WIDTH[0] + BTN_WIDTH[1] + BTN_WIDTH[2]), x = 3 * dp;
+        float unit = btnUnit(w), x = 3 * dp;
         for (int i = 0; i < b; i++) x += BTN_WIDTH[i] * unit;
         return x;
     }
 
     private void drawBar(Canvas c, float w) {
-        float unit = (w - 6 * dp) / (BTN_WIDTH[0] + BTN_WIDTH[1] + BTN_WIDTH[2]);
+        float unit = btnUnit(w);
         float top = getHeight() - barH, pad = 3 * dp;
-        for (int b = 0; b < 3; b++) {
+        for (int b = 0; b < BTNS; b++) {
             float x = btnLeft(b, w);
             rect.set(x + pad, top + pad + 2 * dp, x + BTN_WIDTH[b] * unit - pad, top + barH - pad);
             fill.setColor(b == pressedBtn ? keyBgPressed : b == BTN_SPACE ? keyBg : keyBgSpecial);
             c.drawRoundRect(rect, 6 * dp, 6 * dp, fill);
+            if (b == BTN_SEARCH) {
+                iconPaint.setColor(textColor);
+                Icons.draw(c, Icons.SEARCH, rect.centerX(), rect.centerY(), Math.min(rect.height() * 0.5f, 22 * dp), iconPaint);
+                continue;
+            }
             String label = BTN_LABEL[b];
             if (label.isEmpty()) continue;
             textPaint.setTypeface(b == BTN_ABC ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT);
@@ -244,9 +266,8 @@ final class EmojiView extends View {
 
     private int btnAt(float x) {
         float w = getWidth();
-        if (x < btnLeft(1, w)) return BTN_ABC;
-        if (x < btnLeft(2, w)) return BTN_SPACE;
-        return BTN_DEL;
+        for (int b = 1; b < BTNS; b++) if (x < btnLeft(b, w)) return b - 1;
+        return BTNS - 1;
     }
 
     private final Runnable repeat = new Runnable() {
@@ -317,7 +338,7 @@ final class EmojiView extends View {
                 } else if (area == AREA_BAR && pressedBtn >= 0 && !repeatFired) {
                     int b = pressedBtn;
                     pressedBtn = -1;
-                    listener.onEmojiKey(b == BTN_ABC ? Layouts.TO_ABC : b == BTN_SPACE ? Layouts.SPACE : Layouts.DEL);
+                    listener.onEmojiKey(BTN_CODES[b]);
                 }
                 resetPress();
                 return true;
@@ -342,6 +363,78 @@ final class EmojiView extends View {
             offset = Math.max(0, Math.min(maxOffset(), scroller.getCurrY()));
             postInvalidateOnAnimation();
         }
+    }
+
+    // ---------- kirish imkoniyatlari (TalkBack): pastki qator tugmalari — virtual tugunlar ----------
+    private android.graphics.Rect btnRect(int b) {
+        float w = getWidth();
+        int left = (int) btnLeft(b, w), right = b + 1 < BTNS ? (int) btnLeft(b + 1, w) : getWidth();
+        return new android.graphics.Rect(left, (int) (getHeight() - barH), right, getHeight());
+    }
+
+    private final AccessibilityNodeProvider a11y = new AccessibilityNodeProvider() {
+        @Override public AccessibilityNodeInfo createAccessibilityNodeInfo(int id) {
+            if (id == View.NO_ID) {
+                AccessibilityNodeInfo host = AccessibilityNodeInfo.obtain(EmojiView.this);
+                onInitializeAccessibilityNodeInfo(host);
+                for (int b = 0; b < BTNS; b++) host.addChild(EmojiView.this, b);
+                return host;
+            }
+            if (id < 0 || id >= BTNS) return null;
+            AccessibilityNodeInfo n = AccessibilityNodeInfo.obtain(EmojiView.this, id);
+            n.setPackageName(getContext().getPackageName());
+            n.setClassName("android.widget.Button");
+            n.setParent(EmojiView.this);
+            n.setContentDescription(BTN_NAMES[id]);
+            android.graphics.Rect r = btnRect(id);
+            n.setBoundsInParent(r);
+            int[] loc = new int[2];
+            getLocationOnScreen(loc);
+            r.offset(loc[0], loc[1]);
+            n.setBoundsInScreen(r);
+            n.setVisibleToUser(true);
+            n.setEnabled(true);
+            n.setClickable(true);
+            n.addAction(AccessibilityNodeInfo.ACTION_CLICK);
+            return n;
+        }
+
+        @Override public boolean performAction(int id, int action, android.os.Bundle args) {
+            if (id == View.NO_ID) return performAccessibilityAction(action, args);
+            if (action != AccessibilityNodeInfo.ACTION_CLICK || id < 0 || id >= BTNS) return false;
+            listener.onEmojiKey(BTN_CODES[id]);
+            return true;
+        }
+    };
+
+    @Override
+    public AccessibilityNodeProvider getAccessibilityNodeProvider() { return a11y; }
+
+    private int hoverBtn = -1;
+
+    @Override
+    public boolean dispatchHoverEvent(MotionEvent e) {
+        AccessibilityManager am = (AccessibilityManager) getContext().getSystemService(Context.ACCESSIBILITY_SERVICE);
+        if (am == null || !am.isTouchExplorationEnabled()) return super.dispatchHoverEvent(e);
+        int b = e.getY() >= getHeight() - barH ? btnAt(e.getX()) : -1;
+        if (e.getActionMasked() == MotionEvent.ACTION_HOVER_EXIT) b = -1;
+        if (b != hoverBtn) {
+            sendA11y(hoverBtn, AccessibilityEvent.TYPE_VIEW_HOVER_EXIT);
+            hoverBtn = b;
+            sendA11y(b, AccessibilityEvent.TYPE_VIEW_HOVER_ENTER);
+        }
+        return b >= 0 || super.dispatchHoverEvent(e);
+    }
+
+    private void sendA11y(int b, int type) {
+        ViewParent parent = getParent();
+        if (b < 0 || b >= BTNS || parent == null) return;
+        AccessibilityEvent ev = AccessibilityEvent.obtain(type);
+        ev.setPackageName(getContext().getPackageName());
+        ev.setClassName("android.widget.Button");
+        ev.setContentDescription(BTN_NAMES[b]);
+        ev.setSource(this, b);
+        parent.requestSendAccessibilityEvent(this, ev);
     }
 
     @Override

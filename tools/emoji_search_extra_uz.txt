@@ -1,0 +1,281 @@
+# Emoji QIDIRUVI uchun qo'shimcha kalitlar (1.6.0 F3) — kundalik so'zlar, toifalar bo'yicha qo'lda tuzilgan (loyiha litsenziyasi).
+# tools/build_emoji_search.py ularni birinchi qo'yadi. Takliflar qatoriga (emoji_kw_uz.txt) TA'SIR QILMAYDI.
+# Format emoji_kw_extra_uz.txt bilan bir xil: "kalit e1 e2 …" (yangi alifboda), "kalit -" — o'chirish, "-e" — emojini olib tashlash.
+# Eslatma: emoji_kw_extra_uz.txt dagi o'chirishlar (kör, ölim, man …) qidiruvda ham qo'llanadi.
+
+# --- his-tuyğular
+kulgi 😂 🤣 😄 😆
+kuliş 😂 🤣 😄
+kulmoq 😂 😄
+kulaman 😂 🤣
+kulyapman 😂 🤣
+xursand 😊 😄 😁 🥳
+xursandman 😊 😄 🥳
+quvonç 😊 😄 🥳
+baxt 😊 🥰 🍀
+baxtli 😊 🥰 😇
+tabassum 😊 🙂 😃
+jilmayiş 😊 🙂
+yiğlaş 😭 😢
+yiğlamoq 😭 😢
+yiğlayapman 😭 😢
+yoş 😢 😭 💧
+xafa 😞 😔 😢 ☹️
+xafaman 😞 😔 😢
+ğamgin 😔 😞 😢
+qayğu 😔 😢 🖤
+jahl 😠 😡 🤬
+jahldor 😠 😡
+asabiy 😤 😠 😡
+ğazab 😡 🤬 😠
+qörquv 😨 😱 😰
+qörqdim 😨 😱
+hayron 😮 😲 😯
+hayratda 😮 😲 🤩
+uyat 😳 🙈
+uyaldim 😳 🙈
+charçadim 😩 😫 😴
+çarçaş 😩 😫 😴
+zerikdim 😑 🥱
+esnaş 🥱 😴
+uyqu 😴 💤 🛌
+uxlaş 😴 💤 🛌
+uxlamoq 😴 💤 🛌
+tuş 💭 😴 🌙
+öyla 🤔 💭
+öylaş 🤔 💭
+sevgi ❤️ 😍 🥰 💕
+sevaman ❤️ 😍 🥰
+muhabbat ❤️ 💕 💞
+öpiç 😘 💋 😚 😗
+öpiş 😘 💋 😚
+quçoq 🤗 🫂
+quçoqlaş 🤗 🫂
+ajoyib 🤩 😍 👍 🔥
+zör 🔥 👍 😎 💪
+klass 👍 😎 🔥
+super 👍 🔥 🤩
+salqin 😎 🆒
+ğalaba 🏆 🥇 ✌️
+omad 🍀 🤞 ✨
+duo 🤲 🙏
+inşaalloh 🤲 🙏
+alhamdulillah 🤲 🙏
+
+# --- muloqot
+salom 👋 😊
+assalomu 👋 🤝
+xayr 👋 😊
+rahmat 🙏 😊 🤗
+kechirasiz 🙏 😔
+uzr 🙏 😔
+ha 👍 ✅
+yöq 👎 ❌ 🙅
+mayli 👌 👍
+okey 👌 👍
+tabrik 🎉 🥳 🎊 💐
+tabriklayman 🎉 🥳 💐
+qutlayman 🎉 🥳 💐
+bayram 🎉 🎊 🥳
+tuğilgan 🎂 🎉 🥳
+töy 💍 🎉 💃 🕺
+nikoh 💍 👰 🤵
+kelin 👰 💍
+kuyov 🤵 💍
+sovğa 🎁 🎀
+gul 🌹 💐 🌷 🌸
+atirgul 🌹
+lola 🌷
+archa 🎄
+navröz 🌷 🌱 🎉
+hayit 🌙 🕌 🤲
+ramazon 🌙 🕌 🤲
+röza 🌙 🤲
+iftor 🌙 🍽️ 🤲
+namoz 🕌 🤲 📿
+masjid 🕌
+oy 🌙 🌛
+yulduz ⭐ 🌟 ✨
+
+# --- odamlar va oila
+oila 👪 👨‍👩‍👧 ❤️
+ota 👨 👴
+ona 👩 🤱 ❤️
+dada 👨
+oyi 👩
+bola 👶 🧒
+çaqaloq 👶 🍼
+qiz 👧 👩
+öğil 👦
+buvi 👵
+bobo 👴
+döst 🤝 👫 😊
+döstlar 🤝 👫 👭
+qöl 👋 ✋ 🖐️ 🤚
+qöllar 👐 🙌 🤲
+barmoq 👆 ☝️
+yurak ❤️ 💖 💗 💕
+köz 👀 👁️
+quloq 👂
+burun 👃
+oğiz 👄
+tiş 🦷
+kuç 💪 🏋️
+kuçli 💪 🦾
+sport 🏃 ⚽ 🏋️
+yuguriş 🏃 👟
+futbol ⚽ 🥅
+basketbol 🏀
+tennis 🎾
+suziş 🏊 🌊
+şaxmat ♟️
+öyin 🎮 🎲 🕹️
+öyinçoq 🧸 🪀 🎲
+musiqa 🎵 🎶 🎧
+qöşiq 🎤 🎵 🎶
+raqs 💃 🕺
+kino 🎬 🍿 🎥
+foto 📷 📸
+rasm 🖼️ 🎨 📷
+telefon 📱 ☎️
+kompyuter 💻 🖥️
+internet 🌐 📶
+xat ✉️ 📩
+pul 💰 💵 💸
+pulim 💰 💵
+dollar 💵 💲
+boy 💰 🤑
+iş 💼 🧑‍💼 👨‍💻
+işlayapman 💼 👨‍💻 💪
+işxona 🏢 💼
+maktab 🏫 🎒 📚
+dars 📚 📝 🏫
+kitob 📖 📚 📕
+öqiş 📖 📚
+imtihon 📝 ✍️ 😰
+universitet 🎓 🏛️
+talaba 🎓 🧑‍🎓
+öqituvçi 🧑‍🏫 👨‍🏫 👩‍🏫
+doktor 🧑‍⚕️ 👨‍⚕️ 👩‍⚕️
+şifokor 🧑‍⚕️ 👨‍⚕️ 👩‍⚕️
+kasal 🤒 🤧 😷
+dori 💊 💉
+kasalxona 🏥
+uy 🏠 🏡
+mehmon 🏠 🤝 🍵
+maşina 🚗 🚙
+avtobus 🚌
+poyezd 🚆 🚄
+samolyot ✈️ 🛫
+sayohat ✈️ 🧳 🗺️
+dengiz 🌊 🏖️
+töğ ⛰️ 🏔️
+şahar 🏙️ 🌆
+qişloq 🏡 🌾
+Özbekiston 🇺🇿
+özbek 🇺🇿
+Toşkent 🇺🇿 🏙️
+vatan 🇺🇿 ❤️
+bayroq 🚩 🏳️ 🇺🇿
+
+# --- ovqat
+ovqat 🍽️ 🍲 😋
+mazali 😋 🤤 👌
+non 🍞 🫓
+palov 🍛 🥘 🍚
+oş 🍛 🥘 🍚
+somsa 🥟
+manti 🥟
+şaşlik 🍢 🍖
+göşt 🥩 🍖
+tovuq 🍗 🐔
+baliq 🐟 🐠
+tuxum 🥚 🍳
+sut 🥛
+çoy 🍵 ☕
+qahva ☕
+kofe ☕
+suv 💧 🚰
+şarbat 🧃 🥤
+tort 🎂 🍰
+şirinlik 🍰 🍬 🍭
+şirin 🍬 🍭 🍰
+konfet 🍬 🍭
+şokolad 🍫
+muzqaymoq 🍦 🍨
+meva 🍎 🍇 🍉
+olma 🍎 🍏
+nok 🍐
+uzum 🍇
+qovun 🍈
+tarvuz 🍉
+banan 🍌
+apelsin 🍊
+limon 🍋
+olça 🍒
+qulupnay 🍓
+pomidor 🍅
+bodring 🥒
+kartoşka 🥔
+sabzi 🥕
+piyoz 🧅
+pizza 🍕
+burger 🍔
+lağmon 🍜
+
+# --- tabiat va hayvonlar
+muşuk 🐱 🐈
+it 🐶 🐕
+ot 🐴 🐎
+sigir 🐄 🐮
+qöy 🐑
+eçki 🐐
+tovuqlar 🐔
+quş 🐦 🕊️
+kaptar 🕊️
+şer 🦁
+yolbars 🐯 🐅
+ayiq 🐻
+maymun 🐒 🐵
+fil 🐘
+tuya 🐫 🐪
+ilon 🐍
+asalari 🐝
+kapalak 🦋
+quyoş ☀️ 🌞
+issiq 🥵 ☀️ 🔥
+sovuq 🥶 ❄️
+qor ❄️ 🌨️ ☃️ ⛄
+yomğir 🌧️ ☔ 🌦️
+bulut ☁️ ⛅
+şamol 💨 🌬️
+momaqaldiroq ⛈️ 🌩️
+kamalak 🌈
+daraxt 🌳 🌲
+barg 🍃 🍂
+olov 🔥
+yoz ☀️ 🏖️
+qiş ❄️ ⛄
+bahor 🌷 🌸 🌱
+kuz 🍂 🍁
+ertalab 🌅 ☀️
+kecha 🌙 🌃
+tun 🌙 🌃 😴
+
+# --- ranglar
+qizil 🔴 ❤️ 🟥
+yaşil 🟢 💚 🟩
+kök 🔵 💙 🟦
+sariq 🟡 💛 🟨
+pushti 💗 🩷 🌸
+binafşa 🟣 💜
+
+# --- CLDR (chastota filtrisiz) qaytargan noo'rin mosliklar — linguist 2026-10-26 ro'yxati (ROADMAP, F2 emoji): qidiruvda ham yo'q
+noqulay -🫦
+xavotirda -🫦
+baxtsiz -🐈‍⬛
+zerikarli -🪴
+hmm -😥
+xotin -👩‍⚖️ -👩‍🍳
+din -⛪
+gol -🥍
