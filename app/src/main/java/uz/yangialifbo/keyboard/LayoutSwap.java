@@ -26,6 +26,8 @@ final class LayoutSwap {
     private LayoutSwap() {}
 
     static final int MIN_LETTERS = 3, MAX_CANDIDATES = 8;
+    /** 3 harfli tiklash uchun eng katta chastota darajasi (0 — eng ko'p ishlatiladigan). */
+    static final int SHORT_MAX_TIER = 2;
     /** O'zak + qo'shimcha bilan tanish (faqat o'zbek lotin) — kamida shuncha harfli so'zda. */
     static final int MIN_MORPH = 5;
 
@@ -175,6 +177,9 @@ final class LayoutSwap {
             if (tier >= 0 && tier < bestTier) { best = c; bestTier = tier; }
         }
         if (best == null) return null;
+        // 3 harfli natija faqat juda ko'p ishlatiladigan so'z bo'lsa (что, как, где) — opechatkadan yolg'on almashtirish
+        // bo'lmasin (nez → туя, çvn → Бмт; linguist: daraja ≤ 2)
+        if (best.length() <= 3 && bestTier > SHORT_MAX_TIER) return null;
         boolean cap = Character.isUpperCase(w.charAt(0)) || toWords.capitalized(best);
         return cap ? best.substring(0, 1).toUpperCase(Locale.ROOT) + best.substring(1) : best;
     }

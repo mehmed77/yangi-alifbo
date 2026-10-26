@@ -423,7 +423,10 @@ public final class Predictor {
         }
         // Lug'atda yo'q, lekin o'zak + qo'shimchalar (jamiyati, sudi) — xato emas: faqat h/x, ş/s… skelet farqi qoladi
         // (xayotga → hayotga, SpellLogic qoidasi); nomzodlar kengroq olinadi — skelet nomzodi top-n dan tashqarida bo'lmasin
-        boolean guard = suffixGuard && sfx != null && Suffixes.wellFormed(key, md);
+        // Yozish davomida (oilamizd, xalqimizg): qo'shimcha bilan TUGALLANADIGAN so'z ham himoyalanadi — aks holda o'rtadagi
+        // taklif so'zni qisqartirardi (oilamizd → oilamiz). linguist: 19.9% → 6.8%, opechatka −0.3…−0.7 pp
+        boolean guard = suffixGuard && sfx != null && (Suffixes.wellFormed(key, md)
+                || (key.length() >= 6 && !sfx.complete(key, 1, md, null).isEmpty()));
         List<String> out = corrector.candidates(key, guard ? Math.max(n, 12) : n, scorer);
         if (guard) {
             // Juda ko'p ishlatiladigan so'zning opechatkasi (bizing → bizning, qolan → qolgan) tuzilishi to'g'ri ko'rinsa ham qoladi

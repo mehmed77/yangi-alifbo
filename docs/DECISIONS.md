@@ -436,3 +436,34 @@ Har yozuv: **sana**, **nima**, **nega**, **rad etilgan variantlar**. Yangi qaror
   chiqadi, API kalitini APK'ga joylab bo'lmaydi → o'z proksi serveri, to'lov, server xavfsizligi; (3) tizim ovozli kiritishiga
   o'tish (`switchInputMethod`) — ruxsatsiz, lekin tanishni Google qiladi.
 - **Rad etilgan:** klaviatura APK'siga to'g'ridan-to'g'ri INTERNET/RECORD_AUDIO qo'shish (asosiy maxfiylik kafolati yo'qoladi).
+
+## D-044 · Qo'shimchali shakllar (Suffixes)
+- **Sana:** 2026-10-26 (1.6.0, product-ideas F1)
+- **Nima:** lug'atda yo'q o'zak + qo'shimcha zanjiri (`uz_suffixes.txt` — 933 zanjir, faqat qo'shimchalar, so'zsiz; qoidalar
+  UzMorph bilan bitta manba) — bo'sh o'rinlarga to'ldirish va to'g'ri shaklni tuzatmaslik; n-gram o'zgarmaydi (D-010 dan farqi).
+  MIN_STEM_FREQ 20 → 3 (to'ldirish 19% → 41%), SUFFIX_KEEP_FREQ = 100 (linguist o'lchovi: 20/50/100/200 orasida eng yaxshi
+  muvozanat — yolg'on tuzatish 1.21%, o'rta chastotali opechatka −2.6 pp ochiq). linguist: yozish davomida tugallanadigan
+  shakl ham himoyalanadi (`oilamizd` ↛ oilamiz; 19.9% → 6.8%).
+- **Ochiq (linguist):** `-ib` shakllariga noto'g'ri qo'shimchalar (`bilibni`, `kelibir`); lug'atda 276 ta `-moq` fe'l yo'q
+  (olmoq, bilmoq, yozmoq…), `kompyyuter` kabi yy xatosi — lug'at bosqichida tuzatiladi ([[ROADMAP]]).
+- **Rad etilgan:** qat'iy skelet-faqat filtr (opechatka −3.7 pp); jadvalni f ≥ 1 o'zaklardan qurish; `+ni` chiplari.
+
+## D-045 · Noto'g'ri joylashuvda yozilgan so'z (LayoutSwap)
+- **Sana:** 2026-10-26 (1.6.0, F2)
+- **Nima:** boshqa yozuvdagi yoqilgan til uchun to'liq paket emas, top 15 000 so'z (uz 22 000) — front-coding ro'yxat, xotirada
+  64-bit FNV xeshlar (D-026 saqlanadi). Moslash `Layouts` tugma joyi bo'yicha (qo'lda xarita emas); faqat taklif (D-013),
+  bosilganda til almashadi; o'rganilmaydi, "yashirish" faqat sessiyada; taklif oddiy taklif yo'liga tushmaydi (privacy-guard).
+  3 harfli natija faqat chastota darajasi ≤ 2 bo'lsa (linguist: `nez` ↛ туя).
+- **O'lchov (SwapEval):** tiklash 80.2–93.2%, yolg'on ≤ 0.006%; uz uchun 15 000 so'z yetmadi (66%) — UzMorph + 22 000 bilan 83.4%.
+- **Rad etilgan:** ikki paket xotirada (D-026); avtomatik almashtirish (D-013); uz 25 000 (APK +220 KB dan oshadi).
+
+## D-046 · Emoji qidiruvi (EmojiSearch, alohida qidiruv jadvali)
+- **Sana:** 2026-10-26 (1.6.0, F3)
+- **Nima:** emoji panelida qidiruv qatori (takliflar qatorining eng ustun holati, balandlik o'zgarmaydi — D-019). Tugmalar faqat
+  xotiradagi so'zga yoziladi — ilovaga yuborilmaydi (barcha tugma yo'llari to'silgan, privacy-guard tasdiqladi), o'rganilmaydi,
+  saqlanmaydi, maydon almashganda tozalanadi. Alohida `emoji_search_<til>.txt` — CLDR release-48 chastota filtrisiz + qo'lda
+  kundalik so'zlar, filtrlar (stop-ro'yxat, linguist o'chirishlari, blocklist xeshi, 🖕) saqlangan; takliflar qatori eski
+  `emoji_kw_*` da (bayt-bayt o'zgarmagan). Tartib: aniq → prefiks (emojilar navbat bilan) → diakritikasiz → o'zak.
+- **O'lchov (mustaqil 170 so'rov):** uz to'liq so'z 95%, 3 harf 90%, eski alifbo 85% (chegarada; saralash qoidasi bu to'plam
+  natijasini ko'rgandan keyin o'zgargan — yangi mustaqil to'plam bilan qayta tekshirish kerak), ru 94%, en 97%, noo'rin 0.
+- **Rad etilgan:** qidiruv uchun ilovaning matn maydoni (matn ilovaga tushardi); takliflar jadvalini kengaytirish (D-037 sifati buzilardi).

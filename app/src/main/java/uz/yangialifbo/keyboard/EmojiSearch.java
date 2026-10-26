@@ -8,7 +8,8 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Emoji panelidagi qidiruv (1.6.0 F3): so'z → emojilar, EmojiKeywords jadvali bo'yicha (yangi jadval yo'q, D-037).
+ * Emoji panelidagi qidiruv (1.6.0 F3): so'z → emojilar, alohida assets/emoji_search_<til>.txt jadvali bo'yicha (CLDR
+ * chastota filtrisiz + qo'lda; yuklanguncha emoji_kw_* — D-046).
  * Yangi va eski alifbo bir xil topiladi (o'pich → öpiç), diakritikasiz ham (ozbek → özbek — fold), Ўзбекча — lotinga
  * o'girilib o'zbek jadvalidan. Holatsiz sof funksiyalar — hech narsa saqlamaydi, Android'siz test qilinadi.
  * Qidiruv so'zi faqat AlifboIME xotirasida turadi (ilovaga yuborilmaydi, o'rganilmaydi).

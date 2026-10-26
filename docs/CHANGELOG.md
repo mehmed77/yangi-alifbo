@@ -7,6 +7,20 @@ Format: eng yangisi tepada. Har vazifa oxirida "Chiqarilmagan" bo'limiga yozing;
 
 ## Chiqarilmagan
 
+## 1.6.0 — 2026-10-26 (versionCode 16)
+Funksiyalarni `product-ideas` tanladi, uchta kod agenti parallel yozdi, `tester`, `privacy-guard`, `linguist` tekshirdi.
+### Qo'shildi
+- **Qo'shimchali shakllar (D-044):** lug'atda yo'q, lekin to'g'ri qo'shimchali so'z to'ldiriladi (`universitetlarimizd` →
+  `universitetlarimizda`) va xato deb tuzatilmaydi (`sudi`, `jamiyati`); haqiqiy xatolar (`xayotga`, `bizing`) baribir tuzatiladi.
+  Leipzig: to'ldirish 0 → 40.6%, to'g'ri shaklga yolg'on tuzatish 35% → 1.2%, KSR +1.33 pp. Yozish davomida qisqartirish
+  (`oilamizd` → oilamiz) — linguist tuzatishi bilan 19.9% → 6.8%.
+- **Noto'g'ri tilda yozilgan so'z (D-045):** `ghbdtn` → `привет`, `ыфдщь` → `salom`, `sfylfq` → `қандай` — o'rtadagi taklif;
+  bosilsa so'z almashadi va klaviatura o'sha tilga o'tadi. Tiklash 80–93%, yolg'on ≤ 0.006%; 3 harfli natija faqat juda
+  ko'p ishlatiladigan so'z bo'lsa. Parol/inkognito maydonida yo'q, hech narsa saqlanmaydi.
+- **Emoji qidiruvi (D-046):** emoji panelida 🔍 — `yurak`, `kulgi`, eski alifboda `qo'l`, `ozbek` ham; Ўзбекча, Русский,
+  English. Mustaqil to'plamda: uz to'liq so'z 95%, 3 harf 90%, eski alifbo 85%, ru 94%, en 97%. Qidiruvga yozilgan harflar
+  ilovaga tushmaydi va eslab qolinmaydi.
+
 ## 1.5.2 — 2026-10-26 (versionCode 15)
 ### Tuzatildi (tester)
 - Tuzatish taklifi uchun klaviatura geometriyasi: Shift kengaygach 3-qator yarim tugmaga surildi (`Lang.UZ.rowShift` 1 → 1.5) —
