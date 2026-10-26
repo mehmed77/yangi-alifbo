@@ -20,7 +20,7 @@ vaalaykum 👋 🤝
 xayr 👋 😊
 hayr 👋 😊
 körişguncha 👋 🤗
-xayrli 🌞 🙏
+xayrli 🙏 -🌞
 tuningiz 🌙 😴
 
 # Tabrik, bayram
@@ -112,7 +112,6 @@ somsa 🥟
 şaşlik 🍢 🍖
 qovun 🍈
 tarvuz 🍉
-olma 🍎 🍏
 uzum 🍇
 ovqat 🍽️ 😋
 mazali 😋 🤤
@@ -147,3 +146,129 @@ maşina 🚗
 duo 🤲 🙏
 inşoolloh 🤲 🙏
 omin 🤲 🙏
+inşaalloh 🤲
+inşalloh 🤲
+juma 🕌 🤲
+namoz 🤲 🕌
+röza 🌙 🤲
+iftor 🌙 🍽️
+hayitingiz 🌙 🤲
+
+# Oila, hol-ahvol, maqtov (linguist tavsiyasi, 2026-10-26)
+ota 👨 ❤️
+otajon 👨 ❤️
+qizim 👧 ❤️
+öğlim 👦 ❤️
+kasal 🤒 🤧
+kasalman 🤒
+tuzaling 🙏 💪
+tabriklar 🎉 💐
+ofarin 👏
+balli 👏 👍
+yaşa 💪 🔥
+qiziq 🤔
+uyaldim 🙈
+kuldirma 😂
+kuldirding 😂 🤣
+uxlang 😴 🌙
+sport ⚽ 💪
+
+# CLDR kalitlarini tuzatish: birinchi emoji almashtiriladi, nomaqbuli olib tashlanadi (linguist, 2026-10-26)
+it 🐶
+xat ✉️
+dori 💊
+dengiz 🌊
+bayroq 🚩
+boy 💰
+yoğ 🧈 -🐖
+din 🕌
+noqulay 😬
+xavotirda 😟
+töliq 💯 -🫃 -🫄
+xotin 👩
+baxtsiz 😔
+zerikarli 🥱
+gol ⚽
+hmm 🤔
+çiroq 💡
+pivo 🍺 -🫚
+hazil 😄 -💩
+doktor 🧑‍⚕️
+yonğin 🔥
+bahor 🌸
+qiş ❄️
+yoz ☀️
+osmon ☁️
+boğ 🌳
+baxt 😊
+oh 😮
+roziman 👍
+mamnun 😊
+jiddiy 😐
+tinç 😌
+askar 🪖
+erkaklar 👨
+ayollar 👩
+xonim 👩 -🥟
+kostyum -🧛
+olti -🔯
+qörqinçli 😱
+
+# CLDR kalitlarini o'chirish: umumiy so'z (yozuvni bezovta qiladi), noaniq ma'no yoki CLDR imlo xatosi
+kör -
+top -
+er -
+kir -
+man -
+lotin -
+tan -
+uşlab -
+köriş -
+oçiq -
+oç -
+böliş -
+hayot -
+ma'lumot -
+maxsus -
+turiş -
+tik -
+töq -
+oyi -
+böş -
+guruh -
+tabiiy -
+içki -
+mariya -
+ölim -
+ölgan -
+dafn -
+q'işt -
+q'iştin -
+intellegent -
+ingalatsiya -
+noutbook -
+ninza -
+jaxl -
+hafa -
+kxanda -
+til -
+olma -
+piyoda -
+çekiş -
+eşik -
+kitoblar -
+uylar -
+olim -
+oyoq -
+teşik -
+
+# Tez-tez yoziladigan, lekin aniq ma'noli so'zlar (CLDR'da tts nomi emas — chastota filtridan qaytariladi)
+isitma 🤒
+yulduz ⭐ 🌟
+tun 🌃 🌙
+şifokor 🧑‍⚕️
+dunyo 🌍 🌎
+sut 🥛
+daraxt 🌳
+tabassum 😊 😄
+ibodat 🙏 🤲

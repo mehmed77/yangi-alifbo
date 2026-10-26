@@ -89,24 +89,39 @@ public final class Predictor {
         corrector = p.corrector;
     }
 
+    /** So'z yozilayotganda emoji uchun kalit kamida shuncha harf (qisqa kalitlar — it, oh, er — faqat so'z tugagach). */
+    static final int EMOJI_TYPING_MIN = 4;
+    /** ...va lug'atda shu so'z bilan boshlanadigan davomlar undan kamida shuncha baravar kam ishlatilsin (maktab → maktabga). */
+    static final int EMOJI_TYPING_RATIO = 2;
+
     /**
-     * Emoji taklifi: yozilayotgan so'z (kamida 2 harf) yoki — so'z boshi bo'sh bo'lsa — bitta bo'sh joydan oldingi so'z
-     * emoji kalitiga aynan mos kelsa, eng mos emoji; aks holda null. Kalit — Lang.canonical (eski alifbo ham: o'pdim → öpdim);
-     * Ўзбекча — avval lotinga o'giriladi (o'zbek lotin jadvali). Qo'pol yoki yashirilgan so'z — emoji ham yo'q.
+     * Emoji taklifi: bitta bo'sh joydan oldingi so'z yoki yozilayotgan so'z emoji kalitiga aynan mos kelsa, eng mos emoji;
+     * aks holda null. Yozilayotgan so'z uchun qo'shimcha shart: kalit ≥ 4 harf va lug'atdagi davomlari (bölişi,
+     * maktabga) so'zning o'zidan kamida 2 baravar kam — aks holda emoji so'z yozilayotganda chiqib-yo'qolardi.
+     * Kalit — Lang.canonical (eski alifbo ham: o'pdim → öpdim); Ўзбекча — avval lotinga o'giriladi (o'zbek lotin jadvali).
+     * Qo'pol yoki yashirilgan so'z — emoji ham yo'q.
      */
     public String emojiFor(Context c) {
         EmojiKeywords kw = emojiKw;
         if (kw == null || c == null) return null;
         String w;
-        if (!c.prefix.isEmpty()) w = c.prefix;
+        boolean typing = !c.prefix.isEmpty();
+        if (typing) w = c.prefix;
         else if (c.oneSpaceAfterPrev && c.prev1 != null && !NgramModel.START.equals(c.prev1)) w = c.prev1;
         else return null;
         w = Suggester.trimApostrophes(w);
-        if (letters(w) < 2) return null;
-        if (rejected(PersonalWords.key(w))) return null;      // isBlocked o'zi canonical qiladi
+        if (letters(w) < (typing ? EMOJI_TYPING_MIN : 2)) return null;
         String key = "uzc".equals(lang.id) ? Lang.UZ.canonical(Transliterator.convert(w)) : lang.canonical(w);
         String[] e = kw.lookup(key, 1, emojiFilter, emojiRecents);
-        return e.length == 0 ? null : e[0];
+        if (e.length == 0) return null;
+        if (typing) {              // davomlar tekshiruvi — faqat kalit topilganda (lug'at qidiruvi har harfda emas)
+            Suggester d = dict;
+            if (d == null) return null;
+            String own = lang.canonical(w);
+            if ((long) d.maxContinuationFreq(own) * EMOJI_TYPING_RATIO > Math.max(d.freq(own), 0)) return null;
+        }
+        if (rejected(PersonalWords.key(w))) return null;      // isBlocked o'zi canonical qiladi
+        return e[0];
     }
 
     private static int letters(String w) {

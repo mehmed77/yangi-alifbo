@@ -42,6 +42,7 @@ MAX_PER_KEY = 3       # har kalitga ko'pi bilan shuncha emoji
 MAX_SPREAD = 20       # shundan ko'p emojiga tegishli kalit — umumiy so'z (yuz, qöl, odam), tashlanadi
 MAX_BYTES = 150 * 1024
 COMMON_TOP = 300      # lug'atning eng chastotali shuncha so'zi — faqat qo'lda tuzilgan ro'yxatdan emoji oladi
+COMMON_SOFT = 3000    # keyingi chastotali so'zlar — CLDR emojisi faqat so'z emojining o'z nomi (tts) bo'lsa (olov 🔥, baliq 🐟)
 WORDS = {"uz": "uz_words.txt", "ru": "ru_words.txt", "en": "en_words.txt"}
 
 # Taklif qilinmaydigan emojilar (nomaqbul ishora)
@@ -154,8 +155,8 @@ def blocked(w, exact, prefix):
     return any(h(w[:n]) in prefix for n in range(3, len(w) + 1))
 
 
-def load_common(path, lang, n=COMMON_TOP):
-    """Lug'atdagi eng ko'p ishlatiladigan n ta so'z (canonical) — ularga CLDR emojisi chiqmaydi (kun, yil, bosh)."""
+def load_common(path, lang, n=COMMON_SOFT):
+    """Lug'atdagi eng ko'p ishlatiladigan n ta so'z (canonical) -> o'rni (0 — eng ko'p). Ularga CLDR emojisi cheklanadi."""
     rows = []
     with open(path, encoding="utf-8") as f:
         for line in f:
@@ -163,7 +164,10 @@ def load_common(path, lang, n=COMMON_TOP):
             if freq.isdigit():
                 rows.append((-int(freq), canonical(lang, w)))
     rows.sort()
-    return {w for _, w in rows[:n]}
+    common = {}
+    for i, (_, w) in enumerate(rows[:n]):
+        common.setdefault(w, i)
+    return common
 
 
 def build(lang, xml, extra, order, full, block, common):
@@ -193,13 +197,19 @@ def build(lang, xml, extra, order, full, block, common):
                 d[e] = min(d.get(e, 9), rank)
     table = {}
     for w, d in cldr.items():
-        if len(d) > MAX_SPREAD or w in STOP[lang] or w in common:
+        if len(d) > MAX_SPREAD or w in STOP[lang]:
             continue
+        place = common.get(w)
+        if place is not None and (place < COMMON_TOP or 1 not in d.values()):
+            continue                     # tez-tez yoziladigan so'z: faqat aniq nom (tts) bo'lsa — yozuvni bezovta qilmasin
         # Faqat ko'p so'zli iboralar ichida uchragan so'z ("qolgan", "holda", "sifatida") — tasodifiy, tashlanadi
         if w not in alone:
             continue
         table[w] = sorted(d, key=lambda e: (d[e], order[e]))
-    # Qo'lda tuzilgan ro'yxat — birinchi o'rinda (umumiylik va stop-ro'yxat qo'llanmaydi)
+    # Qo'lda tuzilgan ro'yxat — birinchi o'rinda (umumiylik va stop-ro'yxat qo'llanmaydi).
+    #   "kalit e1 e2"  — e1, e2 birinchi turadi (CLDR emojilari ulardan keyin)
+    #   "kalit -"      — kalit butunlay o'chadi (umumiy so'z yoki CLDR imlo xatosi)
+    #   "kalit -e1"    — shu emoji kalitdan olib tashlanadi (bir qatorda qo'shish bilan birga ham: "yoğ 🧈 -🐖")
     n_extra = 0
     if os.path.exists(extra):
         with open(extra, encoding="utf-8") as f:
@@ -211,18 +221,28 @@ def build(lang, xml, extra, order, full, block, common):
                 ws = words(lang, parts[0])
                 if len(ws) != 1 or ws[0] != canonical(lang, parts[0]).strip("'"):
                     sys.exit("%s:%d: kalit bitta so'z bo'lishi kerak: %r" % (extra, no, parts[0]))
-                own = []
+                k = ws[0]
+                n_extra += 1
+                if parts[1:] == ["-"]:
+                    table.pop(k, None)
+                    continue
+                own, drop = [], set()
                 for e in parts[1:]:
-                    fe = full.get(bare(e))
+                    neg = e.startswith("-")
+                    fe = full.get(bare(e[1:] if neg else e))
                     if fe is None:
                         sys.exit("%s:%d: %s emoji.txt da yo'q" % (extra, no, e))
-                    if fe not in own:
+                    if neg:
+                        drop.add(fe)
+                    elif fe not in own:
                         own.append(fe)
-                if not own:
+                if not own and not drop:
                     sys.exit("%s:%d: emoji yo'q" % (extra, no))
-                k = ws[0]
-                table[k] = own + [e for e in table.get(k, []) if e not in own]
-                n_extra += 1
+                rest = [e for e in own + [e for e in table.get(k, []) if e not in own] if e not in drop]
+                if rest:
+                    table[k] = rest
+                else:
+                    table.pop(k, None)
     out = {}
     for w, es in table.items():
         if blocked(w, *block):

@@ -103,13 +103,19 @@ Hosila ma'lumot fayllari (lug'at, n-gram) **CC BY-SA 4.0** sifatida belgilanadi.
 - Manba: Unicode CLDR `common/annotations/{uz,ru,en}.xml`, teg `release-48` (faqat `annotations`, `annotationsDerived` emas) —
   **Unicode License v3** (© Unicode, Inc.; atributsiya: `SetupActivity` "Manbalar"). SHA-256 lar `tools/build_emoji_kw.py`
   (`SOURCES`) da; kesh `tools/.cache/cldr/`. Qo'shimcha: `tools/emoji_kw_extra_{uz,ru,en}.txt` — qo'lda tuzilgan suhbat
-  so'zlari (uz 132, ru 44, en 42), loyiha litsenziyasi.
+  so'zlari va tuzatishlar (uz 249 qator, ru 50, en 47), loyiha litsenziyasi. Qator turlari: `kalit e1 e2` — e1, e2 birinchi;
+  `kalit -` — kalit o'chadi; `kalit -e1` — emoji olib tashlanadi (linguist tekshiruvi, 2026-10-26: 38 kalit o'chirildi —
+  umumiy so'zlar `kör top er tan oçiq` va CLDR imlo xatolari `q'işt noutbook kxanda`; 39 tasining birinchi emojisi tuzatildi).
 - Qurish: `python3 tools/build_emoji_kw.py --fetch app/src/main/assets/emoji.txt app/src/main/assets/` (yoki birinchi argument —
   CLDR papkasi). Qoidalar: faqat `emoji.txt` dagi emojilar; o'zbekcha eski lotin → yangi alifbo (`build_dict.py` funksiyalari);
   ko'p so'zli kalit so'zlarga bo'linadi, lekin faqat ibora ichida uchragan so'z tashlanadi; < 2 harf/raqamli, > 20 emojiga
-  tegishli, stop-ro'yxat, lug'atning eng chastotali 300 so'zi (faqat qo'lda ro'yxatdan emoji oladi) va blocklist xeshiga
-  tushgan kalitlar — yo'q; 🖕 — taklif qilinmaydi. Tartib: qo'lda → tts nomi → tts nomidagi so'z → yolg'iz kalit → `emoji.txt`.
-- Hajm (2026-10-26): uz 2408 kalit / 43 KB, ru 3735 / 92 KB, en 3299 / 60 KB (cheklov — har biri ≤ 150 KB).
+  tegishli, stop-ro'yxat va blocklist xeshiga tushgan kalitlar — yo'q; lug'atning eng chastotali 300 so'zi — faqat qo'lda
+  ro'yxatdan, 300–3000 o'rindagilar — CLDR'dan faqat so'z emojining o'z nomi (tts) bo'lsa (`olov` 🔥, `baliq` 🐟); 🖕 — taklif
+  qilinmaydi. Tartib: qo'lda → tts nomi → tts nomidagi so'z → yolg'iz kalit → `emoji.txt`.
+- Hajm (2026-10-26): uz 2139 kalit / 37 KB, ru 3387 / 84 KB, en 2586 / 46 KB (cheklov — har biri ≤ 150 KB).
+- Sifat o'lchovi (`EmojiKeywordsTest`): uz top-3000 so'zdan emoji olganlar 450 (15%) → 178 (5,9%; chegara 6%); top-1000 so'zni
+  yozish paytida emoji chiqib-yo'qolishi 183 → 4 (chegara 20) — `Predictor.emojiFor` yozilayotgan so'zga faqat kalit ≥ 4 harf va
+  lug'atdagi davomlari ≥ 2 baravar kam bo'lsa emoji beradi; qisqa so'zlar (`it`, `oh`) — bo'sh joydan keyin.
 
 ## 9. Unicode License V3 (CLDR emoji nomlari va `emoji.txt` — to'liq matn, litsenziya talabi)
 ```
