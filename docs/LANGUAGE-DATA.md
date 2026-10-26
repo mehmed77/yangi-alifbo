@@ -117,6 +117,17 @@ Hosila ma'lumot fayllari (lug'at, n-gram) **CC BY-SA 4.0** sifatida belgilanadi.
   yozish paytida emoji chiqib-yo'qolishi 183 → 4 (chegara 20) — `Predictor.emojiFor` yozilayotgan so'zga faqat kalit ≥ 4 harf va
   lug'atdagi davomlari ≥ 2 baravar kam bo'lsa emoji beradi; qisqa so'zlar (`it`, `oh`) — bo'sh joydan keyin.
 
+## 8c. Emoji qidiruvi jadvali (1.6.0 F3)
+- `assets/emoji_search_{uz,ru,en}.txt` — `tools/build_emoji_search.py <cldr_dir | -> app/src/main/assets/emoji.txt app/src/main/assets/`.
+  Takliflar jadvalidan (§8) farqi: lug'at chastotasi cheklovi (top-300/3000) qo'llanmaydi — qidiruvda foydalanuvchi o'zi so'raydi;
+  har kalitga ≤ 6 emoji. Saqlanadi: stop-ro'yxat (CLDR kalitlari uchun), `emoji_kw_extra_*` dagi o'chirishlar (`kör`, `ölim`, `man` …),
+  blocklist xeshi, 🖕 yo'q. Qo'shimcha: `tools/emoji_search_extra_{uz,ru,en}.txt` — qo'lda tuzilgan kundalik so'zlar (uz 255, ru 150,
+  en 154 qator; loyiha litsenziyasi), birinchi turadi.
+- **2026-10-26 holati:** CLDR keshi (`tools/.cache/cldr/`) asosiy nusxada topilmadi va yuklab olinmadi — jadval `-` rejimida
+  qurilgan: asos = `emoji_kw_*` (CLDR'ning chastota filtridan o'tgan qismi) + qo'lda qo'shimchalar. Kesh tiklangach
+  `build_emoji_search.py tools/.cache/cldr …` CLDR'ning filtrlangan kalitlarini ham qo'shadi (bu yo'l hali ishga tushirilmagan).
+- Hajm: uz 2211 kalit / 39 KB, ru 3434 / 85 KB, en 2672 / 48 KB; APK'da siqilgan +75.6 KB. Litsenziya — §8 va §9 bilan bir xil.
+
 ## 8a. Harf modeli — ehtimoliy tegish (1.5.0, F2)
 - Manba: **faqat bizning lug'atlar** (`{uz,uzc,ru,en}_words.txt`, og'irlik = korpus chastotasi, 0 → 1) — yangi yuklash yo'q,
   litsenziya lug'atnikidan o'zgarmaydi (uz — GPL-3.0 hunspell + korpus; hosila fayllar CC BY-SA 4.0, §7). Fayl sarlavhasida

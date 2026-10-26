@@ -51,6 +51,10 @@ public final class AlifboIME extends InputMethodService
     // Emoji qidiruvi (1.6.0 F3): yozilayotgan qidiruv so'zi; null — qidiruv yopiq. FAQAT xotirada: ilovaga yuborilmaydi,
     // o'rganilmaydi, saqlanmaydi; maydon yangilanganda/yopilganda tashlanadi. Ochiq paytda tugmalar InputConnection'ga bormaydi.
     private StringBuilder emojiQuery;
+    // Qidiruv jadvali (assets/emoji_search_<til>.txt — chastota filtrisiz, takliflar jadvalidan keng); faqat qidiruv ochiq
+    // paytda xotirada, fonda yuklanadi. Yuklanguncha — til paketidagi takliflar jadvali (emoji_kw).
+    private volatile EmojiKeywords searchKw;
+    private String searchKwFile;
     private final Handler main = new Handler(Looper.getMainLooper());
     private static final Layouts.Key SPACE_KEY = new Layouts.Key(Layouts.SPACE, null, null, 1f);
     private static final Layouts.Key DEL_KEY = new Layouts.Key(Layouts.DEL, null, null, 1f);
@@ -398,6 +402,7 @@ public final class AlifboIME extends InputMethodService
         candidates.setHint(null);
         candidates.setChoices(null);
         emojiQuery = null;                 // yangi maydon — qidiruv so'zi tashlanadi
+        dropSearchKw();
         candidates.setEmojiSearch(null, null);
         applyConvert();
         autoCaps = prefs.getBoolean(Settings.AUTO_CAPS, true);
@@ -460,6 +465,7 @@ public final class AlifboIME extends InputMethodService
         super.onFinishInputView(finishingInput);
         convOrig = null;
         emojiQuery = null;                 // qidiruv so'zi — faqat xotirada, klaviatura yopilganda tozalanadi
+        dropSearchKw();
         if (candidates != null) candidates.setEmojiSearch(null, null);
         logic.reset();
         if (view != null) view.cancelPress();
@@ -1366,10 +1372,42 @@ public final class AlifboIME extends InputMethodService
         if (emojiQuery == null || candidates == null) return;
         LanguagePack lp = activePack();
         EmojiData.Filter filter = emojis != null ? emojiFilter : null;
-        EmojiKeywords kw = emojis != null && lp != null ? lp.emojiKw : null;   // emoji ro'yxati yuklanmagan — filtr noma'lum
+        String file = searchFile(currentLang());
+        if (!file.equals(searchKwFile)) loadSearchKw(file);      // til almashdi — o'sha tilning qidiruv jadvali
+        EmojiKeywords skw = searchKw;
+        EmojiKeywords kw = emojis == null ? null : skw != null ? skw : lp != null ? lp.emojiKw : null;   // ro'yxat yuklanmagan — filtr noma'lum
         String q = emojiQuery.toString();
         String[] r = EmojiSearch.search(kw, EmojiSearch.normalize(q, currentLang()), 6, filter, java.util.Arrays.asList(recentEmojis()));
         candidates.setEmojiSearch(q, r);
+    }
+
+    /** Qidiruv jadvali fayli: Ўзбекча — o'zbek lotin jadvali (Lang.emojiKw kabi). */
+    private static String searchFile(Lang lang) { return lang.emojiKw.replace("emoji_kw_", "emoji_search_"); }
+
+    /** Qidiruv jadvalini fonda yuklash; tugagach (shu fayl hali kerak bo'lsa) natija yangilanadi. Xato — takliflar jadvali qoladi. */
+    private void loadSearchKw(final String file) {
+        searchKwFile = file;
+        searchKw = null;
+        new Thread(new Runnable() {
+            @Override public void run() {
+                EmojiKeywords k = null;
+                try (java.io.InputStream in = getAssets().open(file)) { k = EmojiKeywords.load(in); } catch (Exception ignored) {}
+                final EmojiKeywords loaded = k;
+                main.post(new Runnable() {
+                    @Override public void run() {
+                        if (loaded == null || !file.equals(searchKwFile)) return;
+                        searchKw = loaded;
+                        refreshEmojiSearch();
+                    }
+                });
+            }
+        }, "emoji-qidiruv").start();
+    }
+
+    /** Qidiruv yopildi — jadval xotiradan bo'shatiladi (keyingi 🔍 da qayta yuklanadi). */
+    private void dropSearchKw() {
+        searchKw = null;
+        searchKwFile = null;
     }
 
     /** Qidiruv paytidagi tugma: harf/apostrof/böşliq — so'zga; ⌫ — oxirgi belgi (bo'sh — emoji paneli); Enter — harflar. */
@@ -1404,6 +1442,7 @@ public final class AlifboIME extends InputMethodService
     private void endEmojiSearch(boolean toPanel) {
         if (emojiQuery == null) return;
         emojiQuery = null;
+        dropSearchKw();
         candidates.setEmojiSearch(null, null);
         view.setTouch(touchOn, learnField && prefs.getBoolean(Settings.LEARN, true));
         if (toPanel) showEmoji();

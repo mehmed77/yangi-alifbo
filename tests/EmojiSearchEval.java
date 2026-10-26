@@ -29,10 +29,12 @@ public class EmojiSearchEval {
         File assets = new File(a[0]);
         boolean verbose = a.length > 2 && a[2].equals("-v");
         Map<String, EmojiKeywords> kw = new LinkedHashMap<>();
-        kw.put("uz", load(assets, "emoji_kw_uz.txt"));
+        String t = System.getProperty("table", "emoji_search");   // -Dtable=emoji_kw — takliflar jadvali (1-o'lchov)
+        System.out.println("jadval: " + t + "_*.txt");
+        kw.put("uz", load(assets, t + "_uz.txt"));
         kw.put("uzc", kw.get("uz"));
-        kw.put("ru", load(assets, "emoji_kw_ru.txt"));
-        kw.put("en", load(assets, "emoji_kw_en.txt"));
+        kw.put("ru", load(assets, t + "_ru.txt"));
+        kw.put("en", load(assets, t + "_en.txt"));
 
         // guruh → [o'tdi, jami]
         Map<String, int[]> groups = new LinkedHashMap<>();

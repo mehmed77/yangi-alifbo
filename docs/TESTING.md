@@ -33,37 +33,42 @@ sh tools/run_tests.sh      # 25 ta to'plam, faqat JDK kerak
 | `UiTest` | 1.3.0: har joylashuvdagi har tugmaning TalkBack nomi, parolda harf aytilmasligi, maxsus nomlar takrorlanmasligi, parolda Nusxa/Kesiş o'chiq; har kod uchun `describe`/`disabled` (noma'lum kod → null), bir qo'l tugmalari, uzc/ru harflari, `TOOL_NAMES` ↔ `CandidateView.TOOL_*` tartibi (manbadan); joylashuvlar (uz/ru/en ± raqamlar qatori, sym, sym2, edit): qatorlar, kengliklar, `alt == more[0]`, variantlar; mavzular kontrasti va id'lari |
 | `LetterModelTest` | 1.5.0 F2 harf modeli: `*_letters.txt` formati (4 til: sarlavha, har kontekst bir marta, faqat alifbo harflari, sonlar > 0, ≤ 80 KB); yig'indi 1 ± 1e-4 (1000 tasodifiy kontekst, alifbodan tashqari belgi); raqam/defis — so'z boshi; ko'rilmagan kontekst → quyi daraja (kichik model bilan aniq qiymat); `^` so'z boshi; katta harf, `ʼ`; `kito → b`, `assal → o`, `s → h ≫ g` (sh odati), uzc `кито → б`, ru `сегодн → я`, `спасиб → о`, en `th → e`; `LanguagePack` (load — bor, loadLight — yo'q, fayl yo'q — qolgani ishlaydi); buzuq fayl; yuklash < 30 ms, `next` < 0.02 ms, xotira < 300 KB |
 | `TouchDecoderTest` | 1.5.0 F2 ehtimoliy tegish: har tugma markazi → o'sha tugma (4 til × 200 prior); langar ichida (20 000 bosish, prior boshqa harfga 1) — o'zgarmaydi; `b|n`, `q|w` chegarasi; tekis prior — eng yaqin; alifbo → tugma tartibi; `prior = null` — 10 000 bosishda 100% eng yaqin; 1.5 tugmadan uzoq harf tanlanmaydi; harf bo'lmagan tugma o'zgarmaydi; `undoInWord` → `wordBoundary` gacha eng yaqin; siljish (+0.2·h, 300 bosish ±10%, n ≤ 800, juda uzoq bosish e'tiborsiz, `resetOffsets`), siljish dekoderda ishlaydi; `record`/⌫/`setLearn(false)`/> 24/`dropPending`/`setKeys`; uzc 12 ustun (ҳ, ғ, э qo'shnilar); manba: `java.io.File`, `SharedPreferences`, `FileOutputStream`, `java.net`, `Log.` yo'q; `resolve` < 0.02 ms |
-| `EmojiSearchTest` | 1.6.0 F3 emoji qidiruvi: `normalize` (`O'PICH`→öpiç, oʻ, bo'sh joylar, tinish belgilari, uzc `юрак`→yurak, ru ё→е, en, ≤ 24 belgi), `fold` (ö ğ ş ç, ' ʼ); `yurak`[0] = `lookup`; prefiks (`yur`, `tab`, `kulgi`); fold (`ozbek` → 🇺🇿, `opis`/`o'pish` → 😘, `opich` = öpiç, `qo'l` = qöl); o'zak (`uxlaş` → 😴, < 4 harf — yo'q); uzc `юрак`; kesishma (`qizil yurak` = `yurak qizil`, bo'sh — natijasi bor eng uzun so'z); `qwzx` bo'sh; bo'sh so'z → oxirgilar ≤ 6; kw null; 1 harf — faqat aniq kalit; filtr; oxirgilar o'z darajasida birinchi; takrorsiz, ≤ n, faqat `emoji.txt` (3 til, ~30k so'rov); ru `серд`, en `hea`/`fire`; D-037 da olib tashlanganlar (`kör`, `ölim`, `xotin`, `man`, `yoğ` …) chiqmaydi; `lowerBound` chegaralari; tezlik (1003 prefiks: o'rtacha < 1 ms, maks < 5 ms) va xotira < 0.5 MB |
+| `EmojiSearchTest` | 1.6.0 F3 emoji qidiruvi (va `emoji_search_*` jadvali: format, ≤ 150 KB, canonical, blocklist, 1–6 emoji, 🖕 yo'q, o'chirilgan mosliklar, `o'pich` → 😘, `qizil yurak` → ❤️): `normalize` (`O'PICH`→öpiç, oʻ, bo'sh joylar, tinish belgilari, uzc `юрак`→yurak, ru ё→е, en, ≤ 24 belgi), `fold` (ö ğ ş ç, ' ʼ); `yurak`[0] = `lookup`; prefiks (`yur`, `tab`, `kulgi`); fold (`ozbek` → 🇺🇿, `opis`/`o'pish` → 😘, `opich` = öpiç, `qo'l` = qöl); o'zak (`uxlaş` → 😴, < 4 harf — yo'q); uzc `юрак`; kesishma (`qizil yurak` = `yurak qizil`, bo'sh — natijasi bor eng uzun so'z); `qwzx` bo'sh; bo'sh so'z → oxirgilar ≤ 6; kw null; 1 harf — faqat aniq kalit; filtr; oxirgilar o'z darajasida birinchi; takrorsiz, ≤ n, faqat `emoji.txt` (3 til, ~30k so'rov); ru `серд`, en `hea`/`fire`; D-037 da olib tashlanganlar (`kör`, `ölim`, `xotin`, `man`, `yoğ` …) chiqmaydi; `lowerBound` chegaralari; tezlik (1003 prefiks: o'rtacha < 1 ms, maks < 5 ms) va xotira < 0.5 MB |
 | `EmojiSearchEdgeTest` | 1.6.0 F3 chekka holatlar: n = 0 / manfiy / 1000 (aynan MAX_RESULTS; kichik n — katta n natijasining boshi); bo'sh va faqat izohli jadval; apostrof/bo'sh joy/emoji/raqamdan iborat 19 g'alati so'rov × 4 til — istisno yo'q, chetda va ikki bo'sh joy yo'q; tutuq turlari (`aʼzo`, `a’zo`, `azo` → 🫀; `mash'al`, `mashal` → 🔦); uzun so'rov (≤ 24, uzc ko'chishi), 8 so'zli kesishma; uzc aralash (`юрак yurak`, `o'pich`, `Ўзбек` → 🇺🇿); ru ё; lang null; takror so'z, uch so'z kesishmasi, 1 harfli so'z; filtr hammasini rad etsa; oxirgilardagi null/bo'sh/takror, begona emoji qo'shilmaydi, daraja ichida ko'tarilish; holatsizlik (o'zgarmas ro'yxat, oldingi so'rovlar ta'sir qilmaydi, qaytgan massiv nusxa); 400 ko'p so'zli tasodifiy so'rov — ≤ n, takrorsiz |
 
 Android'ga bog'liq qism (`AlifboIME`, View'lar, `KeystoreCodec`, `SetupActivity`) faqat telefonda — pastdagi ro'yxat.
 
 ### Emoji qidiruvi: oflayn o'lchov (1.6.0 F3, 2026-10-26)
-`java … EmojiSearchEval app/src/main/assets tests/data/emoji_queries.txt [-v]` (`run_tests.sh` ga kirmaydi). So'rovlar — linguist,
-**kalit fayllariga qaramasdan** foydalanuvchi kutilmasidan tuzgan: uz 80 (to'liq 40, 3 harf 40, shundan eski/diakritikasiz 20),
-ru 35, en 35, uzc 6, nozik 20. success@6 — kutilgan emojilardan birortasi birinchi 6 natijada.
+`java … EmojiSearchEval app/src/main/assets <so'rovlar.txt> [-v]` (`-Dtable=emoji_kw` — takliflar jadvali bilan; `run_tests.sh` ga
+kirmaydi). Ikki to'plam, ikkalasini linguist kalit fayllariga qaramasdan foydalanuvchi kutilmasidan tuzgan:
+- `tests/data/emoji_queries.txt` (176) — **ifloslangan**: qidiruv qo'shimchalari (`tools/emoji_search_extra_*`) shu to'plamning
+  1-o'lchovdagi o'tmaganlarini ko'rgandan keyin yozildi (koordinator ro'yxati: qizil, öpiç, olma, kitob, iş, şokolad …).
+- `tests/data/emoji_queries_holdout.txt` (170) — **mustaqil**: qo'shimchalar yozilgandan keyin tuzilgan, linguist `emoji_kw_*`,
+  `emoji_search_*` va qo'shimcha fayllarni ochmagan, 1-to'plam so'zlari/o'zaklari takrorlanmaydi; jadval unga moslanmagan.
+  **Qaror shu to'plam bo'yicha.**
 
-| Guruh | 1-variant (aniq → prefiks → fold) | Yakuniy (+ o'zak) | Mezon | |
-|---|---|---|---|---|
-| uz to'liq so'z (40) | 82.5% | **85.0%** | ≥ 90% | ✗ |
-| uz 3 harf (40) | 80.0% | **80.0%** | ≥ 70% | ✓ |
-| uz eski alifbo (20) | 70.0% | **70.0%** | ≥ 85% | ✗ |
-| ru (35) | 82.9% | **85.7%** | ≥ 90% | ✗ |
-| en (35) | 74.3% | **74.3%** | ≥ 90% | ✗ |
-| uzc (6) | 83.3% | 83.3% | — | |
-| nozik (20) — noo'rin emoji yo'q | 100% | **100%** | 100% | ✓ |
+success@6 (birinchi 6 natijada kutilgan emojilardan biri), chegaralar o'zgartirilmagan:
 
-**Mezon bajarilmadi** (chegaralar o'zgartirilmadi). Sabab — algoritm emas, jadval qamrovi: `emoji_kw_*` takliflar qatori uchun
-qurilgan (D-037) — chastotali so'zlar ataylab olib tashlangan (top-300 faqat qo'lda ro'yxatdan; yozish paytida emoji chiqib-yo'qolmasin).
-Qidiruvda aynan shu so'zlar kerak. O'tmaganlarning ko'pi — jadvalda kalit yo'q: uz `olma` (faqat `olmaxon` 🐿️), `iş`, `kitob`,
-`qahva`, `şokolad`, `şamol`, `qöl` (faqat `qöllar` 👐); `şirin`, `öyin` yo'q — faqat `şirinlik`, `öyinçoq`, 3 harfli so'rovda qisqaroq kalitlar oldinda; kalit bor, lekin CLDR emojisi kutilmagan: `öpiç` → 😗 👄 🫦
-(😘 `öpiş`/`bösa` da — shuning uchun `o'pich`, `ўпич` ham o'tmaydi); ru `работа`, `деньги`, `смех` → 😀 😃 😄, `грусть` → 🫥 😰 👿;
-en `laugh`, `cake`, `rain` (faqat `rainbow`), `football`, `work` (`worker` → 🧑‍⚕️), `celebrate`, `chocolate`, `smile`. Prefiks/fold
-qismi ishlaydi (3 harf 80%, `ozbek`, `qo'l` = `qöl`). Yechim — ma'lumot qismi (keyingi bosqich): generatorda qidiruv uchun alohida
-ustun/fayl (chastota filtrisiz CLDR kalitlari, tts nomidagi so'zlar), `qizil`, `öpiç 😘` kabi qo'lda qo'shimchalar — linguist bilan.
-O'zak darajasi (oxiridan 1–2 harf, ≥ 4 qoladi) umumiy qoida sifatida qo'shildi: uz to'liq +2.5 pp, ru +2.8 pp, nozik o'zgarmadi.
-Tezlik: `search` o'rtacha 0.02–0.03 ms, maks < 0.5 ms (JVM, 1003 prefiks); qo'shimcha xotira ≈ 0 (jadval — mavjud `EmojiKeywords`).
-APK: yangi assets yo'q (+0), faqat kod.
+| Guruh | Mezon | 1-to'plam: emoji_kw | 1-to'plam: emoji_search | holdout: emoji_kw | **holdout: emoji_search** |
+|---|---|---|---|---|---|
+| uz to'liq so'z (40) | ≥ 90% | 85.0% | 100% | 77.5% | **90.0%** ✓ |
+| uz 3 harf (40) | ≥ 70% | 80.0% | 97.5% | 77.5% | **85.0%** ✓ |
+| uz eski alifbo (20) | ≥ 85% | 70.0% | 95.0% | 60.0% | **75.0%** ✗ |
+| ru (35) | ≥ 90% | 85.7% | 94.3% | 71.4% | **94.3%** ✓ |
+| en (35) | ≥ 90% | 74.3% | 100% | 37.1% | **85.7%** ✗ |
+| nozik (20) — noo'rin 0 | 100% | 100% | 100% | 100% | **100%** ✓ |
+
+(`emoji_kw` ustunlari — o'zak darajasi bilan; o'zaksiz 1-variant 1-to'plamda: 82.5 / 80.0 / 70.0 / 82.9 / 74.3%.)
+
+**Mustaqil to'plamda mezon qisman bajarildi:** eski alifbo 75% (< 85) va en 85.7% (< 90). Holdout'da o'tmaganlar — jadvalda kalit
+yo'q: uz `politsiya`, `köylak`, `soat`, `og'riq` (oğriq), `kiy…`, `shl…` (şlyapa), `pis…` (pişloq), `cha…` (çaqmoq), `o'r…`
+(örmon); ru `часы`, `одежда`; en `police` (→ 💅), `bike`, `clock`, `house` (→ 🏘️), `mou…` (mountain → 🗻 🐁). Sabab: CLDR keshi
+(`tools/.cache/cldr/`) asosiy nusxada yo'q va yuklab olinmadi — `emoji_search_*` CLDR'ning chastota filtridan o'tgan qismi
+(`emoji_kw_*`) + qo'lda qo'shimchalardan qurildi (LANGUAGE-DATA §8c). `police`, `clock`, `house`, `bike` — CLDR en'da bor so'zlar,
+chastota filtri ularni olib tashlagan; kesh bilan qayta qurish kerak (`build_emoji_search.py tools/.cache/cldr …`), keyin holdout
+qayta o'lchanadi. Holdout'ga qarab qo'shimcha yozilmadi (yozilsa — u ham ifloslanadi, yangi holdout kerak bo'ladi).
+Tezlik: `search` o'rtacha 0.02–0.05 ms, maks < 0.5 ms (JVM, 1003 prefiks). Xotira: qidiruv jadvali faqat qidiruv ochiq paytda.
+APK: `emoji_search_*` siqilgan +75.6 KB (uz 19.3, ru 34.4, en 21.9 KB; xom 39 + 85 + 48 KB), cheklov ≤ 120 KB.
 
 ### Ehtimoliy tegish: oflayn o'lchov (1.5.0 F2, 2026-10-26)
 Simulyator (Fowler 2015 uslubi): Leipzig `uzb_community_2017` → yangi lotin (uz harf modeli undan qurilmagan), 2000 gap

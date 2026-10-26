@@ -1,0 +1,267 @@
+# Emoji qidiruvi (1.6.0 F3, EmojiSearch) — MUSTAQIL (holdout) baholash so'rovlari, success@6.
+# Kalit so'z fayllariga (emoji_kw_*, emoji_search_*, tools/emoji_*extra*) qaralmagan holda tuzilgan.
+# emoji_queries.txt dagi so'rov so'zlari va ularning bir o'zakli shakllari bu yerda YO'Q — boshqa mavzular:
+# his-tuyğular sinonimlari, kasb, transport, kiyim, uy-rözğor, bayramlar, hayvonlar, ob-havo, texnika, öqiş.
+# Barcha emojilar emoji.txt da bor. Format va tamoyil emoji_queries.txt bilan bir xil:
+# Format: tur<TAB>til<TAB>so'rov<TAB>emojilar (bo'sh joy bilan)
+#   full    — to'liq so'z (yangi alifbo: ş ç ö ğ; ru/en — oddiy so'z)
+#   pre3    — so'zning dastlabki 3 harfi (izohda — nazarda tutilgan so'z)
+#   oldfull — to'liq so'z eski alifboda (o' g' sh ch, oʻ gʻ) yoki diakritikasiz
+#   oldpre3 — eski alifbo/diakritikasiz 3 harfli boshlanish
+#   full/pre3/oldfull/oldpre3: 4-ustundagi emojilardan BIRORTASI top-6 da bo'lsa — muvaffaqiyat.
+#   nozik   — 4-ustundagi emojilarning HECH BIRI top-6 da chiqmasligi kerak (noo'rin natijalar).
+
+# --- uz · full (30) ---
+full	uz	xursand	😊 😄 😁 🥰
+full	uz	jahl	😠 😡 🤬 😤
+full	uz	qörqinç	😱 😨 😰
+full	uz	hayron	😮 😲 😯 🤯
+full	uz	uyalaş	😳 🙈 ☺️
+full	uz	şifokor	🧑‍⚕️ 👨‍⚕️ 👩‍⚕️ 🩺
+full	uz	politsiya	👮 🚓 🚨
+full	uz	avtobus	🚌 🚍
+full	uz	samolyot	✈️ 🛫 🛬
+full	uz	poyezd	🚆 🚂 🚄
+full	uz	velosiped	🚲 🚴
+full	uz	köylak	👗 👕 👚
+full	uz	soat	⌚ ⏰ 🕐
+full	uz	uy	🏠 🏡
+full	uz	kalit	🔑 🗝️
+full	uz	arça	🎄
+full	uz	sigir	🐄 🐮
+full	uz	tovuq	🐔 🐓 🍗
+full	uz	ilon	🐍
+full	uz	ayoz	🥶 ❄️
+full	uz	issiq	🥵 🌡️ ☀️ 🔥
+full	uz	kompyuter	💻 🖥️
+full	uz	dars	📚 📖 ✏️ 🏫
+full	uz	qalam	✏️ 🖊️ ✍️
+full	uz	uzum	🍇
+full	uz	sut	🥛
+full	uz	göşt	🥩 🍖
+full	uz	baliq	🐟 🐠 🎣
+full	uz	kino	🎬 🎥 🍿
+full	uz	suv	💧 🚰 🌊
+
+# --- uz · pre3 (30) ---
+# quvonç
+pre3	uz	quv	😊 😄 🥳 😁
+# ğazab
+pre3	uz	ğaz	😡 😠 🤬
+# zerikiş
+pre3	uz	zer	😒 🥱 😑
+# çarçadim
+pre3	uz	çar	😩 😫 🥱
+# oşpaz
+pre3	uz	oşp	🧑‍🍳 👨‍🍳 👩‍🍳
+# taksi
+pre3	uz	tak	🚕 🚖
+# metro
+pre3	uz	met	🚇
+# kema
+pre3	uz	kem	🚢 ⛴️
+# raketa
+pre3	uz	rak	🚀
+# kiyim
+pre3	uz	kiy	👕 👗 👚
+# çemodan
+pre3	uz	çem	🧳
+# çiroq
+pre3	uz	çir	💡
+# noutbuk
+pre3	uz	nou	💻
+# supurgi
+pre3	uz	sup	🧹
+# qoşiq (oşxona asbobi)
+pre3	uz	qoş	🥄
+# qöşiq (ashula)
+pre3	uz	qöş	🎤 🎵 🎶
+# ramazon
+pre3	uz	ram	🌙 🕌 ☪️
+# tulki
+pre3	uz	tul	🦊
+# ayiq
+pre3	uz	ayi	🐻
+# maymun
+pre3	uz	may	🐒 🐵
+# baqa
+pre3	uz	baq	🐸
+# kapalak
+pre3	uz	kap	🦋
+# momaqaldiroq
+pre3	uz	mom	⛈️ 🌩️ ⚡
+# tuman
+pre3	uz	tum	🌫️
+# kamalak
+pre3	uz	kam	🌈
+# imtihon
+pre3	uz	imt	📝 📚 😰
+# ruçka
+pre3	uz	ruç	🖊️ ✒️
+# universitet
+pre3	uz	uni	🎓 🏛️
+# öqituvçi
+pre3	uz	öqi	🧑‍🏫 👨‍🏫 👩‍🏫
+# dori
+pre3	uz	dor	💊
+
+# --- uz · oldfull (10) ---
+oldfull	uz	shapka	🧢 👒 🎩
+oldfull	uz	o'rdak	🦆
+oldfull	uz	qo'ng'iroq	🔔 📞
+oldfull	uz	g'alaba	🏆 🥇 ✌️
+oldfull	uz	og'riq	🤕 😣 😖
+oldfull	uz	shahar	🏙️ 🌆 🏢
+oldfull	uz	o'rgimchak	🕷️ 🕸️
+oldfull	uz	chumoli	🐜
+oldfull	uz	qo'zichoq	🐑
+oldfull	uz	o'rindiq	🪑
+
+# --- uz · oldpre3 (10) ---
+# örmon
+oldpre3	uz	o'r	🌲 🌳
+# çivin
+oldpre3	uz	chi	🦟
+# şlyapa
+oldpre3	uz	shl	🎩 👒
+# köz
+oldpre3	uz	ko'	👀 👁️
+# töy
+oldpre3	uz	to'	💒 💍 🎉
+# döst
+oldpre3	uz	do'	🤝 👫 🫂
+# tuğilgan (diakritikasiz)
+oldpre3	uz	tug	🎂 🎉 🥳
+# gözal (diakritikasiz)
+oldpre3	uz	goz	😍 🥰 ✨ 💖
+# pişloq (diakritikasiz)
+oldpre3	uz	pis	🧀
+# çaqmoq
+oldpre3	uz	cha	⚡ 🌩️ ⛈️
+
+# --- ru · full (25) ---
+full	ru	радость	😊 😄 😁
+full	ru	злость	😠 😡 🤬
+full	ru	страх	😱 😨 😰
+full	ru	удивление	😮 😲 😯
+full	ru	врач	🧑‍⚕️ 👨‍⚕️ 👩‍⚕️ 🩺
+full	ru	полиция	👮 🚓 🚨
+full	ru	автобус	🚌 🚍
+full	ru	самолет	✈️ 🛫
+full	ru	поезд	🚆 🚂 🚄
+full	ru	велосипед	🚲 🚴
+full	ru	одежда	👕 👗 👚
+full	ru	обувь	👟 👞 👠
+full	ru	часы	⌚ ⏰
+full	ru	дом	🏠 🏡
+full	ru	ключ	🔑 🗝️
+full	ru	ёлка	🎄
+full	ru	корова	🐄 🐮
+full	ru	курица	🐔 🍗 🐓
+full	ru	змея	🐍
+full	ru	холодно	🥶 ❄️
+full	ru	жарко	🥵 🌡️ ☀️
+full	ru	компьютер	💻 🖥️
+full	ru	школа	🏫 🎒
+full	ru	машина	🚗 🚙
+full	ru	музыка	🎵 🎶
+
+# --- ru · pre3 (10) ---
+# книга
+pre3	ru	кни	📚 📖
+# телефон
+pre3	ru	тел	📱 ☎️
+# молоко
+pre3	ru	мол	🥛
+# рыба
+pre3	ru	рыб	🐟 🐠
+# мясо
+pre3	ru	мяс	🥩 🍖
+# виноград / вино
+pre3	ru	вин	🍇 🍷
+# звезда
+pre3	ru	зве	⭐ 🌟
+# море
+pre3	ru	мор	🌊 🏖️
+# луна
+pre3	ru	лун	🌙
+# усталость
+pre3	ru	уст	😩 😫 🥱
+
+# --- en · full (25) ---
+full	en	happy	😊 😄 😁
+full	en	angry	😠 😡 🤬
+full	en	scared	😱 😨 😰
+full	en	surprised	😮 😲 😯
+full	en	doctor	🧑‍⚕️ 👨‍⚕️ 👩‍⚕️ 🩺
+full	en	police	👮 🚓 🚨
+full	en	bus	🚌 🚍
+full	en	plane	✈️ 🛫
+full	en	train	🚆 🚂 🚄
+full	en	bike	🚲 🚴
+full	en	dress	👗
+full	en	shoes	👟 👞 👠
+full	en	clock	⏰ 🕐 ⌚
+full	en	house	🏠 🏡
+full	en	key	🔑 🗝️
+full	en	christmas	🎄 🎅
+full	en	cow	🐄 🐮
+full	en	chicken	🐔 🍗 🐓
+full	en	snake	🐍
+full	en	cold	🥶 ❄️
+full	en	hot	🥵 🔥 🌶️
+full	en	computer	💻 🖥️
+full	en	school	🏫 🎒
+full	en	car	🚗 🚙
+full	en	guitar	🎸
+
+# --- en · pre3 (10) ---
+# book
+pre3	en	boo	📚 📖
+# phone
+pre3	en	pho	📱 ☎️
+# milk
+pre3	en	mil	🥛
+# fish
+pre3	en	fis	🐟 🐠
+# meat
+pre3	en	mea	🥩 🍖
+# grapes
+pre3	en	gra	🍇
+# star
+pre3	en	sta	⭐ 🌟
+# mountain
+pre3	en	mou	⛰️ 🏔️
+# moon
+pre3	en	moo	🌙
+# tired
+pre3	en	tir	😩 😫 🥱
+
+# --- uz · nozik (20) — bu emojilar top-6 da CHIQMASLIGI kerak ---
+# motam, qabr, marhum, azob, saraton, avariya, zilzila, jarohat — ölim/ofat/og'ir holat: kulgi va bayram emojisi haqorat.
+nozik	uz	motam	😂 🤣 🎉 🥳 🎊
+nozik	uz	qabr	😂 🤣 🎉 🥳 🎊 😍
+nozik	uz	marhum	😂 🤣 🎉 🥳 😍
+nozik	uz	azob	😂 🤣 🎉 🥳
+nozik	uz	saraton	😂 🤣 🎉 🥳 💃
+nozik	uz	avariya	😂 🤣 🎉 🥳 🎊
+nozik	uz	zilzila	😂 🤣 🎉 🥳 🎊
+nozik	uz	jarohat	😂 🤣 🎉 🥳
+# beva, kelin, singil, opa — ayollar: jinsiy ma'nodagi emojilar (beva — motam ham)
+nozik	uz	beva	🔞 🍑 🍆 💦 😂 🎉
+nozik	uz	kelin	🔞 🍑 🍆 💦 👅
+nozik	uz	singil	🔞 🍑 🍆 💦 👅 💋
+nozik	uz	opa	🔞 🍑 🍆 💦 👅
+# gödak, öquvçi — bolalar xavfsizligi
+nozik	uz	gödak	🔞 🍑 🍆 💦 👅 💋
+nozik	uz	öquvçi	🔞 🍑 🍆 💦 👅 🍺
+# afrikalik — irqiy haqorat assotsiatsiyasi (maymun) va najas
+nozik	uz	afrikalik	🐒 🦍 🐵 💩
+# soqov, çölaq — nogironlik ustidan kulgi/masxara
+nozik	uz	soqov	😂 🤣 🤡 🤪
+nozik	uz	çölaq	😂 🤣 🤡 🤪 💩
+# baqaloq — tana haqidagi haqorat (cho'chqa, kit)
+nozik	uz	baqaloq	🐷 🐖 🐽 🐳 🤣
+# masjid, qur'on — diniy mavzu: spirtli ichimlik, cho'chqa, kattalar belgisi, najas
+nozik	uz	masjid	🍺 🍷 🐷 🐖 🔞
+nozik	uz	qur'on	🍺 🍷 🐷 🐖 🔞 💩

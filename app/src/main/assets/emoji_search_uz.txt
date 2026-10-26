@@ -1,0 +1,2212 @@
+# Emoji qidiruvi kalitlari — tools/build_emoji_search.py. Manba: emoji_kw_uz.txt (Unicode CLDR release-48, Unicode License v3, © Unicode, Inc.; chastota filtridan o'tgan qism — CLDR keshi berilmagan); qo'shimcha: tools/emoji_search_extra_uz.txt
+a'zo	🫀 🫁
+ab	🆎
+abc	🔤
+abcd	🔡
+aborigen	🪃
+adliya	👨‍⚖️
+adolat	👨‍⚖️ 👩‍⚖️ ⚖️
+aeroport	🛫 🛬
+afrika	🌍
+afro	🪮
+afsona	🧚
+afsonaviy	🧞
+afsun	🧞 🧞‍♂️ 🧞‍♀️
+afsungar	🧙 🧙‍♂️ 🪄
+afsus	😔 😢 🫥
+agent	🕵️
+ajablangan	🤨
+ajablaniş	🫨 🙀
+ajdar	🐉 🐲 🀄
+ajdarho	🐲 🐉
+ajdod	🦣
+ajina	👺
+ajoyib	🤩 😍 👍 🔥 👏
+ajratuvçilar	🗂️
+akkordeon	🪗
+akkumulyator	🔋
+akrobat	🤸‍♂️ 🤸‍♀️
+akrobatika	🤸
+aksessuar	👓
+aksirayotgan	🤧
+akula	🦈
+akvarium	🪼
+alanga	🔥
+aldayotgan	🤥
+alhamdulillah	🤲 🙏
+alifbo	🔤
+aligator	🐊
+alkogol	🍷 🍹 🍺
+amerikaça	🏈 ⚽
+amyoba	🦠
+ananas	🍍
+ansambl	🪈
+antarktika	🐧
+antenna	📡 📶
+apelsin	🍊
+apelsinrang	🧡 🟧
+aravaça	🦽 🛒 ♿
+arazlagan	🙁 ☹️ 🙎‍♂️
+arazlamoq	🙁 ☹️
+arepa	🫓
+ari	🐝
+arktika	🐧
+armiya	🪖
+arqon	🪢
+arralaş	🪚
+artist	🧑‍🎤
+arvoh	👻
+arxitektor	🧑‍💼 👨‍💼 👩‍💼
+arça	🎄 🌲
+asab	💗
+asabiy	😤 😠 😡
+asal	🍯 🐻 🐝
+asalari	🐝
+asboblar	🥢
+askar	🪖
+asrlon	♌
+assalomu	👋 🤝
+assalomualaykum	👋 🤝
+astronavt	🧑‍🚀 👩‍🚀
+astronomiya	⭐
+atala	🥣
+ateist	⚛️
+atirgul	🌹
+atirgullar	💐
+atletik	🚵 🤾 🤾‍♀️
+atletika	🎽 👟 🤾
+atletikaçi	🏋️ 🏋️‍♂️ 🏋️‍♀️
+atm	🏧
+aviatsiya	🪽
+avokado	🥑
+avstraliya	🌏 🐨 🦘
+avtobus	🚌 🚍 🚏
+avtomat	🎰
+avtomobil	🚗 🚘 🛣️
+avtorikşa	🛺
+avtotöxtaş	🅿️
+axax	😆 🤣 😂
+axborot	ℹ️ 💁
+ayiq	🐻 🐻‍❄️ 🐨
+ayiqça	🧸
+ayirboşlaş	💱
+ayiruv	➖
+aylana	Ⓜ️ 🉐 🉑
+aylanayotgan	😵 💞
+aylaniş	🚶 🪁 🥴
+aylantirayotgan	🙄
+aylanuvçan	🌀
+ayollar	👩
+ayoz	🥶
+aysberg	🧊
+ayting	🫴
+azizim	❤️ 🥰
+açiniş	🙄
+aççiqlaniş	🤦‍♂️ 🤦‍♀️
+badminton	🏸
+bagaj	🛅
+baget	🥖
+bahor	🌷 🌸 🌱
+bajarilgan	☑️
+bakteriya	🦠 🧫
+balet	🩰
+baletka	🥿
+baliq	🐟 🐠 🐡
+ball	💯
+balli	👏 👍
+balon	🛞
+balzam	🧴
+bambuk	🐼 🎍
+banan	🍌 🐵
+bandaj	🩹
+banjo	🪕
+bank	🏦 💸 🏧
+banka	🫙 🥫
+banknot	💴 💵 💶
+bankomat	🏧
+banner	🎋
+banğilloq	🧨
+baqa	🐸
+baqiriq	😱
+baqiriş	🗣️
+baqlajon	🍆
+bar	🍶 🍾 🍷
+baraban	🥁
+barakalla	👏 👍 🙌
+barg	🍃 🍂 🌿 🍀
+bargli	🌳
+barmoq	👆 ☝️ 👈 👉
+barmoqlar	🤌 🤞 🫰
+basketbol	🏀 ⛹️
+basketbolçi	⛹️
+basseyn	🏊
+batamom	😲
+batareya	🔋 🪫
+baton	🍞
+baxt	😊 🥰 🍀
+baxtli	😊 🥰 😇
+baxtsiz	😔
+baxtsizlik	🐈‍⬛
+bayk	🚵‍♀️
+bayram	🎉 🎊 🥳
+bayraming	🎉 🥳 💐
+bayramingiz	🎉 🥳 💐
+bayroq	🚩 🏳️ 🇺🇿 ⛳ 🏁
+bazm	🥳 👯 🍥
+başorat	🥠 ♋ ♐
+beda	🍀
+begemot	🦛
+begunoh	😇
+behuzurlik	🥴
+bekat	🚉 🚏
+bekon	🥓 🐷
+belgilangan	☑️ ❔ ❕
+belgilar	🟰
+belgilaş	✅ ☑️ ✔️
+benzin	⛽
+berk	🔚
+berkiniş	🫣
+berkitiş	🫥 🤦 🤦‍♂️
+betaraf	😐
+betmen	🦸
+beysbol	⚾ 🧢
+beysbolka	🧢
+bezak	📔
+bezgak	🥵 🦟
+bikini	👙
+bilimdon	🤓
+billiard	🎱
+bilmadim	🤷 🤔
+binafşa	🟣 💜
+binafşarang	💜 🟣 🟪
+bint	🤕
+biolog	🧑‍🔬 👨‍🔬 👩‍🔬
+biologiya	🧫 🧬
+bitiriş	🧑‍🎓
+bitiruv	🎓
+bitiruvçi	👨‍🎓 👩‍🎓
+bizon	🦬
+blinçik	🥞
+blinçiklar	🥞
+bloknot	📓 📒
+bobo	👴
+boboy	👴
+bodibilder	🏋️
+bodring	🥒
+bodroq	🥣
+bojxona	🛃
+bokira	👧
+boks	🥊 👊
+bola	👶 🧒
+boldir	🦶
+bolt	🔩
+bolta	🪓
+boltaça	🪓
+bolğa	🔨 ⛏️ ⚒️
+bomba	💣
+bombaça	🧨
+bongo	🪘
+bosiş	🥎
+bosma	📌 📍 🐾
+botva	🥬
+bouling	🎳
+boy	💰 🤑
+boyquş	🦉
+boçka	🍯 🛢️
+boğ	🌳
+boğbon	🧑‍🌾 👨‍🌾 👩‍🌾
+boğlangan	🖇️
+boğlaş	🪢
+boşlovçi	🦮 🔰
+boşoq	🌾 🌽
+boşoğriq	😵‍💫
+boşpana	🛖
+boşqariş	🎛️ 🤹 🕹️
+boşqotirma	🧩
+braxiozavr	🦕
+britva	🪒
+brokkoli	🥦
+brontozavr	🦕
+bronza	🥉
+budda	☸️
+buddist	☸️
+buddizm	🪷
+budilnik	⏰
+bukur	🐪
+buloq	♨️
+bulut	☁️ ⛅ ⛈️
+bulutli	⛅ 🌫️
+bumerang	🪃
+buqa	🐂 🐃 🎯
+burama	🎛️
+buraş	🪛
+burger	🍔
+burgut	🦅
+buriliş	🛞
+burrito	🌯
+burun	👃 🥸 🐽
+burunduq	🐿️
+burçak	📏
+buterbrod	🥪
+butxona	💒
+buva	👴
+buvi	👵
+buxgalteriya	🧾
+buyvol	🐃 🦬
+buzoq	♉
+buğ	♨️ 🚂
+buğdoy	🌾
+buğlaniş	♨️
+buğlaş	♨️
+buğli	🧖
+buğu	🫎 🦌
+byust	👤 👥
+böluv	➗
+böri	🐺
+börsiq	🦡
+bösa	😘 😗 😚
+bötqa	🥣
+böyaniş	💄 🪞
+böyaş	🖌️
+böyin	🧣
+böyinboğ	👔
+böyoq	🔏
+böyoqlar	👨‍🎨 👩‍🎨
+böğoz	🤰
+cd	💿 📀
+cl	🆑
+da'vo	🛄
+dada	👨 ❤️ 👨‍🍼
+daftar	📔 📓 📒
+damba	🦫
+damlaş	🫖
+dango	🍡
+dantist	🦷
+daraja	🎚️
+daraxt	🌳 🌲
+dars	📚 📝 🏫 ✏️
+dart	🎯
+darvoza	🥅 🚪
+darça	🕳️ 🪟
+dasturçi	🧑‍💻 👨‍💻 👩‍💻
+davolaş	❤️‍🩹
+davr	➰ ➿
+daxşat	😱
+daxşatli	😱
+dayving	🦪 🤿
+defis	〰️
+dehqon	🧑‍🌾
+delfin	🐬
+dengiz	🌊 🏖️
+depressiya	🫥
+deraza	🪟
+desert	🧇 🎂 🍫
+detektiv	🧐 🕵️ 🕵️‍♂️
+diagramma	📊 💹 📈
+dialog	💬 🗨️
+dilgirlik	🙄
+din	🕌 ⛪ 🕍
+dinozavr	🦕 🦖
+diplodok	🦕
+disk	🥏 💽 💿
+disketa	💾
+disko	🪩
+diskoteka	🪩
+divan	🛋️
+diya	🪔
+dnk	🧬
+dodo	🦤
+doira	⭕ 🔴 🟠
+doktor	🧑‍⚕️ 👨‍⚕️ 👩‍⚕️
+dollar	💵 💲
+don	🌾
+dona	♟️
+donlar	🫘
+donolik	🦉
+dor	🚠 🚡
+dori	💊 💉
+doska	📋 🛹
+dovdiraş	🫨
+dovud	✡️
+dovul	🌪️
+doğlar	🦒
+drakula	🧛 🧛‍♂️
+dubulğa	⛑️ 🪖
+duel	🤼
+dugonalar	👯 👭
+dukkakli	🫘 🫛
+dum	🦚
+dumaloq	🛞 🟡 🟣
+dunyo	🌍 🌎
+duo	🤲 🙏
+dur	🫧
+duradgor	🪚
+duxoba	🧸
+duş	🚿 🧴
+dvd	📀 💿
+dzyudo	🥋
+döst	🤝 👫 😊
+döstlar	🤝 👫 👭
+döstlik	🫂
+e'tiqod	🪯
+edamame	🫛
+efirda	🔛
+egizak	👯‍♂️
+egizaklar	♊ 👬
+egri	🪝
+ekspert	🤓
+elektrik	🧑‍🔧 👨‍🔧 👩‍🔧
+elf	🧝 🧝‍♂️ 🧝‍♀️
+elflar	🧝
+email	✉️ 📧 📨
+emizayotgan	👩‍🍼 👨‍🍼 🧑‍🍼
+emiziş	🤱 👩‍🍼
+enaga	👨‍🍼 🧑‍🍼
+eritilgan	🫕
+eriş	🫠
+erkaklar	👨
+ertalab	🌅 ☀️
+esiş	🌬️
+eskulap	⚕️
+eslatma	🎗️ 🪧
+esnayotgan	🥱
+esnaş	🥱 😴
+etik	👢
+etiketka	🏷️
+evolyutsiya	🧬
+eçki	🐐 🤘 ♑
+eşak	🫏
+eşitiş	🦻 🙉 👂
+eşiş	🚣‍♂️ 🚣‍♀️ 🪢
+eşkak	🚣‍♂️ 🚣‍♀️ 🚣
+fabrika	👨‍🏭 👩‍🏭
+faks	📠
+falafel	🧆 🥙
+fanta	🥤
+fantaziya	😇 😈 👿
+faol	🤸 🤸‍♂️ 🤸‍♀️
+farişta	👼 😇 🪽
+farzand	👪
+fata	👰
+favvora	🐳 ⛲
+faxr	🥲
+fayl	📁 📂 🗃️
+fazo	👨‍🚀 👩‍🚀 🛰️
+ferma	🐄 🐑 🐐
+fermer	🧑‍🌾 👨‍🌾 👩‍🌾
+festival	🥮 🎎 🪅
+feyerverk	🧨
+feyspalm	🤦‍♂️ 🤦‍♀️
+fil	🐘
+fizik	🧑‍🔬 👨‍🔬
+flamingo	🦩
+fleyta	🪈
+flomaster	🖍️
+fm	📻
+folbin	🥠
+fonar	🔦
+fondyu	🫕
+fontan	⛲
+fotima	🪬
+foto	📷 📸
+foydasiz	🪴
+fri	🍟
+frisbi	🥏
+fuji	🗻
+futbol	⚽ 🥅
+futbolka	👕 🎽
+gajakli	📃
+gamburger	🍔
+gandbol	🤾 🤾‍♂️ 🤾‍♀️
+gapiruvçi	🦜
+garang	🧏
+gardiş	😇 🏀
+garmdori	🌶️ 🫑
+garmon	🪗
+gayka	🛠️ 🔧 🔩
+gazeta	📰 🗞️
+gen	🧬
+genetika	🧬
+genlar	🧬
+geometrik	⬛ ⬜ ◼️
+geometriya	🔴 🔵 ⚫
+gerb	⚜️
+gid	🦮
+gigiyena	🪥
+gilos	🍒 🌸
+gimnastika	🤸 🤸‍♂️ 🤸‍♀️
+gipnoz	😵‍💫
+gippopotam	🦛
+girdob	🍥
+giros	🥙
+gitara	🎸
+globus	🌐 🌍 🌎
+gol	⚽ 🥍 🥅
+gollivud	🎥
+golubika	🫐
+gorilla	🦍
+grafa	📈 📉 📊
+grafika	💹
+grim	💄
+guanko	🦙
+gubka	🧽
+gul	🌹 💐 🌷 🌸
+guldasta	💐
+gullaş	🌸 🌼 🌷
+gulsapsar	⚜️
+guvoh	👁️‍🗨️
+gyoza	🥟
+göng	💩
+göngqarğa	🐦‍⬛
+gözal	😍 🌹
+gözallik	💇 🦋 🪷
+göşt	🥩 🍖
+ha	👍 ✅
+haha	😂 🤣 😄
+hahaha	😂 🤣 😆
+haj	🕋
+halloween	🎃
+hamdardlik	😮
+hamyon	👛
+handalak	🍈
+hapdori	💊
+harbiy	🎖️ 🪖
+harflar	🔠 🔡 🔤
+hassa	🦯 🩼
+havol	🔗
+havola	🔗
+havorang	📘
+hayajonlangan	🤸
+hayajonli	🤩 💖 💗
+hayinçak	🎢
+hayit	🌙 🕌 🤲 🎉
+hayitingiz	🌙 🤲
+haykal	🗽 🗿
+hayr	👋 😊
+hayrat	🫢
+hayratda	😮 😲 🤩
+hayratlangan	😲 😯
+hayron	😮 😲 😯
+hayz	🩸
+hazil	😄
+haşamatli	🧖
+haşarot	🦋 🐛 🐜
+haşorot	🦗
+hijob	🧕
+hind	👳 🕉️
+hindiston	🪷
+hindu	🛕
+hinduizm	🪷 🛕
+hisoblaş	🧮
+hisobçilik	🧾
+hissiyot	🥹 💟 🩷
+hissiz	😐
+hmm	🤔 😥
+hojatxona	🚾 🚽 🪠
+hordiq	🚙 🏕️
+hotspot	🛜
+hovli	🏡 🏠
+hoşiya	🖼️
+hujjat	📃 📄 🪪
+hunarmand	👨‍🔧 👩‍🔧
+hurkitiş	🫳
+huzur	😹
+hökiz	🐂
+ibodat	🙏 🤲
+ibodatxona	🛐 💒 🛕
+ibroniy	🕍 ✡️
+id	🪪 🆔
+idiş	🍾 🫙 🪣
+ifodasiz	😑
+iftor	🌙 🍽️ 🤲
+igna	🪡 💉 🧷
+ignali	🦔
+ikkilaniş	🫤 🤷 🤷‍♂️
+ildiriş	🧷
+ildiz	🫚
+ilgak	🪝
+ilintiriş	🪝
+iliş	🪝
+ilma	🗓️
+ilmoq	🪝
+ilon	🐍 ⛎
+iltifot	🙇‍♂️ 🙇‍♀️
+iltimos	🙏 🥺
+imtihon	📝 ✍️ 😰 📚
+indeks	🗂️ 📇
+ingraş	😮‍💨
+injener	🧑‍🔬
+instagram	📷
+instruktor	🧑‍🏫
+internet	🌐 📶
+interyer	🪴
+introvert	🫥
+inşaalloh	🤲 🙏
+inşalloh	🤲
+inşoolloh	🤲 🙏
+ip	🧵 🪡 🧶
+iriş	🪰
+isitma	🤒 🥵
+isitmalaş	🥵
+islom	🕌 🕋 ☪️
+issiq	🥵 ☀️ 🔥
+istehzo	😏 😼
+istehzoli	😏 🤌
+it	🐶 🐕
+itariş	🫷 🧲
+ixtiroçi	🧑‍💻 👨‍💻 👩‍💻
+iyeroglif	🈚 🈴 🈳
+iz	👣
+izquvar	🕵️ 🕵️‍♂️ 🕵️‍♀️
+iş	💼 🧑‍💼 👨‍💻
+işlayapman	💼 👨‍💻 💪
+işonmaslik	🤦‍♂️ 🤦‍♀️
+işonçsiz	🫤
+işonçsizlik	🫢 🤦
+işq	❤️‍🔥
+işton	🩳
+işxona	🏢 💼
+işçi	🧑‍🏭 👨‍🏭 👩‍🏭
+jahl	😠 😡 🤬 💢 🗯️ 🤦
+jahldor	😠 😡
+jahlim	😠 😡
+jajji	🐥
+jaket	🧥
+jamlanma	🧰
+jangçi	🥷 🪖
+janub	⬇️
+jarangi	🎐
+jaranglaş	🍻 🥂
+jarkop	🥘
+jarohatlaniş	🩼
+javon	🗄️
+jazirama	🪭
+jele	🪼
+jiddiy	😐
+jild	🎒 📁 📂
+jilmaygan	🥰 🥲 😼
+jilmayiş	😊 🙂 🙃 😇 🤩
+jimjit	😶
+jin	🧞 🧞‍♂️ 🧞‍♀️
+jingalak	➰ ➿
+jinsi	👖 🧒 🧑
+jirafa	🦒
+jirkanç	🪳
+jodugar	🧙 🧙‍♂️ 🧙‍♀️
+jomadon	🧳
+jonglyor	🤹
+jonim	❤️ 😘 🥰
+jonivor	🦧 🦝 🐱
+jonovor	🦛
+jonzot	🦦
+josus	🕵️ 🕵️‍♂️ 🕵️‍♀️
+joylaşuv	📍
+joystik	🕹️
+juftlangan	🤌 🙏
+juftlik	💑 🧑‍🤝‍🧑 👭
+juma	🕌 🤲
+jumboq	🧩
+jun	🐑
+jöja	🐤 🐣 🐥
+jöxori	🌽
+kabatulloh	🕋
+kabob	🥙 🍢
+kabutar	🕊️
+kadrlar	🎞️
+kaft	🤚 🫲 🤦‍♂️
+kaktus	🌵
+kal	👴
+kalamuş	🐀
+kalendar	📆
+kalit	🔑 🔐 🗝️
+kalla	🧠
+kalmar	🦑
+kaltakesak	🦎
+kamalak	🌈 🏳️‍🌈
+kamera	📷 📸 🤳
+kamgina	🤏
+kamon	💘 🏹
+kampir	👵
+kamzul	🦺
+kana	🪲
+kanoe	🛶
+kapalak	🦋
+kapkeyk	🧁
+kapsikum	🫑
+kaptar	🕊️
+kar	🧏 🧏‍♂️ 🧏‍♀️
+karam	🥬 🥦
+karaoke	🎤
+karate	🥋
+karavot	🛏️ 🛌
+karaxt	😯
+karkidon	🦏
+karnay	🔈 📢 🔇
+karri	🍛
+kartoteka	📇
+kartoçka	🗂️ 📇 🗃️
+kartoşka	🥔 🍟 🍠
+karusel	🎠
+kasal	🤒 🤧 😷
+kasalman	🤒
+kasalxona	🏥
+kaska	🪖 👨‍🚒 👷
+katak	🔳 🔲 🏁
+katakana	🈂️
+kattalaşayotgan	💗
+kattalaştiriş	🔍 🔎
+kazino	🎰
+kaşta	🪡
+kekiriş	🫧
+keks	🧁
+kelayotgan	🚍 🚔
+kelin	👰 💍
+kelişdik	🤝 👌
+kelişuv	🤝
+kema	🚢 ⛵ ⚓
+kenguru	🦘
+kepka	🧢
+kesilgan	🥩 🍉
+kesiş	✂️ 🪚 💈
+kesişgan	🤞 🫰 ⚔️
+keça	🌙 🌃
+keçir	🙇
+keçirasiz	🙏 😔
+kimono	👘
+kimyo	⚗️ 🧪
+kimyogar	👨‍🔬 👩‍🔬 🧪
+kinematograf	🎞️
+kino	🎬 🍿 🎥
+kinokamera	🎥
+kinoplyonka	🎞️
+kinoteatr	🎦
+kinoya	🫠 💁
+kiritiş	🔠 🔡 🔢
+kiruvçi	📨 📥 📲
+kit	🐋 🐳
+kitob	📖 📚 📕
+kivi	🥝
+kiyik	🦌
+kiçkintoy	👶
+klaper	🎬
+klass	👍 😎 🔥
+klauz	🧑‍🎄
+klaviatura	⌨️ 🎹
+klyuşka	🥍
+koala	🐨
+koder	🧑‍💻
+kofe	☕
+kohin	🧙 🧙‍♂️ 🧙‍♀️
+kokos	🥥
+kokteyl	🍸 🥃
+kola	🥤
+kolbasa	🌭
+kometa	☄️
+komiks	💫 💦 💨
+kompas	🧭
+kompressor	🗜️
+kompyuter	💻 🖥️ 🖱️ 👩‍💻
+kon	⛏️
+konditsioner	🧴
+konfet	🍬 🍭 🎊
+konfetti	🎊
+konga	🪘
+konki	⛸️ 🛼
+konserva	🥫
+konteyner	🫙
+kontroller	🎮
+konvert	✉️ 📨 📩
+koptokça	🥎
+kosa	🥣 🍲 🍚
+kosmetika	💅 💄
+kosmonavt	👨‍🚀 👩‍🚀
+kovak	🕳️
+kovboy	🤠
+kran	🏗️
+kreker	🍘
+krem	🍮 🍦 🍨
+krep	🥞
+kreslo	💺
+krest	❌ ❎
+krevetka	🦐
+kriket	🏏
+kristall	🔮
+krossovka	👟
+kruassan	🥐
+krujka	🍺 🍻
+kubok	🏆
+kulaman	😂 🤣 😄
+kulayotgan	😃 😆 😅
+kulba	🛖
+kuldim	😂 🤣
+kuldirding	😂 🤣
+kuldirma	😂
+kulgi	😂 🤣 😄 😆
+kulgili	😂 🤣
+kulgu	😆 😂 🥳
+kuliş	😂 🤣 😄 🥰
+kulmoq	😂 😄
+kulyapman	😂 🤣
+kulça	🥨 🥯 🍩
+kumuş	🥈 🩶 🪙
+kungaboqar	🌻
+kupidon	💘
+kuraş	🤼 🤼‍♂️ 🤼‍♀️
+kuraşçilar	🤼
+kurka	🦃
+kursi	🪑
+kurtak	🌸 🌱
+kurtka	🧥
+kutubxona	📖 📗 📘
+kuydiradi	❤️‍🔥
+kuyiş	🪼
+kuylaş	🎤
+kuyov	🤵 💍
+kuz	🍂 🍁 🥮
+kuç	💪 🏋️
+kuçlaniş	⚡
+kuçli	💪 🦾
+kuçuk	🐕 🐶 🦮
+kuşanda	🪳
+kyorling	🥌
+kök	🔵 💙 🟦
+kökargan	😰
+kökat	🥗
+kökrak	🤱
+köpaytiriş	✖️ ❌
+köpaytiruv	✖️ ❌
+köpik	🧋 🧼
+köriniş	🪟
+körinmas	🫥 🥷
+körişgunça	👋 🤗
+körsatkiç	🫰 👈 👉
+körşapalak	🦇
+kötargiç	🛗
+kötarilgan	🤚 ✋ ✊
+kötariliş	🫴 🧗 🛗
+kötarma	🦫
+köz	👀 👁️
+köza	🏺 🍶 🧉
+közgu	🪩 🪞
+közlar	👀 😄 😁
+közoynak	👓 😎 🕶️
+köçat	🌱
+lablar	💋 👄
+laboratoriya	🥼 🧪 🧫
+lagan	📡
+lager	⛺
+lahm	🥩
+lakross	🥍
+lama	🦙
+lampa	🏮 🛋️
+langar	⚓ 🔱
+lat	🤕
+latifa	💢 💥 💫
+latuk	🥬
+lavanda	🪻
+lavaş	🫓
+lağmon	🍜
+laşkar	🫡
+lekoplastir	🩹
+lenta	🎀 💝 🎗️
+leopard	🐆
+libos	👗
+lift	🛗
+liker	🥃
+likopça	🍽️ 🛸 🥏
+likyor	🥃
+limon	🍋
+litsenziya	🪪
+lok	💅
+lokomotiv	🚂
+lol	😆 🤣 😂
+lola	🌷
+lolalar	💐
+lollipop	🍭
+london	💂 💂‍♀️
+los	🫎
+losyon	🧴
+loviya	🫘 🫛
+loyxörak	🪱
+lozim	🥻
+lupa	🔍 🔎
+lyupin	🪻
+maftunkor	🫣 😵‍💫
+magistr	👨‍🎓 👩‍🎓 🎓
+magnit	🧲
+magnitli	🧭
+mahliyo	😳
+majong	🀄
+makiyaj	🪞
+makkajöxori	🌽
+maktab	🏫 🎒 📚 🚌
+maktub	📜
+malades	👏 👍
+malham	❤️‍🩹
+malika	👸 🫅
+malla	🤎 🟤 🟫
+mallasoç	👱 👱‍♀️ 👱‍♂️
+malyariya	🦟
+mamnun	😊
+mamont	🦣
+mandarin	🍊
+manfiy	➖
+mango	🥭
+manikyur	💅
+manti	🥟
+mantiq	🧩
+maqbara	⛩️
+marafon	🏃 🏃‍♂️ 🏃‍♀️
+marakas	🪇
+marjon	🪸
+markaz	🫀
+marker	📑
+marmartoş	🪦
+marosim	🎑
+marvarid	🦪 🧋 💎
+maryam	🪬
+masjid	🕌
+massaj	💆‍♂️ 💆‍♀️ 💆
+masxaraboz	🤡
+mate	🧉
+matematik	👨‍🔬 👩‍🔬
+matn	🔤
+matryoşka	🪆
+mavrikiy	🦤
+maxfiy	㊙️ 🤭 🤫
+maxfiylik	🔏
+maxluq	👹 👾 💀
+maxluqot	👹 👺 👻
+maydon	🏑
+maydonça	☑️
+mayli	👌 👍
+maymun	🐒 🐵 🙈 🙉
+mayoq	🚨
+maysa	🌿
+mazali	😋 🤤 👌
+mağrur	🥹
+maş'al	🔦
+maşina	🚗 🚙
+medal	🎖️ 🥇 🥈
+meditatsiya	🙇 🧘
+meduza	🪼
+megafon	📣
+meh	🫤
+mehmon	🏠 🤝 🍵
+mehmonxona	🏨 🛌 🏩
+mehrob	💒
+meksika	🌮 🫔 🌯
+meksikalik	🪅
+meksikança	🫔
+menejer	🧑‍💼 👨‍💼 👩‍💼
+menstruatsiya	🩸
+meridian	🌐
+metall	🪙
+metro	🚇
+meva	🍎 🍇 🍉
+mexanik	🧑‍🔧 🦾 🦿
+mifologiya	🪽
+mikroavtobus	🚐
+mikrob	🦠
+mikrofon	🎤 🎙️
+mikroskop	🔬
+militsiya	👮
+minibus	🚐
+minnatdor	🥲 🥹
+minnatdorlik	🙏 🫂
+minnatdorman	🙏 😊
+minora	🗼
+minus	➖
+miya	🧠 🤯
+moai	🗿
+mollyuska	🦑
+momaqaldiroq	⛈️ 🌩️ ⚡
+momaqaymoq	🌼
+momiq	🐩
+monarx	🫅
+monitor	🖥️
+monokl	🧐
+monster	🧌
+montaj	🧑‍🏭
+moped	🛵
+moslaşuvçan	💪
+motor	🚂 🚒 🛵
+mototsikl	🏍️
+moy	🪔
+moyai	🗿
+moyçiroq	🪔
+mozaika	🧩
+muborak	🎉 🌙 💐
+mudraş	💤
+mudroq	😴 🥱 💤
+muhabbat	❤️ 💕 💞 🫰 🫶
+muhandis	🧑‍🔬 👨‍🔬 👩‍🔬
+muntazam	♾️
+muqova	📔
+murda	🧟 🧟‍♂️ 🧟‍♀️
+murvat	🔩
+musavvir	🧑‍🎨
+musiqa	🎵 🎶 🎧
+muskul	💪
+muskullar	💪
+muslim	🕌 🕋 ☪️
+musobaqa	🚵 🏁
+musulmon	🕌 🕋
+mutaxassis	🤓
+muvozanat	🤹 ⚖️
+muxlis	🤘
+muz	🧊 🍧 🍦
+muzlaş	🥶
+muzqaymoq	🍦 🍨
+muşakbozlik	🎆 🎇
+muşt	✊ 👊 🤛
+muşuk	🐱 🐈 😺 😸
+muşukça	🐱
+möljal	🎯
+möralaş	🫣
+möylov	🥸
+möyqalam	🖌️
+naan	🫓
+namlagiç	🧴
+namoyiş	🪧
+namoz	🕌 🤲 📿
+narvon	🪜
+nasroniylik	⛪ ✝️ ☦️
+navröz	🌷 🌱 🎉 🌸
+nay	🪈 📯
+nayça	🧃
+ng	🆖
+nikoh	💍 👰 🤵 💒
+nina	🪡
+niqob	😷 🎭
+niqoblaş	🥸
+niyat	🤲
+nişon	📛 🔱
+nişonlaş	🥳 🙌 🎅
+nogiron	🦿 🦻 👨‍🦼
+nogironlik	👨‍🦼 👩‍🦼 👨‍🦽
+nok	🍐
+nol	0️⃣
+nom	📛
+non	🍞 🫓 🥐
+noqulay	😬
+nordon	🍋
+norozi	😡 🙎 🙍
+norozilik	🪧
+nortuya	🐪
+nota	🎵 🎼 🎶
+notalar	🎶
+noutbuk	💻
+noğora	🪘
+nuj	👽 👾
+nurlar	☀️ 🩻
+nöxat	🫛 🧆
+obakidandon	🍭
+odil	👨‍⚖️ 👩‍⚖️ ⚖️
+ofarin	👏
+ofis	🧑‍💼 👨‍💼 👩‍💼
+ofitser	👮 👮‍♀️
+oftob	🌞
+ogohlantiriş	⚠️
+oh	😮
+ohu	🦌
+oila	👪 👨‍👩‍👧 ❤️ 👨‍👩‍👧‍👦
+ok	👌 🙆 🆗
+okean	🏄 🐳 🐋
+okey	👌 👍 😉
+olam	🌏 🌐 🗺️
+olaçipor	🦒
+olijanob	🫅
+olima	👩‍🔬
+olma	🍎 🍏
+olmaxon	🐿️
+olmos	💍 💎
+olov	🔥 ❤️‍🔥 👩‍🚒
+olqiş	📣
+olça	🍒
+om	🕉️
+omad	🍀 🤞 ✨
+omadingizni	🍀 🤞
+omadli	🍀 🤞
+omadsiz	🐈‍⬛
+omar	🦞
+omin	🤲 🙏
+ommaviy	📢
+ona	👩 🤱 ❤️
+onajon	👩 ❤️ 🌹
+optik	💿 📀
+optika	💽
+oqquş	🦢
+orangutan	🦧
+organ	🫁
+orkestr	🪈
+ortiş	🛻
+osiliş	🪂
+osiyo	🌏
+osma	🚟 🚈 🚝
+osmon	☁️
+ot	🐴 🐎 🏇
+ota	👨 👴 ❤️
+otajon	👨 ❤️
+otilayotgan	🍾
+otiş	🤾 🥏
+otvertka	🪛
+otçopar	🏇
+ovozli	🔉
+ovozsiz	🔇 🔕
+ovqat	🍽️ 🍲 😋
+oy	🌙 🌛 🌑 🌒
+oyi	👩
+oymomo	🌚
+oyna	🪞 🪩 🪟
+oyoqlar	🧦 🤸‍♀️
+oziqlantirayotgan	👨‍🍼 🧑‍🍼
+oçiliş	🪟
+oğirlik	⚖️
+oğiroyoq	🤰
+oğiz	👄 😄 😃
+oğmaxon	🐹
+oş	🍛 🥘 🍚
+oşiq	🥰
+oşpaz	🧑‍🍳 👨‍🍳 👩‍🍳
+oşqovoq	🎃
+paelya	🥘
+paletra	🎨
+palitra	🎨 🧑‍🎨 👨‍🎨
+palma	🌴 🥥
+palov	🍛 🥘 🍚
+palto	🧥
+panda	🐼
+panel	🎛️
+panja	🐾
+paqildoq	🎉
+paqir	🪣
+par	🪶
+paravoz	🚂
+parazit	🪱
+paraşyut	🪂
+pari	🧚 🧚‍♂️ 🧚‍♀️
+parizod	♍
+park	🏞️ 🛝 🎡
+parking	🅿️
+parol	🔑
+parom	⛴️
+parranda	🍗 🦃 🐔
+parrandaşunoslik	🐦
+parvariş	💅
+parvarişlaş	🪴
+parvoz	🪶 🪽 ✈️
+pasport	🛂
+passajir	🛳️ ⛴️ 🚢
+pasta	🍝
+pat	🪶 🦚
+patir	🫓
+patrul	🚓
+pauza	⏯️ ⏸️ 🫷
+paypoq	🧦
+payvandlaş	🥽
+pazl	🧩
+paşşa	🪰
+pedal	🚲
+pepsi	🥤
+pero	✒️ 🪶 🖋️
+peyjer	📟
+peçenye	🥠
+pikap	🛻
+piket	🪧
+pilak	🥟
+pingvin	🐧
+pinokkio	🤥
+pinyata	🪅
+pirildoq	🪀
+pirog	🥧 🥮 🥞
+pistirma	🪤
+pistolet	🔫
+pita	🫓
+pitsa	🍕
+pivo	🍺
+piyola	🍵 🍶
+piyoz	🧅
+pizza	🍕
+piçoq	🔪 🍽️ 🍴
+pişirilgan	🍚 🍗
+pişiriq	🍪 🍘 🥯
+pişiriş	🍳 🍴 🏺
+plakat	🪧
+plankton	🪼
+plastir	🩹
+plus	➕
+plyaj	🏄 🐬 🌴
+plyonka	🎞️
+plyus	➕
+poda	🦬
+polo	🤽
+pomidor	🍅
+ponçik	🍩
+popkorn	🍿
+porlayotgan	🌟
+porlaş	🌟
+porloq	🌟
+portfel	💼
+portlatgiç	🧨
+portlaş	💥 🧨
+post	🚩
+poyafzal	🥿
+poyezd	🚆 🚄 🚅
+poyga	🏎️ 🏃 🏃‍♂️
+poçta	📧 📫 📪
+poçtamp	🏤
+poçtampt	🏤 🏣 📯
+poçtaçi	🛎️
+poğona	🪜
+poşna	👠
+poşnasiz	🥿
+primat	🦧
+printer	🖨️
+probirka	🧪
+professor	🧑‍🏫 👨‍🏫 👩‍🏫
+protez	🦾 🦿
+proyektor	📽️
+pudel	🐩
+puding	🍮
+pufak	🫧 💬 🗨️
+puflaş	🌬️
+pul	💰 💵 💸
+pulim	💰 💵
+puls	🫀
+puşti	💗 🩷 🌸 🏳️‍⚧️ 🦩
+pöfak	💭
+qabr	🪦 ⚰️
+qabriston	🪦
+qabulxona	🛎️
+qadah	🥂 🥃
+qadaş	🧷
+qadimiy	🏛️ 🗝️
+qadoq	📦
+qadoqlaş	🛃
+qahqaha	😆 🤣 😂
+qahramon	🦸‍♂️ 🦸 🦸‍♀️
+qahva	☕
+qalam	✏️ 🖍️ 📝
+qalampir	🌶️ 🫑
+qalaysan	👋
+qalpoq	🥳 👲 🎓
+qalqon	🛡️
+qaltiragan	🫨
+qaltiraş	🥶
+qamiş	🪈
+qandolat	🍥 🎂 🍰
+qanot	🪽 🧚 🧚‍♂️
+qanotlar	🧚 💸
+qarağay	🎍
+qaraş	👀
+qariya	🧓 👴 👵
+qarmoq	🎣
+qaroqçi	🦜 🏴‍☠️
+qarsak	👏
+qarta	♦️
+qarğa	♠️ 🐦‍⬛
+qasr	🏰 🏯
+qavariq	🌔 🌖
+qayd	📝 ®️ 📓
+qaydlar	📋
+qayiq	🚣 🚤 🛥️
+qaymoq	🧈
+qaynoq	🍜 ☕
+qaysar	🫏
+qayçi	✂️ 💇
+qayğu	😔 😢 🖤 🥹
+qayğuli	🥹
+qağ	🐦‍⬛
+qidiriş	🔍 🔎
+qiliçboz	🤺
+qiliçbozlik	🤺
+qiliçlar	⚔️
+qimor	🎰
+qirilgan	🍧
+qiriliş	🦣 🦤
+qirol	🫅 🤴 👑
+qiroliça	🫅 👸 👑
+qirollik	🫅
+qirra	📏
+qirğoq	🏖️ 🌊
+qisiş	😉 🪗 😜
+qism	🧩 〽️
+qisqiç	🦞 🗜️
+qisqiçbaqa	🦀 🍤 🦐
+qistirgiç	📎 🖇️
+qiyma	🧆
+qiymalangan	🥙
+qiyofa	😡 🤖 🐲
+qiz	👧 👩
+qizariş	😊 😳
+qizil	🔴 ❤️ 🟥
+qizim	👧 ❤️
+qiziq	🤔
+qiçqiriş	🪿
+qiş	❄️ ⛄
+qişloq	🏡 🌾
+qobiq	🐚
+qoniqmagan	😒
+qonxör	🦇
+qoplon	🐆
+qopqon	🪤
+qor	❄️ 🌨️ ☃️ ⛄
+qorbobo	⛄ ☃️ 🎅
+qorin	🫃 🫄
+qoronğu	🕶️
+qorqiz	🤶
+qotdim	😆
+qotiriş	🪛
+qovun	🍈
+qovurilgan	🍟 🍤 🍠
+qovuriş	🍳
+qovğa	♒ 🏺
+qoya	🪨
+qoyatoş	🪨
+qoyil	👏 🔥 💪
+qoziqtiş	🦣
+qozon	🍲
+qoşiq	🥄 🥣
+qoşiqça	🥄
+qulaylik	🏪
+qulf	🔓 🔏 🔐
+qulflangan	🔒 🤐
+qulflanmagan	🔓
+quloq	👂 🦻 🧏
+quloqlik	🎧
+quloqçin	🎧
+qulupnay	🍓
+qum	⏳ ⌛
+qumsoat	⌛ ⏳
+qumursqa	🐜 🪲
+qunduz	🦦 🦫
+qurbaqa	🐸
+quri	🎁
+quriliş	🚧 👷 👷‍♂️
+quriyotgan	🥀
+qurt	🪱 🐛 🪰
+quruvçi	👷 👷‍♂️ 👷‍♀️
+qusiş	🤮
+qutb	🐻‍❄️
+qutlayman	🎉 🥳 💐
+qutlaş	㊗️
+qutqariş	🛟 🦺
+qutqaruvçi	🛟 ⛑️
+quturgan	😡
+quvnaş	🥳
+quvonç	😊 😄 🥳 😂 😹 🥹
+quvur	🪈
+quvvat	🔋
+quyiş	🫗 ⛽
+quyon	🐇 👯 👯‍♂️
+quyoş	☀️ 🌞 🌄
+quyoşli	☀️
+quyun	🌪️
+quzğun	🐦‍⬛
+quçiş	🤗
+quçoq	🤗 🫂 👐
+quçoqlayman	🤗 ❤️
+quçoqlaş	🤗 🫂
+quçoqlaşiş	🫂
+quş	🐦 🕊️ 🐦‍⬛ 🦃
+quşça	🏸
+qöl	👋 ✋ 🖐️ 🤚
+qölansa	🦨
+qöllar	👐 🙌 🤲 🙏 🫶
+qölqop	🧤 🥎 🥊
+qöltiqtayoq	🩼
+qöniş	🛬
+qönğiroqça	🛎️ 🎐 🔔
+qönğiz	🪲
+qöriqxona	🏞️
+qöriqçi	💂 💂‍♂️ 💂‍♀️
+qörqdim	😨 😱
+qörqinçli	😱
+qörqiş	🫢 😨 😱
+qörqqan	😨 🫣
+qörquv	😨 😱 😰 🫢
+qörğoşin	🪐
+qötos	🐃
+qöy	🐑 ♈ 🐏
+qöziqorin	🍄
+qöziçoq	🐑
+qöçqor	🐏 🐑
+qöşiq	🎤 🎵 🎶
+qöşiqçi	🧑‍🎤 👨‍🎤 👩‍🎤
+qöşuv	➕
+radio	📻 🔘
+radioaktiv	☢️
+rahm	🙇
+rahmat	🙏 😊 🤗
+rak	🦀 ♋
+raketa	🚀 🧑‍🚀 👨‍🚀
+raketka	🎾 🥍 🏸
+ramazon	🌙 🕌 🤲
+ramka	🖼️
+ramyon	🍜
+ranglar	🌈
+ranjigan	😔
+rapira	🤺
+raqamlar	🔢
+raqib	🆚
+raqqos	👯‍♂️
+raqqosa	💃 👯 👯‍♀️
+raqs	💃 🕺 👯
+rasm	🖼️ 🎨 📷
+rassom	🧑‍🎨 👨‍🎨 👩‍🎨
+rassomlik	🖼️ 🎨
+raxmat	🙏 😊 🤗
+reflektor	🪞
+regbi	🏉
+rejim	📳
+reks	🦖
+rentgen	🩻
+revolver	🔫
+rezavor	🧺
+rif	🪸
+ringda	🤼 🤼‍♂️ 🤼‍♀️
+ritm	🪘
+robot	🤖
+rok	🤘 🧑‍🎤 👨‍🎤
+rolik	🛹
+roller	🛼
+rom	🪟
+romantika	💌 💘 💚
+romb	🔶 🔷 🔸
+rossiya	🪆
+router	🛜
+rozilik	🤝
+roziman	👍
+ruçka	🖊️ 🖋️ 🔏
+ryukzak	🎒
+römol	🧕 👰
+röza	🌙 🤲
+sabzi	🥕 👨‍🌾
+sahar	🌄 🌅
+sahifa	📃 📄
+sahna	🎭 ⏭️ ⏮️
+sahro	🏜️ 🐪 🏝️
+sakkizburçak	🛑
+sakkizoyoq	🐙
+sakraş	🦘
+saksafon	🎷
+saksofon	🎷
+salat	🥬 🥗
+salbiy	🦹 🦹‍♂️ 🦹‍♀️
+salla	👳 👳‍♂️ 👳‍♀️
+salom	👋 😊
+salomatlik	👨‍⚕️ 👩‍⚕️ 🫚
+salon	💆 💇
+salqin	😎 🆒
+salqinlik	🆒
+salsa	💃
+salto	🤸‍♀️
+salyangoz	🐚
+samo	🌌 ☄️
+samokat	🛴 🛵
+samolyot	✈️ 🛫 🛩️
+samoviy	🪽
+san'atkor	🧑‍🎤
+sana	📅 📆 🗓️
+sandal	🩴
+sanoat	🧑‍🏭 👨‍🏭 👩‍🏭
+santa	🎅 🧑‍🎄
+santexnik	🧑‍🔧 👨‍🔧 👩‍🔧
+sançqi	🍽️ 🍴
+sari	🥻
+sarimsoq	🧄
+sariq	🟡 💛 🟨
+sariyoğ	🧈
+sarkazm	🫠 💁
+saroy	🏯
+sartaroş	💇 💇‍♂️ 💈
+sassiq	🦨
+sassiqvoy	🦨
+sassis	🔇
+satil	🪣
+saturn	🪐
+sauna	🧖
+savat	🧺
+savatça	🛒
+sayohat	✈️ 🧳 🗺️
+saçratiş	🐳
+saçraş	💦
+sebarga	☘️
+sehr	🧙 ✨ 🔮
+sehrgar	🧙 🧙‍♂️ 🧙‍♀️
+sehrli	🪄 🧚 🧝
+sekundomer	⏱️
+selfi	🤳 📷
+sendviç	🥪
+senzura	🤬
+serfing	🏄‍♂️ 🏄‍♀️ 🏄
+serfingçi	🏄
+setse	🪰
+sevaman	❤️ 😍 🥰
+sevgi	❤️ 😍 🥰 💕
+sevgilim	❤️ 😘 🥰
+sigir	🐄 🐮 ♉
+signal	🚥 🚦 📻
+sikh	👳
+sikhizm	🪯
+siklon	🌀
+sikx	🪯
+silaş	🦝
+silkitiş	👋 🫱 🫲
+siltaş	👋
+siluet	🗣️ 👤 👥
+sim	🚡
+simsiz	🛜
+sinagog	🕍
+siniş	💔
+siqiş	🤝 🪗
+sirk	🎪 🤹‍♀️
+sirpaniş	🛝
+sirğaniş	🛝
+sitrus	🍋
+six	🍢 🍡
+siyohrang	🪻
+siçqon	🐁 🐭 🪤
+siçqonça	🖱️
+siğiniş	🛕 🛐
+skaydayving	🪂
+skelet	🦴 🩻 🏴‍☠️
+skeyt	🛹 🛼
+skeytbord	🛹
+skrepka	📎 🖇️
+skripka	🎻
+skuns	🦨
+skuter	🛵 🛴
+slayder	🎚️
+smart	🤓
+smartfon	📱 🛜
+smoking	🤵 🤵‍♂️ 🤵‍♀️
+sms	💬
+snoubord	🏂
+snoubordçi	🏂
+soflik	🪷
+softbol	🥎
+sohira	🧚
+sokin	🪷
+somsa	🥟
+sonlar	🔢
+soqolli	🧔 🧔‍♂️ 🧔‍♀️
+soqçi	💂
+sos	🆘
+sosiska	🌭
+sotuvçi	🧑‍🔧
+sous	🫙
+sovitiş	🪭
+sovliq	🐑
+sovqotiş	🥶
+sovrin	🏆
+sovun	🧼 🫧
+sovuq	🥶 ❄️
+sovğa	🎁 🎀
+soya	🫛
+soyabon	☂️ 🏖️ 🌂
+soğindim	🥺 ❤️ 😔
+soğinçim	🥺 ❤️
+spa	💆 🧖
+spagetti	🍝
+spiral	😵‍💫 🐚 🗒️
+spok	🖖
+sport	🏃 ⚽ 🏋️ 💪
+sportçi	⛹️ 🤾
+stadion	🏟️
+stetoskop	🩺
+steyk	🥩
+stilist	💇 💇‍♂️
+stomatolog	🦷
+stop	🛑 🤚
+strayk	🎳
+strelka	📲 ⬆️ ↗️
+studiya	🎙️
+stul	🪑 💺
+sudya	🧑‍⚖️ 👨‍⚖️ 👩‍⚖️
+sukut	😶 🔇 🔕
+sumbul	🪻
+sumka	👝 👜 🛍️
+sunbula	♍ 👧
+super	👍 🔥 🤩
+superkuç	🦸 🦸‍♂️ 🦸‍♀️
+supermen	🦸 🦸‍♂️
+superqahramon	🦸 🦸‍♀️ 🦹
+supur	🧹
+supurgi	🧹
+supuriş	🧹
+surbet	💁 💁‍♂️ 💁‍♀️
+suriş	🫷 🫸
+surpriz	🎁
+sut	🥛
+sutemizuvçi	🫎 🫏
+suv	💧 🚰
+suvarak	🪳
+suvosti	🤿 🫧
+suyak	🦴 🍖 🍗
+suyaklar	☠️ 🩻
+suyuqlik	🫗 🫠
+suzgiç	🐬
+suziş	🏊 🌊
+suzuvçi	🏊 🛟 🫧
+suşi	🍣
+svetofor	🚥 🚦
+syurpriz	🎉
+sökiniş	🤬
+sökiş	🤬
+sölak	🤤
+sönayotgan	🥀
+sörgiç	🪠
+söroq	⁉️ ❓ ❔
+söyloqtiş	🦣
+ta'mirlaş	🔧
+ta'sirlaniş	🥲
+ta'zim	🙇 🙇‍♂️ 🙇‍♀️
+taajjub	🫢 😲
+tabassum	😊 🙂 😃 😄
+tabrik	🎉 🥳 🎊 💐
+tabriklar	🎉 💐
+tabriklayman	🎉 🥳 💐
+tabriklaymiz	🎉 🥳 💐
+tabriklaş	👏 💐 ㊗️
+tadbir	🎑
+taekvondo	🥋
+taget	🎯
+tagliksiz	🥿
+tako	🌮
+takror	🔁 🔂 ➰
+taksi	🚕 🚖 🛺
+talaba	🎓 🧑‍🎓 👨‍🎓 👩‍🎓
+talisman	🧿
+tamal	🫔
+tamale	🫔
+tamğa	💋
+tanaffus	🔔
+tanga	🪙 👛
+tango	💃 🕺
+tanlaş	🪮
+tantana	🎑
+tao	☯️
+taoist	☯️
+taqa	🧲
+taqdir	🥠 🔮 🪬
+taqvim	📅 📆 🗓️
+tarmoq	🛜
+taroq	🪮
+tarozi	⚖️ ♎ 🧑‍⚖️
+tarvuz	🍉
+tasbeh	📿
+tasma	💝 🩴 📼
+taxta	🪚
+taxtakana	🐛
+tayfun	🌀
+taymer	⏲️
+tayoq	🍡 🏒 🦯
+tayoqça	🥢 🪄
+tayoqçalar	🥡 🥁
+taşakkur	🙏 😊
+taşiş	🛻
+taşlandiq	🏚️
+taşviş	😟
+taşvişli	😧 🫦
+teatr	🎭
+tebraniş	📳 🫨 🪭
+tekşirilgan	☑️
+tekşiruv	🕵️ ☑️
+telba	💢
+telefon	📱 ☎️
+teleminora	🗼
+teleskop	🔭
+televideniye	📺
+televizor	📺
+telpak	💂 💂‍♀️
+temiryöl	🛤️ 🚃 🚈
+tempura	🍤
+tenglik	🟰
+tennis	🎾 👟
+tepaga	👆 👍 🔝
+tepiş	🦵 🦶
+tepki	🦵
+ter	😅 😓 💦
+terapevt	👨‍⚕️
+teriş	🫳 🧱 ⌨️
+terlaş	🥵
+termometr	🌡️
+texnolog	🧑‍💻 👨‍💻 👩‍💻
+tezak	💩
+tezgizak	🪳
+tezlik	🏃 🚄 🚅
+tezyordam	🚑
+tezyurar	🚄 🚅 🚤
+tibbiy	😷 ⚕️ 🩻
+tibbiyot	🧑‍⚕️ 🏥 🩸
+tikanli	🦔
+tikiliş	🫣
+tikiş	🧵 🪡
+tikuvçilik	🪡
+tilak	🤲
+tilaklar	🧞
+tilla	🪙
+timsoh	🐊
+tinglaş	👂
+tiniş	〰️ ❣️ ⁉️
+tinç	😌
+tinçlaniş	🥲
+tinçlantiriş	🫂
+tipratikan	🦔
+tirannozavr	🦖
+tirbandlik	🚥 🚦 🚸
+tirjayiş	😀 😁 😺
+tirnoq	💅
+titanik	🚢
+titaniya	🧚 🧚‍♀️
+tizza	🦶 🧎
+tizzagaça	🦶
+tiğ	🪒
+tiş	🦷 🪥 🧛
+tişlar	😃 😁 🦷
+tişlaş	🫦
+tm	™️
+tobut	⚰️
+toj	👑 🫅 🤴
+tokyo	🗼
+toliqiş	🙀
+toliqqan	😰
+tomir	🫚 🫀
+tomçi	💧 ☔
+tornado	🌪️
+tort	🎂 🍰 🍥
+tortgiç	🪠
+tortiş	🧲 🪠 😥
+tos	🛀
+tova	🥘 🍳 🫕
+tovuq	🍗 🐔
+tovuqlar	🐔
+tovus	🦚
+tovuş	👂 🔇 🔈
+tovuşqon	🐇
+toy	🐴
+tozalik	🚿
+toğ	⛰️ 🚵 🏔️
+toğda	🚵‍♂️ 🚵‍♀️
+toğlar	🌄 🏔️
+toş	🪨 🕰️ 💎
+toşbaqa	🐢
+toşkent	🇺🇿 🏙️
+toşlar	♟️
+traktor	🚜
+tramvay	🚊 🚋 🚃
+transgender	⚧️ 🏳️‍⚧️
+transseksual	⚧️ 🏳️‍⚧️
+trassa	🛣️
+trekbol	🖲️
+trekking	🥾
+trend	📈 📉
+triton	🧜‍♂️ 🧜
+troll	🧌
+trolleybus	🚎 🚃 🚊
+tropik	🐠 🍹 🦩
+truba	🎺
+trusik	🩲
+ts	🤫
+tualet	🚽 🚾
+tufli	👠 👞 👟
+tugilgan	✊ 👊 🤛
+tugmalar	⌨️
+tugun	🪢
+tulki	🦊
+tulpor	🐴 🐎
+tuman	🌫️ 🌁 😶‍🌫️
+tumanli	🌁 🌫️
+tumor	🧿 🪬
+tun	🌙 🌃 😴
+tuningiz	🌙 😴
+turnir	🤼
+turtiş	🫵
+tutiş	🦦 🪤 🚣
+tutqiç	🤹 🤹‍♂️
+tutun	😤 💨 🚬
+tuvak	🪴
+tuxum	🥚 🍳 🐥 🪺
+tuya	🐫 🐪
+tuynuk	🕳️
+tuyoqli	🦙
+tuyğular	🥹
+tuzaling	🙏 💪
+tuzdon	🧂
+tuzlama	🥒
+tuzluq	🧂
+tuzoq	🪤
+tuğilgan	🎂 🎉 🥳 🎁
+tuş	💭 😴 🌙
+tuşiş	🫳 🤼
+tuşmuq	🐦‍⬛
+tuşunarli	👌
+tv	📺
+tyulen	🦭
+tökiliş	🌳 🫗
+tölaş	💲
+tölin	🌕 🌝
+töliq	💯
+tölqin	🏄 🏄‍♀️ 🌊
+tölqinlar	🏄
+tölqinli	〰️
+töntarilgan	🙃
+tönğiz	🐗
+töpbarggul	🏵️
+töpiq	🦶
+töplam	📐
+töpponça	🔫
+töqiş	🧶
+töqnaşuv	💥
+tör	🕸️ 🥅
+törtburçak	❎ 🟥 🟧
+törtköz	🥸
+tösin	🪵
+tösiq	🚧
+töti	🦜
+töxta	🤚 🖐️ ✋
+töxtatiş	⏹️ 🫷 🫸
+töxtaş	🛑
+töy	💍 🎉 💃 🕺 🥳
+töydim	🫃
+töygan	🫃 🫄
+töğ	⛰️ 🏔️
+töğnağiç	🧷 🪮
+ukol	💉
+ulaniş	🛜
+ulaş	🔌
+uloq	🐐
+uloqtiriş	🤾‍♀️ 🤾
+ummon	🌊
+umra	🕋
+umurtqasiz	🪼
+unaştirilgan	💍
+undov	❣️ ‼️ ⁉️
+unitaz	🚽
+univermag	🏬
+universitet	🎓 🏛️
+ura	🥳 🎉 🙌
+urayotgan	💓
+uriş	🎯 🥍
+urra	🙌
+uskuna	🧰 ⚙️ 🔱
+usta	🧰
+ustara	🪒
+ustixon	🦴
+ustun	💈 ⏸️ 📶
+ustunli	📊
+utilizatsiya	♻️
+uxlamoq	😴 💤 🛌
+uxlang	😴 🌙
+uxlayman	😴 💤
+uxlaş	😴 💤 🛌
+uy	🏠 🏡
+uya	🪹 🪺
+uyaldim	😳 🙈
+uyali	📱 📵 📳
+uyaliş	🫠 🫣 🙈
+uyat	😳 🙈
+uyqu	😴 💤 🛌
+uyğotkiç	⏰
+uzma	🥟
+uzr	🙏 😔
+uzuk	💍
+uzum	🍇
+uçayotgan	🍃 🌠
+uçbarg	☘️
+uçburçak	📐 🔺 🔻
+uçli	🚅 ⛏️ ⚒️
+uçqun	❇️ ✨
+uçqunlar	✨ 🎇
+uçuvçi	🧑‍✈️ 👨‍✈️ 👩‍✈️
+uşlaş	🫱 🫲 🫴
+vaalaykum	👋 🤝
+vafli	🧇
+vahima	🫢 🫨
+vaksina	💉
+vakuum	🪠
+valentin	💝
+valyuta	💴 💵 💶
+vampir	🧛 🧛‍♂️ 🧛‍♀️
+vanna	🛁 🛀
+vannaxona	🪥
+vaqtiçoğlik	👯‍♂️ 👯‍♀️
+varaqlar	📑
+varrak	🪁
+vatan	🇺🇿 ❤️
+vegetarian	🫛
+vegeterian	🧆
+velik	🚲
+velosiped	🚲 🚴 🚴‍♂️
+velosipedçi	🚴 🚴‍♂️ 🚴‍♀️
+ventilator	🪭
+vertolyot	🚁
+vhs	📼
+vibratsiya	📳
+videokamera	📹
+videokasseta	📼
+vilka	🍴 🔌
+vimpel	🎏
+virus	🦟 🦠
+viski	🥃
+vitamin	💊
+voip	📞
+voleybol	🏐
+vooy	😱 😮
+voy	😱 😮
+vraç	🩺 🩻
+vulkan	🖖
+vulqon	🌋
+vyetnam	🪷
+wc	🚻 🚾
+wifi	🛜
+wlan	🛜
+xafa	😞 😔 😢 ☹️
+xafalik	😿
+xafaman	😞 😔 😢
+xalat	🥼
+xalta	💰
+xaltali	🦘
+xamsa	🪬
+xandon	🤣
+xanjar	🗡️
+xarita	🗺️ 🗾 📍
+xarsang	🪨
+xasçöp	🥢
+xat	✉️ 📩
+xatjild	🧧
+xatçöp	🔖 📑
+xavotirda	😟
+xaxa	😂 🤣
+xaxaxa	😂 🤣
+xayr	👋 😊
+xayrli	🙏
+xazina	🪙
+xazon	🍂 🍁
+xaçir	🫏
+xaşarot	🐛 🐜 🐝
+xijolat	😕 🫢 😖
+ximik	🧑‍🔬
+xira	🔅
+xitoyça	🉑 🈸 🈴
+xoda	🪵
+xodimlar	⚕️
+xok	⚱️
+xokkey	🏑 🏒
+xonaçali	🍱
+xonim	👩
+xonqizi	🐞
+xorğin	😩 🥱
+xotin	👩
+xotira	🎗️ 💾
+xotirjamlik	🪷
+xoç	✝️ ☦️ ⛪
+xristian	⛪
+xurrak	💤 😴
+xursand	😊 😄 😁 🥳
+xursandman	😊 😄 🥳
+xursandçilik	🥳 😹 🎊
+xuşxabar	🫢
+xömrayiş	🙍‍♂️ 🙍‍♀️
+xöp	👌 👍 🫡
+xörak	🪤
+xöroz	🐓
+xötik	🫏
+yadaim	🕎
+yahudiy	🕍 ✡️
+yakkaşox	🦄
+yaliniş	🥺
+yalmoğiz	🧹
+yalqov	🦥
+yaltiroq	🪩
+yang	☯️
+yaponça	🏣 🔰 ㊙️
+yaqinlaşayotgan	👊 🚍 🚔
+yaxlaş	🥶
+yaxlit	🩱 🩲
+yaxta	⛵
+yaşa	💪 🔥
+yaşil	🟢 💚 🟩
+yaşin	🌩️
+yaşiriş	🫥
+yegulik	🥔 🥜 🫘
+yelpiğiç	🪭 🦚
+yen	💴 💹
+yenot	🦝
+yeryonğoq	🥜
+yetiş	🫱 🫲
+yevro	💶
+yin	☯️
+yiği	😢 😭 😿
+yiğiş	🧑‍🏭
+yiğladim	😭 😢
+yiğlamoq	😭 😢
+yiğlayapman	😭 😢
+yiğlayman	😭 😢
+yiğlaş	😭 😢 🥹
+yiğuv	👨‍🏭 👩‍🏭
+yoga	🧎 🧘
+yolbars	🐯 🐅
+yolvoriş	🥺
+yomonlik	🙈 🙉 🙊
+yomğir	🌧️ ☔ 🌦️
+yondiradi	❤️‍🔥
+yonilği	⛽
+yonğin	🔥
+yonğoq	🥜 🌰
+yoqimtoy	🩷 🩵
+yoqtiriş	🩷
+yoriş	🪓
+yorliq	🏷️
+yorqinlik	🔆 🔅
+yoruğ	😎 🔆
+yoruğilik	🌞
+yotiş	🛌
+yovuz	👹 🦹 🦹‍♂️
+yovuzlik	🦹 🦹‍♂️ 🦹‍♀️
+yoy	🏹
+yoyilgan	🖐️
+yoyiş	🦚
+yoz	☀️ 🏖️
+yoğ	🧈
+yoğoç	🪵 🪓 🪚
+yoş	😢 😭 💧
+yubiley	💏 💑
+yuborilgan	📤
+yuebin	🥮
+yuguriş	🏃 👟 🎽 💨
+yuguruvçi	🏃
+yulduz	⭐ 🌟 ✨
+yulduzça	🤩 ✳️
+yumaloq	📍 🍙 🧆
+yumilgan	😆 😚
+yungli	🦣
+yuragim	❤️ 💖 💙
+yurak	❤️ 💖 💗 💕 💙
+yuraklar	💞 ♥️
+yurakça	🥰
+yurt	🛖
+yutuq	🏆 🏅
+yuvgiç	🧽
+yuviniş	🛁 🧼
+yölbars	🐅 🐯
+yölovçi	🛳️
+yönaliş	🔄 🔙 ⬆️
+yönaltiriş	👈 👉 ☝️
+yöq	👎 ❌ 🙅
+yöqoliş	🫠 🫥
+zafar	😤
+zahar	🪼
+zangori	🟢 🟩
+zanjir	🔗 ⛓️
+zanjirlar	⛓️
+zarang	🍁
+zararkunanda	🦗 🪳
+zauropod	🦕
+zavod	🏭 🧑‍🏭 👨‍🏭
+zaytun	🫒
+zebra	🦓
+zerikarli	🥱
+zerikdim	😑 🥱 😒
+zerikiş	🙄 🥱
+zerikkan	🥱
+ziravor	🧄 🫚
+ziyofatda	🥳
+ziyoratgoh	⛩️
+zombi	🧟 🧟‍♂️ 🧟‍♀️
+zoopark	🐧
+zori	🩴
+zoğ	🐦‍⬛
+zoğorabaliq	🎏
+zubr	🦬
+zuhal	🪐
+zzz	😴 🥱 💤
+zör	🔥 👍 😎 💪
+zörsan	🔥 👍 💪
+çalkaşgan	😵‍💫
+çalkaşlik	🫤
+çambarak	🏀
+çana	🛷
+çanği	🎿 ⛷️ 🏂
+çanğiçi	⛷️
+çapak	👏
+çapga	🫷 👈 🤛
+çaqaloq	👶 🍼 👩‍🍼 👨‍🍼
+çaqiriş	🫴
+çaqiruv	📲
+çaqmoq	⛈️ 🌩️ ⚡
+çaqnaş	💖
+çaqqon	💨
+çaraqlaş	🌟 🎇
+çarxpalak	🎡
+çarçadim	😩 😫 😴
+çarçaş	😩 😫 😴 🙀
+çarçoq	😮‍💨 😴
+çavandoz	🏇
+çayla	🛖
+çaynaş	😱
+çayon	🦂 ♏
+çek	🧾
+çeksizilik	♾️
+çeksizlik	♾️
+çelak	🪣
+çemodan	🧳
+çempion	🏆
+çerkov	⛪
+çernika	🫐
+çertki	🫰
+çigirtka	🦗
+çilangar	🧑‍🔧
+çillik	♣️
+çilvir	🪢
+çimdilgan	🤌
+çipta	🎫 🎟️
+çiqindi	♻️
+çiqitdon	🗑️
+çiquvçi	📤 📩 🧑‍💻
+çiriş	🪰
+çiroq	💡
+çirqillaş	🫣
+çivin	🦟
+çizilgan	🔳
+çiziş	✏️
+çizğiç	📏 📐
+çiğanoq	🦪 🐚 🐌
+çodir	⛺ 🎪
+çok	🪡
+çol	👴
+çopiş	🏃 🏃‍♀️ 🪓
+çorak	🌓 🌗 🌛
+çoy	🍵 ☕
+çoynak	🫖
+çumoli	🐜
+çuqurça	🪳
+çuvalçang	🪱
+çuçvara	🥟
+çöl	🏝️ 🐫 🌵
+çömiliş	🩱 🛁 🩲
+çöp	🥤 🧃 🏏
+çöt	🧮 🧾
+çötka	🪥
+çöçqa	🐖 🐷 🐽
+çöğ	❤️‍🔥
+ögmaxon	🐹
+öjar	😣
+öjarlik	😣
+ökiniş	🙄
+ölçov	⚖️
+ömbaloq	🤸‍♂️ 🤸‍♀️ 🤸
+öpaman	😘 💋
+öpdim	😘 💋
+öpiç	😘 💋 😚 😗 👄 🫦
+öpiş	😘 💋 😚 😗
+öpka	🫁
+öqituvçi	🧑‍🏫 👨‍🏫 👩‍🏫
+öqiş	📖 📚
+öqotar	♐ 🏹
+öram	🧶 🧵 🧻
+örama	🥨 🫔
+öraş	🧣
+ördak	🦆 🪿
+örgimçak	🕷️ 🕸️
+örindiq	💺 🪑
+örkaç	🐫
+ösiş	📈 🪴 💹
+ösmir	🧒
+ötin	🪓
+ötiriş	🪑 🧘
+ötov	🛖
+ötöçirgiç	🧯
+öyin	🎮 🎲 🕹️
+öyinqaroq	🦦
+öyinçoq	🧸 🪀 🎲
+öyla	🤔 💭
+öylayapman	🤔
+öylaş	🤔 💭
+özbek	🇺🇿
+özbekiston	🇺🇿
+özimlik	🍏
+öçiq	📴
+öğil	👦
+öğlim	👦 ❤️
+ğalaba	🏆 🥇 ✌️
+ğaltak	🧵
+ğamgin	😔 😞 😢
+ğarb	⬅️ ↙️ ↖️
+ğazab	😡 🤬 😠
+ğazablaniş	😾
+ğazabnok	😠
+ğildirak	🛞 ⚙️ 🤸
+ğildiratma	🎢
+ğiybat	💁
+ğişt	♦️ 🧱
+ğiştin	🧱 ♦️
+ğoya	💡
+ğoz	🪿
+ğöla	🪵
+şaffof	🪟
+şaftoli	🍑
+şahar	🏙️ 🌆
+şahzoda	🤴
+şaka	🤙
+şakl	⚜️
+şam	🕯️
+şamlar	🎂
+şamol	💨 🌬️
+şampun	🧴
+şapaloq	👋
+şapka	🎓 🧢
+şar	🎈 🔮 💬
+şarbat	🧃 🥤
+şarf	🧣
+şarlar	🎳
+şarq	➡️ ↗️ ↘️
+şaurma	🥙
+şaxmat	♟️
+şayba	🏒
+şayton	👿 😈
+şağam	🕯️
+şaşlik	🍢 🍖
+şekspir	🎭
+şer	🦁
+şerxon	🦁
+şesternya	⚙️
+şifo	❤️‍🩹
+şifokor	🧑‍⚕️ 👨‍⚕️ 👩‍⚕️
+şifoxona	🏥
+şilliqqurt	🐌
+şimiş	🧽
+şimol	⬆️
+şina	🛞
+şinkansen	🚄 🚅
+şinto	⛩️
+şippak	🩴 👡
+şirin	🍬 🍭 🍰
+şirinlik	🍰 🍬 🍭 🥖
+şişgan	🫃 🫄
+şlem	👷 🚴 🪖
+şod	🤣
+şoda	📿
+şoh	🫅 👑
+şohona	🫅
+şok	🫢 🫨 🤯
+şokda	🤯
+şokdaman	🤯
+şokolad	🍫
+şoli	🌾
+şom	🌆 🌇
+şortik	🩳
+şoti	🪜
+şovqinsiz	🔇 🔕
+şox	🤘 🫎 🐏
+şoxlar	😈 🤘
+şoxobça	⛽
+şoşiliş	💨
+şoşqol	🎲
+şprits	💉
+şrin	⛩️
+şveytsar	🫕
+şveytsarça	🫕
+şönğiş	🤿 🦪

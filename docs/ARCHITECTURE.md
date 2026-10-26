@@ -189,7 +189,9 @@ tegish siljishi o'rganilmaydi (`setTouch(touchOn, false)`). Shu paytda:
   `CandidateView.setEmojiSearch(so'z, natija)` (ustuvorlik: qidiruv > tanlov > maslahat > raqam > takliflar > asboblar).
 - `onEmojiSearchPick(e)` → mavjud `onEmoji(e)` (D-018); `onEmojiSearchClose()` / bo'sh so'zda ⌫ → `endEmojiSearch(true)` →
   emoji paneli; Enter → `endEmojiSearch(false)` → harflar. `onStartInputView`/`onFinishInputView` — `emojiQuery = null`.
-`EmojiSearch` — Android'siz sof klass (`normalize`, `fold`, `search`), `EmojiKeywords.lowerBound` bilan; yangi ma'lumot yo'q.
+`EmojiSearch` — Android'siz sof klass (`normalize`, `fold`, `search`), `EmojiKeywords.lowerBound` bilan. Jadval — alohida
+`assets/emoji_search_<til>.txt` (`AlifboIME.loadSearchKw`, fonda, faqat qidiruv ochiq paytda xotirada; yuklanguncha —
+`activePack().emojiKw`). Takliflar qatori eski `emoji_kw_*` ni ishlatadi.
 
 ## Saqlash va shifrlash
 ```
@@ -214,6 +216,7 @@ Codec:
 | `uz_ngrams.txt` | assets | `kontekst<TAB>=N so'z:soni so'z:soni …` — `=N` kontekst jami soni (1.5.0; yo'q bo'lsa — saqlangan sonlar yig'indisi, eski ilova `:` siz tokenni o'tkazib yuboradi); eng chastotali 5000 kontekstda 16 tagacha davom, qolganlarida 8; kontekst `<s>`, `so'z` yoki `so'z1 so'z2`; kichik harf |
 | `blocklist.txt` | assets | `p <xesh>` (prefiks) yoki `e <xesh>` (aynan); xesh = SHA-1(`"ya1:" + so'z`) ning birinchi 16 hex belgisi |
 | `emoji.txt` | assets | `# izoh`, `@toifa` qatori, keyingi qatorda emojilar bo'sh joy bilan (CLDR tartibi) |
+| `emoji_search_{uz,ru,en}.txt` | assets | `emoji_kw` formati, 1–6 emoji; qidiruv uchun — chastota filtrisiz + `tools/emoji_search_extra_*` (`tools/build_emoji_search.py`) |
 | `emoji_kw_{uz,ru,en}.txt` | assets | `# manba` + `kalit<TAB>e1 e2 e3` (1–3 emoji), kalit `Lang.canonical` ko'rinishida, `String.compareTo` tartibida; uzc uz faylini ishlatadi (`tools/build_emoji_kw.py`) |
 | `{uz,uzc,ru,en}_letters.txt` | assets | `# manba` + `kontekst<TAB>c:soni …` (`_` — unigram, `^` — so'z boshi, kontekst ≤ 4 belgi; sonlar kontekst ichida ~1000/~100 ga keltirilgan), ≤ 80 KB; `tools/build_letter_lm.py` (lug'atdan) |
 | `shaxsiy_sozlar.dat` | no_backup | shifrlangan; ichida: `v1<TAB>clock`, `h<TAB>kalit`, `w<TAB>kalit<TAB>shakl<TAB>soni<TAB>mid<TAB>cap<TAB>last` |

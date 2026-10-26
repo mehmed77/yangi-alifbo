@@ -90,7 +90,7 @@ Emoji panelining pastki qatori: `[ABC 1.5] [🔍 1.3] [  böşliq 3.7  ] [⌫ 1.
   yopilsa so'z tashlanadi.
 - Qidiruv tartibi: aniq kalit → prefiks (≥ 2 harf) → diakritikasiz prefiks (`ozbek` → özbek, `o'pich` = öpiç) → o'zak (oxiridan
   1–2 harf, qolgani ≥ 4: `uxlaş` → uxlayman); ko'p so'z — kesishma; har darajada oxirgilar birinchi. Ўзбекча — lotinga o'girilib uz
-  jadvalidan; Русский/English — o'z jadvali.
+  jadvalidan; Русский/English — o'z jadvali. Jadval — `emoji_search_<til>.txt` (takliflar jadvalidan keng, LANGUAGE-DATA §8c).
 - TalkBack: so'z zonasi — "Qidiriş: yur" (bo'sh — "Emoji qidiriş", bosilmaydi), emoji — emojining o'zi (TalkBack nomini o'zi aytadi;
   `emoji.txt` da nom yo'q), ✕ — "Yopiş". Emoji panelining pastki qatori: "Harflarga qaytiş", "Emoji qidiriş", "Böşliq", "Öçiriş".
 

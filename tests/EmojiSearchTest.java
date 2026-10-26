@@ -185,6 +185,52 @@ public class EmojiSearchTest {
         for (int i = 0; i < uz.size(); i += 7) if (uz.lowerBound(uz.key(i)) != i) lbOk = false;
         expect(lbOk, "lowerBound(key(i)) = i (haqiqiy fayl)");
 
+        // --- 15. qidiruv jadvali (emoji_search_*, tools/build_emoji_search.py): format, filtrlar, spetsifikatsiya misollari
+        String[][] sfiles = {{"emoji_search_uz.txt", "uz", "blocklist.txt"}, {"emoji_search_ru.txt", "ru", "ru_blocklist.txt"},
+                             {"emoji_search_en.txt", "en", "en_blocklist.txt"}};
+        EmojiKeywords[] stables = new EmojiKeywords[3];
+        for (int t = 0; t < 3; t++) {
+            File file = new File(assets, sfiles[t][0]);
+            expect(file.length() > 0 && file.length() <= 150 * 1024, sfiles[t][0] + ": hajm ≤ 150 KB (" + file.length() + ")");
+            EmojiKeywords sk = load(sfiles[t][0]);
+            stables[t] = sk;
+            Lang lang = Lang.byId(sfiles[t][1]);
+            Blocklist bl;
+            try (InputStream in = new FileInputStream(new File(assets, sfiles[t][2]))) { bl = Blocklist.load(in, lang); }
+            int lines = 0;
+            try (java.io.BufferedReader br = new java.io.BufferedReader(new java.io.InputStreamReader(new FileInputStream(file), "UTF-8"))) {
+                String l;
+                while ((l = br.readLine()) != null) if (!l.isEmpty() && !l.startsWith("#")) lines++;
+            }
+            expect(lines == sk.size(), sfiles[t][0] + ": tartiblangan, takrorsiz (" + lines + " / " + sk.size() + ")");
+            boolean okE = true, okC = true, okB = true, okCnt = true;
+            for (int i = 0; i < sk.size(); i++) {
+                String k = sk.key(i);
+                if (!lang.canonical(k).equals(k)) okC = false;
+                if (bl.isBlocked(k)) { okB = false; System.out.println("  blocklist: " + k); }
+                String[] es = sk.emojis(i);
+                if (es.length < 1 || es.length > 6) okCnt = false;
+                for (String e : es) if (!known.contains(e) || e.equals("🖕")) { okE = false; System.out.println("  " + k + ": " + e); }
+            }
+            expect(okC, sfiles[t][0] + ": kalit = canonical");
+            expect(okB, sfiles[t][0] + ": blocklist kalitlari yo'q");
+            expect(okCnt, sfiles[t][0] + ": 1–6 emoji");
+            expect(okE, sfiles[t][0] + ": emojilar emoji.txt da, 🖕 yo'q");
+            expect(sk.size() >= kws[t].size(), sfiles[t][0] + ": takliflar jadvalidan kam emas");
+        }
+        EmojiKeywords suz = stables[0];
+        expect(has(q(suz, "opich", Lang.UZ), "😘") && has(q(suz, "o'pich", Lang.UZ), "😘"), "qidiruv jadvali: o'pich → 😘");
+        String[] sqy = q(suz, "qizil yurak", Lang.UZ);
+        expect(sqy.length > 0 && sqy[0].startsWith("❤"), "qidiruv jadvali: qizil yurak → ❤️ birinchi: " + show(sqy));
+        expect(has(q(suz, "ozbek", Lang.UZ), "🇺🇿") && has(q(suz, "yur", Lang.UZ), "❤️") && has(q(suz, "tab", Lang.UZ), "🎉"),
+                "qidiruv jadvali: ozbek, yur, tab");
+        for (String[] r : removed) {        // linguist o'chirgan noo'rin mosliklar qidiruv jadvalida ham yo'q
+            String[] res = q(suz, r[0], Lang.UZ);
+            for (int i = 1; i < r.length; i++) expect(!has(res, r[i]), "qidiruv jadvali, olib tashlangan: " + r[0] + " → " + r[i]);
+        }
+        expect(has(q(stables[1], "серд", Lang.RU), "❤️") && has(q(stables[2], "hea", Lang.EN), "❤️")
+                && has(q(stables[2], "fire", Lang.EN), "🔥"), "qidiruv jadvali: ru/en");
+
         // --- 14. tezlik va xotira: 1000 tasodifiy prefiks (haqiqiy uz fayl)
         List<String> prefixes = new ArrayList<>();
         for (int i = 0; i < 1000; i++) {
