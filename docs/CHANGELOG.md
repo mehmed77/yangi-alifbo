@@ -7,6 +7,14 @@ Format: eng yangisi tepada. Har vazifa oxirida "Chiqarilmagan" bo'limiga yozing;
 
 ## Chiqarilmagan
 
+## 1.5.0 — 2026-10-26 (versionCode 13) — ilmiy asosli
+- **Apostrofsiz yozuvni tiklash** (SkeletonIndex; Náplava 2018): `togri → töğri`, `ozbekis → Özbekiston`, `кандай → қандай` —
+  taklif. Leipzig: top-1 61.7 → 93.9%, yolg'on 0.45%. linguist: lug'atda f=0 so'zga variant ≥ 3.
+- **Aqlli tegiş** (TouchDecoder + LetterModel; Goodman 2002, Gunawardana 2010): chegaraga tushgan bosish harf modeli bilan;
+  simulyatsiyada harf xatosi −16%. Parol/inkognitoda o'chiq, hech narsa saqlanmaydi.
+- **N-gram 16 davom + `=N`**: 2 harfdan to'ldirish ru/en +2.5–3 pp, uzc +1.6 pp. ContextRanker yozildi, lekin o'chiq (o'z hissasi ~0).
+- D-039…D-041 yozuvlari keyingi sessiyada (hisobot matnlari agentlarda).
+
 ## 1.4.0 — 2026-10-26 (versionCode 12)
 Funksiyalarni `product-ideas` agenti tanladi (raqobatchilar tahlili — [[ROADMAP]] "1.4.0 rejasi"), uchta kod agenti parallel
 yozdi, `tester`, `privacy-guard` va `linguist` tekshirdi.
