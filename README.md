@@ -14,9 +14,10 @@ lotin matnni yangi alifboga o'giradi. Manbalar va litsenziyalar: [docs/LANGUAGE-
   [UzLiB](https://github.com/tahrirchi/uzlib) (MIT), [uz-hunspell](https://github.com/u2b3k/uz-hunspell) (GPL-3.0).
 - Diqqat: lug'atning bir qismi GPL-3.0 litsenziyali uz-hunspell'dan olingan — ilovani ochiq kodli (GPL-3.0) holda tarqatish tavsiya etiladi.
 - Faqat o'zbekcha klaviaturada, oddiy matn maydonlarida ishlaydi (parol/email/manzilda — yo'q).
-  Kursordan oldingi matn (100 belgigacha) faqat taklif tanlash uchun o'qiladi va saqlanmaydi.
+  Kursordan oldingi matn (100 belgigacha) faqat taklif tanlash va ⌫ dan surib o'chirishda so'z chegarasini topish uchun
+  o'qiladi (surish tugashi bilan tashlanadi) va saqlanmaydi.
   Yagona istisno — asboblar panelidagi "Aa": faqat bosilganda belgilangan yoki butun maydon matnini yangi alifboga
-  o'giradi; matn saqlanmaydi (parol, email, URL, raqam maydonlarida ishlamaydi).
+  (bosib turilsa — Ўзбекча yoki eski lotinga) o'giradi; matn saqlanmaydi (parol, email, URL, raqam maydonlarida ishlamaydi).
 
 ## Xavfsizlik — kod darajasidagi kafolatlar
 | Kafolat | Qanday ta'minlangan |

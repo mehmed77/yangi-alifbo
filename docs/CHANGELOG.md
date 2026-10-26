@@ -6,6 +6,23 @@ Format: eng yangisi tepada. Har vazifa oxirida "Chiqarilmagan" bo'limiga yozing;
 (`app/build.gradle.kts` va `build-apk.sh` dagi versiya bilan bir xil).
 
 ## Chiqarilmagan
+
+## 1.2.0 — 2026-10-26 (versionCode 9)
+### Qo'shildi (D-030, D-031 · product-ideas 2026-10-26, [[ROADMAP]])
+- **Tutuq belgisi ʼ (U+02BC):** o'zbek lotinda harfdan keyingi `'` rasmiy ʼ bo'ladi (`ma'no → maʼno`; `o'/g'` — avvalgidek
+  ö/ğ; so'z boshidagi `'` — tirnoq). ⌫ — oddiy `'` qaytadi. Takliflar ham ʼ bilan, "Aa" ham (`маъно → maʼno`, `Is'hoq → Isʼhoq`),
+  Ўзбекча → lotin rejimi ham. Sozlama "Tutuq belgisi", standart yoqiq. `Engine` (= Windows `engine.c`) o'zgarmadi.
+- **Teskari konvertor:** "Aa" bosib turilsa (yoki matn allaqachon yangi alifboda bo'lsa) takliflar o'rnida tanlov:
+  `Ўзбекча` · `Yangi lotin` · `Eski: oʻ sh`. Yangi lotin → kirill (`Toşkent → Тошкент`, `yer → ер`, `ekran → экран`,
+  `maʼno → маъно`) va → eski lotin (`Özbekiston → Oʻzbekiston`, ʻ — U+02BB). ⌫ — asl matn.
+- **Aralash yozuvli so'z:** kirill so'z ichida lotin harfi (yoki aksincha) bo'lsa (`Тoшкент`) — to'g'ri shakli birinchi taklif.
+- **⌫ dan chapga surish — so'zma-so'z o'chirish:** har ~24dp — bitta so'z belgilanadi, qo'yib yuborilganda o'chadi, o'ngga
+  qaytsa — bekor. Parol, email, URL, raqam maydonlarida ishlamaydi (matn o'qilmaydi).
+- **Raqamlar paneli:** telefon (`* 0 #`, 0 bosib turilsa `+`), raqam (`, 0 .`), sana/vaqt (`/ 0 .`, `:`) maydonlarida katta
+  3×4 panel; `?123` — to'liq belgilar.
+- **Yangi alifbo maslahatlari:** almashtirishdan keyin takliflar o'rnida `sh → ş · ⌫ — bekor` (dastlabki 20 marta);
+  "Aa" dan keyin `⌫ — asl holiga qaytariş`. Sozlamada qayta yoqiladi. Saqlanadi faqat qolgan son.
+
 ### O'zgardi
 - **Sozlash ekrani ixcham:** Tillar · Yozish · Körinişi · Eslab qoliş; qisqa nomlar; mavzu — bitta qator (tanlash oynasi);
   yoqish qadamlari faqat klaviatura hali yoqilmagan/tanlanmagan bo'lsa. Qoidalar ro'yxati va "Sinab köring" olib tashlandi;

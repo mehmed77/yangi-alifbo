@@ -32,6 +32,11 @@ final class Settings {
     static final String LANGS = "langs";
     /** "Kirillda yozing — yangi lotinda chiqsin" (Ўзбекча klaviaturasida), standart o'chiq */
     static final String CYR_TO_LAT = "cyr_to_lat";
+    /** Tutuq belgisi: so'z ichidagi ' → ʼ (ma'no → maʼno), standart yoqiq (2026 yilgi alifbo qonuni) */
+    static final String TUTUQ = "tutuq";
+    /** O'rgatuvchi maslahatlar ("sh → ş · ⌫ — bekor") yana nechta ko'rsatiladi — faqat son, matn emas */
+    static final String HINTS_LEFT = "hints_left";
+    static final int HINTS_DEFAULT = 20;
 
     /** Yoqilgan tillar to'plami; bo'sh yoki buzilgan bo'lsa — hammasi (klaviatura tilsiz qolmasin). */
     static java.util.Set<String> enabledLangs(SharedPreferences p) {

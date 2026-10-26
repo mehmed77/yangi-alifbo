@@ -12,15 +12,15 @@ bo'lgan oddiy foydalanuvchilar — maxfiylik birinchi o'rinda (internetsiz, hech
 | Fayl | Nima qiladi | Bog'liqlik |
 |---|---|---|
 | `AlifboIME` | InputMethodService: tugmalar, maydon turi, o'rganish, takliflar, emoji paneli | hammasini boshqaradi |
-| `KeyboardView` | Tugmalarni chizadi (soya, ikonkalar), bosish/variantlar oynasi/⌫ takrori, bo'sh joyda kursor surish, bir qo'l rejimi, shift-chord | `Layouts`, `Icons`, `Theme`, `KeyPopupView`, → `AlifboIME` |
+| `KeyboardView` | Tugmalarni chizadi (soya, ikonkalar), bosish/variantlar oynasi/⌫ takrori, ⌫ dan surib so'z o'chirish, bo'sh joyda kursor surish, bir qo'l rejimi, shift-chord | `Layouts`, `Icons`, `Theme`, `KeyPopupView`, → `AlifboIME` |
 | `KeyPopupView` | Shaffof qatlam: bosilgan harf ko'rinishi, uzoq bosish variantlari | `KeyboardView` boshqaradi |
-| `Layouts` | uz/ru/en (raqamlar qatori bilan/usiz), sym, sym2, tahrirlash sahifalari; tugma kodlari; variantlar (`more`) | `KeyboardView` |
+| `Layouts` | uz/uzc/ru/en (raqamlar qatori bilan/usiz), sym, sym2, tahrirlash, raqamlar paneli (telefon/raqam/sana) sahifalari; tugma kodlari; variantlar (`more`) | `KeyboardView` |
 | `Theme` | Mavzular: tizimga mos, oçiq, qoronği, AMOLED, moviy, Material You (Android'siz, test qilinadi) | `KeyboardView`, `CandidateView`, `AlifboIME` |
 | `Icons` | Canvas ikonkalari (shift, ⌫, Enter turlari, 🌐, asboblar) | `KeyboardView`, `CandidateView` |
-| `CandidateView` | 3 ta taklif: [2] [1 — qalin, o'rtada] [3]; taklif yo'q — asboblar paneli | → `AlifboIME.onPick/onHide/onTool` |
-| `TypingLogic` | Harf yozish, almashtirish, ⌫ bilan bekor qilish (Android'siz) | `Engine` |
+| `CandidateView` | 3 ta taklif: [2] [1 — qalin, o'rtada] [3]; taklif yo'q — asboblar paneli; vaqtincha — maslahat yoki "Aa" yo'nalishlari tanlovi | → `AlifboIME.onPick/onHide/onTool/onToolLong/onChoice` |
+| `TypingLogic` | Harf yozish, almashtirish, tutuq ʼ, ⌫ bilan bekor qilish, maslahat matni, ⌫ dan surish uzunligi (Android'siz) | `Engine` |
 | `Engine` | `sh→ş ch→ç o'→ö g'→ğ` sof funksiya (= Windows `engine.c`) | `TypingLogic`, `Blocklist`, `Transliterator` |
-| `Transliterator` | Kirill → lotin qoidalari (bitta joy): "Aa" konvertor (Тошкент → Toşkent, eski lotin ham) va Ўзбекча → lotin yozish rejimi (`typed`) | `Engine`, → `AlifboIME` |
+| `Transliterator` | Alifbo o'girish qoidalari (bitta joy): "Aa" konvertor (Тошкент → Toşkent, eski lotin ham; teskari: → Ўзбекча, → eski lotin), Ўзбекча → lotin yozish rejimi (`typed`), aralash yozuvli so'z (`fixMixed`) | `Engine`, → `AlifboIME`, `Predictor` |
 | `Fields` | Maydon turi qoidalari (`inputType`): parol, texnik, almashtirish mumkinmi (Android'siz) | `AlifboIME` |
 | `Predictor` | Takliflar tartibi: tuzatish → shaxsiy tri/bigram → umumiy tri/bigram → shaxsiy so'z → lug'at; `use(LanguagePack)` | `Suggester`, `NgramModel`, `PersonalWords`, `PersonalPhrases`, `Blocklist`, `Corrector`, `Lang` |
 | `Lang` | Til tavsifi: id (uz/uzc/ru/en), assets fayllari, tuzatish alifbosi, klaviatura qatorlari, `canonical()`, shaxsiy fayl qo'shimchasi | hammasi |
@@ -67,13 +67,13 @@ Boshqa joylar: `app/src/main/assets/` (lug'at, n-gram, blocklist, emoji), `tests
 
 ## Buyruqlar
 ```sh
-sh tools/run_tests.sh                 # barcha testlar (faqat JDK; Windows'da Git Bash) — 12 ta to'plam
+sh tools/run_tests.sh                 # barcha testlar (faqat JDK; Windows'da Git Bash) — 14 ta to'plam
 ./build-apk.sh                        # Linux: testlar + APK + imzo + ruxsat tekshiruvi → ../dist/YangiAlifbo-Android-<ver>.apk
 gradle assembleDebug                  # Android SDK kerak (local.properties: sdk.dir=...). gradlew repoda yo'q
 tools/build_all.sh <manbalar>         # lug'at + n-gram + blocklist qayta yaratish (manbalar: README'da)
 python3 tools/build_emoji.py emoji-test.txt app/src/main/assets/emoji.txt   # Unicode 15.0 emoji-test.txt dan
 ```
-Mahalliy muhit (Windows): JDK 21 (`JAVA_HOME`), Gradle 9.6.0 `~/.gradle/wrapper/dists` da (PATH'da yo'q — to'liq yo'l bilan),
+Mahalliy muhit (Windows): JDK 21 (`~/.jdks/temurin-21.0.12.1`; Git Bash'da `JAVA_HOME` va PATH'da yo'q — qo'lda qo'shing), Gradle 9.6.0 `~/.gradle/wrapper/dists` da (PATH'da yo'q — to'liq yo'l bilan),
 Android SDK `C:/Users/Admin/AppData/Local/Android/Sdk` (platforms android-36, build-tools 36.0.0, emulyator; android-23 jar yo'q).
 Debug APK: `gradle assembleDebug` → `app/build/outputs/apk/debug/app-debug.apk`; `adb` — `Sdk/platform-tools`.
 `build-apk.sh` android-23 jar bilan yig'adi — API 23 dan yuqori chaqiruvlar faqat reflection/`getIdentifier`/konstanta orqali.

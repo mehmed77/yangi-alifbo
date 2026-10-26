@@ -94,6 +94,8 @@ public final class SetupActivity extends Activity {
 
         LinearLayout typing = card(root, "Yozish");
         typing.addView(toggle(prefs, Settings.AUTO_CONVERT, true, "sh → ş, ch → ç avtomatik"));
+        typing.addView(toggle(prefs, Settings.TUTUQ, true, "Tutuq belgisi: ma'no → maʼno"));
+        typing.addView(hintsToggle(prefs));
         typing.addView(toggle(prefs, Settings.SUGGEST, true, "Söz takliflari"));
         typing.addView(toggle(prefs, Settings.CORRECT, true, "Xato sözni tuzatiş taklifi"));
         typing.addView(toggle(prefs, Settings.AUTO_CAPS, true, "Gap boşida bosh harf"));
@@ -272,7 +274,7 @@ public final class SetupActivity extends Activity {
         sb.append("✓ Söz takliflari telefonning özida: 124 000 sözli luğat ilova içida\n");
         sb.append("✓ Parol, email va manzil maydonlarida matn öqilmaydi\n");
         sb.append("✓ Bufer (clipboard) öqilmaydi — nusxa va qöyişni ilovaning özi bajaradi\n");
-        sb.append("• «Aa» tugmasi bosilgandagina maydondagi matnni yangi alifboga ögiradi; matn saqlanmaydi\n");
+        sb.append("• «Aa» tugmasi bosilgandagina maydondagi matnni yangi alifboga (yoki Ўзбекча / eski lotinga) ögiradi; matn saqlanmaydi\n");
         sb.append("✓ Reklama va analitika yöq\n");
         sb.append("✓ Bulutli zaxiraga (backup) heç narsa çiqmaydi");
         return sb;
@@ -414,6 +416,23 @@ public final class SetupActivity extends Activity {
             }
         });
         return row;
+    }
+
+    /** O'rgatuvchi maslahatlar: qolgan soni > 0 bo'lsa yoqiq; yoqilsa — yana HINTS_DEFAULT marta. */
+    private Switch hintsToggle(final SharedPreferences prefs) {
+        // toggle() emas: HINTS_LEFT — son (getBoolean xato beradi)
+        Switch s = new Switch(this);
+        s.setText("Yangi alifbo maslahatlari (sh → ş · ⌫)");
+        s.setTextColor(textColor);
+        s.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
+        s.setPadding(0, (int) (8 * dp), 0, (int) (8 * dp));
+        s.setChecked(prefs.getInt(Settings.HINTS_LEFT, Settings.HINTS_DEFAULT) > 0);
+        s.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+            @Override public void onCheckedChanged(CompoundButton b, boolean on) {
+                prefs.edit().putInt(Settings.HINTS_LEFT, on ? Settings.HINTS_DEFAULT : 0).apply();
+            }
+        });
+        return s;
     }
 
     private Switch toggle(final SharedPreferences prefs, final String key, boolean def, String label) {

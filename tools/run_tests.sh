@@ -12,7 +12,8 @@ K=$SRC/java/uz/yangialifbo/keyboard
 rm -rf "$OUT" && mkdir -p "$OUT"
 # Takliflar tizimining Android'siz klasslari (til paketlari bilan)
 CORE="$K/Engine.java $K/Suggester.java $K/Blocklist.java $K/PersonalWords.java $K/PersonalPhrases.java \
-      $K/NgramModel.java $K/SecureFile.java $K/Predictor.java $K/Corrector.java $K/Lang.java $K/LanguagePack.java"
+      $K/NgramModel.java $K/SecureFile.java $K/Predictor.java $K/Corrector.java $K/Lang.java $K/LanguagePack.java \
+      $K/Transliterator.java"
 
 javac -encoding UTF-8 -d "$OUT" $K/Engine.java $K/TypingLogic.java tests/TypingLogicTest.java
 java -cp "$OUT" TypingLogicTest
@@ -41,5 +42,9 @@ java -Dstdout.encoding=UTF-8 -cp "$OUT" uz.yangialifbo.keyboard.ConvertTest
 # O'zbek kirill lug'ati sifati: lotin chastotasi to'g'ri ko'chgani (tools/lang_uzc.py natijasi)
 javac -encoding UTF-8 -d "$OUT" $K/Engine.java $K/Transliterator.java $K/Suggester.java tests/UzcDataTest.java
 java -Dstdout.encoding=UTF-8 -cp "$OUT" uz.yangialifbo.keyboard.UzcDataTest $A/uzc_words.txt $A/uz_words.txt
+
+# 1.2.0: tutuq belgisi, teskari konvertor, aralash yozuv, ⌫ dan surish, maslahatlar, raqamlar paneli
+javac -encoding UTF-8 -d "$OUT" $CORE $K/TypingLogic.java $K/Layouts.java tests/AlphabetToolsTest.java
+java -Dstdout.encoding=UTF-8 -cp "$OUT" uz.yangialifbo.keyboard.AlphabetToolsTest $A
 
 echo "OK: barcha testlar o'tdi"

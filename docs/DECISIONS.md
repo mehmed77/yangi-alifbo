@@ -257,3 +257,30 @@ Har yozuv: **sana**, **nima**, **nega**, **rad etilgan variantlar**. Yangi qaror
 - **Rad etilgan:** vergulni kontekstga qo'shish ("привет, как" bigrami) — korpusda vergul orqali sanash ma'lumotni qayta
   qurishni talab qiladi (uz lotin uchun hunspell kerak) — keyinroq; uz lotin n-gram siyrakligi — hunspell'li muhitda qayta qurish.
 
+
+## D-030 · Tutuq belgisi ʼ va teskari konvertor (yangi lotin → Ўзбекча / eski lotin)
+- **Sana:** 2026-10-26 (product-ideas — [[ROADMAP]] "Mahsulot g'oyalari"; alifbo islohoti qonuni: 28 harf + 1 tutuq belgisi)
+- **Nima:** harfdan keyingi `'` → ʼ (U+02BC) — `TypingLogic` qatlamida (`tutuq`), **`Engine` emas**: Windows `engine.c`
+  bilan moslik (D-011) buzilmaydi. "Aa", Ўзбекча → lotin rejimi va takliflar ko'rinishi ham ʼ bilan. Sozlama, standart yoqiq.
+  "Aa" bosib turilsa — `Transliterator.toCyrillic` / `toOldLatin` (foydalanuvchi bosgandagina, ⌫ bilan bekor — D-023 bilan
+  bir xil o'qish istisnosi). Kalitlar (`PersonalWords.key`, `Lang.canonical`) ʼ ni `'` deb ko'radi — lug'at o'zgarmaydi.
+- **Nega:** qonun rasmiy tutuq belgisini belgilaydi; o'tish davrida odamlar ikki alifboda (kirill qarindoshlar, eski lotin
+  portallar) yozadi — teskari yo'nalish raqobatchilarda yo'q.
+- **D-027 bilan farqi:** u yerda lotin→kirill lug'at qurishda rad etilgan (noaniqlik lug'atga xato so'z kiritadi). Bu —
+  ko'rinadigan, bekor qilinadigan konvertatsiya; noaniq joylar (`ts`, `sirk`→цирк) qoida bilan, lug'atsiz — xato bo'lishi
+  mumkin, foydalanuvchi ko'radi va ⌫ bilan qaytaradi.
+- **Rad etilgan:** `Engine.combine` ga qo'shish (Windows bilan birga o'zgartirish kerak — keyin, rasmiy imlo standarti
+  chiqqach); UzTransliterator (MIT) kodini ko'chirish — qoidalari solishtirildi, kod olinmadi; so'z oxiridagi `'` ni tirnoq
+  deb aniqlash (`'salom'` → `'salomʼ`) — qoida murakkablashadi, o'zbek matnida tirnoq odatda « » yoki ".
+
+## D-031 · ⌫ dan surib o'chirish, raqamlar paneli, aralash yozuv, o'rgatuvchi maslahatlar
+- **Sana:** 2026-10-26
+- **Nima:** ⌫ dan chapga surish — `TypingLogic.wordDeleteLength` (sof funksiya); so'z chegarasi uchun kursordan oldingi
+  ≤ 100 belgi surish boshida bir marta o'qiladi va surish tugashi bilan tashlanadi; parol, email, URL, raqam/telefon/sana
+  maydonlarida ishlamaydi ("matn öqilmaydi" va'dasi — privacy-guard 2026-10-26).
+  Raqamlar paneli — `Layouts.numpad` (telefon/raqam/sana; avval bu maydonlarda belgilar sahifasi ochilardi).
+  Aralash yozuv — `Transliterator.fixMixed` (faqat ko'rinishi bir xil harflar almashtiriladi; faqat taklif — D-013).
+  Maslahatlar — `CandidateView.setHint`, keyingi tugmagacha; `Settings.HINTS_LEFT` (faqat son) — QAT'IY QOIDA 4 dagi
+  "saqlanadi faqat" ro'yxatiga yangi matn qo'shilmaydi (son — sozlama kabi).
+- **Rad etilgan:** sozlash ekranida qoidalar jadvali va "Sinab köring" maydoni — 2026-10-26 ixchamlashtirishda olib
+  tashlangan (oxirgi commit), qaytarilmadi; o'rniga bitta "Yangi alifbo maslahatlari" almashtirgichi.

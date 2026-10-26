@@ -32,6 +32,7 @@ public final class Predictor {
     public boolean blockRude = true;
     public boolean usePersonal = true;
     public boolean correct = true;      // xato yozilgan so'zga tuzatish taklifi (sozlama)
+    public boolean tutuq;               // o'zbek lotin: so'z ichidagi ' — rasmiy tutuq belgisi ʼ bilan ko'rsatiladi (sozlama)
 
     /** Kursordan oldingi matndan olingan kontekst. */
     public static final class Context {
@@ -102,6 +103,15 @@ public final class Predictor {
         String pref = c.prefix.isEmpty() ? "" : PersonalWords.key(c.prefix);
         String bpref = c.prefix.isEmpty() ? "" : lang.canonical(c.prefix);
 
+        // Kirill va lotin harflari aralash so'z (Тoшкент — "о" lotin): bir yozuvdagi shakli — birinchi taklif
+        // Faqat faol til yozuviga (uz/en — lotin, uzc/ru — kirill): boshqa yozuvdagi so'z bu tilning qo'pol so'zlar filtridan o'tmaydi
+        String fix = Transliterator.fixMixed(c.prefix);
+        if (fix != null && lang.alphabet.indexOf(Character.toLowerCase(fix.charAt(0))) < 0) fix = null;
+        // Lug'atda (yoki uning boshi sifatida) bor so'z bo'lsagina: "PCда" → "РСда" kabi taklif haqiqiy takliflarni siqmasin
+        if (fix != null && (dict == null || !(dict.contains(lang.canonical(fix)) || dict.hasContinuation(lang.canonical(fix), 0)))) fix = null;
+        if (fix != null && !rejected(PersonalWords.key(fix))) { seen.add(PersonalWords.key(fix)); keys.add(PersonalWords.key(fix)); }
+        else fix = null;
+
         // Ingliz: apostrofi tushib qolgan qisqartma (im → I'm, youre → you're) — birinchi taklif (faqat taklif)
         if ("en".equals(lang.id) && dict != null && !c.prefix.isEmpty() && pref.indexOf('\'') < 0)
             for (int i = 1; i < pref.length() && keys.size() < n; i++) {
@@ -143,7 +153,7 @@ public final class Predictor {
         }
 
         String[] out = new String[keys.size()];
-        for (int i = 0; i < out.length; i++) out[i] = display(keys.get(i), c);
+        for (int i = 0; i < out.length; i++) out[i] = i == 0 && fix != null ? fix : display(keys.get(i), c);
         return out;
     }
 
@@ -215,6 +225,7 @@ public final class Predictor {
         if (words != null) form = words.form(key);
         if (form == null && dict != null) form = dict.form(key);
         if (form == null) form = key;
+        if (tutuq && lang.oldLatin) form = form.replace('\'', 'ʼ');
         if (!c.prefix.isEmpty()) return Suggester.matchCase(form, c.prefix);
         return form;   // gap boshidagi bosh harf — klaviatura Shift holatiga qarab (predict(c, n, capitalize))
     }

@@ -79,6 +79,13 @@ public final class AlifboIME extends InputMethodService
     private Layouts.Layout uz, uzc, ru, en, letters;     // raqamlar qatori sozlamasiga qarab qayta quriladi
     private boolean cyrToLat;              // "Kirillda yozing — yangi lotinda chiqsin" (Ўзбекча klaviaturasi, sozlama)
     private final Layouts.Layout sym = Layouts.symbols(), sym2 = Layouts.symbols2(), edit = Layouts.edit();
+    // Telefon, raqam, sana/vaqt maydonlari — katta raqamlar paneli
+    private final Layouts.Layout phonePad = Layouts.numpad(Layouts.PAD_PHONE), numberPad = Layouts.numpad(Layouts.PAD_NUMBER),
+                                 datePad = Layouts.numpad(Layouts.PAD_DATE);
+    private boolean tutuq = true;         // ' → ʼ (sozlama)
+    // ⌫ dan surish: boshlanishdagi kursor (-1 — surish yo'q) va kursordan oldingi matn (faqat xotirada, surish tugaguncha)
+    private int swipeEnd = -1;
+    private CharSequence swipeText;
     private boolean numberRow;
     private boolean selectMode;           // tahrirlash panelida strelkalar matnni belgilaydi
 
@@ -371,6 +378,12 @@ public final class AlifboIME extends InputMethodService
         convertTool = Fields.convertAllowed(ei.inputType);
         fieldConvert = prefs.getBoolean(Settings.AUTO_CONVERT, true) && convertTool;
         convOrig = null;
+        tutuq = prefs.getBoolean(Settings.TUTUQ, true);
+        logic.tutuq = tutuq;
+        swipeEnd = -1;
+        swipeText = null;
+        candidates.setHint(null);
+        candidates.setChoices(null);
         applyConvert();
         autoCaps = prefs.getBoolean(Settings.AUTO_CAPS, true);
         view.setHaptics(prefs.getBoolean(Settings.HAPTICS, true));
@@ -403,7 +416,8 @@ public final class AlifboIME extends InputMethodService
         lastInputClass = cls;
         if (!keepState) {
             showKeyboard();
-            view.setLayout(numeric ? sym : letters);
+            view.setLayout(!numeric ? letters : cls == InputType.TYPE_CLASS_PHONE ? phonePad
+                    : cls == InputType.TYPE_CLASS_DATETIME ? datePad : numberPad);
             view.setShift(KeyboardView.SHIFT_OFF);
         }
         shiftHeld = false;
@@ -420,7 +434,9 @@ public final class AlifboIME extends InputMethodService
         convOrig = null;
         logic.reset();
         if (view != null) view.cancelPress();
-        if (candidates != null) candidates.setSuggestions(NONE);
+        swipeEnd = -1;
+        swipeText = null;
+        if (candidates != null) { candidates.setSuggestions(NONE); candidates.setHint(null); candidates.setChoices(null); }
         if (personal != null) personal.save();
         if (phrases != null) phrases.save();
     }
@@ -485,6 +501,7 @@ public final class AlifboIME extends InputMethodService
         predictor.blockRude = blockRude;
         predictor.usePersonal = personalOn;
         predictor.correct = prefs.getBoolean(Settings.CORRECT, true);
+        predictor.tutuq = tutuq;
         candidates.setSuggestions(predictor.predict(c, 3, view.getShift() != KeyboardView.SHIFT_OFF));
     }
 
@@ -612,6 +629,7 @@ public final class AlifboIME extends InputMethodService
     @Override
     public void onPick(String word) {
         convOrig = null;
+        candidates.setHint(null);
         InputConnection ic = getCurrentInputConnection();
         if (ic == null) return;
         ic.beginBatchEdit();
@@ -687,6 +705,19 @@ public final class AlifboIME extends InputMethodService
         ic.beginBatchEdit();
         logic.type(editor, ch, SystemClock.uptimeMillis(), selEnd);
         ic.endBatchEdit();
+        if (logic.canUndo()) showAlphabetHint();
+    }
+
+    /**
+     * Yangi alifboni o'rgatuvchi maslahat: almashtirishdan keyin takliflar o'rnida "sh → ş · ⌫ — bekor", keyingi
+     * tugmagacha. Faqat dastlabki HINTS_DEFAULT marta (sozlash ekranida qayta yoqiladi). Saqlanadi faqat qolgan son.
+     */
+    private void showAlphabetHint() {
+        int left = prefs.getInt(Settings.HINTS_LEFT, Settings.HINTS_DEFAULT);
+        String h = logic.hint();
+        if (left <= 0 || h == null) return;
+        prefs.edit().putInt(Settings.HINTS_LEFT, left - 1).apply();
+        candidates.setHint(h + (logic.backspaceUndo ? "  ·  ⌫ — bekor" : ""));
     }
 
     private boolean onLetters() {
@@ -719,6 +750,8 @@ public final class AlifboIME extends InputMethodService
     @Override
     public void onKey(Layouts.Key key) {
         InputConnection ic = getCurrentInputConnection();
+        candidates.setHint(null);
+        candidates.setChoices(null);
         if (key.code == Layouts.DEL && undoConvert(ic)) return;
         convOrig = null;
         switch (key.code) {
@@ -897,28 +930,34 @@ public final class AlifboIME extends InputMethodService
      * Belgilangan matnni, belgilanmagan bo'lsa — butun maydon matnini (getExtractedText) yangi alifboga o'giradi.
      * Faqat tugma bosilganda; parol, email, URL, raqam maydonlarida ishlamaydi (matn o'qilmaydi). Hech narsa saqlanmaydi.
      */
-    private void convertField() {
+    private static final int CONV_NONE = 0, CONV_DONE = 1, CONV_SAME = 2;
+    /** "Aa" bosib turilganda (yoki o'giradigan narsa bo'lmasa) — yo'nalishlar; tartibi CONVERT_MODES bilan bir xil. */
+    private static final String[] CONVERT_CHOICES = {"Ўзбекча", "Yangi lotin", "Eski: oʻ sh"};
+    private static final int[] CONVERT_MODES = {Transliterator.TO_CYRILLIC, Transliterator.TO_NEW, Transliterator.TO_OLD};
+
+    /** @return CONV_DONE — o'girildi, CONV_SAME — matn bor, lekin o'zgarmadi, CONV_NONE — matn yo'q / o'qib bo'lmadi */
+    private int convertField(int mode) {
         InputConnection ic = getCurrentInputConnection();
         convOrig = null;
-        if (ic == null || !convertTool) return;
+        if (ic == null || !convertTool) return CONV_NONE;
         ic.beginBatchEdit();
         try {
             if (selStart != selEnd) {
                 CharSequence sel = ic.getSelectedText(0);
-                if (sel == null) return;
-                String orig = sel.toString(), conv = Transliterator.convert(orig);
-                if (conv.equals(orig)) return;
+                if (sel == null || sel.length() == 0) return CONV_NONE;
+                String orig = sel.toString(), conv = Transliterator.convert(orig, mode, tutuq);
+                if (conv.equals(orig)) return CONV_SAME;
                 int s = Math.min(selStart, selEnd);
                 ic.commitText(conv, 1);
                 rememberConvert(orig, s, s + conv.length(), s + conv.length(), s + orig.length());
             } else {
                 ExtractedText et = ic.getExtractedText(new ExtractedTextRequest(), 0);
-                if (et == null || et.text == null) return;
-                String orig = et.text.toString(), conv = Transliterator.convert(orig);
-                if (conv.equals(orig)) return;
+                if (et == null || et.text == null || et.text.length() == 0) return CONV_NONE;
+                String orig = et.text.toString(), conv = Transliterator.convert(orig, mode, tutuq);
+                if (conv.equals(orig)) return CONV_SAME;
                 int base = et.startOffset;
                 int cur = Math.max(0, Math.min(orig.length(), selEnd - base));
-                int newCur = Transliterator.convert(orig.substring(0, cur)).length();
+                int newCur = Math.min(conv.length(), Transliterator.convert(orig.substring(0, cur), mode, tutuq).length());
                 ic.setSelection(base, base + orig.length());
                 ic.commitText(conv, 1);
                 ic.setSelection(base + newCur, base + newCur);
@@ -927,6 +966,8 @@ public final class AlifboIME extends InputMethodService
         } finally {
             ic.endBatchEdit();
         }
+        candidates.setHint("⌫ — asl holiga qaytariş");
+        return CONV_DONE;
     }
 
     private void rememberConvert(String orig, int start, int end, int cursor, int origCursor) {
@@ -962,9 +1003,13 @@ public final class AlifboIME extends InputMethodService
     @Override
     public void onTool(int tool) {
         convOrig = null;                   // "Aa" ning asl matni faqat keyingi bosishgacha turadi
+        candidates.setHint(null);
         switch (tool) {
             case CandidateView.TOOL_EMOJI: showEmoji(); break;
-            case CandidateView.TOOL_CONVERT: convertField(); break;
+            case CandidateView.TOOL_CONVERT:
+                // Matn allaqachon yangi alifboda — boshqa yo'nalishlarni taklif qilamiz (Ўзбекча, eski lotin)
+                if (convertField(Transliterator.TO_NEW) == CONV_SAME) candidates.setChoices(CONVERT_CHOICES);
+                break;
             case CandidateView.TOOL_EDIT:
                 if (view.getKeyboardLayout() == edit) backToLetters();
                 else {
@@ -985,6 +1030,51 @@ public final class AlifboIME extends InputMethodService
                 break;
             case CandidateView.TOOL_HIDE: requestHideSelf(0); break;
         }
+    }
+
+    @Override
+    public void onToolLong(int tool) {
+        if (tool == CandidateView.TOOL_CONVERT && convertTool) { convOrig = null; candidates.setChoices(CONVERT_CHOICES); }
+    }
+
+    @Override
+    public void onChoice(int index) {
+        candidates.setChoices(null);
+        if (index >= 0 && index < CONVERT_MODES.length) convertField(CONVERT_MODES[index]);
+    }
+
+    /**
+     * ⌫ dan chapga surish: so'zlar belgilanib boradi (setSelection), qo'yib yuborilganda o'chadi. So'z chegarasi uchun
+     * kursordan oldingi ko'pi bilan 100 belgi bir marta o'qiladi va surish tugashi bilan tashlanadi. Parol maydonida —
+     * matn o'qilmaydi, surish ishlamaydi.
+     */
+    @Override
+    public void onDeleteSwipe(int words, boolean done) {
+        InputConnection ic = getCurrentInputConnection();
+        if (swipeEnd < 0) {
+            // Parol, email, sayt manzili, raqam/telefon maydonlarida matn o'qilmaydi (SetupActivity va'dasi) — surish yo'q
+            if (done || ic == null || sensitiveField || editorInfo == null || isTechnicalField(editorInfo)
+                    || selStart != selEnd || selEnd < 0) return;
+            swipeEnd = selEnd;
+            swipeText = ic.getTextBeforeCursor(Predictor.WINDOW, 0);
+            // O'chirilgan joyda so'z zanjiri uziladi (moveCursor kabi)
+            convOrig = null;
+            logic.reset();
+            ownStart = -1;
+            chainOk = false;
+            autoSpace = false;
+            lastKeyTime = 0;
+        }
+        if (ic == null) { swipeEnd = -1; swipeText = null; return; }
+        int end = swipeEnd, len = Math.min(end, TypingLogic.wordDeleteLength(swipeText, words));
+        if (!done) { ic.setSelection(end - len, end); return; }
+        swipeEnd = -1;
+        swipeText = null;
+        ic.beginBatchEdit();
+        if (len > 0) { ic.setSelection(end - len, end); ic.commitText("", 1); }
+        else ic.setSelection(end, end);
+        ic.endBatchEdit();
+        updateAutoShift();
     }
 
     // ---------- emoji paneli ----------
@@ -1027,6 +1117,7 @@ public final class AlifboIME extends InputMethodService
     @Override
     public void onEmoji(String emoji) {
         convOrig = null;
+        candidates.setHint(null);
         InputConnection ic = getCurrentInputConnection();
         if (ic == null) return;
         // Emoji so'zni tugatadi (so'z o'rganiladi, emojining o'zi — yo'q) va ibora zanjirini uzadi
@@ -1095,6 +1186,8 @@ public final class AlifboIME extends InputMethodService
     @Override
     public void onMoreKey(Layouts.Key key, String t) {
         convOrig = null;
+        candidates.setHint(null);
+        candidates.setChoices(null);
         autoSpace = false;
         if (isWordChar(t)) onWordCharTyped();
         else if (isSeparator(t)) { learnCurrentWord(); endChain(endsSentence(t)); }
@@ -1112,7 +1205,8 @@ public final class AlifboIME extends InputMethodService
         InputConnection ic = getCurrentInputConnection();
         CharSequence b = ic == null || selStart != selEnd ? null : ic.getTextBeforeCursor(1, 0);
         char prev = b == null || b.length() == 0 ? 0 : b.charAt(0);
-        return Transliterator.typed(prev, t.charAt(0), view.getShift() == KeyboardView.SHIFT_LOCK);
+        String lat = Transliterator.typed(prev, t.charAt(0), view.getShift() == KeyboardView.SHIFT_LOCK);
+        return tutuq ? lat.replace('\'', Transliterator.TUTUQ) : lat;   // ъ, s'h — rasmiy tutuq belgisi
     }
 
     @Override

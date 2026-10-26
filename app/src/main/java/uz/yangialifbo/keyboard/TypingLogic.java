@@ -22,6 +22,7 @@ public final class TypingLogic {
 
     public boolean convert = true;        // avtomatik almashtirish yoqilganmi (maydon turiga qarab)
     public boolean backspaceUndo = true;  // sozlama
+    public boolean tutuq;                 // harfdan keyingi ' → ʼ (ma'no → maʼno; o'/g' — ö/ğ bo'lib qoladi), sozlama
 
     private String undoOrig;              // bekor qilinganda qaytariladigan asl 2 belgi
     private char undoRes;                 // biz yozgan yangi harf
@@ -46,9 +47,48 @@ public final class TypingLogic {
                     undoPos = cursorBefore;   // 1 ta o'chirib 1 ta yozdik — kursor joyida qoladi
                     return;
                 }
+                // Tutuq belgisi: so'z ichidagi apostrof rasmiy ʼ bo'ladi (so'z boshidagi ' — tirnoq, tegilmaydi)
+                if (tutuq && ch == '\'' && Character.isLetter(b.charAt(0))) {
+                    ed.commit(String.valueOf(TUTUQ));
+                    undoOrig = "'";
+                    undoRes = TUTUQ;
+                    undoTime = now;
+                    undoPos = cursorBefore < 0 ? -1 : cursorBefore + 1;
+                    return;
+                }
             }
         }
         ed.commit(String.valueOf(ch));
+    }
+
+    private static final char TUTUQ = 'ʼ';
+
+    /** Oxirgi almashtirish ("sh → ş") — o'rgatuvchi maslahat uchun; bekor qilib bo'lmasa — null. */
+    public String hint() {
+        if (undoOrig == null) return null;
+        return undoOrig.toLowerCase(java.util.Locale.ROOT) + " → " + Character.toLowerCase(undoRes);
+    }
+
+    /**
+     * ⌫ dan chapga surish: kursordan oldingi `words` ta so'z necha belgi (so'zdan keyingi bo'sh joylar bilan).
+     * So'z — harf/raqam/apostrof ketma-ketligi; boshqa belgilar (tinish, emoji) ketma-ketligi — alohida "so'z".
+     */
+    public static int wordDeleteLength(CharSequence before, int words) {
+        if (before == null) return 0;
+        int i = before.length();
+        for (int k = 0; k < words && i > 0; k++) {
+            while (i > 0 && Character.isWhitespace(before.charAt(i - 1))) i--;
+            if (i == 0) break;
+            boolean word = wordChar(before.charAt(i - 1));
+            while (i > 0 && !Character.isWhitespace(before.charAt(i - 1)) && wordChar(before.charAt(i - 1)) == word) i--;
+        }
+        return before.length() - i;
+    }
+
+    private static boolean wordChar(char c) {
+        int t = Character.getType(c);   // birikuvchi belgilar (cafe + ́) — so'zning bir qismi
+        return Character.isLetterOrDigit(c) || Engine.isApostrophe(c) || t == Character.NON_SPACING_MARK
+                || t == Character.COMBINING_SPACING_MARK || t == Character.ENCLOSING_MARK;
     }
 
     /** Matn qo'shish (tugmadan bir nechta belgi, masalan smaylik yoki "ʼ") — almashtirishsiz. */

@@ -27,6 +27,7 @@ final class KeyboardView extends View {
         void onDeleteRepeat();                        // Backspace bosib turilganda
         void onShiftChord(boolean start);             // shift ushlab turilgan holda boshqa tugma bosildi / shift qo'yib yuborildi
         void onCursor(int steps);                     // bo'sh joyda barmoq surildi: kursor chapga (−) / o'ngga (+)
+        void onDeleteSwipe(int words, boolean done);  // ⌫ dan chapga surish: nechta so'z belgilangan; done — qo'yib yuborildi (0 — bekor)
     }
 
     static final int SHIFT_OFF = 0, SHIFT_ONCE = 1, SHIFT_LOCK = 2;
@@ -34,7 +35,7 @@ final class KeyboardView extends View {
 
     private static final int LONG_PRESS_MS = 350;
     private static final int REPEAT_START_MS = 380, REPEAT_MS = 50;
-    private static final float ROW_DP = 52, NUMBER_ROW_DP = 42, CURSOR_STEP_DP = 9, ONE_HAND_WIDTH = 0.84f;
+    private static final float ROW_DP = 52, NUMBER_ROW_DP = 42, CURSOR_STEP_DP = 9, DEL_STEP_DP = 24, ONE_HAND_WIDTH = 0.84f;
 
     private final Listener listener;
     private final Handler handler = new Handler(Looper.getMainLooper());
@@ -66,6 +67,8 @@ final class KeyboardView extends View {
     private int shiftPointer = -1;            // ushlab turilgan shift barmog'i
     private Layouts.Key moreKey;              // variantlar oynasi ochiq (shu tugmaniki)
     private boolean cursorMode;               // bo'sh joyda surilmoqda
+    private boolean delSwipe;                 // ⌫ dan chapga surilmoqda
+    private int delWords;                     // shu paytgacha belgilangan so'zlar soni
     private float downX, lastStepX;
 
     KeyboardView(Context ctx, Listener l) {
@@ -270,6 +273,7 @@ final class KeyboardView extends View {
         float size;
         Typeface tf = medium;
         if (label != null) size = 14.5f * dp;
+        else if (k.code == Layouts.SPACE && "pad".equals(layout.id)) { label = "␣"; size = 20 * dp; tf = regular; }   // raqamlar paneli: tor tugma
         else if (k.code == Layouts.SPACE) { label = spaceLabel; size = 13 * dp; color = theme.hint; tf = regular; }
         else {
             label = shown(k.text);
@@ -376,6 +380,8 @@ final class KeyboardView extends View {
         pressedPointer = pointerId;
         longFired = false;
         cursorMode = false;
+        delSwipe = false;
+        delWords = 0;
         downX = x;
         if (haptics) performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
         handler.removeCallbacks(longPressTask);
@@ -393,6 +399,14 @@ final class KeyboardView extends View {
         pressedPointer = -1;
         cursorMode = false;
         if (popup != null) popup.hidePreview();
+        if (delSwipe) {
+            int w = delWords;
+            delSwipe = false;
+            delWords = 0;
+            listener.onDeleteSwipe(w, true);
+            invalidate();
+            return;
+        }
         if (moreKey != null) {
             Layouts.Key mk = moreKey;
             String t = popup.selectedText();
@@ -415,6 +429,11 @@ final class KeyboardView extends View {
         pressedPointer = -1;
         moreKey = null;
         cursorMode = false;
+        if (delSwipe) {                     // surish to'xtatildi — belgilangan matn o'chmaydi
+            delSwipe = false;
+            delWords = 0;
+            listener.onDeleteSwipe(0, true);
+        }
         if (popup != null) { popup.hidePreview(); popup.hideMore(); }
         endShiftChord();
         invalidate();
@@ -457,6 +476,24 @@ final class KeyboardView extends View {
                 if (pi < 0) return true;
                 float x = e.getX(pi);
                 if (moreKey != null) { popup.selectAt(x + offX()); return true; }
+                if (pressed.code == Layouts.DEL && (delSwipe || !longFired)) {
+                    // ⌫ dan chapga surish — so'zma-so'z belgilanadi, qo'yib yuborilganda o'chadi; o'ngga qaytsa — bekor
+                    float dx = downX - x;
+                    if (!delSwipe && dx > DEL_STEP_DP * dp) {
+                        delSwipe = true;
+                        longFired = true;
+                        handler.removeCallbacks(longPressTask);
+                    }
+                    if (delSwipe) {
+                        int words = Math.max(0, (int) (dx / (DEL_STEP_DP * dp)));
+                        if (words != delWords) {
+                            delWords = words;
+                            if (haptics) performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
+                            listener.onDeleteSwipe(words, false);
+                        }
+                    }
+                    return true;
+                }
                 if (pressed.code == Layouts.SPACE && (cursorMode || !longFired)) {
                     // Bo'sh joyda surish — kursor siljiydi, bo'sh joy yozilmaydi
                     if (!cursorMode && Math.abs(x - downX) > 14 * dp) {

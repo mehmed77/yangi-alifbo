@@ -13,6 +13,7 @@ import android.view.View;
 /**
  * Klaviatura ustidagi qator: so'z takliflari [2-taklif] [1-taklif] [3-taklif].
  * Taklif yo'q paytda — asboblar paneli (emoji, tahrirlash, "Aa" konvertor, bir qo'l rejimi, sozlamalar, yashirish).
+ * Takliflar o'rnida vaqtincha: o'rgatuvchi maslahat ("sh → ş · ⌫ — bekor") yoki "Aa" yo'nalishlarini tanlash.
  */
 final class CandidateView extends View {
 
@@ -20,6 +21,8 @@ final class CandidateView extends View {
         void onPick(String word);
         void onHide(String word);   // uzoq bosish — bu so'zni boshqa taklif qilmaslik
         void onTool(int tool);      // asboblar panelidagi tugma
+        void onToolLong(int tool);  // asbobni bosib turish ("Aa" — yo'nalish tanlash)
+        void onChoice(int index);   // setChoices ro'yxatidan tanlandi
     }
 
     static final int TOOL_EMOJI = 0, TOOL_EDIT = 1, TOOL_CONVERT = 2, TOOL_ONE_HAND = 3, TOOL_SETTINGS = 4, TOOL_HIDE = 5;
@@ -30,15 +33,16 @@ final class CandidateView extends View {
     private boolean longFired;
     private final Runnable longPress = new Runnable() {
         @Override public void run() {
-            if (pressedSlot < 0 || words.length == 0) return;
-            String w = wordAt(pressedSlot);
+            if (pressedSlot < 0) return;
+            int slot = pressedSlot;
+            boolean tools = toolsShown();
+            String w = tools ? null : wordAt(slot);
             longFired = true;
             pressedSlot = -1;
             invalidate();
-            if (w != null) {
-                if (haptics) performHapticFeedback(HapticFeedbackConstants.LONG_PRESS);
-                listener.onHide(w);
-            }
+            if (haptics) performHapticFeedback(HapticFeedbackConstants.LONG_PRESS);
+            if (tools) listener.onToolLong(slot);
+            else if (w != null) listener.onHide(w);
         }
     };
 
@@ -60,6 +64,8 @@ final class CandidateView extends View {
     private boolean haptics = true;
     private boolean toolbar = true;
     private boolean editOn, oneHandOn, convertOn = true;
+    private String hint;            // o'rgatuvchi maslahat — keyingi tugmagacha takliflar o'rnida
+    private String[] choices;       // tanlov tugmalari (masalan "Aa" yo'nalishlari)
 
     CandidateView(Context c, Listener l) {
         super(c);
@@ -83,8 +89,23 @@ final class CandidateView extends View {
         invalidate();
     }
 
-    private boolean toolsShown() { return words.length == 0 && toolbar; }
-    private int slots() { return toolsShown() ? TOOL_ICONS.length : SLOTS; }
+    void setHint(String h) {
+        if (h == null ? hint == null : h.equals(hint)) return;
+        hint = h;
+        invalidate();
+    }
+
+    /** null — tanlov yopiladi. */
+    void setChoices(String[] c) {
+        choices = c;
+        pressedSlot = -1;
+        invalidate();
+    }
+
+    boolean choosing() { return choices != null; }
+
+    private boolean toolsShown() { return choices == null && hint == null && words.length == 0 && toolbar; }
+    private int slots() { return choices != null ? choices.length : hint != null ? 0 : toolsShown() ? TOOL_ICONS.length : SLOTS; }
 
     private String wordAt(int slot) {
         int idx = ORDER[slot];
@@ -101,6 +122,8 @@ final class CandidateView extends View {
         if (theme == null) return;
         c.drawColor(theme.bg);
         float h = getHeight();
+        if (choices != null) { drawChoices(c, h); return; }
+        if (hint != null) { drawHint(c, h); return; }
         if (toolsShown()) { drawTools(c, h); return; }
         float w = getWidth() / (float) SLOTS;
         for (int s = 0; s < SLOTS; s++) {
@@ -124,6 +147,31 @@ final class CandidateView extends View {
         line.setStrokeWidth(dp);
         for (int s = 1; s < SLOTS; s++) {
             if (wordAt(s - 1) != null || wordAt(s) != null) c.drawLine(s * w, h * 0.3f, s * w, h * 0.7f, line);
+        }
+    }
+
+    private void drawHint(Canvas c, float h) {
+        text.setColor(theme.hint);
+        text.setTypeface(regular);
+        float size = 15 * dp;
+        text.setTextSize(size);
+        while (text.measureText(hint) > getWidth() - 24 * dp && size > 10 * dp) { size -= dp; text.setTextSize(size); }
+        c.drawText(hint, getWidth() / 2f, h / 2 - (text.descent() + text.ascent()) / 2, text);
+    }
+
+    private void drawChoices(Canvas c, float h) {
+        int n = choices.length;
+        float w = getWidth() / (float) n;
+        for (int s = 0; s < n; s++) {
+            pressPaint.setColor(s == pressedSlot ? theme.keyPressed : theme.keySpecial);
+            rect.set(s * w + 4 * dp, 5 * dp, (s + 1) * w - 4 * dp, h - 5 * dp);
+            c.drawRoundRect(rect, 8 * dp, 8 * dp, pressPaint);
+            text.setColor(theme.text);
+            text.setTypeface(medium);
+            float size = 15 * dp;
+            text.setTextSize(size);
+            while (text.measureText(choices[s]) > w - 16 * dp && size > 10 * dp) { size -= dp; text.setTextSize(size); }
+            c.drawText(choices[s], s * w + w / 2, h / 2 - (text.descent() + text.ascent()) / 2, text);
         }
     }
 
@@ -154,16 +202,17 @@ final class CandidateView extends View {
 
     @Override
     public boolean onTouchEvent(MotionEvent e) {
-        boolean tools = toolsShown();
+        boolean tools = toolsShown(), choose = choices != null;
         int n = slots();
+        if (n == 0) return true;            // maslahat — bosish hech narsa qilmaydi
         int slot = (int) (e.getX() / (getWidth() / (float) n));
         if (slot < 0 || slot >= n) slot = -1;
         switch (e.getActionMasked()) {
             case MotionEvent.ACTION_DOWN:
-                pressedSlot = (slot >= 0 && (tools || wordAt(slot) != null)) ? slot : -1;
+                pressedSlot = (slot >= 0 && (tools || choose || wordAt(slot) != null)) ? slot : -1;
                 longFired = false;
                 handler.removeCallbacks(longPress);
-                if (pressedSlot >= 0 && !tools) handler.postDelayed(longPress, 600);
+                if (pressedSlot >= 0 && !choose && (!tools || slot == TOOL_CONVERT)) handler.postDelayed(longPress, tools ? 450 : 600);
                 if (pressedSlot >= 0 && haptics) performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
                 invalidate();
                 return true;
@@ -180,7 +229,8 @@ final class CandidateView extends View {
                 if (pressedSlot >= 0 && slot == pressedSlot) {
                     pressedSlot = -1;
                     invalidate();
-                    if (tools) listener.onTool(slot);
+                    if (choose) listener.onChoice(slot);
+                    else if (tools) listener.onTool(slot);
                     else {
                         String w = wordAt(slot);
                         if (w != null) listener.onPick(w);

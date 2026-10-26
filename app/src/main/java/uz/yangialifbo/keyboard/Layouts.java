@@ -190,6 +190,29 @@ final class Layouts {
         return l;
     }
 
+    // ---------- Raqamlar paneli (telefon, raqam, sana maydonlari) ----------
+    static final int PAD_NUMBER = 0, PAD_PHONE = 1, PAD_DATE = 2;
+
+    /**
+     * Katta 3×4 raqamlar; o'ng ustunda ?123 (to'liq belgilar), belgi yoki bo'sh joy, ⌫, Enter.
+     * Telefon: * 0 # (USSD: *100#), 0 bosib turilsa — "+"; raqam: , 0 . ; sana/vaqt: / 0 . va ":".
+     */
+    static Layout numpad(int kind) {
+        Layout l = new Layout("pad", false);
+        l.rows.add(padRow("1 2 3", k(TO_SYM, 1f)));
+        l.rows.add(padRow("4 5 6", kind == PAD_PHONE ? k(SPACE, 1f) : kind == PAD_DATE ? c(":", null, 1f) : c("-", "+", 1f)));
+        l.rows.add(padRow("7 8 9", k(DEL, 1f)));
+        l.rows.add(padRow(kind == PAD_PHONE ? "*() 0+ #-" : kind == PAD_DATE ? "/- 0 .:" : ", 0 .", k(ENTER, 1f)));
+        return l;
+    }
+
+    private static List<Key> padRow(String spec, Key side) {
+        List<Key> r = new ArrayList<>();
+        for (Key d : row(spec)) r.add(new Key(CHAR, d.text, d.more, 1.4f));
+        r.add(side);
+        return r;
+    }
+
     // ---------- Tahrirlash paneli ----------
     /** Kursor strelkalari, belgilash, nusxa/kesish/qo'yish. Bufer o'qilmaydi — buyruqlar ilovaning o'ziga yuboriladi. */
     static Layout edit() {

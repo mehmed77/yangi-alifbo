@@ -31,6 +31,14 @@ sozlamalar (`SetupActivity`) · yashirish. Tahrirlash sahifasi: strelkalar va Ho
 `Transliterator.convert` → almashtiriladi, kursor o'girilgan prefiks uzunligiga qo'yiladi. `convOrig` (faqat xotirada) —
 keyingi tugma ⌫ bo'lsa va kursor joyida bo'lsa `undoConvert()` asl matnni qaytaradi; boshqa har qanday tugmada tozalanadi. Bo'sh joyda barmoq surilsa —
 `onCursor(steps)` (har 9dp — bitta belgi). Bir qo'l rejimi: tugmalar kenglikning 84% ida, bo'sh chetda ⇄ va ⤢.
+"Aa" bosib turilsa (`onToolLong`) yoki matn allaqachon yangi alifboda bo'lsa (`CONV_SAME`) — `CandidateView.setChoices`:
+Ўзбекча · Yangi lotin · Eski lotin → `convertField(mode)` → `Transliterator.convert(s, mode, tutuq)` (D-030).
+⌫ dan chapga surish: `KeyboardView` har 24dp da `onDeleteSwipe(words, false)` → `setSelection` (belgilash);
+qo'yib yuborilganda `done` → `commitText("")`, 0 so'z — bekor. Matn (≤ 100 belgi) surish boshida bir marta o'qiladi
+(`swipeText`, faqat xotirada); parol maydonida ishlamaydi (D-031).
+Maslahatlar: `CandidateView.setHint` — takliflar o'rnida, keyingi tugmagacha (`sh → ş · ⌫ — bekor` — `TypingLogic.hint()`,
+`Settings.HINTS_LEFT` marta; "Aa" dan keyin `⌫ — asl holiga qaytariş`).
+Telefon/raqam/sana maydonlari — `Layouts.numpad(PAD_PHONE|PAD_NUMBER|PAD_DATE)` (id `pad`, harflar sahifasi emas).
 
 ## Ishga tushish
 1. `AlifboIME.onCreate` — sozlamalar va saqlangan til (`Settings.LAYOUT`).
@@ -84,6 +92,7 @@ Barmoq ─► KeyboardView.onTouchEvent ─► keyAt() ─► Listener.onKey / o
 AlifboIME.onKey(Key)
   ├─ harf      → onWordCharTyped() (ownStart: so'zni o'zimiz yoza boshlagan joy)
   │              → TypingLogic.type(editor, ch) → Engine.combine(oldingi, ch) → "s"+"h" ⇒ "ş"
+  │                (tutuq: harfdan keyingi ' ⇒ ʼ — TypingLogic, Engine emas)
   │                (undoOrig eslab qolinadi — keyingi ⌫ "sh" ni qaytaradi)
   ├─ tinish    → learnCurrentWord() → PersonalWords.learn + learnPhrase → PersonalPhrases.learn; endChain()
   ├─ bo'sh joy → learnCurrentWord(); ikki marta tez — ". "; taklifdan keyingi avto bo'sh joy ikkilanmaydi
@@ -96,6 +105,7 @@ InputConnection.commitText ─► ilova ─► onUpdateSelection(...)
              ▼
 Predictor.context(getTextBeforeCursor(100))  → prefix, prev1, prev2 ("<s>" — gap boshi, null — vergul va h.k.)
 Predictor.predict(context, 3, shift):
+   −1. Transliterator.fixMixed(prefix) — aralash yozuvli so'z (Тoшкент) bo'lsa, tuzatilgani birinchi
    0. corrections()  — prefiks ≥3 harf, lug'atda/shaxsiyda yo'q, korpusda uchragan davomi yo'q → Corrector.correct
    1. PersonalPhrases trigram  2. bigram          (usePersonal bo'lsa)
    3. NgramModel trigram       4. bigram
@@ -140,7 +150,7 @@ Codec:
 | `shaxsiy_sozlar.dat` | no_backup | shifrlangan; ichida: `v1<TAB>clock`, `h<TAB>kalit`, `w<TAB>kalit<TAB>shakl<TAB>soni<TAB>mid<TAB>cap<TAB>last` |
 | `shaxsiy_iboralar.dat` | no_backup | shifrlangan; ichida: `v1<TAB>clock`, `kontekst<TAB>so'z<TAB>soni<TAB>last` |
 | shifr konteyneri | — | `"YAE1"` + IV (12 bayt) + shifrmatn + GCM teg (128 bit). `YAE1` siz — eski shifrsiz fayl |
-| `sozlamalar` | SharedPreferences | `auto_convert, backspace_undo, auto_caps, haptics, layout, suggest, learn, block_rude, learn_phrases, double_space, correct` (ha/yo'q, til), `emoji_recent` (emojilar bo'sh joy bilan) |
+| `sozlamalar` | SharedPreferences | `auto_convert, backspace_undo, auto_caps, haptics, layout, suggest, learn, block_rude, learn_phrases, double_space, correct, tutuq` (ha/yo'q, til), `hints_left` (son), `emoji_recent` (emojilar bo'sh joy bilan) |
 
 **Kalit (key):** `PersonalWords.key(w)` — kichik harf + barcha apostroflar `'` ga. Alifbo o'zgartirilmaydi
 (maydondagi matn allaqachon yangi alifboda). `Blocklist.canonical` esa eski alifboni ham yangisiga o'giradi.

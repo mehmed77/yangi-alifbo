@@ -4,7 +4,7 @@ Bog'liq: [[ARCHITECTURE]] · [[CHANGELOG]]
 
 ## Avtomatik testlar
 ```sh
-sh tools/run_tests.sh      # 13 ta to'plam, faqat JDK kerak
+sh tools/run_tests.sh      # 14 ta to'plam, faqat JDK kerak
 ```
 | Test | Nimani tekshiradi |
 |---|---|
@@ -17,6 +17,7 @@ sh tools/run_tests.sh      # 13 ta to'plam, faqat JDK kerak
 | `LanguagePackTest` | `Lang.canonical` (uz eski lotin, en "she" o'zgarmaydi, ru ё→е), har til tuzatgichi, til blocklist'i, ё/е qidiruv, uz paketi = 1.0.x natijalari, bo'sh paket, shaxsiy fayllar tilga ajratilgan (bir suffix — bir nusxa, uz fayl nomlari), tuzatish nomzodlari faqat o'z alifbosidan, `Predictor.use` almashishi, butun uz lug'ati `norm` tartibida va `contains(key(w))`; yuklash vaqti va xotira |
 | `ConvertTest` | "Aa" konvertor: kirill qoidalari, eski lotin, URL/email; `Fields` maydon turlari |
 | `PredictorFallbackTest` | 1.1.1: verguldan/noma'lum so'zdan keyin gap boshi ro'yxati (4 til), prefiks yozilayotganda aralashmasligi, inkognito/yashirilgan shaxsiy so'z, en `im → I'm` birinchi, yashirilgan qisqartma, tezlik |
+| `AlphabetToolsTest` | 1.2.0: tutuq ʼ (yozish, ⌫, "Aa", takliflar), teskari konvertor (→ Ўзбекча, → eski lotin), aralash yozuv (`fixMixed`, Predictor birinchi taklif), ⌫ dan surish uzunligi, maslahat matni, raqamlar paneli (telefon/raqam/sana) |
 | `UiTest` | joylashuvlar (uz/ru/en ± raqamlar qatori, sym, sym2, edit): qatorlar, kengliklar, `alt == more[0]`, variantlar; mavzular kontrasti va id'lari |
 
 Android'ga bog'liq qism (`AlifboIME`, View'lar, `KeystoreCodec`, `SetupActivity`) faqat telefonda — pastdagi ro'yxat.
@@ -151,3 +152,23 @@ Har chiqarishdan oldin. Kamida bitta eski (Android 5–8) va bitta yangi (Androi
 - [ ] Inkognito: verguldan keyin faqat umumiy ro'yxat, shaxsiy gap boshi so'zlari chiqmaydi.
 - [ ] Ingliz: `im` → o'rtada (qalin) `I'm`; bo'sh joy bosilganda `im` o'zgarmay qoladi (tuzatish faqat taklif).
 - [ ] Ingliz: to'g'ri so'zlar `were`, `well`, `its`, `hell`, `shell` yozilganda o'rtada `we're/we'll/it's…` chiqishi — kutilganmi? (tester: munozarali)
+
+### Tutuq, teskari konvertor, ⌫ dan surish, raqamlar paneli, maslahatlar (1.2.0)
+- [ ] Özbekça: `ma'no` → `maʼno`; `o'zbek` → `özbek`; `'salom` — boshidagi ' oddiy; `ma'` dan keyin ⌫ → `ma'`.
+- [ ] Sozlamada "Tutuq belgisi" o'chirilsa — `ma'no` oddiy ' bilan; takliflar ham.
+- [ ] Takliflarda `ma'no` kabi so'zlar `maʼno` ko'rinishida; tanlansa maydonga ʼ bilan tushadi.
+- [ ] Ўзбекча → lotin rejimida `маъно` → `maʼno`, `Исҳоқ` → `Isʼhoq`.
+- [ ] "Aa" bosib turish → takliflar o'rnida 3 tugma; `Ўзбекча`: `Toşkent şahri` → `Тошкент шаҳри`; ⌫ — asl matn.
+      `Eski: oʻ sh`: `Özbekiston` → `Oʻzbekiston`. Yangi alifbodagi matnda "Aa" oddiy bosilsa ham tanlov chiqadi.
+- [ ] Tanlov ochiq turganda istalgan tugma bosilsa — tanlov yopiladi, tugma ishlaydi.
+- [ ] Ўзбекча klaviaturada `Т` + Özbekça `o` + Ўзбекча `шкент` → birinchi taklif `Тошкент`.
+- [ ] ⌫ ni bosib chapga surish: so'zlar birma-bir belgilanadi (tebranish bilan); qo'yib yuborilsa o'chadi; o'ngga qaytib qo'yib
+      yuborilsa — hech narsa o'chmaydi, kursor joyida. ⌫ ni bosib turish (surmasdan) — avvalgidek takror o'chirish.
+- [ ] Parol, email, URL, raqam/telefon maydonlarida ⌫ dan surish hech narsa qilmaydi (oddiy ⌫ ishlaydi).
+- [ ] Telefon maydoni (Kontaktlar, Click/Payme): 3×4 raqamlar, `* 0 #`, 0 bosib turilsa `+`, ␣, `?123` → belgilar → ABC → harflar.
+      Raqam maydoni: `, 0 .`, `-`; sana/vaqt: `/ 0 .`, `:`. Raqamli PIN (parol) — panel, harf kattalashmaydi.
+- [ ] Yangi o'rnatishdan keyin `shahar` yozilsa — takliflar o'rnida `sh → ş · ⌫ — bekor`; keyingi harfda yo'qoladi;
+      20 martadan keyin chiqmaydi; sozlamada "Yangi alifbo maslahatlari" yoqilsa — yana 20 marta.
+- [ ] "Aa" dan keyin `⌫ — asl holiga qaytariş` ko'rinadi.
+- [ ] Tutuq yoqiq, "Aa" → lotin, keyin bosib turib → Ўзбекча: `объект`, `тобеъ`, `маъно` asl holiga qaytadi.
+- [ ] ⌫ dan surish 100 belgidan uzun so'zda va emojilar bilan to'g'ri ishlaydi.
