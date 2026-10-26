@@ -79,8 +79,9 @@ alifboni o'rganadi — bizning eng katta imkoniyatimiz. Manbalar: [kun.uz](https
 Belgilar: **★ NOYOB** — tekshirilgan raqobatchilarda (Gboard, SwiftKey, HeliBoard, FUTO, FlorisBoard, Yandex) yo'q yoki o'zbek tili uchun noyob.
 Har g'oyada QAT'IY QOIDALAR: ruxsat yo'q, internet yo'q, tashqi kutubxona yo'q — boshqacha bo'lsa alohida yozilgan.
 
-**Eng yaxshi 3 (foyda/murakkablik):** (1) Yangi alifbo o'rgatuvchi maslahatlar · (2) Telefon/raqam maydonlari uchun raqam paneli ·
-(3) Aralash alifboli so'zni aniqlash. Keyingilari: ⌫ dan surib so'z o'chirish, tutuq belgisi ʼ.
+**Eng yaxshi 3 — 1.4.0 uchun tanlangan (2026-10-26):** (1) ★ Summa/son so'z bilan (`NumberWords`) · (2) ★ O'zbekcha emoji
+taklifi (`EmojiKeywords`, CLDR) · (3) Klaviatura o'lchami S/M/L/XL (`KeySize`). To'liq spetsifikatsiya — bo'lim oxirida
+"2026-10-26 (1.4.0 rejasi)". Avvalgi top-5 (maslahatlar, raqam paneli, aralash yozuv, ⌫ surish, tutuq) — ✅ 1.2.0 da bajarilgan.
 
 - 2026-10-26 · **[TOP-1] ★ NOYOB · Yangi alifbo o'rgatuvchi maslahatlar** ✅ bajarildi (2026-10-26, mashq ekranisiz — D-031) — almashtirish bo'lganda dastlabki ~20 marta takliflar qatorida qisqa izoh: `sh → ş · ⌫ — bekor`; sozlashda 1 ekranlik "Yangi alifbo" jadvali va mashq maydoni (oʻ→ö, maʼno — tutuq) — foyda 4/5, murakkablik 1/5 — kim uchun: islohotdan keyin yangi alifboni o'rganayotgan har kim, keksalar; qonun ~2027 aprelda kuchga kiradi — raqobatchi: Gboard/SwiftKey/Yandex: yo'q (yangi alifbo umuman yo'q) — qoidalar: faqat ko'rsatilgan maslahatlar soni (bitta int, SharedPreferences) saqlanadi, matn emas — fayllar: `CandidateView`, `AlifboIME`, `SetupActivity`, `Settings` — APK: +0
 - 2026-10-26 · **[TOP-2] Telefon/raqam maydonlari uchun raqam paneli** ✅ bajarildi (2026-10-26) — `TYPE_CLASS_PHONE/NUMBER/DATETIME` maydonida katta 3×4 raqam paneli (+ * # , . −), harfli klaviatura emas; misol: Click/Payme'da karta yoki +998 raqam — foyda 4/5, murakkablik 1/5 — kim uchun: hamma (to'lov ilovalari, SMS kodlar), ayniqsa keksalar va kichik ekranlar — raqobatchi: Gboard: bor, SwiftKey: bor, HeliBoard: bor; bizda yo'q (`Layouts` da phone/numpad sahifasi yo'q) — qoidalar: mos — fayllar: `Layouts`, `Fields`, `AlifboIME` — APK: +0
@@ -88,10 +89,10 @@ Har g'oyada QAT'IY QOIDALAR: ruxsat yo'q, internet yo'q, tashqi kutubxona yo'q �
 - 2026-10-26 · **⌫ dan chapga surish — so'zma-so'z o'chirish** ✅ bajarildi (2026-10-26) — ⌫ ni bosib chapga sursa har ~1 so'z belgilanadi, qo'yib yuborganda o'chadi; o'ngga qaytsa — bekor — foyda 3/5, murakkablik 1/5 — kim uchun: tez yozuvchilar (Telegram) — raqobatchi: SwiftKey: bor (beta 7.9.6.7 "swipe-to-delete"), Gboard: bor, HeliBoard: bor — qoidalar: mos (`setSelection` + `commitText("")`, bufer yo'q) — fayllar: `KeyboardView`, `AlifboIME` — APK: +0
 - 2026-10-26 · **★ NOYOB · Tutuq belgisi ʼ (U+02BC) avtomatik** ✅ bajarildi (2026-10-26, `TypingLogic` qatlamida — D-030) — o'zbek lotinda `o'/g'` dan boshqa joydagi apostrof (`ma'no`, `she'r`, `san'at`) rasmiy `ʼ` bo'lib tushadi; "Aa" konvertor ham `ma'no → maʼno` qiladi; sozlamada o'chirish — foyda 4/5, murakkablik 2/5 — kim uchun: rasmiy xat, davlat tizimlari (yagona texnik standart kutilmoqda — qonun "1 tutuq belgisi") — raqobatchi: hech kimda yo'q (oddiy `'` chiqadi) — qoidalar: mos; **D-011:** `Engine` o'zgarsa Windows `engine.c` ham birga o'zgaradi — yoki `TypingLogic` qatlamida qilish; standart rasmiy imlo qoidalari chiqqach tasdiqlash kerak — fayllar: `Engine`/`TypingLogic`, `Transliterator`, testlar — APK: +0
 - 2026-10-26 · **★ NOYOB · Teskari konvertor: yangi lotin → eski lotin / kirill** ✅ bajarildi (2026-10-26, D-030) — "Aa" uzoq bosilsa tanlov: `Ўзбекча` yoki `eski lotin (oʻ gʻ — U+02BB bilan)`; misol: buvisiga kirillda yuborish yoki hali eski alifbodagi davlat portaliga ariza (o'tish davri) — foyda 4/5, murakkablik 2/5 (eski lotin — 1, kirill — 3: ц/е/ё/ю/я istisnolari) — kim uchun: o'tish davrida ikki alifboda ishlaydiganlar, keksa qarindoshlar bilan yozishuvchilar — asos: UzTransliterator (MIT, https://github.com/elmurod1202/UzTransliterator; arXiv 2205.09578) qoidalari va istisnolari bilan solishtirish, kod ko'chirilmaydi — **D-027 bilan farqi:** u yerda lotin→kirill faqat lug'at qurishda rad etilgan (noaniqlik lug'atga xato so'z kiritadi); bu — foydalanuvchi bosgandagi ko'rinadigan konvertatsiya, ⌫ bilan bekor qilinadi — raqobatchi: Gboard/SwiftKey: yo'q; Yandex: kirill/lotin joylashuvi bor, konvertor yo'q — qoidalar: D-023 bilan bir xil o'qish istisnosi — fayllar: `Transliterator`, `AlifboIME`, `ConvertTest` — APK: +0
-- 2026-10-26 · **Tugma balandligi (S/M/L/XL) va qalin shrift** — sozlamada klaviatura balandligi 85–130%; "katta" rejimda harflar qalin, burchak belgilari yashirin — foyda 4/5, murakkablik 2/5 — kim uchun: keksalar, ko'rishi past, katta barmoqlilar; tadqiqot: Nicolau & Jorge (ASSETS 2012) — 67–89 yoshlilarda kattaroq tugmali qurilmada xato 26.0% → 16.6% (https://dl.acm.org/doi/10.1145/2384916.2384939) — raqobatchi: Gboard: bor (balandlik), SwiftKey: bor (o'lcham) — qoidalar: mos — fayllar: `KeyboardView`, `Settings`, `SetupActivity`, `EmojiView` (D-019 balandlik) — APK: +0
+- 2026-10-26 · **Tugma balandligi (S/M/L/XL) va qalin shrift** → **1.4.0 rejasi F3** (yangi dalil: Samsung One UI 8.5 o'lcham tugmasini asboblar panelidan olib tashladi — sozlamalar ichida qoldi, [SamMobile](https://www.sammobile.com/news/you-can-still-resize-samsung-keyboard-one-ui-8-5-just-not-as-quickly/)) — sozlamada klaviatura balandligi 85–130%; "katta" rejimda harflar qalin, burchak belgilari yashirin — foyda 4/5, murakkablik 2/5 — kim uchun: keksalar, ko'rishi past, katta barmoqlilar; tadqiqot: Nicolau & Jorge (ASSETS 2012) — 67–89 yoshlilarda kattaroq tugmali qurilmada xato 26.0% → 16.6% (https://dl.acm.org/doi/10.1145/2384916.2384939) — raqobatchi: Gboard: bor (balandlik), SwiftKey: bor (o'lcham) — qoidalar: mos — fayllar: `KeyboardView`, `Settings`, `SetupActivity`, `EmojiView` (D-019 balandlik) — APK: +0
 - 2026-10-26 · **Matn kengaytgich + tayyor rasmiy iboralar** — foydalanuvchi qisqartma beradi (`hrm` → `Hurmatli`, `aa` → `Assalomu alaykum`), yozganda yon taklif sifatida chiqadi; + o'rnatilgan "rasmiy xat" iboralari (APK ichida, saqlanmaydi): `Sizga şuni ma'lum qilamanki…`, `Hurmat bilan,` — foyda 4/5, murakkablik 2/5 — kim uchun: rasmiy xat, ish yozishmalari, keksalar — raqobatchi: Gboard: bor (shaxsiy lug'atda qisqartma), SwiftKey: bor (clipboard pin orqali), HeliBoard: bor — qoidalar: **yangi saqlash turi** (foydalanuvchi o'zi kiritgan qisqartma) — QAT'IY QOIDA 4 dagi ro'yxatga kirmaydi → DECISIONS yozuvi + `SecureFile`/`KeystoreCodec` bilan shifrlash, Keystore yo'q bo'lsa saqlanmaydi; privacy-guard tekshiruvi — fayllar: yangi `Shortcuts`, `Predictor`, `SetupActivity` — APK: +2 KB
-- 2026-10-26 · **★ NOYOB · Summa so'z bilan (uz/ru)** — raqam yozilgach takliflarda: `1250000` → `bir million ikki yuz ellik ming`; ru: `один миллион двести пятьдесят тысяч`; `so'm/tiyin` bilan variant — foyda 3/5, murakkablik 2/5 — kim uchun: buxgalter, ishonchnoma/tilxat/to'lov topshiriqnomasi yozuvchilar (summa so'z bilan majburiy), talabalar — raqobatchi: Gboard/SwiftKey/HeliBoard: yo'q — qoidalar: mos, sof funksiya + test — fayllar: yangi `NumberWords`, `Predictor`, testlar — APK: +3 KB
-- 2026-10-26 · **★ NOYOB · O'zbekcha emoji qidiruvi** — `yurak` yozilsa yon taklifda ❤️; emoji panelida qidiruv maydoni (`kulgi` → 😂) — foyda 3/5, murakkablik 2/5 — kim uchun: Telegram foydalanuvchilari, yoshlar — asos: Unicode CLDR `annotations/uz.xml` (Unicode License v3 — erkin, atributsiya bilan; ~1000+ yozuv, eski lotinda — generatorda yangi alifboga o'giriladi), https://github.com/unicode-org/cldr/blob/main/common/annotations/uz.xml; ru/en — CLDR `ru.xml`/`en.xml` — raqobatchi: Gboard: emoji qidiruv bor (o'zbekcha kalit so'zlar — tekshirilmadi), SwiftKey: bor (beta 7.9.6.7); yangi alifboda hech kimda yo'q — qoidalar: mos — fayllar: `tools/build_emoji.py`, `EmojiData`, `EmojiView`, `Predictor` — APK: +60–100 KB (har til)
+- 2026-10-26 · **★ NOYOB · Summa so'z bilan (uz/ru)** → **1.4.0 rejasi F1** (uz/uzc/ru/en; o'zbekcha onlayn vosita ham topilmadi — faqat ruscha "сумма прописью" xizmatlari, masalan [tochka.com](https://tochka.com/accounting/services/summa-propisyu-online/)) — raqam yozilgach takliflarda: `1250000` → `bir million ikki yuz ellik ming`; ru: `один миллион двести пятьдесят тысяч`; `so'm/tiyin` bilan variant — foyda 3/5, murakkablik 2/5 — kim uchun: buxgalter, ishonchnoma/tilxat/to'lov topshiriqnomasi yozuvchilar (summa so'z bilan majburiy), talabalar — raqobatchi: Gboard/SwiftKey/HeliBoard: yo'q — qoidalar: mos, sof funksiya + test — fayllar: yangi `NumberWords`, `Predictor`, testlar — APK: +3 KB
+- 2026-10-26 · **★ NOYOB · O'zbekcha emoji qidiruvi** → **1.4.0 rejasi F2** (birinchi qism — takliflar qatorida emoji; panel ichidagi qidiruv — keyingi navbat; CLDR `uz.xml` qayta tekshirildi: ~1000 izohli emoji, apostroflar aralash ʻ/‘/' — generator birxillashtiradi) — `yurak` yozilsa yon taklifda ❤️; emoji panelida qidiruv maydoni (`kulgi` → 😂) — foyda 3/5, murakkablik 2/5 — kim uchun: Telegram foydalanuvchilari, yoshlar — asos: Unicode CLDR `annotations/uz.xml` (Unicode License v3 — erkin, atributsiya bilan; ~1000+ yozuv, eski lotinda — generatorda yangi alifboga o'giriladi), https://github.com/unicode-org/cldr/blob/main/common/annotations/uz.xml; ru/en — CLDR `ru.xml`/`en.xml` — raqobatchi: Gboard: emoji qidiruv bor (o'zbekcha kalit so'zlar — tekshirilmadi), SwiftKey: bor (beta 7.9.6.7); yangi alifboda hech kimda yo'q — qoidalar: mos — fayllar: `tools/build_emoji.py`, `EmojiData`, `EmojiView`, `Predictor` — APK: +60–100 KB (har til)
 - 2026-10-26 · **★ NOYOB · Tinish belgisi maslahati (rasmiy imlo)** — `lekin/ammo/biroq/çunki/ya'ni` oldida vergul yo'q bo'lsa yon taklif `, lekin`; `kerakmas` → `kerak emas`, `-mi` so'roq oxirida `?`; faqat taklif — foyda 3/5, murakkablik 2/5 — kim uchun: rasmiy xat, maktab o'quvchilari — asos: o'zbek tili punktuatsiya qoidalari (kichik qo'lda tuzilgan qoidalar ro'yxati; ochiq o'zbekcha punktuatsiya korpusi topilmadi) — raqobatchi: Gboard: proofread bor, lekin Gemini Nano (faqat flagman telefonlar, o'zbek tili yo'q — https://www.androidauthority.com/gboard-writing-tools-upgrade-3668502/); SwiftKey/HeliBoard: yo'q — qoidalar: mos (oflayn qoidalar, AI server emas) — fayllar: yangi `PunctHints` + test, `Predictor` — APK: +2 KB
 - 2026-10-26 · **★ NOYOB · Qo'shimcha (affiks) takliflari** — so'z tugagach yoki o'zak yozilganda yon joyda keng tarqalgan qo'shimchalar: `kitob` → `+ni · +lar · +imiz`; lug'atda yo'q, lekin to'g'ri shakl (`Toşkentdagilarga`) tuzatilmaydi — foyda 4/5, murakkablik 3/5 — kim uchun: barcha o'zbek foydalanuvchilar (uz n-gram siyrak — linguist 2026-10-24) — asos: UzMorphAnalyser qo'shimcha jadvallari (MIT, https://github.com/UlugbekSalaev/UzMorphAnalyser, arXiv 2405.14179 — 91% aniqlik), Silfverberg va b. 2012 (fin/turk, morf zanjiri), Tantuğ 2010 (turk, +33%), Google: Kabel va b. 2022 (arXiv 2201.06469) — **D-010 bilan farqi:** D-010 n-gramni o'zak+qo'shimcha modeliga almashtirishni rad etgan; bu — n-gram o'zgarmaydi, faqat qo'shimcha UI qatlami; yangi dalil — 2024 da MIT litsenziyali tayyor qo'shimcha jadvallari paydo bo'ldi (morfologik tahlilchi o'zimiz yozmaymiz, faqat ~200 qo'shimcha + unli uyg'unligi qoidalari) — raqobatchi: Gboard/SwiftKey: yo'q (to'liq shakl lug'ati); FUTO/HeliBoard: yo'q — qoidalar: mos — fayllar: yangi `Suffixes` + test, `Predictor`, `CandidateView`, `Corrector` (lug'atdan tashqari to'g'ri shakl) — APK: +10–20 KB
 - 2026-10-26 · **Shaxsiy tegish modeli (barmoq siljishini moslash)** — har tugma uchun foydalanuvchi bosgan nuqtalarining o'rtacha siljishi (dx, dy) o'rganiladi (⌫ qilinmagan bosishlar); tugma chegarasi va `Corrector` qo'shnilik bahosi shunga moslanadi — foyda 3/5, murakkablik 3/5 — kim uchun: kichik ekranli eski telefonlar, bir qo'lda yozuvchilar, keksalar — asos: Sivek & Riley 2022 "Spatial model personalization in Gboard" (https://arxiv.org/abs/2209.11311 — kichik, lekin statistik ahamiyatli yaxshilanish), Weir va b. UIST 2012 (~200 bosish yetarli; https://www.dcs.gla.ac.uk/~rod/publications/WeiRogMur12.pdf) — raqobatchi: Gboard: bor; SwiftKey: noma'lum; ochiq kodlilarda: yo'q — qoidalar: **yangi saqlash turi** (≈35 tugma × 2 o'rtacha son, matn/tartib yo'q) → DECISIONS yozuvi, faqat yig'indi (ketma-ketlik saqlanmaydi), parol maydonida o'rganilmaydi, shifrlangan — fayllar: `KeyboardView`, yangi `TouchModel` (Android'siz) + test, `Corrector` — APK: +0
@@ -119,3 +120,286 @@ Har g'oyada QAT'IY QOIDALAR: ruxsat yo'q, internet yo'q, tashqi kutubxona yo'q �
 | 4 | ⌫ dan surib so'zma-so'z o'chirish | 3 | 1 | — |
 | 5 | Tutuq belgisi ʼ avtomatik (rasmiy standart chiqqach) | 4 | 2 | ★ |
 - 2026-10-26 · **1.3.0 da bajarildi:** tizim imlo tekshiruvi (linguist tavsiyasi bo'yicha 4 qoida + MIN_FREQ=10 — `SpellLogic`, `UzMorph`; D-032), bo'sh joyda surish yaxshilandi, tahrirlash paneli (parol, TalkBack). Keyingi: imlo tekshiruviga o'zbek kirill subtype (alohida o'lchov bilan); lug'atga o'zagi bor keng tarqalgan shakllarni qo'shish (linguist yozuvi yuqorida).
+
+### 2026-10-26 (1.4.0 rejasi)
+
+**Raqobatchilar holati (WebSearch 2026-10-26):**
+- Gboard — 2026 yangiliklari asosan AI: Writing Tools'da o'z ko'rsatmalari, ekran kontekstini o'qish (test, I/O 2026 oldidan;
+  Gemini Nano, flagmanlar) — [Android Authority](https://www.androidauthority.com/gboard-writing-tools-upgrade-3668502/).
+  Emoji Kitchen / matndan stiker takliflari bor ([XDA](https://www.xda-developers.com/gboard-gains-1500-emoji-kitchen-stickers-smart-clipboard-suggestions-smart-compose/)), o'zbekcha emoji kalit so'zlari tasdiqlanmadi.
+- Samsung Keyboard (One UI 8.5, 2026-05) — asboblar panelidan Tahrirlash, Matn ajratish va **O'lcham** olib tashlandi,
+  o'lcham faqat Sozlamalar → Size and transparency; "Now Nudge" — ekranni o'qiydigan AI ([SamMobile](https://www.sammobile.com/news/you-can-still-resize-samsung-keyboard-one-ui-8-5-just-not-as-quickly/), [TechCabal](https://techcabal.com/2026/05/07/samsung-one-ui-8-5-update-features-eligible-phones)).
+- HeliBoard 4.0–4.3 (2026-06…10) — suzuvchi klaviatura, bo'sh joyda touchpad, bufer tarixida fayl/rasm, D-pad, Unicode 17 emoji,
+  4.3-beta1 (18.10) — **⌫ dan surib so'zma-so'z o'chirish** (bizda 1.2.0 dan bor) ([GitHub releases](https://github.com/HeliBorg/HeliBoard/releases)).
+- FUTO — swipe uchun yangi ML model (faqat ingliz QWERTY, nightly 2026-03) ([docs](https://docs.keyboard.futo.org/improvements/swipe-nightly-march-2026)).
+- SwiftKey — Copilot bilan qayta yozish (server); 2026 rasmiy ro'yxati topilmadi. Yandex Keyboard — 126.2 (2026-08), yangiliklar
+  ro'yxati yo'q; 2024 dan YandexGPT tuzatish/sinonim/emoji (server) ([iGuides](https://www.iguides.ru/main/other/yandeks_klaviatura_ispravit_tekst_i_smenit_dizayn_klavish_blagodarya_neyroseti/)).
+- FlorisBoard — 2026 relizi topilmadi.
+- O'zbek foydalanuvchilari og'riqlari: Play Market sharhlari qidiruvda topilmadi; mavjud o'zbek mahsulotlari — Yandex (2019,
+  yangi alifbosiz), Multiling plaginlari (3.3★); asosiy og'riq — ʻ/ʼ belgilarini yozish (kompyuterda 6 ta bosish) va yangi
+  alifbo uchun "texnologik yechimlar" hali yo'qligi ([kun.uz](https://kun.uz/news/2023/09/27/lotin-yozuvini-takomillashtirish-muammoli-4-ta-harf-nega-ozgartirilmoqda), [teletype](https://teletype.in/@bahrom04/OCbB3J5lKwF)).
+- **Xulosa:** raqobatchilar AI/serverga ketmoqda (bizga yopiq); ochiq kodlilar umumiy qulayliklarni qo'shmoqda. Bizning bo'shliq —
+  o'zbek tiliga xos, oflayn, kundalik "vau": hujjatdagi summa, o'zbekcha so'zdan emoji, keksalar uchun katta tugmalar.
+
+**Tanlov (vau × noyoblik × past xavf × sof klass × fayllar ajralgan):**
+
+| # | Funksiya | Foyda | Murakkablik | Noyob | Sof klass | Asosiy fayllar |
+|---|---|---|---|---|---|---|
+| F1 | Summa/son so'z bilan | 4 | 2 | ★ | `NumberWords` | `CandidateView` (yangi holat), `AlifboIME` (yangi metodlar) |
+| F2 | O'zbekcha emoji taklifi | 4 | 2 | ★ (yangi alifboda) | `EmojiKeywords` | `tools/build_emoji_kw.py`, assets, `Lang`, `LanguagePack`, `Predictor` |
+| F3 | Klaviatura o'lchami S/M/L/XL | 4 | 2 | — (Gboard/SwiftKey/Samsung: bor) | `KeySize` | `KeyboardView`, `Settings`, `SetupActivity` |
+
+**Fayllar xaritasi — parallel yozish:**
+
+| Fayl | F1 | F2 | F3 | Izoh |
+|---|---|---|---|---|
+| yangi sof klass + test | `NumberWords`, `NumberWordsTest` | `EmojiKeywords`, `EmojiKeywordsTest` | `KeySize`, `KeySizeTest` | to'qnashuv yo'q |
+| `CandidateView` | ✔ | — | — | |
+| `Predictor`, `Lang`, `LanguagePack`, `tools/`, assets | — | ✔ | — | |
+| `KeyboardView`, `Settings` | — | — | ✔ | F2 sozlama qo'shmaydi (ataylab) |
+| `AlifboIME` | `updateSuggestions` **boshi** + yangi `showNumberWords()`, `onNumber(int)` | `updateSuggestions` **oxiri** (510-qator), `onPick`/`onHide` boshi, yuklash oqimidagi filtr (~206) | `onStartInputView` (~394) bitta qator | turli metodlar; birlashtirish tartibi F3 → F1 → F2 |
+| `SetupActivity` | — | "Manbalar" matniga 1 qator (CLDR) | "Körinişi" bo'limiga 1 qator | turli joylar |
+| `tools/run_tests.sh` | +2 qator | +2 qator, `CORE` ga `EmojiKeywords` | +2 qator | faqat qo'shish |
+| `docs/` (CHANGELOG "Chiqarilmagan", ARCHITECTURE, UI-SPEC, TESTING) | ✔ | ✔ | ✔ | har agent o'z bandini qo'shadi |
+
+Uchalasi **parallel** yozilishi mumkin (alohida git worktree yoki bir daraxtda faqat o'z metodlari). Versiyani (1.4.0,
+`versionCode 12` — `app/build.gradle.kts` + `build-apk.sh`) va `DECISIONS.md` yozuvlarini (D-036…D-038) **koordinator** bir marta
+yozadi, agentlar emas. Har biridan keyin `tester` + `privacy-guard` (CLAUDE.md, ish tartibi 4).
+
+---
+
+#### F1 · ★ Summa/son so'z bilan (`NumberWords`)
+
+**Nima qiladi.** Kursor raqamdan keyin turganda (bo'sh joy hali bosilmagan) takliflar qatori ikki qismli bo'ladi:
+chapda (≈72%) — so'z bilan yozilishi (bosilsa raqam **so'z bilan almashtiriladi**), o'ngda (≈28%) — `(…) söm` tugmasi
+(bosilsa raqamdan keyin ` (so'zlar) söm` **qo'shiladi** — hujjatdagi standart shakl). Bo'sh joy yoki boshqa belgi bosilsa —
+oddiy takliflar qaytadi.
+1. Ishonchnoma: `1250000` → `[bir million ikki yuz ellik ming | (…) söm]` → `1250000 (bir million ikki yuz ellik ming) söm`.
+2. Tilxat, kasr bilan: `350000,50` → faqat o'ng tugma: `350000,50 (uç yuz ellik ming) söm 50 tiyin`.
+3. Ruscha hisob: `21001` (Русский) → `двадцать одна тысяча один` · `(…) сум` → `(двадцать одна тысяча один) сум`; `5` so'm emas — `2 000 002` → `… два сума`.
+4. Gap boshida: `1500 kişi keldi` yozishdan oldin `1500` → chap bosilsa `Bir ming beş yuz` (bosh harf — gap boshi).
+5. Ўзбекча: `2026` → `икки минг йигирма олти` · `(…) сўм`. English: `1250` → `one thousand two hundred fifty` · `( … )`.
+
+**Sof klass** `NumberWords` (Android'siz, holatsiz, lambda'siz):
+```java
+final class NumberWords {
+    /** Kursordan oldingi matn oxiridagi raqam; topilmasa null. */
+    static final class Amount { final long whole; final int cents /* -1 = kasr yo'q */; final int start /* before ichidagi boshi */; final int length; }
+    static Amount trailing(CharSequence before);                 // ≤ 32 belgi yetarli
+    static String words(long n, String langId, boolean formal);  // "uz" | "uzc" | "ru" | "en"; n ≤ 999_999_999_999_999
+    static String currency(Amount a, String langId);             // "(…) söm [50 tiyin]" — formal=true, kichik harf
+    static String capitalizeFirst(String s);
+}
+```
+- `trailing` qoidalari (soxta ishga tushmasin): oxiridagi `[0-9]` + ichki bitta bo'sh joy/NBSP ketma-ketligi; bo'sh joy bo'lsa
+  faqat `^\d{1,3}([  ]\d{3})+$` (aks holda null — karta `8600 1234 5678 9012`, telefon `90 123 45 67`); bo'sh joysiz — `^\d+$`;
+  ixtiyoriy kasr `[,.]\d{2}$` (aynan 2 raqam). Butun qism ≥ 100 yoki kasr bor; 0 bilan boshlanib uzunligi > 1 (`007`, `0012`) — null;
+  > 15 raqam — null. Raqamdan oldingi belgi: matn boshi, bo'sh joy, `( « " „ “` — boshqasi (`+`, `-`, `/`, `:`, `.`, harf, `№`) — null
+  (`+998901234567`, `26.10.2026`, `10:30`, `ali1990`, `A-123`).
+- O'zbekcha (yangi alifbo): `nol bir ikki uç tört beş olti yetti sakkiz töqqiz`, `ön yigirma öttiz qirq ellik oltmiş yetmiş sakson
+  töqson`, `yuz ming million milliard trillion`; `formal=false`: 100–199 → `yuz …`, 1000–1999 → `ming …` (so'zlashuv); `formal=true`
+  (`currency`): `bir yuz`, `bir ming` (bank/hujjat uslubi). Valyuta: `söm`, `tiyin` (uzc: `сўм`, `тийин`).
+- uzc = `Transliterator.toCyrillic(words(n,"uz",…))` (alohida jadval yo'q; `yetti → етти`, `ellik → эллик` testda).
+- Ruscha: ming — ayol jinsi (`одна тысяча`, `две тысячи`, `пять тысяч`), `миллион/миллиона/миллионов`, 11–14 → ko'plik qaratqich;
+  `сум/сума/сумов`, `тийин/тийина/тийинов` oxirgi raqamga mos. Inglizcha: `and`siz, `twenty-one` defis bilan; valyuta tugmasi — faqat `( … )`.
+
+**Ma'lumot manbai:** yo'q (qoidalar kodda, ~250 qator). Assets — 0 KB. Litsenziya muammosi yo'q.
+
+**Android'ga ulanish:**
+- `AlifboIME.updateSuggestions()` — `if (candidates == null) return;` dan keyin: `if (showNumberWords()) return;`.
+  `showNumberWords()`: shartlar — `suggestOn && fieldSuggest && !sensitiveField && selStart == selEnd`; `ic.getTextBeforeCursor(32, 0)`
+  → `NumberWords.trailing` → topilsa `candidates.setNumber(label, actionLabel)` va eslab qoladi (`numAmount`, faqat xotirada).
+  Letters **va** sym/sym2 sahifalarida ishlaydi (raqam ko'pincha `?123` dan yoziladi); `numpad` maydonlarida `fieldSuggest` baribir false.
+- `CandidateView`: yangi `void setNumber(String words, String action)` (null — holatni o'chirish); chap zona matni 11sp gacha
+  kichrayadi, sig'masa oxiri `…`; ustuvorlik: Choices > Hint > **Number** > Suggestions > Tools (UI-SPEC'ga qo'shilsin).
+  `Listener` ga `void onNumber(int action)` (0 — almashtirish, 1 — valyuta bilan qo'shish). TalkBack: chap zona nomi — so'zlarning
+  o'zi, o'ng — "Söm bilan qöşiş".
+- `AlifboIME.onNumber(int)`: `beginBatchEdit`; 0 → `deleteSurroundingText(a.length,0)` + `commitText(words + " ")` (gap boshida
+  `capitalizeFirst`); 1 → `commitText(" " + currency + " ")`. **O'rganilmaydi** (`personal.learn` chaqirilmaydi), `endChain(false)`,
+  `logic.reset()`, `candidates.setNumber(null, null)`. Kasr bo'lsa chap zona ko'rsatilmaydi (faqat valyuta).
+
+**Maxfiylik:** yangi o'qish yo'q — 32 belgi < `Predictor.WINDOW` (100), o'sha shartlar (parol/texnik maydonlarda chaqirilmaydi).
+Hech narsa saqlanmaydi, o'rganilmaydi. Karta/telefon/sana namunalari `trailing` da rad etiladi (ko'rsatilmaydi ham).
+Yangi saqlash turi yo'q → DECISIONS faqat qaror sifatida (D-036).
+
+**Testlar** (`tests/NumberWordsTest.java`, `run_tests.sh`: `javac $K/Engine.java $K/Transliterator.java $K/NumberWords.java tests/NumberWordsTest.java`):
+1. `words(0,uz)` = `nol`; `words(7,uz)` = `yetti`; `words(11,uz)` = `ön bir`; `words(45,uz)` = `qirq beş`.
+2. `words(100,uz,false)` = `yuz`; `words(100,uz,true)` = `bir yuz`; `words(1000,uz,false)` = `ming`; `(…,true)` = `bir ming`.
+3. `words(1250000,uz,false)` = `bir million ikki yuz ellik ming`; `words(2026,uz,false)` = `ikki ming yigirma olti`.
+4. `words(999_999_999_999_999,uz)` — 5 daraja to'g'ri; `words(1_000_000_000,uz)` = `bir milliard`; `1_000_001` = `bir million bir`.
+5. uzc: `words(1250000,uzc)` = `бир миллион икки юз эллик минг`; `words(7,uzc)` = `етти`; `words(94,uzc)` = `тўқсон тўрт`.
+6. ru: `1` = `один`; `21001` = `двадцать одна тысяча один`; `2000` = `две тысячи`; `5000000` = `пять миллионов`; `11000` = `одиннадцать тысяч`.
+7. ru valyuta: `1 сум`, `2 сума`, `5 сумов`, `11 сумов`, `21 сум`, `112 сумов`; kasr `,01` → `1 тийин`, `,02` → `2 тийина`.
+8. en: `1250` = `one thousand two hundred fifty`; `21` = `twenty-one`; `1000000` = `one million`.
+9. `currency(trailing("350000,50"),uz)` = `(uç yuz ellik ming) söm 50 tiyin`; `trailing("1 250 000")` → whole 1250000, length 9.
+10. `trailing` null holatlar: `+998901234567`, `8600 1234 5678 9012`, `90 123 45 67`, `26.10.2026`, `10:30`, `ali1990`, `007`, `12`,
+    `1250000 ` (bo'sh joydan keyin), `1234567890123456` (16 raqam), `A-123`, `№123`.
+11. `trailing` topadi: `Summa 1250000`, `(1500`, `«2026`, `1250000.50`, matn boshida `100`; `start`/`length` to'g'ri.
+12. Tezlik: 10 000 tasodifiy son × 4 til — o'rtacha < 0.05 ms (JDK), maksimum < 2 ms.
+13. Butun son ↔ so'z: 1..10 000 dagi har son uchun `words` bo'sh emas, ikki bo'sh joy yo'q, oxirida bo'sh joy yo'q.
+
+**Qabul mezonlari:** testlarning 100% o'tadi; yuqoridagi 12 soxta namunada 0 ta ko'rinish; `showNumberWords` asosiy oqimda
+< 1 ms (telefon); APK +≤ 8 KB; linguist o'zbekcha (yangi alifbo) va ruscha 50 sonli jadvalni tasdiqlaydi.
+
+**Xavflar:** yangi alifbodagi son nomlari imlosi (`töqqiz`, `öttiz`, `söm`) — rasmiy imlo qoidalari chiqqach tekshirish (linguist);
+"yuz/bir yuz" uslubi — hujjat turiga qarab farq qiladi (shuning uchun ikki rejim); takliflar qatori 360dp da uzun so'zlar sig'maydi
+(kichraytirish + `…`; to'liq matn bosilganda baribir yoziladi); kasr ajratgich `.` sana bilan adashishi — butun qism ≥ 100 sharti.
+
+---
+
+#### F2 · ★ O'zbekcha emoji taklifi (`EmojiKeywords`)
+
+**Nima qiladi.** Yozilayotgan so'z (yoki bitta bo'sh joydan oldingi so'z) emoji kalit so'ziga aynan mos kelsa, takliflar qatorining
+**3-o'rni** (o'ng) emoji bilan almashadi. Bosilsa: so'z yozilayotgan bo'lsa — `so'z ❤️`, bo'sh joydan keyin — `❤️`.
+1. Telegram: `Rahmat` → o'ngda 🙏 → `Rahmat 🙏`.
+2. `tuğilgan kuning bilan` … `tabriklayman` → 🎉; `yurak` → ❤️; `kulgi` / `haha` → 😂.
+3. Eski alifboda yozsa ham: `o'pdim` (kalit `öpdim`) → 😘 (`Lang.canonical` eski → yangi).
+4. Ўзбекча: `раҳмат` → 🙏 (kirill so'z `Transliterator.convert` bilan lotinga o'girilib, uz jadvalidan); Русский: `спасибо` → 🙏; English: `fire` → 🔥.
+5. Yaqinda ishlatilgan emoji ustun: `yurak` → foydalanuvchi oxirgi 32 emojisida 💙 bo'lsa — 💙 (❤️ emas).
+
+**Sof klass** `EmojiKeywords` (Android'siz):
+```java
+final class EmojiKeywords {
+    static EmojiKeywords load(InputStream in) throws IOException;   // tartiblangan String[] keys / String[] vals (HashMap emas — xotira)
+    String[] lookup(String canonicalKey, int n, EmojiData.Filter filter, List<String> recents); // bo'sh massiv — yo'q
+    int size();
+}
+```
+`Predictor` ga: `public EmojiKeywords emojiKw; public EmojiData.Filter emojiFilter; public List<String> emojiRecents;`
+va `public String emojiFor(Context c)` — so'z = `c.prefix` (≥ 2 harf) yoki prefiks bo'sh bo'lsa `c.prev1` (faqat matn oxiri aynan
+`so'z + bitta bo'sh joy` bo'lsa — `Context` ga `boolean oneSpaceAfterPrev` qo'shiladi); kalit = `lang.canonical(so'z)`, uzc'da
+avval `Transliterator.convert`; qo'pol so'z (`rejected`) — null. `predict()` o'zgarmaydi.
+
+**Ma'lumot manbai va generator:**
+- Unicode CLDR `common/annotations/{uz,ru,en}.xml` (faqat `annotations`, `annotationsDerived` emas) — **Unicode License v3**
+  (erkin, atributsiya talab qilinadi). Reliz tegi va SHA-256 `build_lang.py` uslubida qayd etiladi.
+  https://github.com/unicode-org/cldr/tree/main/common/annotations
+- `tools/emoji_kw_extra_{uz,ru,en}.txt` — o'zimiz tuzgan suhbat so'zlari (uz ~80: `rahmat 🙏`, `salom 👋`, `tabriklayman 🎉`,
+  `tuğilgan 🎂`, `haha 😂`, `sevaman ❤️`, `zör 🔥`, `mayli 👌`, `özbekiston 🇺🇿`, `çoy 🍵`…; ru/en ~40) — loyiha litsenziyasi.
+- `tools/build_emoji_kw.py <cldr_annotations_dir> app/src/main/assets/emoji.txt app/src/main/assets/` →
+  `emoji_kw_uz.txt`, `emoji_kw_ru.txt`, `emoji_kw_en.txt`. Format: `# manba, litsenziya, tag, sha256` + `kalit<TAB>e1 e2 e3`, kalit
+  bo'yicha tartiblangan (Java `String.compareTo` tartibi). Qoidalar: faqat `emoji.txt` dagi emojilar (Unicode 15, D-017);
+  apostroflar `ʻ ‘ ’ \` '` → `'`, so'ng eski → yangi alifbo (`build_dict.py` dagi funksiya qayta ishlatiladi, yangi yozilmaydi);
+  ko'p so'zli kalit — so'zlarga bo'linadi; < 2 harf va raqamli kalit — yo'q; > 20 emojiga tegishli kalit (umumiy: `yuz`, `qöl`,
+  `odam`, `belgi`) va stop-ro'yxat (`va bu ha yöq bir uçun bilan ham`…) — tashlanadi; tartib: extra → tts nomi kalitga teng →
+  `emoji.txt` tartibi; har kalitga ≤ 3 emoji. Hajm: har til ≤ 150 KB (APK'da siqilgan ~40–50 KB).
+- `Lang` ga `final String emojiKw` (uz: `emoji_kw_uz.txt`, uzc: `emoji_kw_uz.txt`, ru/en o'zinikini); `LanguagePack.load` uni
+  ixtiyoriy yuklaydi (xatosi alohida, boshqalariga ta'sir qilmaydi), `loadLight` — **yuklamaydi** (imlo tekshiruviga kerak emas).
+
+**Android'ga ulanish (`AlifboIME`):**
+- Yuklash oqimidagi `EmojiData.Filter filter` (~206-qator) `volatile emojiFilter` maydoniga ham saqlanadi.
+- `updateSuggestions()` oxirida (510-qator o'rniga): `String[] s = predictor.predict(...)`; `predictor.emojiKw = lp.emojiKw;
+  emojiFilter; emojiRecents = recentEmojis()`; `String e = predictor.emojiFor(c)`; `e != null` bo'lsa `s` uzunligi 3 ga to'ldirilib
+  `s[2] = e`; `setSuggestions(s)`.
+- `onPick(word)` boshida: `if (EmojiData.isEmoji(word)) { pickEmoji(word); return; }`. Yangi `pickEmoji(e)`: joriy so'z bo'lsa —
+  `learnCurrentWord()` (so'z odatdagidek o'rganiladi), keyin `commitText(" " + e)`; bo'lmasa `commitText(e)`; `canRememberEmoji()`
+  bo'lsa `EmojiRecents.add`; `endChain(false)`, `expectJump = true`, `updateSuggestions()`. Emoji **o'rganilmaydi** (`personal.learn` yo'q).
+- `onHide(word)` boshida: `if (EmojiData.isEmoji(word)) return;` (emoji shaxsiy lug'atda yashirilmaydi).
+- `SetupActivity` "Manbalar" matniga: `• Unicode CLDR emoji izohlari — Unicode, Inc. (Unicode License v3)`.
+- **Sozlama yo'q** (ataylab — F3 bilan `Settings`/`SetupActivity` to'qnashmasin; "Takliflar" o'chsa emoji ham o'chadi). Shikoyat bo'lsa 1.4.x da alohida almashtirgich.
+
+**Maxfiylik:** yangi o'qish yo'q (`Context` allaqachon o'qilgan 100 belgidan); `EmojiRecents` faqat o'qiladi (saralash uchun) va
+tanlanganda mavjud D-018 qoidasi bilan yoziladi. Yangi saqlash turi yo'q. Takliflar o'chiq maydonlarda (parol, email, URL) chaqirilmaydi.
+Qo'pol so'z — emoji ham yo'q.
+
+**Testlar** (`tests/EmojiKeywordsTest.java`; `run_tests.sh` da `CORE` ga `$K/EmojiKeywords.java $K/EmojiData.java` qo'shiladi):
+1. Fayl tartibi: har qo'shni juftda `keys[i-1].compareTo(keys[i]) < 0` (3 til).
+2. Har kalit `Lang.<til>.canonical(kalit)` ga teng (idempotent — generator va runtime bir xil ko'rinish).
+3. Har emoji `emoji.txt` da bor; har kalitda 1–3 emoji.
+4. `lookup("yurak")` → birinchisi ❤️ (yoki `❤️` ning fully-qualified shakli); `lookup("rahmat")` → 🙏; `lookup("haha")` → 😂.
+5. Eski alifbo: `Lang.UZ.canonical("o'pdim")` kaliti topiladi; `"O'PDIM"` (katta harf) ham.
+6. uzc: `Predictor.emojiFor` `раҳмат` → 🙏; ru `спасибо` → 🙏; en `fire` → 🔥.
+7. Umumiy so'z filtri: uz lug'atining eng chastotali 200 so'zidan ≤ 5% emoji oladi (`va`, `bu`, `men`, `yuz`, `bir` — yo'q).
+8. `recents = [💙]` bo'lsa `lookup("yurak")` → 💙 birinchi; `filter` ❤️ ni rad etsa → keyingisi.
+9. `emojiFor`: prefiks `yu` (2 harf, kalit emas) → null; prefiks bo'sh, matn `yurak ` → ❤️; matn `yurak  ` (2 bo'sh joy) yoki `yurak, ` → null.
+10. Qo'pol so'z (blocklist xeshi bor test so'zi) → null.
+11. Yuklash < 40 ms (JDK), `lookup` o'rtacha < 0.02 ms; xotira (`Runtime` farqi) < 1.5 MB bitta til.
+12. `LanguagePack.loadLight` da `emojiKw == null`; `load` da fayl yo'q bo'lsa — `null`, qolgan qismlar ishlaydi.
+13. `predict()` natijasi `emojiKw` qo'yilganda ham o'zgarmaydi (mavjud `PredictorTest` lar o'tadi).
+
+**Qabul mezonlari:** 40 ta qo'lda tanlangan uz suhbat so'zidan (extra fayldan tashqari, CLDR'dan) ≥ 85% top-1 emoji mos (testdagi
+kutilgan ro'yxat); top-200 so'zda ≤ 5% emoji; `updateSuggestions` vaqti oshishi < 0.3 ms; APK +≤ 160 KB; uz/ru/en uchun fayllar
+mavjud, uzc uz faylini ishlatadi.
+
+**Xavflar:** CLDR o'zbekcha kalitlari eski lotinda va ba'zan g'alati (`tirjaygan`) — extra ro'yxat bilan to'ldiriladi; kalit-so'z
+to'qnashuvi (`yuz` = 100 va yuz) — umumiylik filtri; 3-taklif yo'qoladi — faqat aynan mos so'zda; Android 5–6 da glif yo'q emoji —
+`emojiFilter` (emoji yuklanmagan bo'lsa — emoji taklifi yo'q); CLDR atributsiyasi unutilmasin (litsenziya talabi).
+
+---
+
+#### F3 · Klaviatura o'lchami S/M/L/XL (`KeySize`)
+
+**Nima qiladi.** Sozlash ekranining "Körinişi" bo'limida "Klaviatura ölçami: Örta" qatori → tanlash oynasi: Kiçik · Örta · Katta ·
+Juda katta. Qator balandligi va harf o'lchami birga kattalashadi; Katta/Juda katta'da harflar qalin, Juda katta'da burchakdagi kichik
+belgilar yashirin (o'qish oson). Klaviatura ekranning yarmidan oshmaydi; landshaftda Örta'dan kattalashmaydi.
+1. Buvisi (ko'zi past, 5.5" telefon) — Juda katta: harf qatori 52 → 68dp, qalin, burchak belgilarisiz.
+2. Kichik ekran (Android 5, 640dp) — Juda katta tanlansa ham ≤ 50% ekran (avtomatik cheklanadi).
+3. Tez yozuvchi, katta telefon — Kiçik: ilova kontentiga ko'proq joy.
+4. Landshaft — har qanday daraja ≤ Örta (aks holda ilova ko'rinmay qoladi).
+5. Emoji paneli va tahrirlash sahifasi ham shu balandlikda (D-019 — oyna sakramaydi).
+
+**Sof klass** `KeySize` (Android'siz):
+```java
+final class KeySize {
+    static final int S = 0, M = 1, L = 2, XL = 3, DEFAULT = M;
+    static float scale(int level);                       // 0.85 / 1.0 / 1.15 / 1.30; noma'lum → 1.0
+    static float effectiveScale(int level, float screenHeightDp, boolean landscape, boolean numberRow);
+                                                          // portret: (44 + keyboardHeightDp) ≤ 0.5·ekran; landshaft: ≤ 1.0; pastki chegara 0.75
+    static float rowDp(float s);                          // 52·s
+    static float numberRowDp(float s);                    // 42·s
+    static int keyboardHeightDp(float s, boolean numberRow); // round(4·52·s + (numberRow ? 42·s : 0) + 8)
+    static float labelScale(int level);                   // 0.92 / 1.0 / 1.15 / 1.30
+    static boolean bold(int level);                       // level ≥ L
+    static boolean cornerHints(int level);                // level < XL
+    static String name(int level);                        // "Kiçik", "Örta", "Katta", "Juda katta"
+}
+```
+
+**Android'ga ulanish:**
+- `KeyboardView`: `ROW_DP`/`NUMBER_ROW_DP` konstantalari instance maydonlarga (`rowDp`, `numberRowDp`), yangi
+  `void setKeySize(float scale, float labelScale, boolean bold, boolean hints)` → `requestLayout()`; `onMeasure` (160-qator), qator
+  og'irligi (203), harf o'lchami (313 — `size × labelScale`, mavjud kichraytirish sikli saqlanadi), `hintPaint` faqat `hints` bo'lsa,
+  `bold` — `Typeface.DEFAULT_BOLD`. `CURSOR_STEP_DP`, `DEL_STEP_DP`, `ONE_HAND_WIDTH` **o'zgarmaydi** (D-034).
+- `AlifboIME.onStartInputView` (~394, `setPreview` yonida): `int lv = prefs.getInt(Settings.KEY_SIZE, KeySize.DEFAULT)`;
+  `float s = KeySize.effectiveScale(lv, heightDp, landscape, nr)` (`getResources().getDisplayMetrics()`, `Configuration.orientation`
+  — API 1); `view.setKeySize(s, KeySize.labelScale(lv), KeySize.bold(lv), KeySize.cornerHints(lv))`. Emoji paneli balandligi mavjud
+  hisob orqali (ikkala View o'lchami yig'indisi) — `EmojiView` o'zgarmaydi; tekshirish kerak.
+- `Settings`: `static final String KEY_SIZE = "key_size";` (int, standart 1). ARCHITECTURE "Fayl formatlari" — `sozlamalar` ro'yxatiga.
+- `SetupActivity` "Körinişi": mavzu qatori kabi bitta qator + tanlash oynasi (4 variant); tanlangach `Toast` "Klaviaturani oçib köring".
+
+**Maxfiylik:** faqat bitta int sozlama (SharedPreferences, `allowBackup=false`). Yangi o'qish/saqlash yo'q. DECISIONS — faqat qaror (D-038).
+
+**Testlar** (`tests/KeySizeTest.java`; `run_tests.sh`: `javac $K/KeySize.java tests/KeySizeTest.java`; `UiTest` ga qo'shimcha):
+1. `scale`: 0.85/1.0/1.15/1.30; `scale(-1)`, `scale(9)` → 1.0.
+2. `keyboardHeightDp(1.0, true)` = 258 (hozirgi o'lcham bilan aynan — regressiya yo'q); `(1.0, false)` = 216.
+3. `effectiveScale(M, 800, false, true)` = 1.0 (o'zgarmaydi).
+4. `effectiveScale(XL, 800, false, true)` = 1.30 (44 + 333 ≤ 400).
+5. `effectiveScale(XL, 640, false, true)` < 1.30 va `44 + keyboardHeightDp(s,true) ≤ 320`.
+6. `effectiveScale(XL, 360, true, true)` ≤ 1.0 (landshaft); `effectiveScale(S, 360, true, true)` = 0.85.
+7. Juda kichik ekran (`480dp`) — natija ≥ 0.75 (pastki chegara).
+8. `bold`: S, M — false; L, XL — true. `cornerHints`: XL — false, qolgani true.
+9. `name` 4 ta, takrorlanmaydi, yangi alifboda (`Kiçik`, `Örta`).
+10. `UiTest`: uzc 12 ustunli joylashuv, 320dp kenglik, S va XL da eng uzun yorliq (`?123`, `ABC`) tugmaga sig'adi (o'lchov formulasi bilan).
+11. Monotonlik: har ekran balandligi 480–1000dp uchun `effectiveScale(S) ≤ (M) ≤ (L) ≤ (XL)`.
+
+**Qabul mezonlari:** M darajada piksel aniq hozirgi ko'rinish (258dp + 44dp); XL portretda ≤ 50% ekran; landshaftda ≤ M;
+emoji paneli/tahrirlash sahifasi bilan almashganda oyna balandligi o'zgarmaydi (qo'lda — TESTING.md: Android 5, 8, 15 emulyatori);
+TalkBack nomlari o'zgarmaydi; APK +≤ 3 KB.
+
+**Xavflar:** `KeyPopupView` (bosilgan harf ko'rinishi va variantlar oynasi) tugma o'lchamiga bog'liq joylari — tekshirish; bir qo'l
+rejimi (⇄ ⤢ doiralari 56dp gacha); landshaft o'lchami; sozlama o'zgargach klaviatura qayta ochilguncha eski o'lcham (qabul qilinadi).
+
+---
+
+**Keyingi navbat (1.4.x / 1.5.0):**
+- 2026-10-26 · ★ Rasmiy sana/tartib son so'z bilan (`NumberWords` kengaytmasi): `26.10.2026` → `2026-yil 26-oktabr`, `5-` → `beşinçi` — foyda 3/5, murakkablik 1/5 — rasmiy xat, ariza — raqobatchi: Gboard/SwiftKey/Samsung: yo'q
+- 2026-10-26 · Emoji panelida qidiruv (F2 ning `EmojiKeywords` jadvali bilan; qidiruv qatori klaviatura tugmalaridan to'ldiriladi) — foyda 3/5, murakkablik 3/5 — Telegram foydalanuvchilari — raqobatchi: Gboard: bor, SwiftKey: bor, HeliBoard: yo'q
+- 2026-10-26 · ★ Qo'shimcha (affiks) takliflari — **yangi dalil:** 1.3.0 da `UzMorph` (o'zak + qo'shimcha zanjiri) allaqachon yozilgan, murakkablik 3 → **2** — foyda 4/5 — barcha o'zbek foydalanuvchilar — raqobatchi: hech kimda yo'q
+- 2026-10-26 · ★ Tinish belgisi maslahati (`PunctHints`, `lekin/çunki` oldida vergul, `-mi` → `?`) — foyda 3/5, murakkablik 2/5 — rasmiy xat, o'quvchilar — raqobatchi: Gboard: faqat Gemini Nano (flagman, o'zbekcha yo'q)
+- 2026-10-26 · Matn kengaytgich (`hrm` → `Hurmatli`) — foyda 4/5, murakkablik 2/5 — **yangi saqlash turi** (DECISIONS + shifrlash) — raqobatchi: Gboard/SwiftKey/HeliBoard: bor
+
+**Rad etilgan (2026-10-26, 1.4.0 tahlili):**
+- Ekran kontekstidan AI takliflar (Samsung "Now Nudge", Gboard ekran o'qish) — ekran matnini o'qish + server/katta model (D-001, QAT'IY QOIDA 4). Muqobil: yo'q.
+- Suzuvchi klaviatura (HeliBoard 4.0) — foyda 2/5, murakkablik 4/5 (IME oynasi insets, Android 5–15 farqlari); asosiy auditoriyaga kam foyda — keyinga.
+- Bufer tarixida fayl/rasm (HeliBoard 4.0) — bufer o'qiladi (D-022), yangi dalil yo'q.
+- Swipe ML modeli (FUTO) — tayyor model tashqi (kutubxona/hajm), o'zimiz yozish — 5/5 murakkablik (mavjud "SHARK2" g'oyasi o'z joyida).
