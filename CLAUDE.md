@@ -37,6 +37,7 @@ bo'lgan oddiy foydalanuvchilar — maxfiylik birinchi o'rinda (internetsiz, hech
 | `KeystoreCodec` | AES-256-GCM, kalit Android Keystore'da (API 23+), API 21–22 — shifrsiz | `SecureFile` |
 | `Blocklist` | Qo'pol so'zlar filtri — faqat tuzlangan SHA-1 xeshlar (`blocklist.txt`) | `Predictor`, `AlifboIME` |
 | `EmojiView` | Emoji paneli: tablar, aylanadigan to'r, ABC/bo'sh joy/⌫ | `EmojiData`, ranglar `KeyboardView`dan |
+| `EmojiSearch` | Emoji panelidagi qidiruv (1.6.0): normallash (eski/yangi alifbo, kirill), diakritikasiz prefiks, kesishma (Android'siz) | `EmojiKeywords`, `Lang`, `Transliterator` → `AlifboIME` |
 | `EmojiData` / `EmojiRecents` | `emoji.txt` yuklash va toifalar / oxirgi 32 emoji (SharedPreferences) | `AlifboIME`, `EmojiView` |
 | `UzSpellCheckerService` | Tizim imlo tekshiruvi (boshqa ilovalarda ham): Session → `SpellLogic` + `PackStore`; matn saqlanmaydi (D-032) | `SpellLogic`, `PackStore`, `PersonalWords` (faqat o'qish) |
 | `SpellLogic` | Imlo qaror qoidalari (konservativ: lug'atda yo'q **va** 1-masofa chastotali nomzod), til so'z yozuvi bo'yicha (`route`, `checkAll`), `tokens()` (Android'siz) | `LanguagePack`, `Corrector`, `UzMorph` |

@@ -14,7 +14,8 @@ FrameLayout root (pastdan navigatsiya paneli insets bilan surilgan; fon = mavzu 
 ├── LinearLayout (vertikal)
 │   ├── CandidateView   44dp  — [2-taklif] [1-taklif, qalin] [3-taklif]; taklif yo'q bo'lsa — asboblar paneli
 │   ├── KeyboardView    4 × 52dp (+ raqamlar qatori 42dp) + 8dp — balandlik barcha sahifalarda bir xil
-│   └── EmojiView       (GONE; ochilganda yuqoridagi ikkitasi GONE, balandligi = ikkalasining yig'indisi)
+│   └── EmojiView       (GONE; ochilganda yuqoridagi ikkitasi GONE, balandligi = ikkalasining yig'indisi;
+│                        🔍 — panel yopilib, harflar + CandidateView qidiruv qatori)
 └── KeyPopupView      — shaffof qatlam: bosilgan harf ko'rinishi va uzoq bosish variantlari oynasi.
                         Takliflar qatori ustiga chiqa olishi uchun alohida; bosishlarni qabul qilmaydi;
                         onMeasure'da 0 qaytaradi (aks holda FrameLayout butun ekranga cho'ziladi).
@@ -176,6 +177,19 @@ kalit = `lang.canonical` (Ўзбекча — avval `Transliterator.convert`, key
 so'z bo'lsa `learnCurrentWord()` + `" " + emoji`, aks holda faqat emoji; emoji o'rganilmaydi, "oxirgilar"ga — `canRememberEmoji()`
 bilan (onEmoji bilan bir xil). `onHide` emojini e'tiborsiz qoldiradi. Alohida sozlama yo'q — "Takliflar" o'chsa emoji ham yo'q.
 Jadval `LanguagePack.load` da ixtiyoriy yuklanadi (`loadLight` — yo'q).
+
+**Emoji qidiruvi (1.6.0 F3).** `EmojiView` pastki qatoridagi 🔍 → `onEmojiKey(EmojiView.SEARCH)` → `startEmojiSearch()`:
+`emojiQuery = new StringBuilder()` (faqat xotirada), `showKeyboard()` + `backToLetters()`, Shift o'chiq, tegish priori `null`,
+tegish siljishi o'rganilmaydi (`setTouch(touchOn, false)`). Shu paytda:
+- `onKey` — `Layouts.disabled` dan keyin darhol `emojiSearchKey(key)` va `return`: `InputConnection`, `TypingLogic`, o'rganish
+  zanjiri chaqirilmaydi. `onMoreKey` (ş, é) ham so'zga; `onDeleteRepeat` — so'z belgisi; `onDeleteSwipe`, `onCursor`,
+  `onCursorDrag` — e'tiborsiz; `onLongKey` vergul — emoji paneli.
+- `updateSuggestions()` boshida `refreshEmojiSearch()` va `return` — kursordan oldingi matn o'qilmaydi:
+  `EmojiSearch.search(activePack().emojiKw, EmojiSearch.normalize(so'z, currentLang()), 6, emojiFilter, oxirgilar)` →
+  `CandidateView.setEmojiSearch(so'z, natija)` (ustuvorlik: qidiruv > tanlov > maslahat > raqam > takliflar > asboblar).
+- `onEmojiSearchPick(e)` → mavjud `onEmoji(e)` (D-018); `onEmojiSearchClose()` / bo'sh so'zda ⌫ → `endEmojiSearch(true)` →
+  emoji paneli; Enter → `endEmojiSearch(false)` → harflar. `onStartInputView`/`onFinishInputView` — `emojiQuery = null`.
+`EmojiSearch` — Android'siz sof klass (`normalize`, `fold`, `search`), `EmojiKeywords.lowerBound` bilan; yangi ma'lumot yo'q.
 
 ## Saqlash va shifrlash
 ```

@@ -65,4 +65,14 @@ final class EmojiKeywords {
         if (out.size() > n) out = out.subList(0, n);
         return out.toArray(new String[0]);
     }
+
+    /** Birinchi kalit ≥ prefix (ikkilik qidiruv): shu joydan prefix bilan boshlanadigan kalitlar ketma-ket (EmojiSearch). */
+    int lowerBound(String prefix) {
+        int lo = 0, hi = keys.length;
+        while (lo < hi) {
+            int mid = (lo + hi) >>> 1;
+            if (keys[mid].compareTo(prefix) < 0) lo = mid + 1; else hi = mid;
+        }
+        return lo;
+    }
 }

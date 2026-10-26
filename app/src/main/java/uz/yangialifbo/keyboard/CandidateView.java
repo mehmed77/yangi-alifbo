@@ -20,6 +20,7 @@ import android.view.accessibility.AccessibilityNodeProvider;
  * Taklif yo'q paytda — asboblar paneli (emoji, tahrirlash, "Aa" konvertor, bir qo'l rejimi, sozlamalar, yashirish).
  * Takliflar o'rnida vaqtincha: o'rgatuvchi maslahat ("sh → ş · ⌫ — bekor") yoki "Aa" yo'nalishlarini tanlash.
  * Kursor raqamdan keyin bo'lsa — ikki qism: [so'z bilan (≈72%)] [(…) söm] (NumberWords).
+ * Emoji qidiruvi (1.6.0 F3) — eng ustun holat: [🔍 so'z|] [6 tagacha emoji] [✕]; so'z faqat ko'rsatiladi (AlifboIME xotirasida).
  */
 final class CandidateView extends View {
 
@@ -30,6 +31,8 @@ final class CandidateView extends View {
         void onToolLong(int tool);  // asbobni bosib turish ("Aa" — yo'nalish tanlash)
         void onChoice(int index);   // setChoices ro'yxatidan tanlandi
         void onNumber(int action);  // setNumber: 0 — raqam so'z bilan almashadi, 1 — "(…) söm" qo'shiladi
+        void onEmojiSearchPick(String emoji);   // qidiruv natijasidagi emoji bosildi
+        void onEmojiSearchClose();              // qidiruvdagi ✕ — emoji paneliga qaytish
     }
 
     static final int TOOL_EMOJI = 0, TOOL_EDIT = 1, TOOL_CONVERT = 2, TOOL_ONE_HAND = 3, TOOL_SETTINGS = 4, TOOL_HIDE = 5;
@@ -77,6 +80,11 @@ final class CandidateView extends View {
     private String numAction;       // "(…) söm" tugmasi; null — raqam holati yo'q
     private static final float NUM_SPLIT = 0.72f;
     private String numActionName = NumberWords.actionName("uz");   // o'ng tugmaning TalkBack nomi (tilga qarab)
+    // Emoji qidiruvi: so'z (null — holat o'chiq) va natijalar. Faqat ko'rsatish uchun — hech qayerga yozilmaydi.
+    private String searchQuery;
+    private String[] searchEmojis = new String[0];
+    private static final int SEARCH_MAX_CELLS = 6;
+    static final String SEARCH_PLACEHOLDER = "Emoji qidiriş", SEARCH_EMPTY = "Topilmadi", SEARCH_CLOSE = "Yopiş";
 
     CandidateView(Context c, Listener l) {
         super(c);
@@ -121,6 +129,41 @@ final class CandidateView extends View {
 
     boolean choosing() { return choices != null; }
 
+    /** Emoji qidiruvi qatori: query null — holat o'chadi (oddiy takliflar/asboblarga qaytadi). */
+    void setEmojiSearch(String query, String[] emojis) {
+        String[] e = query == null || emojis == null ? new String[0] : emojis;
+        if ((query == null ? searchQuery == null : query.equals(searchQuery)) && java.util.Arrays.equals(e, searchEmojis)) return;
+        searchQuery = query;
+        searchEmojis = e;
+        a11yChanged();
+        pressedSlot = -1;
+        invalidate();
+    }
+
+    private boolean searchShown() { return searchQuery != null; }
+
+    // Qidiruv qatori geometriyasi: [so'z zonasi 32%] [emoji kataklari: ≥ 38dp, ≤ 6] [✕ 44dp]; 320dp da — 4, 411dp da — 6 katak
+    private float searchCloseW() { return 44 * dp; }
+    private float searchQueryW() { return getWidth() * 0.32f; }
+    private int searchCells() {
+        float rem = getWidth() - searchQueryW() - searchCloseW();
+        return Math.max(1, Math.min(SEARCH_MAX_CELLS, (int) (rem / (38 * dp))));
+    }
+    private float searchCellW() { return (getWidth() - searchQueryW() - searchCloseW()) / searchCells(); }
+
+    /** Qidiruv bo'lagi: 0 — so'z, 1..cells — emojilar, cells+1 — ✕. */
+    private int searchSlotAt(float x) {
+        int cells = searchCells();
+        if (x < searchQueryW()) return 0;
+        if (x >= getWidth() - searchCloseW()) return cells + 1;
+        return Math.min(cells, 1 + (int) ((x - searchQueryW()) / searchCellW()));
+    }
+
+    private String searchEmojiAt(int slot) {
+        int i = slot - 1;
+        return slot >= 1 && slot <= searchCells() && i < searchEmojis.length ? searchEmojis[i] : null;
+    }
+
     /** Raqam holati: words — so'z bilan (null — chap zona yo'q), action — o'ng tugma yozuvi; action null — holat o'chadi. */
     void setNumber(String words, String action, String actionName) {
         if (actionName != null) numActionName = actionName;
@@ -137,9 +180,10 @@ final class CandidateView extends View {
         invalidate();
     }
 
-    private boolean numberShown() { return choices == null && hint == null && numAction != null; }
-    private boolean toolsShown() { return choices == null && hint == null && numAction == null && words.length == 0 && toolbar; }
+    private boolean numberShown() { return searchQuery == null && choices == null && hint == null && numAction != null; }
+    private boolean toolsShown() { return searchQuery == null && choices == null && hint == null && numAction == null && words.length == 0 && toolbar; }
     private int slots() {
+        if (searchShown()) return searchCells() + 2;
         return choices != null ? choices.length : hint != null ? 0 : numberShown() ? 2 : toolsShown() ? TOOL_ICONS.length : SLOTS;
     }
 
@@ -147,6 +191,7 @@ final class CandidateView extends View {
     private int slotAt(float x) {
         int n = slots();
         if (n == 0) return -1;
+        if (searchShown()) return searchSlotAt(x);
         if (numberShown()) return numWords == null || x >= getWidth() * NUM_SPLIT ? 1 : 0;
         int slot = (int) (x / (getWidth() / (float) n));
         return slot >= 0 && slot < n ? slot : -1;
@@ -167,6 +212,7 @@ final class CandidateView extends View {
         if (theme == null) return;
         c.drawColor(theme.bg);
         float h = getHeight();
+        if (searchShown()) { drawSearch(c, h); return; }
         if (choices != null) { drawChoices(c, h); return; }
         if (hint != null) { drawHint(c, h); return; }
         if (numberShown()) { drawNumber(c, h); return; }
@@ -194,6 +240,61 @@ final class CandidateView extends View {
         for (int s = 1; s < SLOTS; s++) {
             if (wordAt(s - 1) != null || wordAt(s) != null) c.drawLine(s * w, h * 0.3f, s * w, h * 0.7f, line);
         }
+    }
+
+    private void drawSearch(Canvas c, float h) {
+        float qw = searchQueryW(), cw = searchCellW(), closeW = searchCloseW(), w = getWidth();
+        int cells = searchCells();
+        // so'z zonasi: 🔍 + yozilgan so'z va kursor (uzun bo'lsa — oxiri ko'rinadi)
+        float icon = Math.min(h * 0.42f, 18 * dp);
+        iconPaint.setColor(theme.hint);
+        Icons.draw(c, Icons.SEARCH, 6 * dp + icon / 2, h / 2, icon, iconPaint);
+        float left = 12 * dp + icon, avail = qw - left - 4 * dp;
+        text.setTextAlign(Paint.Align.LEFT);
+        text.setTypeface(regular);
+        text.setTextSize(16 * dp);
+        String shown;
+        if (searchQuery.isEmpty()) { text.setColor(theme.hint); shown = SEARCH_PLACEHOLDER; }
+        else { text.setColor(theme.text); shown = searchQuery + "|"; }
+        if (text.measureText(shown) > avail) {
+            if (searchQuery.isEmpty()) {
+                float size = 16 * dp;
+                while (text.measureText(shown) > avail && size > 10 * dp) { size -= dp; text.setTextSize(size); }
+            } else {
+                while (shown.length() > 2 && text.measureText("…" + shown) > avail) shown = shown.substring(1);
+                shown = "…" + shown;
+            }
+        }
+        c.drawText(shown, left, h / 2 - (text.descent() + text.ascent()) / 2, text);
+        text.setTextAlign(Paint.Align.CENTER);
+        line.setColor(theme.divider);
+        line.setStrokeWidth(dp);
+        c.drawLine(qw, h * 0.25f, qw, h * 0.75f, line);
+        // emoji kataklari
+        if (searchEmojis.length == 0 && !searchQuery.isEmpty()) {
+            text.setColor(theme.hint);
+            text.setTextSize(14 * dp);
+            c.drawText(SEARCH_EMPTY, qw + cw * cells / 2, h / 2 - (text.descent() + text.ascent()) / 2, text);
+        }
+        text.setTextSize(Math.min(22 * dp, cw * 0.6f));
+        text.setColor(theme.text);
+        for (int i = 0; i < cells && i < searchEmojis.length; i++) {
+            float x0 = qw + i * cw;
+            if (pressedSlot == i + 1) {
+                pressPaint.setColor(theme.keyPressed);
+                rect.set(x0 + 2 * dp, 4 * dp, x0 + cw - 2 * dp, h - 4 * dp);
+                c.drawRoundRect(rect, 8 * dp, 8 * dp, pressPaint);
+            }
+            c.drawText(searchEmojis[i], x0 + cw / 2, h / 2 - (text.descent() + text.ascent()) / 2, text);
+        }
+        // ✕
+        float cx = w - closeW / 2, cy = h / 2;
+        if (pressedSlot == cells + 1) {
+            pressPaint.setColor(theme.keyPressed);
+            c.drawCircle(cx, cy, h * 0.4f, pressPaint);
+        }
+        iconPaint.setColor(theme.hint);
+        Icons.draw(c, Icons.CLOSE, cx, cy, Math.min(h * 0.4f, 16 * dp), iconPaint);
     }
 
     private void drawHint(Canvas c, float h) {
@@ -281,6 +382,11 @@ final class CandidateView extends View {
     // ---------- kirish imkoniyatlari (TalkBack): har bo'lak — virtual tugun ----------
     /** Bo'lak nomi: asbob (Layouts.TOOL_NAMES), tanlov yozuvi yoki taklif so'zi; maslahat va bo'sh joy — null. */
     private String slotName(int slot) {
+        if (searchShown()) {
+            if (slot == 0) return searchQuery.isEmpty() ? SEARCH_PLACEHOLDER : "Qidiriş: " + searchQuery;
+            if (slot == searchCells() + 1) return SEARCH_CLOSE;
+            return searchEmojiAt(slot);
+        }
         if (choices != null) return slot < choices.length ? choices[slot] : null;
         if (hint != null) return null;
         if (numberShown()) return slot == 0 ? numWords : slot == 1 ? numActionName : null;
@@ -289,6 +395,13 @@ final class CandidateView extends View {
     }
 
     private android.graphics.Rect slotRect(int slot) {
+        if (searchShown()) {
+            int cells = searchCells(), qw = (int) searchQueryW(), right = getWidth() - (int) searchCloseW();
+            if (slot == 0) return new android.graphics.Rect(0, 0, qw, getHeight());
+            if (slot == cells + 1) return new android.graphics.Rect(right, 0, getWidth(), getHeight());
+            float cw = searchCellW();
+            return new android.graphics.Rect((int) (qw + (slot - 1) * cw), 0, (int) (qw + slot * cw), getHeight());
+        }
         if (numberShown()) {
             int split = numWords == null ? 0 : (int) (getWidth() * NUM_SPLIT);
             return slot == 0 ? new android.graphics.Rect(0, 0, split, getHeight()) : new android.graphics.Rect(split, 0, getWidth(), getHeight());
@@ -321,14 +434,21 @@ final class CandidateView extends View {
             n.setBoundsInScreen(r);
             n.setVisibleToUser(true);
             n.setEnabled(!(toolsShown() && id == TOOL_CONVERT && !convertOn));
-            n.setClickable(true);
-            n.addAction(AccessibilityNodeInfo.ACTION_CLICK);
+            boolean click = !(searchShown() && id == 0);     // qidiruv so'zi — faqat aytiladi
+            n.setClickable(click);
+            if (click) n.addAction(AccessibilityNodeInfo.ACTION_CLICK);
             return n;
         }
 
         @Override public boolean performAction(int id, int action, android.os.Bundle args) {
             if (id == View.NO_ID) return performAccessibilityAction(action, args);
             if (action != AccessibilityNodeInfo.ACTION_CLICK || id < 0 || id >= slots() || slotName(id) == null) return false;
+            if (searchShown()) {
+                if (id == searchCells() + 1) listener.onEmojiSearchClose();
+                else if (id >= 1) listener.onEmojiSearchPick(searchEmojiAt(id));
+                else return false;
+                return true;
+            }
             if (choices != null) listener.onChoice(id);
             else if (numberShown()) listener.onNumber(id);
             else if (toolsShown()) listener.onTool(id);
@@ -380,8 +500,42 @@ final class CandidateView extends View {
         parent.requestSendAccessibilityEvent(this, ev);
     }
 
+    /** Qidiruv qatoridagi bosish: emoji — maydonga (AlifboIME.onEmoji), ✕ — yopish; so'z zonasi — hech narsa. */
+    private boolean searchTouch(MotionEvent e) {
+        int slot = searchSlotAt(e.getX()), cells = searchCells();
+        boolean active = slot == cells + 1 || searchEmojiAt(slot) != null;
+        switch (e.getActionMasked()) {
+            case MotionEvent.ACTION_DOWN:
+                pressedSlot = active ? slot : -1;
+                if (pressedSlot >= 0 && haptics) performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
+                invalidate();
+                return true;
+            case MotionEvent.ACTION_MOVE:
+                if (pressedSlot >= 0 && slot != pressedSlot) { pressedSlot = -1; invalidate(); }
+                return true;
+            case MotionEvent.ACTION_UP: {
+                int p = pressedSlot;
+                pressedSlot = -1;
+                invalidate();
+                if (p < 0 || slot != p) return true;
+                if (p == cells + 1) listener.onEmojiSearchClose();
+                else {
+                    String em = searchEmojiAt(p);
+                    if (em != null) listener.onEmojiSearchPick(em);
+                }
+                return true;
+            }
+            case MotionEvent.ACTION_CANCEL:
+                pressedSlot = -1;
+                invalidate();
+                return true;
+        }
+        return true;
+    }
+
     @Override
     public boolean onTouchEvent(MotionEvent e) {
+        if (searchShown()) return searchTouch(e);
         boolean tools = toolsShown(), choose = choices != null, num = numberShown();
         int n = slots();
         if (n == 0) return true;            // maslahat — bosish hech narsa qilmaydi

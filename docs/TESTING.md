@@ -4,7 +4,7 @@ Bog'liq: [[ARCHITECTURE]] · [[CHANGELOG]]
 
 ## Avtomatik testlar
 ```sh
-sh tools/run_tests.sh      # 23 ta to'plam, faqat JDK kerak
+sh tools/run_tests.sh      # 25 ta to'plam, faqat JDK kerak
 ```
 | Test | Nimani tekshiradi |
 |---|---|
@@ -33,8 +33,37 @@ sh tools/run_tests.sh      # 23 ta to'plam, faqat JDK kerak
 | `UiTest` | 1.3.0: har joylashuvdagi har tugmaning TalkBack nomi, parolda harf aytilmasligi, maxsus nomlar takrorlanmasligi, parolda Nusxa/Kesiş o'chiq; har kod uchun `describe`/`disabled` (noma'lum kod → null), bir qo'l tugmalari, uzc/ru harflari, `TOOL_NAMES` ↔ `CandidateView.TOOL_*` tartibi (manbadan); joylashuvlar (uz/ru/en ± raqamlar qatori, sym, sym2, edit): qatorlar, kengliklar, `alt == more[0]`, variantlar; mavzular kontrasti va id'lari |
 | `LetterModelTest` | 1.5.0 F2 harf modeli: `*_letters.txt` formati (4 til: sarlavha, har kontekst bir marta, faqat alifbo harflari, sonlar > 0, ≤ 80 KB); yig'indi 1 ± 1e-4 (1000 tasodifiy kontekst, alifbodan tashqari belgi); raqam/defis — so'z boshi; ko'rilmagan kontekst → quyi daraja (kichik model bilan aniq qiymat); `^` so'z boshi; katta harf, `ʼ`; `kito → b`, `assal → o`, `s → h ≫ g` (sh odati), uzc `кито → б`, ru `сегодн → я`, `спасиб → о`, en `th → e`; `LanguagePack` (load — bor, loadLight — yo'q, fayl yo'q — qolgani ishlaydi); buzuq fayl; yuklash < 30 ms, `next` < 0.02 ms, xotira < 300 KB |
 | `TouchDecoderTest` | 1.5.0 F2 ehtimoliy tegish: har tugma markazi → o'sha tugma (4 til × 200 prior); langar ichida (20 000 bosish, prior boshqa harfga 1) — o'zgarmaydi; `b|n`, `q|w` chegarasi; tekis prior — eng yaqin; alifbo → tugma tartibi; `prior = null` — 10 000 bosishda 100% eng yaqin; 1.5 tugmadan uzoq harf tanlanmaydi; harf bo'lmagan tugma o'zgarmaydi; `undoInWord` → `wordBoundary` gacha eng yaqin; siljish (+0.2·h, 300 bosish ±10%, n ≤ 800, juda uzoq bosish e'tiborsiz, `resetOffsets`), siljish dekoderda ishlaydi; `record`/⌫/`setLearn(false)`/> 24/`dropPending`/`setKeys`; uzc 12 ustun (ҳ, ғ, э qo'shnilar); manba: `java.io.File`, `SharedPreferences`, `FileOutputStream`, `java.net`, `Log.` yo'q; `resolve` < 0.02 ms |
+| `EmojiSearchTest` | 1.6.0 F3 emoji qidiruvi: `normalize` (`O'PICH`→öpiç, oʻ, bo'sh joylar, tinish belgilari, uzc `юрак`→yurak, ru ё→е, en, ≤ 24 belgi), `fold` (ö ğ ş ç, ' ʼ); `yurak`[0] = `lookup`; prefiks (`yur`, `tab`, `kulgi`); fold (`ozbek` → 🇺🇿, `opis`/`o'pish` → 😘, `opich` = öpiç, `qo'l` = qöl); o'zak (`uxlaş` → 😴, < 4 harf — yo'q); uzc `юрак`; kesishma (`qizil yurak` = `yurak qizil`, bo'sh — natijasi bor eng uzun so'z); `qwzx` bo'sh; bo'sh so'z → oxirgilar ≤ 6; kw null; 1 harf — faqat aniq kalit; filtr; oxirgilar o'z darajasida birinchi; takrorsiz, ≤ n, faqat `emoji.txt` (3 til, ~30k so'rov); ru `серд`, en `hea`/`fire`; D-037 da olib tashlanganlar (`kör`, `ölim`, `xotin`, `man`, `yoğ` …) chiqmaydi; `lowerBound` chegaralari; tezlik (1003 prefiks: o'rtacha < 1 ms, maks < 5 ms) va xotira < 0.5 MB |
+| `EmojiSearchEdgeTest` | 1.6.0 F3 chekka holatlar: n = 0 / manfiy / 1000 (aynan MAX_RESULTS; kichik n — katta n natijasining boshi); bo'sh va faqat izohli jadval; apostrof/bo'sh joy/emoji/raqamdan iborat 19 g'alati so'rov × 4 til — istisno yo'q, chetda va ikki bo'sh joy yo'q; tutuq turlari (`aʼzo`, `a’zo`, `azo` → 🫀; `mash'al`, `mashal` → 🔦); uzun so'rov (≤ 24, uzc ko'chishi), 8 so'zli kesishma; uzc aralash (`юрак yurak`, `o'pich`, `Ўзбек` → 🇺🇿); ru ё; lang null; takror so'z, uch so'z kesishmasi, 1 harfli so'z; filtr hammasini rad etsa; oxirgilardagi null/bo'sh/takror, begona emoji qo'shilmaydi, daraja ichida ko'tarilish; holatsizlik (o'zgarmas ro'yxat, oldingi so'rovlar ta'sir qilmaydi, qaytgan massiv nusxa); 400 ko'p so'zli tasodifiy so'rov — ≤ n, takrorsiz |
 
 Android'ga bog'liq qism (`AlifboIME`, View'lar, `KeystoreCodec`, `SetupActivity`) faqat telefonda — pastdagi ro'yxat.
+
+### Emoji qidiruvi: oflayn o'lchov (1.6.0 F3, 2026-10-26)
+`java … EmojiSearchEval app/src/main/assets tests/data/emoji_queries.txt [-v]` (`run_tests.sh` ga kirmaydi). So'rovlar — linguist,
+**kalit fayllariga qaramasdan** foydalanuvchi kutilmasidan tuzgan: uz 80 (to'liq 40, 3 harf 40, shundan eski/diakritikasiz 20),
+ru 35, en 35, uzc 6, nozik 20. success@6 — kutilgan emojilardan birortasi birinchi 6 natijada.
+
+| Guruh | 1-variant (aniq → prefiks → fold) | Yakuniy (+ o'zak) | Mezon | |
+|---|---|---|---|---|
+| uz to'liq so'z (40) | 82.5% | **85.0%** | ≥ 90% | ✗ |
+| uz 3 harf (40) | 80.0% | **80.0%** | ≥ 70% | ✓ |
+| uz eski alifbo (20) | 70.0% | **70.0%** | ≥ 85% | ✗ |
+| ru (35) | 82.9% | **85.7%** | ≥ 90% | ✗ |
+| en (35) | 74.3% | **74.3%** | ≥ 90% | ✗ |
+| uzc (6) | 83.3% | 83.3% | — | |
+| nozik (20) — noo'rin emoji yo'q | 100% | **100%** | 100% | ✓ |
+
+**Mezon bajarilmadi** (chegaralar o'zgartirilmadi). Sabab — algoritm emas, jadval qamrovi: `emoji_kw_*` takliflar qatori uchun
+qurilgan (D-037) — chastotali so'zlar ataylab olib tashlangan (top-300 faqat qo'lda ro'yxatdan; yozish paytida emoji chiqib-yo'qolmasin).
+Qidiruvda aynan shu so'zlar kerak. O'tmaganlarning ko'pi — jadvalda kalit yo'q: uz `olma` (faqat `olmaxon` 🐿️), `iş`, `kitob`,
+`qahva`, `şokolad`, `şamol`, `qöl` (faqat `qöllar` 👐); `şirin`, `öyin` yo'q — faqat `şirinlik`, `öyinçoq`, 3 harfli so'rovda qisqaroq kalitlar oldinda; kalit bor, lekin CLDR emojisi kutilmagan: `öpiç` → 😗 👄 🫦
+(😘 `öpiş`/`bösa` da — shuning uchun `o'pich`, `ўпич` ham o'tmaydi); ru `работа`, `деньги`, `смех` → 😀 😃 😄, `грусть` → 🫥 😰 👿;
+en `laugh`, `cake`, `rain` (faqat `rainbow`), `football`, `work` (`worker` → 🧑‍⚕️), `celebrate`, `chocolate`, `smile`. Prefiks/fold
+qismi ishlaydi (3 harf 80%, `ozbek`, `qo'l` = `qöl`). Yechim — ma'lumot qismi (keyingi bosqich): generatorda qidiruv uchun alohida
+ustun/fayl (chastota filtrisiz CLDR kalitlari, tts nomidagi so'zlar), `qizil`, `öpiç 😘` kabi qo'lda qo'shimchalar — linguist bilan.
+O'zak darajasi (oxiridan 1–2 harf, ≥ 4 qoladi) umumiy qoida sifatida qo'shildi: uz to'liq +2.5 pp, ru +2.8 pp, nozik o'zgarmadi.
+Tezlik: `search` o'rtacha 0.02–0.03 ms, maks < 0.5 ms (JVM, 1003 prefiks); qo'shimcha xotira ≈ 0 (jadval — mavjud `EmojiKeywords`).
+APK: yangi assets yo'q (+0), faqat kod.
 
 ### Ehtimoliy tegish: oflayn o'lchov (1.5.0 F2, 2026-10-26)
 Simulyator (Fowler 2015 uslubi): Leipzig `uzb_community_2017` → yangi lotin (uz harf modeli undan qurilmagan), 2000 gap
@@ -174,6 +203,25 @@ Har chiqarishdan oldin. Kamida bitta eski (Android 5–8) va bitta yangi (Androi
 - [ ] Sozlash: "Oxirgi emojilarni tozalaş" — bo'shaydi, tugma faolsizlanadi.
 - [ ] "salom" + emoji → keyingi bashorat "salom" dan davom etmaydi (zanjir uzilgan).
 - [ ] Eski telefonda bo'sh kvadrat (tofu) emojilar yo'q (Android 6+).
+
+### Emoji qidiruvi (1.6.0 F3)
+- [ ] Emoji paneli → 🔍: panel o'rnida harflar, takliflar qatorida `🔍 Emoji qidiriş` va oxirgi emojilar; **oyna sakramaydi**
+      (Android 5, 8, 15; Kiçik/Juda katta o'lchamda ham).
+- [ ] `yur` → ❤️ …; `tabrik`, `ozbek` → 🇺🇿, `qo'l`; Ўзбекча `юрак`; Русский `серд`; English `hea`. Böşliqni bosib turish — til
+      almashadi, natija yangi tilda.
+- [ ] **Qidiruvda bosilgan harf ilovaga tushmaydi**: Telegram/Notes maydonida yozilgan matn o'zgarmaydi (harf, böşliq, ⌫, ⌫ bosib
+      turish, `s` → `ş` variant, ⌫ dan surish, böşliqda surish — maydon va kursor joyida qoladi).
+- [ ] Emoji bosilsa — maydonga tushadi, qidiruv ochiq qoladi; "Oxirgilar"da paydo bo'ladi (inkognito/parol maydonida — yo'q, D-018).
+- [ ] ✕ va bo'sh qidiruvda ⌫ — emoji paneli; Enter — harflar va odatiy takliflar (qidiruv so'zi takliflarga/shaxsiy lug'atga tushmagan).
+- [ ] Qidiruv ochiq paytda klaviaturani yopib qayta ochish yoki boshqa maydonga o'tish — qidiruv so'zi yo'q, odatiy holat.
+- [ ] Parol maydonida emoji paneli va qidiruv odatdagidek ishlaydi; harflar kattalashib ko'rinmaydi.
+- [ ] TalkBack: 🔍 — "Emoji qidiriş"; qidiruv qatori — "Qidiriş: yur", emoji nomi, ✕ — "Yopiş"; pastki qator "Harflarga qaytiş",
+      "Böşliq", "Öçiriş".
+- [ ] 320dp ekran: kamida 4 emoji katagi, ✕ bosish oson; uzun so'z — boshi `…` bilan.
+- [ ] Qidiruvda Shift / avtomatik katta harf / Caps — so'z kichik harfda topiladi (`Yur` = `yur`); 24 belgidan keyin yozish to'xtaydi.
+- [ ] Qidiruvda belgilar sahifasi (?123) va raqamlar qatori: raqam/tinish belgisi ilovaga tushmaydi (e'tiborsiz yoki so'zga).
+- [ ] Qidiruv ochiq paytda ekranni burish (portret ↔ landshaft) va boshqa klaviaturaga o'tib qaytish — holat buzilmaydi, harf ilovaga tushmaydi.
+- [ ] Qidiruv ochiq paytda asboblar ("Aa" konvertor, nusxa/qo'yish) ishlamaydi yoki qidiruvni yopadi — maydon matni o'qilmaydi.
 
 ### Emoji taklifi (1.4.0)
 - [ ] `Rahmat` yozing → o'ngda 🙏; bosing → `Rahmat 🙏`, so'z o'rganiladi. `yurak` + bo'sh joy → ❤️ → faqat emoji qo'shiladi.

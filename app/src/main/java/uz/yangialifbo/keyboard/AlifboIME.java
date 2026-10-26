@@ -48,6 +48,9 @@ public final class AlifboIME extends InputMethodService
     private volatile EmojiData emojis;     // emoji ro'yxati fonda yuklanadi
     private volatile EmojiData.Filter emojiFilter;   // telefon ko'rsata oladigan emojilar (Android 6+); emoji taklifi ham shunga qaraydi
     private boolean emojiShown;
+    // Emoji qidiruvi (1.6.0 F3): yozilayotgan qidiruv so'zi; null — qidiruv yopiq. FAQAT xotirada: ilovaga yuborilmaydi,
+    // o'rganilmaydi, saqlanmaydi; maydon yangilanganda/yopilganda tashlanadi. Ochiq paytda tugmalar InputConnection'ga bormaydi.
+    private StringBuilder emojiQuery;
     private final Handler main = new Handler(Looper.getMainLooper());
     private static final Layouts.Key SPACE_KEY = new Layouts.Key(Layouts.SPACE, null, null, 1f);
     private static final Layouts.Key DEL_KEY = new Layouts.Key(Layouts.DEL, null, null, 1f);
@@ -394,6 +397,8 @@ public final class AlifboIME extends InputMethodService
         swipeText = null;
         candidates.setHint(null);
         candidates.setChoices(null);
+        emojiQuery = null;                 // yangi maydon — qidiruv so'zi tashlanadi
+        candidates.setEmojiSearch(null, null);
         applyConvert();
         autoCaps = prefs.getBoolean(Settings.AUTO_CAPS, true);
         view.setHaptics(prefs.getBoolean(Settings.HAPTICS, true));
@@ -454,6 +459,8 @@ public final class AlifboIME extends InputMethodService
     public void onFinishInputView(boolean finishingInput) {
         super.onFinishInputView(finishingInput);
         convOrig = null;
+        emojiQuery = null;                 // qidiruv so'zi — faqat xotirada, klaviatura yopilganda tozalanadi
+        if (candidates != null) candidates.setEmojiSearch(null, null);
         logic.reset();
         if (view != null) view.cancelPress();
         swipeEnd = -1;
@@ -514,6 +521,7 @@ public final class AlifboIME extends InputMethodService
     // ---------- so'z takliflari (faol til paketi bo'yicha) ----------
     private void updateSuggestions() {
         if (candidates == null) return;
+        if (emojiQuery != null) { refreshEmojiSearch(); return; }   // qidiruvda maydon matni o'qilmaydi, takliflar yo'q
         view.setTouchPrior(null, null);
         touchPack = null;
         if (showNumberWords()) return;
@@ -901,6 +909,7 @@ public final class AlifboIME extends InputMethodService
         candidates.setChoices(null);
         // Parol maydonida nusxa/kesish o'chiq — parol buferga tushmasin (KeyboardView ham bosishni o'tkazmaydi)
         if (Layouts.disabled(key.code, sensitiveField)) return;
+        if (emojiQuery != null) { emojiSearchKey(key); return; }    // emoji qidiruvi: tugma so'zga, ilovaga hech narsa
         if (key.code == Layouts.DEL && undoConvert(ic)) return;
         convOrig = null;
         switch (key.code) {
@@ -1138,6 +1147,7 @@ public final class AlifboIME extends InputMethodService
 
     @Override
     public void onCursorDrag(boolean active) {
+        if (emojiQuery != null) return;
         // Takliflar qatori ham kursor rejimini ko'rsatadi; tugaganda faqat o'z yozuvi o'chadi ("Aa" maslahati qoladi)
         if (active) candidates.setHint(CURSOR_HINT);
         else if (CURSOR_HINT.equals(candidates.getHint())) candidates.setHint(null);
@@ -1145,6 +1155,7 @@ public final class AlifboIME extends InputMethodService
 
     @Override
     public void onCursor(int steps) {
+        if (emojiQuery != null) return;    // qidiruvda böşliqda surish kursorni siljitmaydi
         int code = steps < 0 ? KeyEvent.KEYCODE_DPAD_LEFT : KeyEvent.KEYCODE_DPAD_RIGHT;
         for (int i = 0; i < Math.abs(steps); i++) moveCursor(code);
     }
@@ -1199,6 +1210,7 @@ public final class AlifboIME extends InputMethodService
      */
     @Override
     public void onDeleteSwipe(int words, boolean done) {
+        if (emojiQuery != null) return;    // qidiruvda maydon matni o'chirilmaydi
         InputConnection ic = getCurrentInputConnection();
         if (swipeEnd < 0) {
             // Parol, email, sayt manzili, raqam/telefon maydonlarida matn o'qilmaydi (SetupActivity va'dasi) — surish yo'q
@@ -1327,8 +1339,87 @@ public final class AlifboIME extends InputMethodService
                 break;
             case Layouts.SPACE: onKey(SPACE_KEY); break;
             case Layouts.DEL:   onKey(DEL_KEY); break;
+            case EmojiView.SEARCH: startEmojiSearch(); break;
         }
     }
+
+    // ---------- emoji qidiruvi (1.6.0 F3) ----------
+    /**
+     * Emoji panelidagi 🔍: panel o'rnida harflar, takliflar qatori — qidiruv qatori. Tugmalar qidiruv so'ziga yoziladi
+     * (emojiSearchKey), ilovaga emas. Tegish siljishi qidiruvda o'rganilmaydi; yozish paytida maydon matni o'qilmaydi
+     * (emoji tanlanganda — onEmoji: oldingi so'z odatdagidek tugaydi, canLearn qoidasi bilan).
+     */
+    private void startEmojiSearch() {
+        if (emojiView == null || view == null) return;
+        emojiQuery = new StringBuilder();
+        showKeyboard();
+        backToLetters();                   // updateSuggestions → refreshEmojiSearch (emojiQuery allaqachon bor)
+        view.setShift(KeyboardView.SHIFT_OFF);
+        view.setTouchPrior(null, null);
+        view.setTouch(touchOn, false);
+        view.touchWordStart();
+        refreshEmojiSearch();
+    }
+
+    /** Qidiruv natijasi: faol til kalitlari (Ўзбекча — o'zbek lotin jadvali), telefon ko'rsata oladigan emojilar, oxirgilar birinchi. */
+    private void refreshEmojiSearch() {
+        if (emojiQuery == null || candidates == null) return;
+        LanguagePack lp = activePack();
+        EmojiData.Filter filter = emojis != null ? emojiFilter : null;
+        EmojiKeywords kw = emojis != null && lp != null ? lp.emojiKw : null;   // emoji ro'yxati yuklanmagan — filtr noma'lum
+        String q = emojiQuery.toString();
+        String[] r = EmojiSearch.search(kw, EmojiSearch.normalize(q, currentLang()), 6, filter, java.util.Arrays.asList(recentEmojis()));
+        candidates.setEmojiSearch(q, r);
+    }
+
+    /** Qidiruv paytidagi tugma: harf/apostrof/böşliq — so'zga; ⌫ — oxirgi belgi (bo'sh — emoji paneli); Enter — harflar. */
+    private void emojiSearchKey(Layouts.Key key) {
+        int len = emojiQuery.length();
+        switch (key.code) {
+            case Layouts.CHAR: {
+                String t = key.text;
+                if (t == null || t.length() != 1 || len >= EmojiSearch.MAX_QUERY) return;
+                char ch = t.charAt(0);
+                if (!Character.isLetter(ch) && !Engine.isApostrophe(ch)) return;   // raqam, tinish belgisi — e'tiborsiz
+                emojiQuery.append(Character.toLowerCase(ch));
+                break;
+            }
+            case Layouts.SPACE:
+                if (len == 0 || len >= EmojiSearch.MAX_QUERY || emojiQuery.charAt(len - 1) == ' ') return;
+                emojiQuery.append(' ');
+                break;
+            case Layouts.DEL:
+                if (len == 0) { endEmojiSearch(true); return; }
+                emojiQuery.setLength(len - 1);
+                break;
+            case Layouts.ENTER: endEmojiSearch(false); return;
+            case Layouts.EMOJI: endEmojiSearch(true); return;
+            case Layouts.GLOBE: switchLanguage(); return;    // so'z yangi til bo'yicha qayta normallashadi
+            default: return;                   // Shift, ?123, tahrirlash tugmalari — qidiruvda e'tiborsiz
+        }
+        refreshEmojiSearch();
+    }
+
+    /** Qidiruvni yopish: so'z tashlanadi; toPanel — emoji paneliga, aks holda harflarga (odatiy takliflar). */
+    private void endEmojiSearch(boolean toPanel) {
+        if (emojiQuery == null) return;
+        emojiQuery = null;
+        candidates.setEmojiSearch(null, null);
+        view.setTouch(touchOn, learnField && prefs.getBoolean(Settings.LEARN, true));
+        if (toPanel) showEmoji();
+        else { updateAutoShift(); updateSuggestions(); }
+    }
+
+    /** Qidiruv natijasidagi emoji — panel emojisi kabi (onEmoji: D-018 "oxirgilar" qoidasi); qidiruv ochiq qoladi. */
+    @Override
+    public void onEmojiSearchPick(String emoji) {
+        if (emojiQuery == null || !EmojiData.isEmoji(emoji)) return;
+        onEmoji(emoji);
+        refreshEmojiSearch();
+    }
+
+    @Override
+    public void onEmojiSearchClose() { endEmojiSearch(true); }
 
     private static boolean isWordChar(String t) {
         if (t == null || t.length() != 1) return false;
@@ -1365,6 +1456,10 @@ public final class AlifboIME extends InputMethodService
 
     @Override
     public void onLongKey(Layouts.Key key) {
+        if (emojiQuery != null && key.code == Layouts.CHAR) {   // qidiruvda vergulni bosib turish — emoji paneliga
+            if (Layouts.EMOJI_HINT.equals(key.alt)) endEmojiSearch(true);
+            return;
+        }
         // Bo'sh joyni bosib turish (harflar sahifasida, bir nechta til yoqilgan bo'lsa) — til almashadi (D-042);
         // bitta til yoki belgilar sahifasi — klaviatura tanlash oynasi (boshqa klaviaturaga o'tish yo'li doim bor)
         if (key.code == Layouts.SPACE && onLetters() && Settings.enabledLangs(prefs).size() > 1) {
@@ -1385,6 +1480,7 @@ public final class AlifboIME extends InputMethodService
     /** Uzoq bosish oynasidan tanlangan variant (s → ş, e → é …). */
     @Override
     public void onMoreKey(Layouts.Key key, String t) {
+        if (emojiQuery != null) { emojiSearchKey(new Layouts.Key(Layouts.CHAR, t, null, 1f)); return; }   // ş, é … — so'zga
         convOrig = null;
         candidates.setHint(null);
         candidates.setChoices(null);
@@ -1411,6 +1507,10 @@ public final class AlifboIME extends InputMethodService
 
     @Override
     public void onDeleteRepeat() {
+        if (emojiQuery != null) {          // qidiruvda ⌫ bosib turilsa — so'z o'chadi (bo'sh bo'lsa — hech narsa)
+            if (emojiQuery.length() > 0) { emojiQuery.setLength(emojiQuery.length() - 1); refreshEmojiSearch(); }
+            return;
+        }
         convOrig = null;
         InputConnection ic = getCurrentInputConnection();
         if (ic == null) return;

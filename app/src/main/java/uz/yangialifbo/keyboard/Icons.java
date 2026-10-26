@@ -15,7 +15,8 @@ final class Icons {
     static final int SHIFT = 1, SHIFT_ON = 2, SHIFT_LOCK = 3, BACKSPACE = 4, GLOBE = 5, EMOJI = 6,
                      ENTER = 7, SEARCH = 8, SEND = 9, NEXT = 10, DONE = 11, GO = 12,
                      LEFT = 13, RIGHT = 14, UP = 15, DOWN = 16, HOME = 17, END = 18,
-                     SETTINGS = 19, CURSOR = 20, ONE_HAND = 21, HIDE = 22, SWAP = 23, EXPAND = 24;
+                     SETTINGS = 19, CURSOR = 20, ONE_HAND = 21, HIDE = 22, SWAP = 23, EXPAND = 24,
+                     CLOSE = 25;   // ✕ — emoji qidiruvini yopish (SEARCH — lupa, qidiruv qatorida ham)
 
     private static final Path path = new Path();
     private static final RectF r = new RectF();
@@ -190,6 +191,12 @@ final class Icons {
                 c.drawLine(cx + o, cy + o, cx + o, cy + o - a, p);
                 c.drawLine(cx - o, cy - o, cx - h * 0.15f, cy - h * 0.15f, p);
                 c.drawLine(cx + o, cy + o, cx + h * 0.15f, cy + h * 0.15f, p);
+                break;
+            }
+            case CLOSE: {
+                float d = h * 0.5f;
+                c.drawLine(cx - d, cy - d, cx + d, cy + d, p);
+                c.drawLine(cx - d, cy + d, cx + d, cy - d, p);
                 break;
             }
         }
