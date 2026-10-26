@@ -36,6 +36,16 @@ Kontrast `UiTest.checkTheme` da tekshiriladi (matn/tugma va hint/tugma).
 
 Yangi mavzu qo'shilsa ham o'chiq holat alohida rang talab qilmaydi — `hint` dan hosil qilinadi.
 
+## Harflar sahifasi (1.5.1, D-042)
+```
+Özbekça:  q w e r t y u i o p ö
+           a s d f g h j k l ğ
+          ⇧  z x c v b n m ç  ⌫        (⇧ va ⌫ — 1.5 kenglik)
+          ?123 , . [  böşliq 🌐 ] ' ş ⏎
+Boşqalar: ?123 , . [   böşliq 🌐   ] extra ⏎
+```
+🌐 — böşliqning o'ng yuqori burchagida (bir nechta til yoqilgan bo'lsa); böşliqni bosib turish — keyingi til.
+
 ## Panellar
 - **Harflar** — uz / uzc / ru / en, raqamlar qatori bilan yoki usiz.
 - **Belgilar** — sym, sym2. **Raqamlar paneli** — telefon / raqam / sana maydonlari (3×4, `Layouts.numpad`).

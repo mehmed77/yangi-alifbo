@@ -34,7 +34,9 @@ public class CorrectorTest {
         // --- klaviatura qo'shniligi
         expect(Corrector.adjacent('a', 's') && Corrector.adjacent('s', 'a'), "a-s qo'shni");
         expect(Corrector.adjacent('q', 'a') && Corrector.adjacent('w', 'a'), "q/w - a qo'shni (qatorlar orasida)");
-        expect(Corrector.adjacent('p', 'ö') && Corrector.adjacent('l', 'ğ') && Corrector.adjacent('ş', 'ç'), "ö ğ ş ç qo'shni");
+        expect(Corrector.adjacent('p', 'ö') && Corrector.adjacent('l', 'ğ') && Corrector.adjacent('m', 'ç'), "ö ğ ç qo'shni");
+        // 1.5.1 (D-042): ş pastki qatorda (tutuq ' yonida) — 3-qatordagi ç bilan endi qo'shni emas
+        expect(!Corrector.adjacent('ş', 'ç'), "ş pastki qatorda — ç bilan qo'shni emas");
         expect(!Corrector.adjacent('a', 'd') && !Corrector.adjacent('q', 'p') && !Corrector.adjacent('a', 'a'), "uzoq harflar qo'shni emas");
 
         // --- vazifadagi misollar

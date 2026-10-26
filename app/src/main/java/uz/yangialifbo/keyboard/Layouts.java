@@ -100,10 +100,11 @@ final class Layouts {
         List<Key> r2 = row("a@áà s#şś d& f* g-ğ h+ j= k( l) ğ");
         r2.add(0, k(GAP, 0.5f)); r2.add(k(GAP, 0.5f));
         l.rows.add(r2);
-        List<Key> r3 = row("z_ x$ c\"çć v' b: n;ñ m/ ş ç");
-        r3.add(0, k(SHIFT, 1f)); r3.add(k(DEL, 1f));
+        // ş pastki qatorda (tutuq ' yonida) — 3-qatorda harflar kamaydi, Shift va ⌫ kengroq (foydalanuvchilar talabi, D-042)
+        List<Key> r3 = row("z_ x$ c\"çć v' b: n;ñ m/ ç");
+        r3.add(0, k(SHIFT, 1.5f)); r3.add(k(DEL, 1.5f));
         l.rows.add(r3);
-        l.rows.add(bottom(true, "'", "ʼ‘’"));
+        l.rows.add(lettersBottom("'", "ʼ‘’", "ş"));
         return l;
     }
 
@@ -121,7 +122,7 @@ final class Layouts {
         List<Key> r3 = row("я_ ч$ с\" м' и: т; ьъ б/ ю");
         r3.add(0, k(SHIFT, 1.5f)); r3.add(k(DEL, 1.5f));
         l.rows.add(r3);
-        l.rows.add(bottom(true, "ъ", null));
+        l.rows.add(lettersBottom("ъ", null, null));
         return l;
     }
 
@@ -136,7 +137,7 @@ final class Layouts {
         List<Key> r3 = row("я_ ч$ с\" м' и: т; ьъ б/ ю");
         r3.add(0, k(SHIFT, 1f)); r3.add(k(DEL, 1f));
         l.rows.add(r3);
-        l.rows.add(bottom(true, "ъ", null));
+        l.rows.add(lettersBottom("ъ", null, null));
         return l;
     }
 
@@ -151,17 +152,33 @@ final class Layouts {
         List<Key> r3 = row("z_ x$ c\" v' b: n; m/");
         r3.add(0, k(SHIFT, 1.5f)); r3.add(k(DEL, 1.5f));
         l.rows.add(r3);
-        l.rows.add(bottom(true, "'", "\""));
+        l.rows.add(lettersBottom("'", "\"", null));
         return l;
     }
 
-    private static List<Key> bottom(boolean letters, String extra, String extraMore) {
+    /**
+     * Harflar sahifasining pastki qatori: ?123 , . [bo'sh joy] belgi (harf) Enter. 🌐 tugmasi yo'q — til bo'sh joyni bosib turib
+     * almashtiriladi, belgisi bo'sh joy burchagida (D-042). letter — o'zbek lotinda ş (tutuq ' yonida), boshqalarda null.
+     */
+    private static List<Key> lettersBottom(String extra, String extraMore, String letter) {
         List<Key> r = new ArrayList<>();
-        r.add(k(letters ? TO_SYM : TO_ABC, 1.5f));
-        r.add(c(",", letters ? EMOJI_HINT : ";", 1f));
-        r.add(k(letters ? GLOBE : EMOJI, 1f));
+        r.add(k(TO_SYM, 1.5f));
+        r.add(c(",", EMOJI_HINT, 1f));
+        r.add(c(".", "?!…:", 1f));
+        r.add(k(SPACE, letter == null ? 5f : 4f));
+        r.add(c(extra, extraMore, 1f));
+        if (letter != null) r.add(c(letter, null, 1f));
+        r.add(k(ENTER, 1.5f));
+        return r;
+    }
+
+    /** Belgilar sahifalarining pastki qatori: ABC ; emoji [bo'sh joy] . Enter. */
+    private static List<Key> symBottom() {
+        List<Key> r = new ArrayList<>();
+        r.add(k(TO_ABC, 1.5f));
+        r.add(c(",", ";", 1f));
+        r.add(k(EMOJI, 1f));
         r.add(k(SPACE, 4f));
-        if (letters) r.add(c(extra, extraMore, 1f));
         r.add(c(".", "?!…:", 1f));
         r.add(k(ENTER, 1.5f));
         return r;
@@ -175,7 +192,7 @@ final class Layouts {
         List<Key> r3 = row("*★† \"«»„“” '‘’ : ; !¡ ?¿");
         r3.add(0, k(TO_SYM2, 1.5f)); r3.add(k(DEL, 1.5f));
         l.rows.add(r3);
-        l.rows.add(bottom(false, null, null));
+        l.rows.add(symBottom());
         return l;
     }
 
@@ -186,7 +203,7 @@ final class Layouts {
         List<Key> r3 = row("%‰ © ® ™ ✓ [ ]");
         r3.add(0, k(TO_SYM, 1.5f)); r3.add(k(DEL, 1.5f));
         l.rows.add(r3);
-        l.rows.add(bottom(false, null, null));
+        l.rows.add(symBottom());
         return l;
     }
 
@@ -245,7 +262,7 @@ final class Layouts {
             case TO_SYM2:    return "Qöşimça belgilar";
             case TO_ABC:     return "Harflarga qaytiş";
             case GLOBE:      return "Tilni almaştiriş";
-            case SPACE:      return "Böşliq";
+            case SPACE:      return "Böşliq, bosib turilsa — til";
             case ENTER:      return "Enter";
             case EMOJI:      return "Emoji";
             case LEFT:       return "Çapga";

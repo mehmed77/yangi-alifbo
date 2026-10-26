@@ -43,7 +43,15 @@ public class UiTest {
         expect(find(uz, "1").more == null, "raqam tugmalarida variant yo'q");
         expect("qwertyuiopö".equals(rowText(uz.rows.get(1))), "uz: 1-harf qatori: " + rowText(uz.rows.get(1)));
         expect("asdfghjklğ".equals(rowText(uz.rows.get(2))), "uz: 2-qator");
-        expect("zxcvbnmşç".equals(rowText(uz.rows.get(3))), "uz: 3-qator");
+        expect("zxcvbnmç".equals(rowText(uz.rows.get(3))), "uz: 3-qator (ş pastki qatorda, D-042)");
+        // 1.5.1 (D-042): pastki qator ?123 , . [bo'sh joy] ' ş Enter — 🌐 yo'q, nuqta vergul yonida, ş tutuq yonida
+        List<Layouts.Key> ub = uz.rows.get(uz.rows.size() - 1);
+        expect(ub.get(0).code == Layouts.TO_SYM && ",".equals(ub.get(1).text) && ".".equals(ub.get(2).text)
+                && ub.get(3).code == Layouts.SPACE && "'".equals(ub.get(4).text) && "ş".equals(ub.get(5).text)
+                && ub.get(6).code == Layouts.ENTER && ub.size() == 7, "uz: pastki qator ?123 , . ␣ ' ş ⏎");
+        expect(contains(ub.get(2).more, "?"), "uz: nuqtada ? ! variantlari qoldi");
+        for (Layouts.Key k : uz.rows.get(3)) if (k.code == Layouts.SHIFT || k.code == Layouts.DEL)
+            expect(k.width == 1.5f, "uz: Shift va ⌫ kengaygan (1.5)");
         for (String c : new String[]{"ö", "ğ", "ş", "ç"}) expect(find(uz, c) != null, "uz: alohida tugma " + c);
         expect("%".equals(find(uz, "q").alt), "uz: q burchagida % (raqamlar qatori bor)");
         expect(contains(find(uz, "s").more, "ş"), "uz: s ni bosib turish — ş");
@@ -51,8 +59,9 @@ public class UiTest {
         expect(contains(find(uz, "c").more, "ç"), "uz: c — ç");
         expect(contains(find(uz, "o").more, "ó"), "uz: o — ó");
         expect(uz.letters(), "uz: harflar sahifasi");
-        for (int code : new int[]{Layouts.SHIFT, Layouts.DEL, Layouts.SPACE, Layouts.ENTER, Layouts.GLOBE, Layouts.TO_SYM})
+        for (int code : new int[]{Layouts.SHIFT, Layouts.DEL, Layouts.SPACE, Layouts.ENTER, Layouts.TO_SYM})
             expect(has(uz, code), "uz: maxsus tugma " + code);
+        expect(!has(uz, Layouts.GLOBE), "uz: 🌐 tugmasi yo'q — bo'sh joyni bosib turish (D-042)");
         expect(Layouts.EMOJI_HINT.equals(find(uz, ",").alt), "vergul — emoji");
 
         // --- raqamlar qatorisiz: raqamlar yuqori qator burchagida (eski tartib)
@@ -153,6 +162,7 @@ public class UiTest {
         expect(tools.size() == 6 && !tools.contains("") && !tools.contains(null), "asboblar nomlari bo'sh emas va takrorlanmaydi");
 
         a11yEdgeChecks();
+        bottomRowChecks();
 
         System.out.println((total - fails) + "/" + total + " test o'tdi");
         if (fails > 0) System.exit(1);
@@ -311,8 +321,11 @@ public class UiTest {
         for (Layouts.Layout l : new Layouts.Layout[]{uz, uz4, uzc, uzc4, ru, ru4, en, en4}) {
             String n = l.id + (l.numberRow ? "+raqam" : "");
             expect(l.letters(), n + ": letters()");
-            for (int code : new int[]{Layouts.SHIFT, Layouts.DEL, Layouts.SPACE, Layouts.ENTER, Layouts.GLOBE, Layouts.TO_SYM})
+            for (int code : new int[]{Layouts.SHIFT, Layouts.DEL, Layouts.SPACE, Layouts.ENTER, Layouts.TO_SYM})
                 expect(count(l, code) == 1, n + ": maxsus tugma bittadan " + code);
+            expect(count(l, Layouts.GLOBE) == 0, n + ": 🌐 tugmasi yo'q (D-042)");
+            List<Layouts.Key> lb = l.rows.get(l.rows.size() - 1);
+            expect(",".equals(lb.get(1).text) && ".".equals(lb.get(2).text), n + ": nuqta vergul yonida");
             expect(count(l, Layouts.EMOJI) == 0 && count(l, Layouts.TO_ABC) == 0, n + ": EMOJI/ABC tugmasi yo'q (vergul orqali)");
             int first = l.numberRow ? 1 : 0;
             float w0 = rowWidth(l.rows.get(first));
@@ -403,6 +416,85 @@ public class UiTest {
         expect(Theme.preset(Theme.DARK, false).id.equals(Theme.DARK) && !Theme.preset(Theme.DARK, false).light, "dark: kunduzi ham qorong'i");
         expect(Math.abs(Theme.contrast(0xFF000000, 0xFFFFFFFF) - 21.0) < 0.01 && Math.abs(Theme.contrast(0xFF777777, 0xFF777777) - 1.0) < 1e-9,
                 "contrast: qora/oq = 21, bir xil = 1");
+    }
+
+    /** Tugma markazi qator boshidan (qator kengligi ulushida) — qatorlar orasida "ustma-ust"ni solishtirish uchun. */
+    static float centerFrac(List<Layouts.Key> row, Layouts.Key key) {
+        float x = 0;
+        for (Layouts.Key k : row) {
+            if (k == key) return (x + k.width / 2) / rowWidth(row);
+            x += k.width;
+        }
+        return -1;
+    }
+
+    static boolean same(String[] a, String[] b) {
+        if (a == null || b == null) return a == b;
+        return java.util.Arrays.equals(a, b);
+    }
+
+    /** 1.5.1 (D-042): pastki qator ?123 , . [bo'sh joy] belgi [ş] ⏎ — 🌐 yo'q, variantlar saqlangan, ş ç ostida. */
+    static void bottomRowChecks() {
+        Layouts.Layout[] letters = {Layouts.uzbek(true), Layouts.uzbek(false), Layouts.uzbekCyrillic(true),
+                Layouts.uzbekCyrillic(false), Layouts.russian(true), Layouts.russian(false), Layouts.english(true), Layouts.english(false)};
+        for (Layouts.Layout l : letters) {
+            String n = "1.5.1 " + l.id + (l.numberRow ? "+raqam" : "");
+            boolean uz = "uz".equals(l.id);
+            List<Layouts.Key> b = l.rows.get(l.rows.size() - 1);
+            expect(b.size() == (uz ? 7 : 6), n + ": pastki qatorda " + (uz ? 7 : 6) + " tugma (" + b.size() + ")");
+            if (b.size() < 6) continue;
+            expect(b.get(0).code == Layouts.TO_SYM && b.get(0).width == 1.5f, n + ": ?123 chapda, 1.5");
+            expect(",".equals(b.get(1).text) && Layouts.EMOJI_HINT.equals(b.get(1).alt), n + ": vergul (bosib turilsa — emoji)");
+            Layouts.Key dot = b.get(2);
+            expect(".".equals(dot.text) && same(dot.more, new String[]{"?", "!", "…", ":"}) && "?".equals(dot.alt),
+                    n + ": nuqta variantlari ? ! … : (tartib bilan) saqlangan");
+            expect(b.get(3).code == Layouts.SPACE && b.get(3).width == (uz ? 4f : 5f), n + ": bo'sh joy kengligi " + (uz ? 4 : 5));
+            Layouts.Key extra = b.get(4);
+            if (uz || "en".equals(l.id)) expect("'".equals(extra.text), n + ": tutuq ' bo'sh joy yonida");
+            else expect("ъ".equals(extra.text) && extra.more == null, n + ": ъ bo'sh joy yonida, variantsiz");
+            if (uz) expect(same(extra.more, new String[]{"ʼ", "‘", "’"}), n + ": ' variantlari ʼ ‘ ’ saqlangan");
+            if ("en".equals(l.id)) expect(same(extra.more, new String[]{"\""}), n + ": en ' variantida \"");
+            Layouts.Key last = b.get(b.size() - 1);
+            expect(last.code == Layouts.ENTER && last.width == 1.5f, n + ": Enter o'ngda, 1.5");
+            expect(rowWidth(b) == 11f, n + ": pastki qator kengligi 11 (avvalgidek): " + rowWidth(b));
+            for (Layouts.Key k : b) expect(k.code != Layouts.GLOBE && k.code != Layouts.EMOJI, n + ": pastki qatorda 🌐/emoji tugmasi yo'q");
+            if (uz) {
+                Layouts.Key sh = b.get(5);
+                expect("ş".equals(sh.text) && sh.more == null && sh.alt == null && sh.isLetter(), n + ": ş — harf tugmasi, variantsiz");
+                int cnt = 0;
+                for (List<Layouts.Key> row : l.rows) for (Layouts.Key k : row) if (k.code == Layouts.CHAR && "ş".equals(k.text)) cnt++;
+                expect(cnt == 1, n + ": ş bitta tugma (" + cnt + ")");
+                expect(contains(find(l, "s").more, "ş"), n + ": s ni bosib turish — ş (ikkinchi yo'l) qoldi");
+                // 3-qator: ⇧ 1.5 + 8 harf + ⌫ 1.5 = 11 — boshqa harf qatorlari bilan teng
+                List<Layouts.Key> r3 = l.rows.get(l.rows.size() - 2);
+                expect(r3.get(0).code == Layouts.SHIFT && r3.get(r3.size() - 1).code == Layouts.DEL && rowWidth(r3) == 11f,
+                        n + ": 3-qator ⇧ … ⌫, kengligi 11");
+                // ş aynan ç ostida (markazlar bir xil) — tegish dekoderida ular vertikal qo'shni
+                Layouts.Key c = find(l, "ç");
+                float fc = centerFrac(r3, c), fs = centerFrac(b, sh);
+                expect(fc > 0 && Math.abs(fc - fs) < 1e-4, n + ": ş ç ostida (" + fc + " / " + fs + ")");
+            }
+        }
+        // 🌐 tugmasi endi hech qaysi sahifada yo'q (AlifboIME.onKey GLOBE — faqat eski yo'l)
+        Layouts.Layout[] others = {Layouts.symbols(), Layouts.symbols2(), Layouts.edit(),
+                Layouts.numpad(Layouts.PAD_NUMBER), Layouts.numpad(Layouts.PAD_PHONE), Layouts.numpad(Layouts.PAD_DATE)};
+        for (Layouts.Layout l : others) {
+            expect(!l.letters(), "1.5.1 " + l.id + ": letters()=false — bo'sh joyni bosib turish tilni almashtirmaydi (tanlash oynasi)");
+            expect(count(l, Layouts.GLOBE) == 0, "1.5.1 " + l.id + ": 🌐 yo'q");
+        }
+        // Belgilar sahifasi pastki qatori o'zgarmagan: ABC , emoji ␣ . ⏎
+        List<Layouts.Key> sb = Layouts.symbols().rows.get(3);
+        expect(sb.get(0).code == Layouts.TO_ABC && sb.get(2).code == Layouts.EMOJI && sb.get(3).code == Layouts.SPACE
+                && same(sb.get(4).more, new String[]{"?", "!", "…", ":"}), "1.5.1 sym: pastki qator o'zgarmagan");
+        // TalkBack nomlari
+        String sp = Layouts.describe(new Layouts.Key(Layouts.SPACE, null, null, 4f), false);
+        expect(sp.startsWith("Böşliq") && sp.contains("til"), "1.5.1 TalkBack: bo'sh joy nomida bosib turish aytiladi: " + sp);
+        expect(sp.equals(Layouts.describe(new Layouts.Key(Layouts.SPACE, null, null, 4f), true)), "1.5.1 TalkBack: parolda ham o'sha nom");
+        Layouts.Key sh = find(Layouts.uzbek(false), "ş");
+        expect(sh != null && "ş".equals(Layouts.describe(sh, false)) && "Belgi".equals(Layouts.describe(sh, true)),
+                "1.5.1 TalkBack: ş — harfning o'zi, parolda \"Belgi\"");
+        // Bo'sh joy takrorlanmaydi — uzoq bosish bir marta ishlaydi (longPressTask repeats() bo'lmasa qayta qo'yilmaydi)
+        expect(!Layouts.repeats(Layouts.SPACE), "1.5.1 bo'sh joy repeats() emas — til faqat bir marta almashadi");
     }
 
     static boolean contains(String[] a, String s) {

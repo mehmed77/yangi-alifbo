@@ -411,3 +411,14 @@ Har yozuv: **sana**, **nima**, **nega**, **rad etilgan variantlar**. Yangi qaror
 - **APK:** n-gram +~660 KB (1.5.0 rejasidagi +300 KB dan ko'p) — qabul qilindi: APK ~8 MB, LANGUAGE-DATA §6 chegarasi 15 MB;
   xotira kamaydi (davom so'zlari bitta nusxada).
 - **Rad etilgan:** qabul chegarasini pasaytirish; to'liq Kneser-Ney (hajm); qurilmadagi neyron model (kutubxona).
+
+## D-042 · ş pastki qatorga, nuqta vergul yoniga, 🌐 o'rniga böşliqni bosib turish
+- **Sana:** 2026-10-26 (1.5.1; foydalanuvchilar talabi — 3-qatordagi ş ç yonma-yon va tor Shift/⌫ tufayli adashib bosish)
+- **Nima:** o'zbek lotin: 3-qator `⇧ z x c v b n m ç ⌫` (Shift va ⌫ 1.5), pastki qator `?123 , . [böşliq 4] ' ş ⏎`. Uzc/ru/en:
+  `?123 , . [böşliq 5] extra ⏎`. 🌐 tugmasi yo'q — böşliqni bosib turish keyingi yoqilgan tilga o'tkazadi (belgi burchakda);
+  bitta til yoki belgilar sahifasi — klaviatura tanlash oynasi (boshqa klaviaturaga o'tish yo'li qolishi shart). Bo'sh joyda surish
+  (D-034, 14dp) bilan to'qnashmaydi: surish boshlansa uzoq bosish bekor bo'ladi. `Lang.UZ.rows` — ş tuzatgich qo'shniligidan chiqdi.
+- **Nega:** ş ç bir qatorda yonma-yon — tez yozganda adashish; Shift/⌫ juda tor edi; Gboard/SwiftKey ham tilni böşliq orqali
+  almashtiradi — tanish usul, pastki qatorda joy bo'shaydi.
+- **Rad etilgan:** ş ni ç o'rniga va ç ni pastga (ç kam ishlatiladi, lekin ikkalasini ham ko'chirish odatni ko'proq buzadi);
+  🌐 ni uzoq bosishga yashirish (topilishi qiyin) — belgi burchakda ko'rinib turadi.

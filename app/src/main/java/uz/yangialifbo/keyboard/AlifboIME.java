@@ -398,6 +398,7 @@ public final class AlifboIME extends InputMethodService
         autoCaps = prefs.getBoolean(Settings.AUTO_CAPS, true);
         view.setHaptics(prefs.getBoolean(Settings.HAPTICS, true));
         view.setSpaceCursor(prefs.getBoolean(Settings.SPACE_CURSOR, true));
+        view.setSpaceGlobe(Settings.enabledLangs(prefs).size() > 1);
         view.setPassword(sensitiveField);
         // Parol harflari kattalashib ko'rinmasin (yonidagi odam yoki ekran yozuvi)
         view.setPreview(prefs.getBoolean(Settings.KEY_PREVIEW, true) && !sensitiveField);
@@ -976,18 +977,7 @@ public final class AlifboIME extends InputMethodService
             case Layouts.TO_SYM:  view.setLayout(sym);  view.setShift(KeyboardView.SHIFT_OFF); logic.reset(); updateSuggestions(); break;
             case Layouts.TO_SYM2: view.setLayout(sym2); view.setShift(KeyboardView.SHIFT_OFF); logic.reset(); break;
             case Layouts.TO_ABC:  backToLetters(); break;
-            case Layouts.GLOBE:
-                letters = nextLetters(false);      // Özbekça → Ўзбекча → Русский → English (yoqilganlari)
-                applyConvert();
-                prefs.edit().putString(Settings.LAYOUT, letters.id).apply();
-                chainOk = false;
-                ownStart = -1;
-                loadLanguage(currentLang());
-                view.setLayout(letters);
-                logic.reset();
-                updateSpaceLabel();
-                updateSuggestions();
-                break;
+            case Layouts.GLOBE: switchLanguage(); break;
             case Layouts.ENTER:
                 learnCurrentWord();
                 endChain(true);
@@ -1359,8 +1349,28 @@ public final class AlifboIME extends InputMethodService
         }
     }
 
+    /** Keyingi yoqilgan til: Özbekça → Ўзбекча → Русский → English. */
+    private void switchLanguage() {
+        letters = nextLetters(false);
+        applyConvert();
+        prefs.edit().putString(Settings.LAYOUT, letters.id).apply();
+        chainOk = false;
+        ownStart = -1;
+        loadLanguage(currentLang());
+        view.setLayout(letters);
+        logic.reset();
+        updateSpaceLabel();
+        updateSuggestions();
+    }
+
     @Override
     public void onLongKey(Layouts.Key key) {
+        // Bo'sh joyni bosib turish (harflar sahifasida, bir nechta til yoqilgan bo'lsa) — til almashadi (D-042);
+        // bitta til yoki belgilar sahifasi — klaviatura tanlash oynasi (boshqa klaviaturaga o'tish yo'li doim bor)
+        if (key.code == Layouts.SPACE && onLetters() && Settings.enabledLangs(prefs).size() > 1) {
+            switchLanguage();
+            return;
+        }
         if (key.code == Layouts.SPACE || key.code == Layouts.GLOBE) {
             InputMethodManager imm = (InputMethodManager) getSystemService(Context.INPUT_METHOD_SERVICE);
             if (imm != null) imm.showInputMethodPicker();

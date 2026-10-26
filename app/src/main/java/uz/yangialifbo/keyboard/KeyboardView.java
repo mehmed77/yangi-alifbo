@@ -62,6 +62,7 @@ final class KeyboardView extends View {
     private KeyPopupView popup;
     private int shift = SHIFT_OFF;
     private String spaceLabel = "";
+    private boolean spaceGlobe;
     private int enterIcon = Icons.ENTER;
     private boolean haptics = true;
     private boolean preview = true;       // bosilgan harf tugma ustida kattalashib ko'rinadi
@@ -138,6 +139,8 @@ final class KeyboardView extends View {
     void setShift(int s) { shift = s; invalidate(); }
     int getShift() { return shift; }
     void setSpaceLabel(String s) { spaceLabel = s; invalidate(); }
+    /** Bo'sh joy burchagida 🌐 — bir nechta til yoqilgan bo'lsa (bosib turilsa — til almashadi, D-042). */
+    void setSpaceGlobe(boolean on) { spaceGlobe = on; invalidate(); }
     void setEnterIcon(int icon) { enterIcon = icon; invalidate(); }
     void setHaptics(boolean h) { haptics = h; }
     void setPreview(boolean on) { preview = on; }
@@ -417,6 +420,12 @@ final class KeyboardView extends View {
         else if (k.code == Layouts.SPACE) {
             label = k == pressed && drag.active() ? "◀   ▶" : spaceLabel;   // surish paytida — kursor rejimi ko'rinadi
             size = 13 * dp * labelScale; color = theme.hint; tf = regular;
+            if (spaceGlobe && layout.letters()) {
+                // Til almashtirish belgisi o'ng yuqori burchakda (🌐 tugmasi o'rniga — bo'sh joyni bosib turish)
+                iconPaint.setColor(theme.hint);
+                float gs = Math.min(rect.height() * 0.30f, 13 * dp * labelScale);
+                Icons.draw(c, Icons.GLOBE, rect.right - gs * 0.5f - 6 * dp, rect.top + gs * 0.5f + 5 * dp, gs, iconPaint);
+            }
         }
         else {
             label = shown(k.text);

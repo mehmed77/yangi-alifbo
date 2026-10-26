@@ -149,7 +149,7 @@ Har chiqarishdan oldin. Kamida bitta eski (Android 5–8) va bitta yangi (Androi
 - [ ] Ingliz klaviaturasida almashtirish yo'q; bo'sh joy yorlig'i tilni ko'rsatadi.
 - [ ] Email maydonida `shavkat@mail.uz` buzilmaydi; parol maydonida "🔒 Parol", takliflar yo'q.
 - [ ] Gap boshida avtomatik bosh harf; Shift ikki marta — Caps Lock; Shift ushlab harf bosish.
-- [ ] Tugmani bosib turish — qo'shimcha belgi (q → 1); ⌫ bosib turish — tez o'chirish; bo'sh joyni bosib turish — klaviatura tanlash.
+- [ ] Tugmani bosib turish — qo'shimcha belgi (q → 1); ⌫ bosib turish — tez o'chirish; bo'sh joyni bosib turish — til (bir nechta til yoqiq bo'lsa, 1.5.1) yoki klaviatura tanlash.
 - [ ] Tez ikki barmoq bilan yozish — harflar tushib qolmaydi.
 
 ### Takliflar va bashorat
@@ -459,3 +459,21 @@ uzc 156 KB (byudjet 1.5 MB). APK: +0 (yangi assets yo'q).
 - [ ] `yoq` ni 2 marta takliflarsiz yozib bo'sh joy bosing (o'rganilsin) → keyin `yoq` da `yöq` taklif qilinmaydi.
 - [ ] Sozlamada "tuzatish" o'chirilsa — tiklash ham yo'q; parol/email maydonida takliflar baribir yo'q.
 - [ ] Til almashgandan keyin (🌐) birinchi takliflar kechikmaydi (indeks fonda quriladi, eski telefonda ~1 s gacha).
+
+### Pastki qator va bo'sh joyni bosib turish (1.5.1, D-042)
+- [ ] Özbekça: 3-qator `⇧ z x c v b n m ç ⌫` (⇧ va ⌫ keng), pastki qator `?123 , . [bo'sh joy] ' ş ⏎`; 🌐 tugmasi yo'q.
+      Raqamlar qatori bilan/usiz, landshaft, bir qo'l (chap/o'ng), Kiçik/Juda katta o'lchamda — tugmalar kesilmagan, ş va ' tor emas.
+- [ ] Ўзбекча/Русский/English: pastki qator `?123 , . [bo'sh joy] ъ/' ⏎`, bo'sh joy kengroq.
+- [ ] Bir nechta til yoqiq: bo'sh joy o'ng yuqori burchagida 🌐; bosib turish (~0,35 s) — til **bir marta** almashadi
+      (barmoqni qo'yib yubormay ushlab tursa ham qayta almashmaydi), qo'yib yuborilganda bo'sh joy yozilmaydi.
+- [ ] Faqat bitta til yoqiq: burchakda 🌐 yo'q; bosib turish — klaviatura tanlash oynasi.
+- [ ] Belgilar (?123), qo'shimcha belgilar, tahrirlash, raqamlar/telefon/sana paneli: bo'sh joyni bosib turish — tanlash oynasi, til almashmaydi.
+- [ ] Bo'sh joyda darhol suring (bosib turmasdan, < 0,35 s ichida 14dp dan ko'p) — faqat kursor siljiydi, til almashmaydi.
+      Avval ~0,3 s ushlab, keyin surish — kursor (til almashmasligi kerak). 0,35 s dan keyin surish — til almashgan, kursor siljimaydi.
+- [ ] "Bo'sh joyda kursor" sozlamasi o'chiq: bosib turish — til almashadi; bo'sh joydan boshqa tugmaga sirpanish — o'sha tugma.
+- [ ] Nuqtani bosib turish — `? ! … :`; vergulni bosib turish — emoji paneli; `'` ni bosib turish — `ʼ ‘ ’` (o'zbek), `"` (English).
+- [ ] ş: bir bosishda yoziladi, Shift bilan — `Ş`; `s` ni bosib turish — `ş` ham ishlaydi; `sh` → `ş` almashtirish o'zgarmagan.
+- [ ] Aqlli tegish: ç ning pastki chetiga bosish (`maşina` o'rtasida) — ş chiqishi mumkin, ç markazi — doim ç; ş ning o'ng cheti — Enter emas.
+- [ ] TalkBack: bo'sh joy "Böşliq, bosib turilsa — til" deb aytiladi; ikki marta bosib ushlab turish bilan til almashadimi —
+      **tekshiring** (virtual tugunlarda `ACTION_LONG_CLICK` yo'q; almashmasa — TalkBack foydalanuvchisida til almashtirish yo'li yo'q).
+- [ ] Parol maydonida: burchakda 🌐 ko'rinadi, bosib turish tilni almashtiradi, yorliq "🔒 Parol" qoladi.

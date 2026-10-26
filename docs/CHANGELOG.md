@@ -7,6 +7,14 @@ Format: eng yangisi tepada. Har vazifa oxirida "Chiqarilmagan" bo'limiga yozing;
 
 ## Chiqarilmagan
 
+## 1.5.1 — 2026-10-26 (versionCode 14)
+### O'zgardi (foydalanuvchilar talabi, D-042)
+- **ş pastki qatorga:** tutuq `'` yonida (`?123 , . [böşliq] ' ş ⏎`) — yangi alifbo belgilari bir qatorda. 3-qatorda harflar
+  kamaydi — **Shift va ⌫ kengroq** (1 → 1.5), adashib bosish kamayadi.
+- **Nuqta vergul yonida** (`? ! … :` variantlari bilan) — barcha tillarda.
+- **🌐 tugmasi olib tashlandi:** til **böşliqni bosib turib** almashtiriladi, belgisi böşliqning o'ng yuqori burchagida.
+  Bitta til yoqilgan bo'lsa (yoki belgilar sahifasida) — bosib turish avvalgidek klaviatura tanlash oynasini ochadi.
+
 ## 1.5.0 — 2026-10-26 (versionCode 13) — ilmiy asosli
 - **Apostrofsiz yozuvni tiklash** (SkeletonIndex; Náplava 2018): `togri → töğri`, `ozbekis → Özbekiston`, `кандай → қандай` —
   taklif. Leipzig: top-1 61.7 → 93.9%, yolg'on 0.45%. linguist: lug'atda f=0 so'zga variant ≥ 3.

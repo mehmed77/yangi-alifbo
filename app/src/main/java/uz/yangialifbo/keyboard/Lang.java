@@ -33,7 +33,7 @@ final class Lang {
     }
 
     static final Lang UZ = new Lang("uz", "Özbekça", "uz_words.txt", "uz_ngrams.txt", "blocklist.txt", "",
-            "abcdefghijklmnopqrstuvwxyzöğşç'", new String[]{"qwertyuiopö", "asdfghjklğ", "zxcvbnmşç"},
+            "abcdefghijklmnopqrstuvwxyzöğşç'", new String[]{"qwertyuiopö", "asdfghjklğ", "zxcvbnmç"},
             new float[]{0f, 0.5f, 1f}, true, 0, "emoji_kw_uz.txt");
     static final Lang UZ_CYRL = new Lang("uzc", "Ўзбекча", "uzc_words.txt", "uzc_ngrams.txt", "uzc_blocklist.txt", "uzc",
             "абвгдежзийклмнопрстуфхцчшъьэюяўқғҳ", new String[]{"йцукенгшўзхҳ", "фқвапролджэғ", "ячсмитьбю"},
