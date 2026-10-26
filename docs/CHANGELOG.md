@@ -6,7 +6,14 @@ Format: eng yangisi tepada. Har vazifa oxirida "Chiqarilmagan" bo'limiga yozing;
 (`app/build.gradle.kts` va `build-apk.sh` dagi versiya bilan bir xil).
 
 ## Chiqarilmagan
+
+## 1.3.0 — 2026-10-26 (versionCode 10)
 ### Qo'shildi
+- **Butun tizim uchun imlo tekshiruvi (D-032, D-033):** Telegram, Word va boshqa ilovalarda — hatto boshqa klaviatura
+  (Gboard) bilan yozilganda ham — xato so'z tagiga qizil chiziq, bosilganda 3–5 ta to'g'ri variant. Tillar: Özbekça (lotin),
+  Русский, English. Konservativ: so'z faqat lug'atda yo'q **va** 1 harf farqli chastotali nomzod bo'lsa belgilanadi; eski
+  alifbo (shahar, o'g'il) xato emas; raqam, URL, email, @nik, #teg, QISQARTMA, iPhone kabi so'zlar tekshirilmaydi.
+  Boshqa ilovalar matni saqlanmaydi, o'rganilmaydi. Sozlash ekranida "Imlo tekşiruvini yoqiş". Ruxsatlar soni — 0.
 - **Bo'sh joyda surish — kursor (yaxshilandi):** surish rejimida bo'sh joy tugmasida va takliflar qatorida `◀ ▶`,
   har qadamda yengil tebranish; sozlama "Böşliqni surib kursorni siljitiş" (standart yoqiq). 14dp chegara va 9dp qadam
   o'zgarmadi — mantiq sof `CursorDrag` klassiga ko'chdi (`CursorDragTest`).

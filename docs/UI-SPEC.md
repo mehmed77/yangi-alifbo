@@ -54,6 +54,11 @@ Yangi mavzu qo'shilsa ham o'chiq holat alohida rang talab qilmaydi — `hint` da
 3. Takliflar: [2] [1 — qalin] [3].
 4. Asboblar: Emoji · Tahrirlaş · Aa · Bir qöl · Sozlamalar · Yaşiriş.
 
+## Sozlash ekrani — imlo tekshiruvi
+"Yozish" bo'limida: "Imlo tekşiruvi (boşqa ilovalarda ham)" + holat qatori (yoqilgan — yashil "✓ Yoqilgan…", aks holda yo'l:
+Sozlamalar → Tizim → Til va kiritiş → Imlo tekşiruvi; Samsung'da yashirin bo'lishi mumkinligi) + "Imlo tekşiruvini yoqiş"
+havolasi (AOSP imlo ekrani → til va kiritish → sozlamalar). Tizimda qizil chiziq va takliflar oynasini ilovaning o'zi chizadi.
+
 ## Kirish imkoniyatlari (TalkBack)
 `KeyboardView` va `CandidateView` — `AccessibilityNodeProvider` (android.jar, API 16; AndroidX emas): har tugma virtual tugun,
 "teginib o'rganish" rejimida barmoq ostidagi tugma aytiladi, ikki marta bosish — tugma bosiladi.

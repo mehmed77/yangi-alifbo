@@ -25,7 +25,7 @@ bo'lgan oddiy foydalanuvchilar — maxfiylik birinchi o'rinda (internetsiz, hech
 | `Fields` | Maydon turi qoidalari (`inputType`): parol, texnik, almashtirish mumkinmi (Android'siz) | `AlifboIME` |
 | `Predictor` | Takliflar tartibi: tuzatish → shaxsiy tri/bigram → umumiy tri/bigram → shaxsiy so'z → lug'at; `use(LanguagePack)` | `Suggester`, `NgramModel`, `PersonalWords`, `PersonalPhrases`, `Blocklist`, `Corrector`, `Lang` |
 | `Lang` | Til tavsifi: id (uz/uzc/ru/en), assets fayllari, tuzatish alifbosi, klaviatura qatorlari, `canonical()`, shaxsiy fayl qo'shimchasi | hammasi |
-| `LanguagePack` | Faol til ma'lumoti: lug'at + n-gram + qo'pol so'zlar + tuzatgich; fonda yuklanadi, xotirada faqat bittasi | `AlifboIME`, `Predictor` |
+| `LanguagePack` | Faol til ma'lumoti: lug'at + n-gram + qo'pol so'zlar + tuzatgich; fonda yuklanadi; `loadLight` — n-gramsiz (imlo tekshiruvi) | `PackStore`, `Predictor` |
 | `Corrector` | Xato so'zga tuzatish nomzodlari (Damerau-Levenshtein 1, klaviatura qo'shniligi) — har til uchun nusxa | `Predictor`, `LanguagePack` |
 | `Suggester` | 124k so'zli lug'at (`uz_words.txt`) bitta `char[]` da; prefiks qidiruv, `freq`, `contains` | `Predictor`, `PersonalWords` |
 | `NgramModel` | Umumiy keyingi-so'z modeli (`uz_ngrams.txt`) | `Predictor` |
@@ -36,6 +36,10 @@ bo'lgan oddiy foydalanuvchilar — maxfiylik birinchi o'rinda (internetsiz, hech
 | `Blocklist` | Qo'pol so'zlar filtri — faqat tuzlangan SHA-1 xeshlar (`blocklist.txt`) | `Predictor`, `AlifboIME` |
 | `EmojiView` | Emoji paneli: tablar, aylanadigan to'r, ABC/bo'sh joy/⌫ | `EmojiData`, ranglar `KeyboardView`dan |
 | `EmojiData` / `EmojiRecents` | `emoji.txt` yuklash va toifalar / oxirgi 32 emoji (SharedPreferences) | `AlifboIME`, `EmojiView` |
+| `UzSpellCheckerService` | Tizim imlo tekshiruvi (boshqa ilovalarda ham): Session → `SpellLogic` + `PackStore`; matn saqlanmaydi (D-032) | `SpellLogic`, `PackStore`, `PersonalWords` (faqat o'qish) |
+| `SpellLogic` | Imlo qaror qoidalari (konservativ: lug'atda yo'q **va** 1-masofa chastotali nomzod), `tokens()` (Android'siz) | `LanguagePack`, `Corrector` |
+| `UzMorph` | Oddiy morfologiya: o'zak + qo'shimchalar zanjiri, yolg'iz qo'shimchalar, h/x ş/s "skelet" juftlari (Android'siz) | `SpellLogic` |
+| `PackStore` | Klaviatura va imlo tekshiruvi uchun umumiy paketlar ombori: `full` + `light` (n-gramsiz, 2 daq.) (Android'siz, D-033) | `LanguagePack` |
 | `Settings` | SharedPreferences ("sozlamalar") kalitlari | hammasi |
 | `SetupActivity` | Ixcham sozlash ekrani: yoqish (kerak bo'lsa), tillar, yozish, ko'rinish, eslab qolish; pastda — maxfiylik holati (haqiqiy tekshiruv) va manbalar havolasi | `PersonalWords`, `PersonalPhrases`, `KeystoreCodec` |
 
@@ -68,7 +72,7 @@ Boshqa joylar: `app/src/main/assets/` (lug'at, n-gram, blocklist, emoji), `tests
 
 ## Buyruqlar
 ```sh
-sh tools/run_tests.sh                 # barcha testlar (faqat JDK; Windows'da Git Bash) — 15 ta to'plam
+sh tools/run_tests.sh                 # barcha testlar (faqat JDK; Windows'da Git Bash) — 17 ta to'plam
 ./build-apk.sh                        # Linux: testlar + APK + imzo + ruxsat tekshiruvi → ../dist/YangiAlifbo-Android-<ver>.apk
 gradle assembleDebug                  # Android SDK kerak (local.properties: sdk.dir=...). gradlew repoda yo'q
 tools/build_all.sh <manbalar>         # lug'at + n-gram + blocklist qayta yaratish (manbalar: README'da)

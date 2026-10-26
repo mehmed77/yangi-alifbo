@@ -185,7 +185,8 @@ public final class AlifboIME extends InputMethodService
                 SecureFile.Codec codec = KeystoreCodec.get();
                 final PersonalWords pw = PersonalWords.get(dir, codec, lang.personalSuffix);
                 final PersonalPhrases ph = PersonalPhrases.get(dir, codec, lang.personalSuffix);
-                final LanguagePack p = LanguagePack.load(lang, assetOpener);
+                // Imlo tekshiruvi xizmati bilan umumiy ombor: shu tilning yengil paketi bo'lsa — tashlanadi (D-033)
+                final LanguagePack p = PackStore.INSTANCE.full(lang, assetOpener);
                 // Tekshiruv va uchala almashtirish — asosiy oqimda, loadLanguage bilan bir oqimda (bir-biriga aralashmaydi)
                 main.post(new Runnable() {
                     @Override public void run() {
@@ -447,6 +448,8 @@ public final class AlifboIME extends InputMethodService
     public void onDestroy() {
         if (personal != null) personal.save();
         if (phrases != null) phrases.save();
+        pack = null;
+        PackStore.INSTANCE.dropFull();     // boshqa klaviatura tanlandi — imlo tekshiruvi kerak bo'lsa yengil paket oladi
         super.onDestroy();
     }
 

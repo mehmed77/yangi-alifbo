@@ -4,7 +4,7 @@ Bog'liq: [[ARCHITECTURE]] · [[CHANGELOG]]
 
 ## Avtomatik testlar
 ```sh
-sh tools/run_tests.sh      # 15 ta to'plam, faqat JDK kerak
+sh tools/run_tests.sh      # 17 ta to'plam, faqat JDK kerak
 ```
 | Test | Nimani tekshiradi |
 |---|---|
@@ -19,6 +19,9 @@ sh tools/run_tests.sh      # 15 ta to'plam, faqat JDK kerak
 | `PredictorFallbackTest` | 1.1.1: verguldan/noma'lum so'zdan keyin gap boshi ro'yxati (4 til), prefiks yozilayotganda aralashmasligi, inkognito/yashirilgan shaxsiy so'z, en `im → I'm` birinchi, yashirilgan qisqartma, tezlik |
 | `AlphabetToolsTest` | 1.2.0: tutuq ʼ (yozish, ⌫, "Aa", takliflar), teskari konvertor (→ Ўзбекча, → eski lotin), aralash yozuv (`fixMixed`, Predictor birinchi taklif), ⌫ dan surish uzunligi, maslahat matni, raqamlar paneli (telefon/raqam/sana) |
 | `CursorDragTest` | 1.3.0: bo'sh joyda surish — 14dp chegara (bosish/surish), 9dp qadamlar, yo'nalish o'zgarishi, katta sakrash, sirpanish, `reset` |
+| `SpellLogicTest` | 1.3.0 imlo tekshiruvi: to'g'ri so'z, eski alifbo, qo'shimchali shakl, opechatka, raqam/URL/email/@/#, QISQARTMA, kirill, Blocklist (soxta filtr bilan), shaxsiy so'z, defis, yolg'iz qo'shimcha, gap o'rtasidagi bosh harf, `UzMorph`, skelet (xayotga), `tokens`, tezlik (< 0.5 ms); chekka holatlar: `tokens` (tab/
+, emoji, yolg'iz surrogat, apostrof turlari ichida va chetida — ʻ ʼ tirnoq yolg'on chiziq bermasin, 400k belgi), `sentenceStart`/`hyphenated` matn chegarasida, null/bo'sh/faqat belgi, 24+ harf (< 2 ms), O'ZBEKISTON (4 apostrof), aralash yozuv uz/ru/en, `UzMorph` 40 harf (< 5 ms, chaqiruvlar chegarasi, 5 qo'shimcha) |
+| `PackStoreTest` | 1.3.0: klaviatura yuklanmagan (Gboard) — yengil paket o'zi yuklanadi va ishlaydi; klaviatura bilan bitta nusxa; 8 parallel oqim — bir marta yuklash; 2 daqiqadan keyin tashlash; `release` → boshqa til, `release(MAX/2)` (onDestroy), to'liq paketga tegmasligi, `dropFull` → qayta `full`, Opener xato/null/RuntimeException — bo'sh paket, `check` OK, istisno yo'q |
 | `UiTest` | 1.3.0: har joylashuvdagi har tugmaning TalkBack nomi, parolda harf aytilmasligi, maxsus nomlar takrorlanmasligi, parolda Nusxa/Kesiş o'chiq; har kod uchun `describe`/`disabled` (noma'lum kod → null), bir qo'l tugmalari, uzc/ru harflari, `TOOL_NAMES` ↔ `CandidateView.TOOL_*` tartibi (manbadan); joylashuvlar (uz/ru/en ± raqamlar qatori, sym, sym2, edit): qatorlar, kengliklar, `alt == more[0]`, variantlar; mavzular kontrasti va id'lari |
 
 Android'ga bog'liq qism (`AlifboIME`, View'lar, `KeystoreCodec`, `SetupActivity`) faqat telefonda — pastdagi ro'yxat.
@@ -203,3 +206,42 @@ Har chiqarishdan oldin. Kamida bitta eski (Android 5–8) va bitta yangi (Androi
       parol maydonidan oddiy maydonga o'tganda harflar yana nomi bilan aytiladi.
 - [ ] TalkBack + maslahat ko'rinib turgan takliflar qatori: maslahat matni o'qiladi, qulash/bo'sh tugun yo'q.
 - [ ] API 21 emulyatorida TalkBack bilan klaviatura ochiladi (a11y API'lari ≤ 16, lekin qurilmada tekshirish kerak).
+
+### Imlo tekshiruvi: yolg'on qizil chiziq (1.3.0, linguist + o'lchov 2026-10-26)
+Korpus — Leipzig `uzb_community_2017` (o'zbek kirill → lotin, uz lotin lug'ati undan qurilmagan — "ko'rilmagan" matn).
+```
+export PATH="$JAVA_HOME/bin:$PATH"; K=app/src/main/java/uz/yangialifbo/keyboard
+javac -encoding UTF-8 -d /tmp/ev <CORE> $K/SpellLogic.java $K/UzMorph.java tests/SpellEval.java
+java -Xmx2g -cp /tmp/ev uz.yangialifbo.keyboard.SpellEval app/src/main/assets E:/lz/uzb_community_2017/uzb_community_2017-sentences.txt 2000 1 40
+```
+| Imlo tekshiruvi (uz), 3×2000 gap, ~88 000 so'z | Belgilangan | Yolg'on (qo'lda, 320 namuna) | Aniqlik | Sun'iy 1-tahrir xatosi belgilanadi / top-5 |
+|---|---|---|---|---|
+| MIN_FREQ=20, qoidasiz (dastlabki) | 1.29% | ~1.05% | 18% | 77% / 76% |
+| MIN_FREQ=10, qoidasiz | 1.94% | ~1.62% | 16% | 84% / 83% |
+| MIN_FREQ=50, qoidasiz | 0.75% | ~0.61% | 20% | 65% / 63% |
+| **MIN_FREQ=10 + defis + qo'shimcha + bosh harf + morfologiya (1.3.0)** | **0.63%** (Java: 0.67 / 0.59 / 0.62) | **~0.32%** | **45%** | **81% / 81%** |
+
+Maqsad (< 2% yolg'on) bajarildi. Kamida bitta qizil chiziqli gaplar: 15–17% → 7–9% (ularning yarmidan ko'pi — korpusdagi haqiqiy
+xato). Qolgan yolg'onlar: o'zagi lug'atda yo'q fe'l shakllari (öylandi, sörabdi), ruscha so'zlar (svet). Ma'lum cheklov:
+`rahmta` (rahm + ta) kabi xato morfologik to'g'ri ko'rinib o'tib ketadi. ru/en — o'lchanmagan (keshdagi manbalar o'qitishda
+ishlatilgan). Tezlik: JVM'da 1 so'z 0.06–0.15 ms (eski telefonda ~10× → < 2 ms).
+
+### Imlo tekshiruvi — telefonda (1.3.0)
+- [ ] Sozlash ekrani → "Imlo tekşiruvini yoqiş" → tizim ekrani ochiladi (yoki til va kiritish); "Yangi Alifbo" tanlanadi;
+      qaytganda holat "✓ Yoqilgan".
+- [ ] **Gboard** (bizning klaviatura emas) bilan Telegram'da: `kitbo maktb` — qizil chiziq; bosilsa `kitob`, `maktab`.
+- [ ] `shahar o'g'il Toşkentdagilarga BMT iPhone @user #teg 2026` — chiziq yo'q.
+- [ ] Gap o'rtasidagi ism (`bugun Roza keldi`) — chiziq yo'q; `yam-yaşil` — chiziq yo'q.
+- [ ] Tizim tili ruscha bo'lsa: `превет` → привет; inglizcha: `becuase` → because.
+- [ ] Bizning klaviatura bilan ham ishlaydi; klaviatura tili almashganda imlo tekshiruvi to'xtamaydi.
+- [ ] Sozlash → Maxfiylik: imlo tekshiruvi qatori bor; `aapt dump permissions` — ruxsat yo'q.
+- [ ] Tizim tili `uz_Cyrl` (Ўзбекча), nemischa va h.k. — hech qanday chiziq yo'q (`langFor` → null).
+- [ ] Bir maydonda bir nechta xato: `Bugun kitbo va maktb oldim` — chiziq aynan `kitbo` va `maktb` ostida (offset to'g'ri);
+      emoji bilan: `😀kitbo😀 salom` — chiziq faqat `kitbo` ostida, emoji buzilmaydi.
+- [ ] Tirnoq: `U ʻyaxshi kitobʼ dedi` — chiziq yo'q (ʻ ʼ tirnoq sifatida).
+- [ ] Imlo tekshiruvi yoqiq, bizning klaviatura tanlanmagan: 2 daqiqa yozmaslik → `adb shell dumpsys meminfo uz.yangialifbo.keyboard`
+      — xotira kamayadi (yengil paket tashlandi); qayta yozilsa yana chiziq chiqadi.
+- [ ] Bizning klaviaturadan Gboard'ga o'tish (`onDestroy` → `dropFull`) — imlo tekshiruvi to'xtamaydi (yengil paketga o'tadi).
+- [ ] API 21–22 emulyatorda (Keystore yo'q): shaxsiy so'z (masalan 2 marta yozilgan `kitbo`) — baribir belgilanadi
+      (shaxsiy so'zlar ishlatilmaydi), ilova yiqilmaydi; API 23+ da shu so'z belgilanmaydi.
+- [ ] Inkognito / parol maydonida imlo — tizim o'zi so'ramaydi; agar so'rasa ham hech narsa saqlanmaydi (`adb shell ls files/no_backup` — o'zgarish yo'q).

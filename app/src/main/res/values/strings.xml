@@ -3,4 +3,8 @@
     <string name="app_name">Yangi Alifbo</string>
     <string name="ime_name">Yangi Alifbo (Özbekça / Русский / English)</string>
     <string name="subtype_uz">Özbekça (yangi alifbo)</string>
+    <string name="spell_name">Yangi Alifbo — imlo tekşiruvi</string>
+    <string name="spell_uz">Özbekça (lotin)</string>
+    <string name="spell_ru">Русский</string>
+    <string name="spell_en">English</string>
 </resources>

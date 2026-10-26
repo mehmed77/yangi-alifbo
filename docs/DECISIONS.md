@@ -297,3 +297,37 @@ Har yozuv: **sana**, **nima**, **nega**, **rad etilgan variantlar**. Yangi qaror
 - **Rad etilgan:** panelni emoji kabi to'liq balandlikda ochish (foydalanuvchi tanlovi); `ClipboardManager` (D-022);
   AndroidX `ExploreByTouchHelper` (D-002 — tashqi kutubxona); kursorni `sendDownUpKeyEvents` ga o'tkazish — hozirgi
   `sendKeyEvent` bilan bir xil ishlaydi va "Belgilaş" rejimidagi Shift meta uchun kerak.
+
+## D-032 · Tizim imlo tekshiruvi (SpellCheckerService): nimani ko'radi, nega hech narsa saqlanmaydi
+- **Sana:** 2026-10-26 (1.3.0; foydalanuvchi spetsifikatsiyasi)
+- **Nima:** `UzSpellCheckerService` — tizim xizmati, `android:permission="BIND_TEXT_SERVICE"` (tizimgina ulanishi uchun
+  himoya, `<uses-permission>` EMAS — ilova ruxsatlari soni 0, `aapt dump permissions` bilan tekshirildi). Tillar: uz (lotin),
+  ru, en (lug'ati bor tillar; o'zbek kirill — keyin). Qoidalar `SpellLogic` da (sof, test qilinadi).
+- **Nimani ko'radi:** tizim yuborgan so'z yoki gap — boshqa ilovaning maydonidagi matn (parol maydonlarini tizim yubormaydi).
+  **Hech narsa saqlanmaydi:** matn faqat chaqiruv davomida xotirada; log yo'q; `PersonalWords/PersonalPhrases` ga
+  o'rgatilmaydi (`learn/save/hide` chaqirilmaydi); javobda faqat xato deb topilgan so'zlar qaytadi. Shaxsiy so'zlar
+  "to'g'ri" deb qabul qilish uchun faqat o'qiladi (`count`), faqat Keystore ishlasa (`KeystoreCodec.status()==0`).
+  **Qabul qilingan kichik xavf:** istalgan ilova tanlangan imlo tekshiruviga so'z yuborib, lug'atda yo'q so'z belgilanmasa —
+  u shaxsiy so'zlarda ekanini bilishi mumkin (faqat ha/yo'q; so'zlar taklif sifatida qaytmaydi — AOSP LatinIME kabi). Shuning
+  uchun shaxsiy so'zlar faqat "Köp yozadigan sözlarim" (`learn`) yoqiq bo'lsa ishlatiladi (privacy-guard, 2026-10-26).
+  Tarmoq yo'q — natija telefondan chiqmaydi.
+- **Nega:** foydalanuvchi o'zi tanlagan klaviaturadan qat'i nazar o'zbekcha imlo yordami; boshqa ilovalar matni
+  klaviaturadagidan ham nozikroq — shuning uchun faqat o'qish.
+- **Lingvistika:** konservativ — belgilash uchun ikki shart birga: lug'atda/shaxsiyda yo'q **va** 1-masofada chastotasi ≥
+  `MIN_FREQ` (10) nomzod bor. Linguist o'lchovidan keyin 4 qoida (aniqlik 18% → 45%, yolg'on 1.05% → 0.32%): defisli bo'lak,
+  yolg'iz qo'shimcha (`ning`, `dan`…), gap o'rtasidagi bosh harf (nomzod atoqli ot bo'lmasa), o'zak + qo'shimchalar zanjiri
+  (`UzMorph`; istisno — h/x, ş/s… "skelet" farqi: xayotga → hayotga). Nomzodsiz noma'lum so'z (agglyutinativ shakl, atoqli ot) belgilanmaydi. Eski alifbo xato emas
+  (o'tish davri, qonun ~2027 aprel). Yolg'on qizil chiziq ulushi Leipzig'dan (o'qitishda ishlatilmagan) o'lchanadi — [[TESTING]].
+- **Rad etilgan:** gap kontekstini tekshirish (n-gram) — yengil paketda n-gram yo'q, xotira; xato so'zni avtomatik
+  almashtirish (D-013); o'zbek kirill subtype — lug'atdagi adashtirilgan shakllar yolg'on chiziq beradi (1.1.1 tozalashidan
+  keyin ham), alohida o'lchov kerak; tizim sozlamasini ochish uchun yashirin API — faqat ommaviy/AOSP intentlar, try/catch.
+
+## D-033 · PackStore: klaviatura va imlo tekshiruvi uchun umumiy paketlar ombori
+- **Sana:** 2026-10-26 (1.3.0; foydalanuvchi tanlovi — "Umumiy kesh")
+- **Nima:** statik `PackStore.INSTANCE` (thread-safe, qulf ostida yuklash): `full` — klaviatura tili (bitta, D-026 saqlanadi),
+  `light` — imlo tekshiruvi uchun (lug'at + filtr, n-gramsiz), ko'pi bilan bitta, 2 daqiqa ishlatilmasa tashlanadi.
+  Klaviatura yuklanmagan bo'lsa (Gboard) imlo tekshiruvi yengil paketni o'zi yuklaydi — `PackStoreTest` da tekshirilgan,
+  8 ta parallel binder oqimida ham paket bir marta yuklanadi.
+- **Nega:** bir jarayonda ikkita bir xil paket (~15 MB) bo'lmasin; imlo tekshiruvi klaviaturaga bog'liq bo'lmasin.
+- **Rad etilgan:** imlo tekshiruvi faqat klaviaturaning faol tilida (Gboard foydalanuvchisi uchun ishlamas edi); har sessiyaga
+  alohida paket (xotira, qayta yuklash); alohida jarayon (`android:process`) — umumiy kesh yo'qoladi.

@@ -45,7 +45,7 @@ Maslahatlar: `CandidateView.setHint` — takliflar o'rnida, keyingi tugmagacha (
 Telefon/raqam/sana maydonlari — `Layouts.numpad(PAD_PHONE|PAD_NUMBER|PAD_DATE)` (id `pad`, harflar sahifasi emas).
 
 ## Ishga tushish
-1. `AlifboIME.onCreate` — sozlamalar va saqlangan til (`Settings.LAYOUT`).
+1. `AlifboIME.onCreate` — sozlamalar va saqlangan til (`Settings.LAYOUT`). Til paketi — `PackStore.INSTANCE.full` orqali.
 2. Fon oqimi `uz-lugat` (UI'ni to'xtatmaydi), tartib bilan:
    `KeystoreCodec.get()` → `PersonalWords.get()` → `PersonalPhrases.get()` → `blocklist.txt` → `uz_ngrams.txt` →
    `uz_words.txt` → `emoji.txt` (+ Android 6+ da `Paint.hasGlyph` filtri). Hammasi `volatile` maydonlarga yoziladi;
@@ -86,6 +86,21 @@ Lang (o'zgarmas tavsif)              LanguagePack (faol til ma'lumoti, xotirada 
   hunspell o'zagi/o'zak+qo'shimcha/lotin lug'atida) + uz_UZ_Cyrl o'zaklari; щ/ы li so'zlar — rus (tashlanadi).
   Chastota = korpus soni + lotin chastotasi (kirill → lotin bir ma'noli). N-gram: korpus + lotin n-gramlari ×3
   (faqat bir ma'noli mos so'zlar orqali). Qo'pol so'zlar: lotin manba ro'yxatining barcha kirill variantlari.
+
+## Tizim imlo tekshiruvi (1.3.0, D-032)
+```
+Boshqa ilova (Telegram, Word…; har qanday klaviatura) ─► tizim TextServicesManager ─► UzSpellCheckerService (bizning jarayon)
+  Session.onCreate: getLocale() → Lang (uz*, ru, en; boshqasi — tekshirmaydi); Keystore ishlasa — PersonalWords (faqat count)
+  onGetSuggestions / onGetSentenceSuggestionsMultiple (binder oqimlari)
+     └─ SpellLogic.tokens(gap) → har so'z SpellLogic.check(so'z, PackStore.forSpell(lang), shaxsiy)
+          skip (raqam, URL, @, #, QISQARTMA, iPhone, uz'da kirill) → canonical → lug'atda/shaxsiyda? → Corrector 1-masofa
+          (chastota ≥ MIN_FREQ, qo'pol so'z yo'q) → nomzod yo'q = to'g'ri
+     └─ javob: faqat xato so'zlar (SuggestionsInfo LOOKS_LIKE_TYPO + takliflar); matn hech qayerga yozilmaydi
+```
+**PackStore** (D-033) — klaviatura va imlo tekshiruvi uchun bitta thread-safe ombor: `full` — klaviaturaning faol tili
+(bittasi, D-026); `light` — imlo tekshiruvi uchun boshqa til yoki klaviatura umuman yuklanmagan holat (foydalanuvchi Gboard
+bilan yozadi): lug'at + filtr, n-gramsiz, ko'pi bilan bittasi, 2 daqiqa ishlatilmasa tashlanadi. Klaviatura shu tilni
+to'liq yuklasa yengili tashlanadi; klaviatura yopilsa (`onDestroy`) — `dropFull`.
 
 ## Ma'lumot oqimi: tugmadan taklifgacha
 ```

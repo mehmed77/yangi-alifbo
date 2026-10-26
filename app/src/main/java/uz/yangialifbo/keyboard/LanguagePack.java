@@ -18,11 +18,13 @@ final class LanguagePack {
     final NgramModel ngrams;
     final Blocklist block;
     final Corrector corrector;
+    final boolean light;        // yengil paket (imlo tekshiruvi): n-gram yuklanmagan
     final long loadMillis;      // o'lchov uchun (testlar va TESTING.md)
 
-    private LanguagePack(Lang lang, Suggester dict, NgramModel ngrams, Blocklist block, long loadMillis) {
+    private LanguagePack(Lang lang, Suggester dict, NgramModel ngrams, Blocklist block, boolean light, long loadMillis) {
         this.lang = lang; this.dict = dict; this.ngrams = ngrams; this.block = block;
         this.corrector = new Corrector(lang);
+        this.light = light;
         this.loadMillis = loadMillis;
     }
 
@@ -36,7 +38,17 @@ final class LanguagePack {
         try (InputStream in = opener.open(lang.blocklist)) { block = Blocklist.load(in, lang); } catch (Exception ignored) {}
         try (InputStream in = opener.open(lang.ngrams)) { ngrams = NgramModel.load(in); } catch (Exception ignored) {}
         try (InputStream in = opener.open(lang.words)) { dict = Suggester.load(in); } catch (Exception ignored) {}
-        return new LanguagePack(lang, dict, ngrams, block, (System.nanoTime() - t0) / 1000000);
+        return new LanguagePack(lang, dict, ngrams, block, false, (System.nanoTime() - t0) / 1000000);
+    }
+
+    /** Yengil paket — imlo tekshiruvi uchun: lug'at va qo'pol so'zlar filtri, n-gramsiz (xotira kamroq). */
+    static LanguagePack loadLight(Lang lang, Opener opener) {
+        long t0 = System.nanoTime();
+        Blocklist block = null;
+        Suggester dict = null;
+        try (InputStream in = opener.open(lang.blocklist)) { block = Blocklist.load(in, lang); } catch (Exception ignored) {}
+        try (InputStream in = opener.open(lang.words)) { dict = Suggester.load(in); } catch (Exception ignored) {}
+        return new LanguagePack(lang, dict, null, block, true, (System.nanoTime() - t0) / 1000000);
     }
 
     /** Takliflar uchun kamida lug'at bor. */

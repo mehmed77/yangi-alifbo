@@ -35,7 +35,7 @@ public final class SetupActivity extends Activity {
     private boolean night;
     private int textColor, mutedColor, cardColor, okColor, warnColor, accentColor;
     private LinearLayout setupCard;
-    private TextView setupStatus, learnedInfo, privacyLink;
+    private TextView setupStatus, learnedInfo, privacyLink, spellStatus;
     private Button setupBtn, clearBtn, clearEmojiBtn;
 
     @Override
@@ -103,6 +103,14 @@ public final class SetupActivity extends Activity {
         typing.addView(toggle(prefs, Settings.SPACE_CURSOR, true, "Böşliqni surib kursorni siljitiş"));
         typing.addView(toggle(prefs, Settings.BACKSPACE_UNDO, true, "⌫ bilan almaştirişni bekor qiliş"));
         typing.addView(toggle(prefs, Settings.BLOCK_RUDE, true, "Qöpol sözlarni taklif qilmaslik"));
+
+        // Tizim imlo tekshiruvi (D-032): boshqa ilovalarda ham, boshqa klaviatura bilan yozilganda ham
+        typing.addView(text("Imlo tekşiruvi (boşqa ilovalarda ham)", 15, false, textColor));
+        spellStatus = text("", 13, false, mutedColor);
+        typing.addView(spellStatus);
+        typing.addView(linkButton("Imlo tekşiruvini yoqiş", new View.OnClickListener() {
+            @Override public void onClick(View v) { openSpellSettings(); }
+        }));
 
         LinearLayout look = card(root, "Körinişi");
         look.addView(themeRow(prefs));
@@ -188,6 +196,12 @@ public final class SetupActivity extends Activity {
                 == PackageManager.PERMISSION_GRANTED;
         privacyLink.setText(internet ? "⚠ Internet ruxsati bor" : "✓ Internetsiz, ruxsatsiz");
         privacyLink.setTextColor(internet ? warnColor : okColor);
+        boolean spellOn = spellCheckerSelected();
+        spellStatus.setText(spellOn
+                ? "✓ Yoqilgan. Xato söz tagiga qizil çiziq tortiladi, bosilsa — tögri variantlar. Matn saqlanmaydi."
+                : "Sozlamalar → Tizim → Til va kiritiş → Imlo tekşiruvi → «Yangi Alifbo». "
+                  + "Samsung va ayrim telefonlarda bu band yaşirin bölişi mumkin — unda telefon özining tekşiruvi işlaydi.");
+        spellStatus.setTextColor(spellOn ? okColor : mutedColor);
         clearEmojiBtn.setEnabled(EmojiRecents.parse(Settings.prefs(this).getString(Settings.EMOJI_RECENT, null)).size() > 0);
         // Shaxsiy fayllar (4 til × 2, Keystore orqali shifr ochiladi) — fon oqimida: sekin telefonda ekran qotmasin (ANR)
         final java.io.File dir = getNoBackupFilesDir();
@@ -211,6 +225,32 @@ public final class SetupActivity extends Activity {
                 });
             }
         }, "sozlash-sanoq").start();
+    }
+
+    /**
+     * Tizimning imlo tekshiruvi sozlamasi. Ommaviy intent yo'q — avval AOSP ekrani, bo'lmasa til va kiritish, oxiri — umumiy
+     * sozlamalar (Samsung kabi qurilmalarda band yashirin bo'lishi mumkin — ekranda tushuntirilgan).
+     */
+    private void openSpellSettings() {
+        Intent[] tries = {
+            new Intent(Intent.ACTION_MAIN).setClassName("com.android.settings", "com.android.settings.Settings$SpellCheckersSettingsActivity"),
+            new Intent(android.provider.Settings.ACTION_INPUT_METHOD_SETTINGS),
+            new Intent(android.provider.Settings.ACTION_SETTINGS),
+        };
+        for (Intent i : tries) {
+            try { startActivity(i); return; } catch (Exception ignored) {}
+        }
+    }
+
+    /** Tanlangan imlo tekshiruvi bizniki-mi. O'qib bo'lmasa (ayrim qurilmalarda yopiq) — false: yo'riqnoma ko'rsatiladi. */
+    private boolean spellCheckerSelected() {
+        try {
+            String id = android.provider.Settings.Secure.getString(getContentResolver(), "selected_spell_checker");
+            String on = android.provider.Settings.Secure.getString(getContentResolver(), "spell_checker_enabled");
+            return id != null && id.startsWith(getPackageName() + "/") && !"0".equals(on);
+        } catch (Exception e) {
+            return false;
+        }
     }
 
     private void chooseClear() {
@@ -273,6 +313,7 @@ public final class SetupActivity extends Activity {
         sb.append("✓ Parol, email, manzil maydonlarida va inkognito rejimida sözlar eslab qolinmaydi\n");
         sb.append("✓ Emoji panelida faqat oxirgi 32 ta emojining özi eslab qolinadi (inkognito, parol, email maydonlarida — yöq)\n");
         sb.append("✓ Söz takliflari telefonning özida: 124 000 sözli luğat ilova içida\n");
+        sb.append("✓ Imlo tekşiruvi (yoqilgan bölsa) boşqa ilovalar matnini faqat tekşiradi: saqlamaydi, örganmaydi, heç qayerga yubormaydi\n");
         sb.append("✓ Parol, email va manzil maydonlarida matn öqilmaydi\n");
         sb.append("✓ Bufer (clipboard) öqilmaydi — nusxa va qöyişni ilovaning özi bajaradi\n");
         sb.append("• «Aa» tugmasi bosilgandagina maydondagi matnni yangi alifboga (yoki Ўзбекча / eski lotinga) ögiradi; matn saqlanmaydi\n");

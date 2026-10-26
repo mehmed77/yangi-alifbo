@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Tizim imlo tekshiruvi: faqat lug'ati bor tillar (uz lotin, ru, en). Hech qanday ruxsat talab qilmaydi. -->
+<spell-checker xmlns:android="http://schemas.android.com/apk/res/android"
+    android:label="@string/spell_name"
+    android:settingsActivity="uz.yangialifbo.keyboard.SetupActivity">
+    <subtype android:label="@string/spell_uz" android:subtypeLocale="uz" />
+    <subtype android:label="@string/spell_ru" android:subtypeLocale="ru" />
+    <subtype android:label="@string/spell_en" android:subtypeLocale="en" />
+</spell-checker>

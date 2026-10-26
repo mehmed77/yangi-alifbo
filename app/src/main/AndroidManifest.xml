@@ -34,5 +34,18 @@
             </intent-filter>
             <meta-data android:name="android.view.im" android:resource="@xml/method" />
         </service>
+
+        <!-- Tizim imlo tekshiruvi (D-032). BIND_TEXT_SERVICE — tizim bu xizmatga ulanishi uchun himoya, <uses-permission> EMAS:
+             ilova hech qanday ruxsat so'ramaydi. Boshqa ilovalar matni faqat o'qiladi, saqlanmaydi. -->
+        <service
+            android:name=".UzSpellCheckerService"
+            android:label="@string/spell_name"
+            android:permission="android.permission.BIND_TEXT_SERVICE"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.service.textservice.SpellCheckerService" />
+            </intent-filter>
+            <meta-data android:name="android.view.textservice.scs" android:resource="@xml/spellchecker" />
+        </service>
     </application>
 </manifest>

@@ -51,4 +51,9 @@ java -Dstdout.encoding=UTF-8 -cp "$OUT" uz.yangialifbo.keyboard.AlphabetToolsTes
 javac -encoding UTF-8 -d "$OUT" $K/CursorDrag.java tests/CursorDragTest.java
 java -Dstdout.encoding=UTF-8 -cp "$OUT" uz.yangialifbo.keyboard.CursorDragTest
 
+# 1.3.0: tizim imlo tekshiruvi — qaror qoidalari va umumiy paketlar ombori (klaviatura yuklanmagan holat ham)
+javac -encoding UTF-8 -d "$OUT" $CORE $K/SpellLogic.java $K/UzMorph.java $K/PackStore.java tests/SpellLogicTest.java tests/PackStoreTest.java
+java -Dstdout.encoding=UTF-8 -cp "$OUT" uz.yangialifbo.keyboard.SpellLogicTest $A
+java -Dstdout.encoding=UTF-8 -cp "$OUT" uz.yangialifbo.keyboard.PackStoreTest $A
+
 echo "OK: barcha testlar o'tdi"
