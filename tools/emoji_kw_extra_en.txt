@@ -1,0 +1,44 @@
+# English chat words -> emoji (hand-made, project licence). tools/build_emoji_kw.py puts them first.
+# Format: key (one word, lower case) and 1–3 emoji.
+thanks 🙏 😊 🤗
+thank 🙏 😊
+thx 🙏 😊
+please 🙏 🥺
+sorry 🙏 😔
+hello 👋 😊
+hi 👋 😊
+bye 👋 😊
+congrats 🎉 🥳 👏
+congratulations 🎉 🥳 💐
+birthday 🎂 🎉 🎁
+party 🎉 🥳 🎊
+gift 🎁
+love ❤️ 😍 🥰
+heart ❤️ 💙 💖
+kiss 😘 💋
+hug 🤗 ❤️
+miss 🥺 ❤️ 😔
+haha 😂 🤣 😄
+hahaha 😂 🤣
+lol 😂 🤣
+lmao 🤣 😂
+funny 😂 🤣
+sad 😔 😢
+cry 😭 😢
+tired 😩 😴
+sleep 😴 💤
+yay 🥳 🎉 🙌
+cool 😎 🔥 👍
+awesome 🤩 🔥 👏
+great 👍 👏
+nice 👍 👌
+ok 👌 👍
+okay 👌 👍
+fire 🔥
+luck 🍀 🤞
+tea 🍵 ☕
+coffee ☕
+yummy 😋 🤤
+flowers 💐 🌹 🌸
+uzbekistan 🇺🇿
+tashkent 🇺🇿 🏙️

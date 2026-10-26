@@ -22,26 +22,28 @@ final class Lang {
      * (ingliz/rus: "teh" → the, garchi lug'atda "tehran" bo'lsa ham).
      */
     final int contRatio;
+    /** Emoji kalit so'zlari (assets). Ўзбекча — o'zbek lotin fayli: kirill so'z avval lotinga o'giriladi (Predictor.emojiFor). */
+    final String emojiKw;
 
     Lang(String id, String name, String words, String ngrams, String blocklist, String personalSuffix,
-         String alphabet, String[] rows, float[] rowShift, boolean oldLatin, int contRatio) {
+         String alphabet, String[] rows, float[] rowShift, boolean oldLatin, int contRatio, String emojiKw) {
         this.id = id; this.name = name; this.words = words; this.ngrams = ngrams; this.blocklist = blocklist;
         this.personalSuffix = personalSuffix; this.alphabet = alphabet; this.rows = rows; this.rowShift = rowShift;
-        this.oldLatin = oldLatin; this.contRatio = contRatio;
+        this.oldLatin = oldLatin; this.contRatio = contRatio; this.emojiKw = emojiKw;
     }
 
     static final Lang UZ = new Lang("uz", "Özbekça", "uz_words.txt", "uz_ngrams.txt", "blocklist.txt", "",
             "abcdefghijklmnopqrstuvwxyzöğşç'", new String[]{"qwertyuiopö", "asdfghjklğ", "zxcvbnmşç"},
-            new float[]{0f, 0.5f, 1f}, true, 0);
+            new float[]{0f, 0.5f, 1f}, true, 0, "emoji_kw_uz.txt");
     static final Lang UZ_CYRL = new Lang("uzc", "Ўзбекча", "uzc_words.txt", "uzc_ngrams.txt", "uzc_blocklist.txt", "uzc",
             "абвгдежзийклмнопрстуфхцчшъьэюяўқғҳ", new String[]{"йцукенгшўзхҳ", "фқвапролджэғ", "ячсмитьбю"},
-            new float[]{0f, 0f, 1.5f}, false, 0);
+            new float[]{0f, 0f, 1.5f}, false, 0, "emoji_kw_uz.txt");
     static final Lang RU = new Lang("ru", "Русский", "ru_words.txt", "ru_ngrams.txt", "ru_blocklist.txt", "ru",
             "абвгдежзийклмнопрстуфхцчшщъыьэюя", new String[]{"йцукенгшщзх", "фывапролджэ", "ячсмитьбю"},
-            new float[]{0f, 0f, 1f}, false, 50);
+            new float[]{0f, 0f, 1f}, false, 50, "emoji_kw_ru.txt");
     static final Lang EN = new Lang("en", "English", "en_words.txt", "en_ngrams.txt", "en_blocklist.txt", "en",
             "abcdefghijklmnopqrstuvwxyz'", new String[]{"qwertyuiop", "asdfghjkl", "zxcvbnm"},
-            new float[]{0f, 0.5f, 1.5f}, false, 50);
+            new float[]{0f, 0.5f, 1.5f}, false, 50, "emoji_kw_en.txt");
 
     /** 🌐 aylanish tartibi. */
     static final Lang[] ALL = {UZ, UZ_CYRL, RU, EN};

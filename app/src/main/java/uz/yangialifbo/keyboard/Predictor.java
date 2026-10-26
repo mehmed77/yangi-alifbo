@@ -33,12 +33,18 @@ public final class Predictor {
     public boolean usePersonal = true;
     public boolean correct = true;      // xato yozilgan so'zga tuzatish taklifi (sozlama)
     public boolean tutuq;               // o'zbek lotin: so'z ichidagi ' — rasmiy tutuq belgisi ʼ bilan ko'rsatiladi (sozlama)
+    // Emoji taklifi (3-o'rin): til paketidagi kalit so'zlar, telefon ko'rsata oladigan emojilar filtri, oxirgi emojilar
+    // (faqat o'qiladi — saralash uchun). emojiKw null — emoji taklifi yo'q. predict() ularni ishlatmaydi.
+    public EmojiKeywords emojiKw;
+    public EmojiData.Filter emojiFilter;
+    public List<String> emojiRecents;
 
     /** Kursordan oldingi matndan olingan kontekst. */
     public static final class Context {
         public String prefix = "";     // yozilayotgan so'z boshi (bo'sh bo'lishi mumkin)
         public String prev1;           // oldingi so'z yoki "<s>" (gap boshi); null — kontekst yo'q (vergul va h.k.)
         public String prev2;           // undan oldingi so'z yoki "<s>"; null — yo'q
+        public boolean oneSpaceAfterPrev;   // matn oxiri aynan "so'z + bitta bo'sh joy" (emoji taklifi uchun)
         public boolean sentenceStart() { return NgramModel.START.equals(prev1); }
     }
 
@@ -55,6 +61,8 @@ public final class Predictor {
         Context c = new Context();
         if (before == null) before = "";
         c.prefix = Suggester.currentWord(before);
+        int len = before.length();
+        c.oneSpaceAfterPrev = c.prefix.isEmpty() && len >= 2 && before.charAt(len - 1) == ' ' && wordChar(before.charAt(len - 2));
         int i = before.length() - c.prefix.length() - 1;
         String[] got = new String[2];
         for (int k = 0; k < 2; k++) {
@@ -79,6 +87,32 @@ public final class Predictor {
         block = p.block;
         lang = p.lang;
         corrector = p.corrector;
+    }
+
+    /**
+     * Emoji taklifi: yozilayotgan so'z (kamida 2 harf) yoki — so'z boshi bo'sh bo'lsa — bitta bo'sh joydan oldingi so'z
+     * emoji kalitiga aynan mos kelsa, eng mos emoji; aks holda null. Kalit — Lang.canonical (eski alifbo ham: o'pdim → öpdim);
+     * Ўзбекча — avval lotinga o'giriladi (o'zbek lotin jadvali). Qo'pol yoki yashirilgan so'z — emoji ham yo'q.
+     */
+    public String emojiFor(Context c) {
+        EmojiKeywords kw = emojiKw;
+        if (kw == null || c == null) return null;
+        String w;
+        if (!c.prefix.isEmpty()) w = c.prefix;
+        else if (c.oneSpaceAfterPrev && c.prev1 != null && !NgramModel.START.equals(c.prev1)) w = c.prev1;
+        else return null;
+        w = Suggester.trimApostrophes(w);
+        if (letters(w) < 2) return null;
+        if (rejected(PersonalWords.key(w))) return null;      // isBlocked o'zi canonical qiladi
+        String key = "uzc".equals(lang.id) ? Lang.UZ.canonical(Transliterator.convert(w)) : lang.canonical(w);
+        String[] e = kw.lookup(key, 1, emojiFilter, emojiRecents);
+        return e.length == 0 ? null : e[0];
+    }
+
+    private static int letters(String w) {
+        int n = 0;
+        for (int i = 0; i < w.length(); i++) if (Character.isLetter(w.charAt(i))) n++;
+        return n;
     }
 
     private static String pkey(String w) { return NgramModel.START.equals(w) ? w : PersonalWords.key(w); }

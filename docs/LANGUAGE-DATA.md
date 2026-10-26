@@ -98,3 +98,15 @@ wordfreq (Robyn Speer, CC BY-SA 4.0; SUBTLEX mualliflari, OpenSubtitles) · OPUS
 Lison & Tiedemann 2016) · Tatoeba (CC BY 2.0 FR) · Leipzig Corpora Collection (Goldhahn, Eckart, Quasthoff 2012) ·
 LDNOOBW (CC BY 4.0) · russian-bad-words, obscene-words-filter (MIT) · uz-hunspell (GPL-3.0) · mavjud uz manbalari.
 Hosila ma'lumot fayllari (lug'at, n-gram) **CC BY-SA 4.0** sifatida belgilanadi.
+
+## 8. Emoji kalit so'zlari (1.4.0, F2)
+- Manba: Unicode CLDR `common/annotations/{uz,ru,en}.xml`, teg `release-48` (faqat `annotations`, `annotationsDerived` emas) —
+  **Unicode License v3** (© Unicode, Inc.; atributsiya: `SetupActivity` "Manbalar"). SHA-256 lar `tools/build_emoji_kw.py`
+  (`SOURCES`) da; kesh `tools/.cache/cldr/`. Qo'shimcha: `tools/emoji_kw_extra_{uz,ru,en}.txt` — qo'lda tuzilgan suhbat
+  so'zlari (uz 132, ru 44, en 42), loyiha litsenziyasi.
+- Qurish: `python3 tools/build_emoji_kw.py --fetch app/src/main/assets/emoji.txt app/src/main/assets/` (yoki birinchi argument —
+  CLDR papkasi). Qoidalar: faqat `emoji.txt` dagi emojilar; o'zbekcha eski lotin → yangi alifbo (`build_dict.py` funksiyalari);
+  ko'p so'zli kalit so'zlarga bo'linadi, lekin faqat ibora ichida uchragan so'z tashlanadi; < 2 harf/raqamli, > 20 emojiga
+  tegishli, stop-ro'yxat, lug'atning eng chastotali 300 so'zi (faqat qo'lda ro'yxatdan emoji oladi) va blocklist xeshiga
+  tushgan kalitlar — yo'q; 🖕 — taklif qilinmaydi. Tartib: qo'lda → tts nomi → tts nomidagi so'z → yolg'iz kalit → `emoji.txt`.
+- Hajm (2026-10-26): uz 2408 kalit / 43 KB, ru 3735 / 92 KB, en 3299 / 60 KB (cheklov — har biri ≤ 150 KB).

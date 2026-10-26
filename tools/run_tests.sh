@@ -13,7 +13,7 @@ rm -rf "$OUT" && mkdir -p "$OUT"
 # Takliflar tizimining Android'siz klasslari (til paketlari bilan)
 CORE="$K/Engine.java $K/Suggester.java $K/Blocklist.java $K/PersonalWords.java $K/PersonalPhrases.java \
       $K/NgramModel.java $K/SecureFile.java $K/Predictor.java $K/Corrector.java $K/Lang.java $K/LanguagePack.java \
-      $K/Transliterator.java"
+      $K/Transliterator.java $K/EmojiKeywords.java $K/EmojiData.java"
 
 javac -encoding UTF-8 -d "$OUT" $K/Engine.java $K/TypingLogic.java tests/TypingLogicTest.java
 java -cp "$OUT" TypingLogicTest
@@ -63,5 +63,9 @@ java -Dstdout.encoding=UTF-8 -cp "$OUT" uz.yangialifbo.keyboard.NumberWordsTest
 # 1.4.0: klaviatura o'lchami S/M/L/XL (Örta = hozirgi o'lcham aynan, ekranning ≤ 50%)
 javac -encoding UTF-8 -d "$OUT" $K/KeySize.java $K/Layouts.java tests/KeySizeTest.java
 java -Dstdout.encoding=UTF-8 -cp "$OUT" uz.yangialifbo.keyboard.KeySizeTest
+
+# 1.4.0: o'zbekcha emoji taklifi — kalit so'zlar jadvali (CLDR + qo'lda), Predictor.emojiFor
+javac -encoding UTF-8 -d "$OUT" $CORE tests/EmojiKeywordsTest.java
+java -Dstdout.encoding=UTF-8 -cp "$OUT" uz.yangialifbo.keyboard.EmojiKeywordsTest $A
 
 echo "OK: barcha testlar o'tdi"

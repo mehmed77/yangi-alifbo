@@ -178,6 +178,8 @@ public final class SetupActivity extends Activity {
           + "• OPUS OpenSubtitles v2024 — P. Lison, J. Tiedemann (LREC 2016); opensubtitles.org\n"
           + "• Tatoeba — tatoeba.org (CC BY 2.0 FR)\n"
           + "• LDNOOBW (CC BY 4.0)\n\n"
+          + "Emoji takliflari:\n"
+          + "• Unicode CLDR emoji izohlari — Unicode, Inc. (Unicode License v3)\n\n"
           + "Ilovada faqat söz röyxatlari va söz juftlari sanoği bor, gaplarning özi emas. "
           + "Hosila luğat va iboralar fayllari — CC BY-SA 4.0.";
 

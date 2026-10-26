@@ -150,6 +150,15 @@ Takliflar faqat: o'zbekcha klaviatura, `fieldSuggest`, sozlama yoqilgan, tanlov 
 `endChain(false)`, `expectJump=true` (ZWJ emojilar uzun), `TypingLogic.typeText`, `canRememberEmoji()` bo'lsa
 `EmojiRecents.add` → SharedPreferences. `ABC` → `showKeyboard()`; bo'sh joy va ⌫ — oddiy `onKey`.
 
+**Emoji taklifi (1.4.0, F2).** `updateSuggestions()` oxirida `predict()` dan keyin `Predictor.emojiFor(c)`: so'z = yozilayotgan
+prefiks (≥ 2 harf) yoki matn oxiri aynan `so'z + bitta bo'sh joy` bo'lsa (`Context.oneSpaceAfterPrev`) oldingi so'z;
+kalit = `lang.canonical` (Ўзбекча — avval `Transliterator.convert`, keyin `Lang.UZ.canonical`); qo'pol/yashirilgan so'z — yo'q.
+`EmojiKeywords.lookup(kalit, 1, emojiFilter, oxirgilar)` — yaqinda ishlatilgan emoji ustun, `Paint.hasGlyph` filtri
+(emoji ro'yxati yuklanmagan bo'lsa taklif yo'q). Topilsa — 3-o'rin (o'ng) almashadi. Bosilsa `onPick` → `pickEmoji`:
+so'z bo'lsa `learnCurrentWord()` + `" " + emoji`, aks holda faqat emoji; emoji o'rganilmaydi, "oxirgilar"ga — `canRememberEmoji()`
+bilan (onEmoji bilan bir xil). `onHide` emojini e'tiborsiz qoldiradi. Alohida sozlama yo'q — "Takliflar" o'chsa emoji ham yo'q.
+Jadval `LanguagePack.load` da ixtiyoriy yuklanadi (`loadLight` — yo'q).
+
 ## Saqlash va shifrlash
 ```
 PersonalWords/PersonalPhrases.save()  (dirty ≥ 20/30 bo'lsa yoki maydon yopilganda)
@@ -173,6 +182,7 @@ Codec:
 | `uz_ngrams.txt` | assets | `kontekst<TAB>so'z:soni so'z:soni …` (ko'pi bilan 8); kontekst `<s>`, `so'z` yoki `so'z1 so'z2`; kichik harf |
 | `blocklist.txt` | assets | `p <xesh>` (prefiks) yoki `e <xesh>` (aynan); xesh = SHA-1(`"ya1:" + so'z`) ning birinchi 16 hex belgisi |
 | `emoji.txt` | assets | `# izoh`, `@toifa` qatori, keyingi qatorda emojilar bo'sh joy bilan (CLDR tartibi) |
+| `emoji_kw_{uz,ru,en}.txt` | assets | `# manba` + `kalit<TAB>e1 e2 e3` (1–3 emoji), kalit `Lang.canonical` ko'rinishida, `String.compareTo` tartibida; uzc uz faylini ishlatadi (`tools/build_emoji_kw.py`) |
 | `shaxsiy_sozlar.dat` | no_backup | shifrlangan; ichida: `v1<TAB>clock`, `h<TAB>kalit`, `w<TAB>kalit<TAB>shakl<TAB>soni<TAB>mid<TAB>cap<TAB>last` |
 | `shaxsiy_iboralar.dat` | no_backup | shifrlangan; ichida: `v1<TAB>clock`, `kontekst<TAB>so'z<TAB>soni<TAB>last` |
 | shifr konteyneri | — | `"YAE1"` + IV (12 bayt) + shifrmatn + GCM teg (128 bit). `YAE1` siz — eski shifrsiz fayl |
