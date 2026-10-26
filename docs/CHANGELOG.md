@@ -6,6 +6,10 @@ Format: eng yangisi tepada. Har vazifa oxirida "Chiqarilmagan" bo'limiga yozing;
 (`app/build.gradle.kts` va `build-apk.sh` dagi versiya bilan bir xil).
 
 ## Chiqarilmagan
+### Qo'shildi
+- **Bo'sh joyda surish — kursor (yaxshilandi):** surish rejimida bo'sh joy tugmasida va takliflar qatorida `◀ ▶`,
+  har qadamda yengil tebranish; sozlama "Böşliqni surib kursorni siljitiş" (standart yoqiq). 14dp chegara va 9dp qadam
+  o'zgarmadi — mantiq sof `CursorDrag` klassiga ko'chdi (`CursorDragTest`).
 
 ## 1.2.0 — 2026-10-26 (versionCode 9)
 ### Qo'shildi (D-030, D-031 · product-ideas 2026-10-26, [[ROADMAP]])

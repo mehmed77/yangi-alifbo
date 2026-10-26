@@ -47,4 +47,8 @@ java -Dstdout.encoding=UTF-8 -cp "$OUT" uz.yangialifbo.keyboard.UzcDataTest $A/u
 javac -encoding UTF-8 -d "$OUT" $CORE $K/TypingLogic.java $K/Layouts.java tests/AlphabetToolsTest.java
 java -Dstdout.encoding=UTF-8 -cp "$OUT" uz.yangialifbo.keyboard.AlphabetToolsTest $A
 
+# 1.3.0: bo'sh joyda surish → kursor qadamlari
+javac -encoding UTF-8 -d "$OUT" $K/CursorDrag.java tests/CursorDragTest.java
+java -Dstdout.encoding=UTF-8 -cp "$OUT" uz.yangialifbo.keyboard.CursorDragTest
+
 echo "OK: barcha testlar o'tdi"

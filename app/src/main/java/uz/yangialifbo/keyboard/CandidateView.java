@@ -95,6 +95,8 @@ final class CandidateView extends View {
         invalidate();
     }
 
+    String getHint() { return hint; }
+
     /** null — tanlov yopiladi. */
     void setChoices(String[] c) {
         choices = c;

@@ -34,6 +34,8 @@ final class Settings {
     static final String CYR_TO_LAT = "cyr_to_lat";
     /** Tutuq belgisi: so'z ichidagi ' → ʼ (ma'no → maʼno), standart yoqiq (2026 yilgi alifbo qonuni) */
     static final String TUTUQ = "tutuq";
+    /** Bo'sh joyda barmoq surish — kursor siljiydi (standart yoqiq) */
+    static final String SPACE_CURSOR = "space_cursor";
     /** O'rgatuvchi maslahatlar ("sh → ş · ⌫ — bekor") yana nechta ko'rsatiladi — faqat son, matn emas */
     static final String HINTS_LEFT = "hints_left";
     static final int HINTS_DEFAULT = 20;

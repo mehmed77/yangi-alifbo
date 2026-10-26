@@ -387,6 +387,7 @@ public final class AlifboIME extends InputMethodService
         applyConvert();
         autoCaps = prefs.getBoolean(Settings.AUTO_CAPS, true);
         view.setHaptics(prefs.getBoolean(Settings.HAPTICS, true));
+        view.setSpaceCursor(prefs.getBoolean(Settings.SPACE_CURSOR, true));
         // Parol harflari kattalashib ko'rinmasin (yonidagi odam yoki ekran yozuvi)
         view.setPreview(prefs.getBoolean(Settings.KEY_PREVIEW, true) && !sensitiveField);
         candidates.setHaptics(prefs.getBoolean(Settings.HAPTICS, true));
@@ -992,6 +993,15 @@ public final class AlifboIME extends InputMethodService
         ic.endBatchEdit();
         lastKeyTime = 0;
         return true;
+    }
+
+    private static final String CURSOR_HINT = "◀   ▶";
+
+    @Override
+    public void onCursorDrag(boolean active) {
+        // Takliflar qatori ham kursor rejimini ko'rsatadi; tugaganda faqat o'z yozuvi o'chadi ("Aa" maslahati qoladi)
+        if (active) candidates.setHint(CURSOR_HINT);
+        else if (CURSOR_HINT.equals(candidates.getHint())) candidates.setHint(null);
     }
 
     @Override

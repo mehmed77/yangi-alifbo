@@ -13,6 +13,7 @@ bo'lgan oddiy foydalanuvchilar — maxfiylik birinchi o'rinda (internetsiz, hech
 |---|---|---|
 | `AlifboIME` | InputMethodService: tugmalar, maydon turi, o'rganish, takliflar, emoji paneli | hammasini boshqaradi |
 | `KeyboardView` | Tugmalarni chizadi (soya, ikonkalar), bosish/variantlar oynasi/⌫ takrori, ⌫ dan surib so'z o'chirish, bo'sh joyda kursor surish, bir qo'l rejimi, shift-chord | `Layouts`, `Icons`, `Theme`, `KeyPopupView`, → `AlifboIME` |
+| `CursorDrag` | Bo'sh joyda surish → kursor qadamlari (14dp chegara, 9dp qadam; Android'siz) | → `KeyboardView` |
 | `KeyPopupView` | Shaffof qatlam: bosilgan harf ko'rinishi, uzoq bosish variantlari | `KeyboardView` boshqaradi |
 | `Layouts` | uz/uzc/ru/en (raqamlar qatori bilan/usiz), sym, sym2, tahrirlash, raqamlar paneli (telefon/raqam/sana) sahifalari; tugma kodlari; variantlar (`more`) | `KeyboardView` |
 | `Theme` | Mavzular: tizimga mos, oçiq, qoronği, AMOLED, moviy, Material You (Android'siz, test qilinadi) | `KeyboardView`, `CandidateView`, `AlifboIME` |
@@ -67,7 +68,7 @@ Boshqa joylar: `app/src/main/assets/` (lug'at, n-gram, blocklist, emoji), `tests
 
 ## Buyruqlar
 ```sh
-sh tools/run_tests.sh                 # barcha testlar (faqat JDK; Windows'da Git Bash) — 14 ta to'plam
+sh tools/run_tests.sh                 # barcha testlar (faqat JDK; Windows'da Git Bash) — 15 ta to'plam
 ./build-apk.sh                        # Linux: testlar + APK + imzo + ruxsat tekshiruvi → ../dist/YangiAlifbo-Android-<ver>.apk
 gradle assembleDebug                  # Android SDK kerak (local.properties: sdk.dir=...). gradlew repoda yo'q
 tools/build_all.sh <manbalar>         # lug'at + n-gram + blocklist qayta yaratish (manbalar: README'da)

@@ -100,6 +100,7 @@ public final class SetupActivity extends Activity {
         typing.addView(toggle(prefs, Settings.CORRECT, true, "Xato sözni tuzatiş taklifi"));
         typing.addView(toggle(prefs, Settings.AUTO_CAPS, true, "Gap boşida bosh harf"));
         typing.addView(toggle(prefs, Settings.DOUBLE_SPACE, true, "Ikki böşliq — nuqta"));
+        typing.addView(toggle(prefs, Settings.SPACE_CURSOR, true, "Böşliqni surib kursorni siljitiş"));
         typing.addView(toggle(prefs, Settings.BACKSPACE_UNDO, true, "⌫ bilan almaştirişni bekor qiliş"));
         typing.addView(toggle(prefs, Settings.BLOCK_RUDE, true, "Qöpol sözlarni taklif qilmaslik"));
 

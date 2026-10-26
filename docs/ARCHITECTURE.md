@@ -30,7 +30,8 @@ sozlamalar (`SetupActivity`) · yashirish. Tahrirlash sahifasi: strelkalar va Ho
 "Aa" (`TOOL_CONVERT`) → `convertField()`: tanlov bo'lsa `getSelectedText`, aks holda `getExtractedText` (butun maydon) →
 `Transliterator.convert` → almashtiriladi, kursor o'girilgan prefiks uzunligiga qo'yiladi. `convOrig` (faqat xotirada) —
 keyingi tugma ⌫ bo'lsa va kursor joyida bo'lsa `undoConvert()` asl matnni qaytaradi; boshqa har qanday tugmada tozalanadi. Bo'sh joyda barmoq surilsa —
-`onCursor(steps)` (har 9dp — bitta belgi). Bir qo'l rejimi: tugmalar kenglikning 84% ida, bo'sh chetda ⇄ va ⤢.
+`onCursor(steps)` (har 9dp — bitta belgi; 14dp chegara — `CursorDrag`, sof klass). Surish rejimida `onCursorDrag(true)` —
+takliflar qatorida va bo'sh joy tugmasida `◀ ▶`, har qadamda tebranish; sozlama `space_cursor`. Bir qo'l rejimi: tugmalar kenglikning 84% ida, bo'sh chetda ⇄ va ⤢.
 "Aa" bosib turilsa (`onToolLong`) yoki matn allaqachon yangi alifboda bo'lsa (`CONV_SAME`) — `CandidateView.setChoices`:
 Ўзбекча · Yangi lotin · Eski lotin → `convertField(mode)` → `Transliterator.convert(s, mode, tutuq)` (D-030).
 ⌫ dan chapga surish: `KeyboardView` har 24dp da `onDeleteSwipe(words, false)` → `setSelection` (belgilash);
@@ -150,7 +151,7 @@ Codec:
 | `shaxsiy_sozlar.dat` | no_backup | shifrlangan; ichida: `v1<TAB>clock`, `h<TAB>kalit`, `w<TAB>kalit<TAB>shakl<TAB>soni<TAB>mid<TAB>cap<TAB>last` |
 | `shaxsiy_iboralar.dat` | no_backup | shifrlangan; ichida: `v1<TAB>clock`, `kontekst<TAB>so'z<TAB>soni<TAB>last` |
 | shifr konteyneri | — | `"YAE1"` + IV (12 bayt) + shifrmatn + GCM teg (128 bit). `YAE1` siz — eski shifrsiz fayl |
-| `sozlamalar` | SharedPreferences | `auto_convert, backspace_undo, auto_caps, haptics, layout, suggest, learn, block_rude, learn_phrases, double_space, correct, tutuq` (ha/yo'q, til), `hints_left` (son), `emoji_recent` (emojilar bo'sh joy bilan) |
+| `sozlamalar` | SharedPreferences | `auto_convert, backspace_undo, auto_caps, haptics, layout, suggest, learn, block_rude, learn_phrases, double_space, correct, tutuq, space_cursor` (ha/yo'q, til), `hints_left` (son), `emoji_recent` (emojilar bo'sh joy bilan) |
 
 **Kalit (key):** `PersonalWords.key(w)` — kichik harf + barcha apostroflar `'` ga. Alifbo o'zgartirilmaydi
 (maydondagi matn allaqachon yangi alifboda). `Blocklist.canonical` esa eski alifboni ham yangisiga o'giradi.

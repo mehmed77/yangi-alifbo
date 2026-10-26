@@ -4,7 +4,7 @@ Bog'liq: [[ARCHITECTURE]] · [[CHANGELOG]]
 
 ## Avtomatik testlar
 ```sh
-sh tools/run_tests.sh      # 14 ta to'plam, faqat JDK kerak
+sh tools/run_tests.sh      # 15 ta to'plam, faqat JDK kerak
 ```
 | Test | Nimani tekshiradi |
 |---|---|
@@ -18,6 +18,7 @@ sh tools/run_tests.sh      # 14 ta to'plam, faqat JDK kerak
 | `ConvertTest` | "Aa" konvertor: kirill qoidalari, eski lotin, URL/email; `Fields` maydon turlari |
 | `PredictorFallbackTest` | 1.1.1: verguldan/noma'lum so'zdan keyin gap boshi ro'yxati (4 til), prefiks yozilayotganda aralashmasligi, inkognito/yashirilgan shaxsiy so'z, en `im → I'm` birinchi, yashirilgan qisqartma, tezlik |
 | `AlphabetToolsTest` | 1.2.0: tutuq ʼ (yozish, ⌫, "Aa", takliflar), teskari konvertor (→ Ўзбекча, → eski lotin), aralash yozuv (`fixMixed`, Predictor birinchi taklif), ⌫ dan surish uzunligi, maslahat matni, raqamlar paneli (telefon/raqam/sana) |
+| `CursorDragTest` | 1.3.0: bo'sh joyda surish — 14dp chegara (bosish/surish), 9dp qadamlar, yo'nalish o'zgarishi, katta sakrash, sirpanish, `reset` |
 | `UiTest` | joylashuvlar (uz/ru/en ± raqamlar qatori, sym, sym2, edit): qatorlar, kengliklar, `alt == more[0]`, variantlar; mavzular kontrasti va id'lari |
 
 Android'ga bog'liq qism (`AlifboIME`, View'lar, `KeystoreCodec`, `SetupActivity`) faqat telefonda — pastdagi ro'yxat.
@@ -172,3 +173,16 @@ Har chiqarishdan oldin. Kamida bitta eski (Android 5–8) va bitta yangi (Androi
 - [ ] "Aa" dan keyin `⌫ — asl holiga qaytariş` ko'rinadi.
 - [ ] Tutuq yoqiq, "Aa" → lotin, keyin bosib turib → Ўзбекча: `объект`, `тобеъ`, `маъно` asl holiga qaytadi.
 - [ ] ⌫ dan surish 100 belgidan uzun so'zda va emojilar bilan to'g'ri ishlaydi.
+
+### Bo'sh joyda surish (1.3.0)
+- [ ] Bo'sh joyni bosib sursa — kursor siljiydi, har qadamda tebranadi; bo'sh joy tugmasida va takliflar qatorida `◀ ▶`.
+- [ ] Surib qo'yib yuborilsa bo'sh joy yozilmaydi; oddiy bosish — bo'sh joy.
+- [ ] Kursor siljigach yozilgan so'z oldingi so'z bilan ibora sifatida o'rganilmaydi (zanjir uziladi), `sh` dan keyingi ⌫ bekor qilish ishlamaydi.
+- [ ] Sozlamada "Böşliqni surib kursorni siljitiş" o'chirilsa — surish oddiy bo'sh joy.
+- [ ] Sozlama o'chiq: bo'sh joyni 0,35 s ushlab turish — klaviatura tanlash oynasi ochiladi; barmoq bo'sh joydan yuqoriga
+      (harf qatoriga) yoki `,`/`.` ga sirpanib ketsa — o'sha tugma yoziladi (sozlama yoqiqda bo'sh joy "ushlab qoladi").
+- [ ] `◀ ▶` qolib ketmasligi: surish paytida (barmoq qo'yib yuborilmasdan) ikkinchi barmoq bilan harf bosish; klaviaturani
+      yopish (orqaga tugmasi); ilovani almashtirish (Home) — har birida takliflar qatori va bo'sh joy yozuvi odatiy holga qaytadi.
+- [ ] Surish paytida maslahat ("sh → ş · ⌫ — bekor") ko'rinib turgan bo'lsa — `◀ ▶` uni almashtiradi, qo'yib yuborilganda takliflar ko'rinadi.
+- [ ] Raqamlar paneli (`␣` tor tugma): surish ishlaydi, takliflar qatorida `◀ ▶` (tugmaning o'zida yozuv o'zgarmaydi).
+- [ ] Belgilash rejimi (tahrirlash sahifasi → belgilash) yoqiq bo'lsa bo'sh joyni surish matnni belgilab boradi.
