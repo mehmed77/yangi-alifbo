@@ -193,4 +193,20 @@ public final class Suggester {
         while (i < before.length() && norm(before.charAt(i)) == '\'') i++;
         return before.subSequence(i, before.length()).toString();
     }
+
+    // ---------- skelet indeksi uchun (SkeletonIndex, F1) — indeks bo'yicha o'qish ----------
+    /** i-so'zning qidiruv ko'rinishi (norm: kichik harf, ' apostrof, ё → е). */
+    String keyAt(int i) {
+        StringBuilder sb = new StringBuilder(start[i + 1] - start[i]);
+        for (int k = start[i]; k < start[i + 1]; k++) sb.append(norm(data[k]));
+        return sb.toString();
+    }
+
+    /** i-so'zning chastotasi (0 — faqat imlo lug'atidan). */
+    int freqAt(int i) { return freq[i]; }
+
+    /** i-so'zning uzunligi va k-harfi (norm) — String yaratmasdan solishtirish uchun. */
+    int lengthAt(int i) { return start[i + 1] - start[i]; }
+
+    char normAt(int i, int k) { return norm(data[start[i] + k]); }
 }

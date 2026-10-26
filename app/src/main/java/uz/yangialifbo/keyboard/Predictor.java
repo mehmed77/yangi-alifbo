@@ -38,6 +38,8 @@ public final class Predictor {
     public EmojiKeywords emojiKw;
     public EmojiData.Filter emojiFilter;
     public List<String> emojiRecents;
+    // Apostrofsiz yozuvni tiklash (F1): til paketidagi skelet indeksi (faqat uz/uzc; boshqa tilda null — tiklash yo'q)
+    public SkeletonIndex skel;
 
     /** Kursordan oldingi matndan olingan kontekst. */
     public static final class Context {
@@ -87,6 +89,7 @@ public final class Predictor {
         block = p.block;
         lang = p.lang;
         corrector = p.corrector;
+        skel = p.skel;
     }
 
     /** So'z yozilayotganda emoji uchun kalit kamida shuncha harf (qisqa kalitlar — it, oh, er — faqat so'z tugagach). */
@@ -161,6 +164,13 @@ public final class Predictor {
         if (fix != null && !rejected(PersonalWords.key(fix))) { seen.add(PersonalWords.key(fix)); keys.add(PersonalWords.key(fix)); }
         else fix = null;
 
+        // Apostrofsiz/diakritikasiz yozilgan so'z (togri → töğri, кандай → қандай) — tuzatishlardan oldin (faqat taklif, D-013)
+        for (String k : restorations(c, n)) {
+            if (keys.size() >= n || seen.contains(k)) continue;
+            seen.add(k);
+            keys.add(k);
+        }
+
         // Ingliz: apostrofi tushib qolgan qisqartma (im → I'm, youre → you're) — birinchi taklif (faqat taklif)
         if ("en".equals(lang.id) && dict != null && !c.prefix.isEmpty() && pref.indexOf('\'') < 0)
             for (int i = 1; i < pref.length() && keys.size() < n; i++) {
@@ -204,6 +214,80 @@ public final class Predictor {
         String[] out = new String[keys.size()];
         for (int i = 0; i < out.length; i++) out[i] = i == 0 && fix != null ? fix : display(keys.get(i), c);
         return out;
+    }
+
+    /**
+     * Tiklash varianti yozilgan shakldan kamida shuncha baravar ko'p ishlatilsin (oq/öq, son/şon — ikkalasi ham to'g'ri so'z).
+     * Rejada 20 edi; RestoreEval (Leipzig, 3 × 2000 gap): 20 da top-3 91.2%, 5 da 95.4%, yolg'on 0.42% → 0.45% (TESTING.md).
+     * Lug'at chastotalari kichik (yölga 27 / yolga 3) — 20 baravar ko'p haqiqiy tiklashni to'sardi.
+     */
+    static final int RESTORE_RATIO = 5;
+    /** To'ldirishda yozilgan shakl lug'atda bo'lsa — skelet davomi undan shuncha baravar ko'p bo'lsin (qon ↛ qönğiroq). */
+    static final int RESTORE_PREFIX_RATIO = 20;
+    /** Variant oldingi so'zdan keyin umumiy bigramda uchrasa — chastotasi shuncha baravar og'irroq. */
+    static final int RESTORE_BIGRAM = 5;
+    /** Ko'pi bilan shuncha aniq (skeleti teng) variant. */
+    static final int RESTORE_EXACT = 2;
+
+    /**
+     * Apostrofsiz yozuvni tiklash (1.5.0 F1): yozilgan so'z skeleti (o/ö, g/ğ, s/ş, c/ç, x/h farqisiz, ' siz; Ўзбекча —
+     * у/ў, к/қ, г/ғ, х/ҳ, ъ siz) lug'atdagi so'z skeletiga teng bo'lsa — to'g'ri shakl. Faqat tuzatish yoqiq, til uz/uzc,
+     * so'z kamida 2 harf. Yozilgan shakl foydalanuvchida ≥ 2 marta yozilgan yoki oldingi so'zdan keyin bigramda bo'lsa —
+     * tiklanmaydi (ataylab yozilgan). Aniq variant: korpusda uchragan va yozilgan shakl lug'atda yo'q yoki undan
+     * RESTORE_RATIO baravar ko'p. To'ldirish (ozbekis → Özbekiston): skelet davomi yozilgan so'z davomlaridan RESTORE_RATIO,
+     * yozilgan so'zning o'zidan RESTORE_PREFIX_RATIO baravar ko'p. Gap o'rtasida bosh harfli so'z — faqat atoqli ot varianti;
+     * qo'pol/yashirilgan so'zlar — yo'q. Kalitlar (norm ko'rinish) qaytadi.
+     */
+    List<String> restorations(Context c, int n) {
+        List<String> out = new ArrayList<>();
+        final SkeletonIndex s = skel;
+        final Suggester d = dict;
+        if (!correct || s == null || d == null || c.prefix.length() < 2 || n <= 0) return out;
+        String key = PersonalWords.key(c.prefix);
+        if (usePersonal && words != null && words.count(key) >= PersonalWords.MIN_COUNT) return out;
+        // Bosh harfli so'z gap o'rtasida — atoqli ot (Mars, Boris, Roza): faqat lug'atda bosh harfli variant (Özbekiston);
+        // butunlay katta harf (VAZ, DAK) — qisqartma, tiklanmaydi
+        boolean proper = Character.isUpperCase(c.prefix.charAt(0)) && !c.sentenceStart();
+        if (c.prefix.equals(c.prefix.toUpperCase(Locale.ROOT))) return out;
+        long f0 = Math.max(d.freq(key), 0);
+        String[] next = base != null && c.prev1 != null ? base.next(bkey(c.prev1)) : new String[0];
+        String bk = lang.canonical(c.prefix);
+        for (String w : next) if (w.equals(bk)) return out;          // "... yoq" bigramda bor — ataylab yozilgan
+        // Aniq variantlar: bigram og'irligi bilan saralanadi
+        List<String> ex = s.exact(key, RESTORE_EXACT + 2);
+        long[] score = new long[ex.size()];
+        for (int i = 0; i < ex.size(); i++) {
+            long fv = Math.max(d.freq(ex.get(i)), 0);
+            for (String w : next) if (w.equals(ex.get(i))) { fv *= RESTORE_BIGRAM; break; }
+            score[i] = fv >= 1 && (f0 == 0 || fv >= RESTORE_RATIO * f0) ? fv : 0;
+        }
+        for (int taken = 0; taken < RESTORE_EXACT && out.size() < n; taken++) {
+            int best = -1;
+            for (int i = 0; i < score.length; i++) if (score[i] > 0 && (best < 0 || score[i] > score[best])) best = i;
+            if (best < 0) break;
+            score[best] = 0;
+            if (!rejected(ex.get(best)) && !(proper && lowerForm(ex.get(best)))) out.add(ex.get(best));
+        }
+        // To'ldirish: so'z hali yozilmoqda
+        if (out.size() < n) {
+            // Yozilgan so'zning o'zi lug'atda bo'lsa (qon, oh, hatto) — u ham "davom", chegarasi qat'iyroq: so'z tugagan bo'lishi mumkin.
+            // Davomlar: fk ≥ RATIO·max(davom) ⇔ fk/RATIO dan ko'p ishlatiladigan davom yo'q (hasContinuation birinchisida to'xtaydi —
+            // 2 harfli prefiksda maxContinuationFreq butun oraliqni aylanardi). Nomzodlar chastota bo'yicha: biri o'tmasa — keyingisi ham.
+            for (String k : s.prefix(key, n)) {
+                if (out.size() >= n) break;
+                long fk = Math.max(d.freq(k), 0);
+                if (fk < RESTORE_PREFIX_RATIO * f0 || out.contains(k) || rejected(k) || (proper && lowerForm(k))) continue;
+                if (d.hasContinuation(key, (int) Math.min(Integer.MAX_VALUE, fk / RESTORE_RATIO + 1))) break;
+                out.add(k);
+            }
+        }
+        return out;
+    }
+
+    /** Lug'atdagi ko'rinishi kichik harf bilan boshlanadi (atoqli ot emas). */
+    private boolean lowerForm(String key) {
+        String f = dict.form(key);
+        return f == null || !Character.isUpperCase(f.charAt(0));
     }
 
     /** Shaxsiy so'zlar katta og'irlik bilan, keyin lug'at chastotasi. Qo'pol va yashirilgan so'zlar — yo'q. */
