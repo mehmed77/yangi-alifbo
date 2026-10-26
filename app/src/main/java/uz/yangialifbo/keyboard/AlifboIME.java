@@ -459,6 +459,9 @@ public final class AlifboIME extends InputMethodService
         swipeText = null;
         numAmount = null;
         numLang = null;
+        // Ehtimoliy tegish: kutilayotgan bosishlar va so'z boshi tashlanadi (qator yig'indisi — faqat sonlar, keyingi maydonda tozalanadi)
+        touchPrefix = null;
+        if (view != null) view.touchWordStart();
         if (candidates != null) {
             candidates.setSuggestions(NONE); candidates.setHint(null); candidates.setChoices(null); candidates.setNumber(null, null);
         }
@@ -902,7 +905,7 @@ public final class AlifboIME extends InputMethodService
         switch (key.code) {
             case Layouts.CHAR: {
                 // Aqlli tegish: keyingi bosish uchun prior darhol (onUpdateSelection kutilmaydi); aniq qiymat — updateSuggestions
-                if (touchPack != null) touchFor(touchPack, isWordChar(key.text) ? touchPrefix + key.text : "");
+                if (touchPack != null) touchFor(touchPack, isWordChar(key.text) ? (touchPrefix == null ? "" : touchPrefix) + key.text : "");
                 if (isWordChar(key.text)) { onWordCharTyped(); autoSpace = false; }
                 else if (isSeparator(key.text)) { learnCurrentWord(); endChain(endsSentence(key.text)); }
                 else { tainted = true; chainOk = false; autoSpace = false; lastKeyTime = SystemClock.uptimeMillis(); }
