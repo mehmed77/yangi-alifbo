@@ -133,9 +133,13 @@ Predictor.context(getTextBeforeCursor(100))  → prefix, prev1, prev2 ("<s>" —
 Predictor.predict(context, 3, shift):
    −1. Transliterator.fixMixed(prefix) — aralash yozuvli so'z (Тoшкент) bo'lsa, tuzatilgani birinchi
    0. corrections()  — prefiks ≥3 harf, lug'atda/shaxsiyda yo'q, korpusda uchragan davomi yo'q → Corrector.correct
-   1. PersonalPhrases trigram  2. bigram          (usePersonal bo'lsa)
-   3. NgramModel trigram       4. bigram
+   1. PersonalPhrases trigram  2. bigram (usePersonal)  3. NgramModel trigram  4. bigram (16 tagacha davom, 1.5.0)
    5. PersonalWords.suggest(prefix)  6. Suggester.suggest(prefix)
+   [contextRank=true — hozircha O'CHIQ, TESTING "Bashorat sifati 1.5.0": 1–6 o'rniga ContextRanker.rank — nomzodlar havzasi: PersonalPhrases tri/bigram (usePersonal, ≥2 marta), NgramModel
+      tri/bigram (16 tagacha davom), Suggester.suggest(prefix, 24), PersonalWords.suggest(prefix); ball =
+      stupid backoff (c3/T3 | 0.4·c2/T2 | 0.16·f/U; T — n-gram faylidagi =N) + 2·shaxsiy tri/bi backoff +
+      PUNI·son/jami·(1 + RECENCY·e^(−Δ/TAU)) (Δ — PersonalWords "last" soatidan; inkognitoda 0); teng ballda qisqasi, alifbo]
+   7. prefiks bo'sh va kontekst bo'yicha hech narsa yo'q (vergul, noma'lum so'z) — gap boshi ro'yxati (<s>)
    — har nomzod: prefiksga mos, takrorlanmagan, Blocklist va yashirilganlar filtri; display() — katta-kichik harf
              ▼
 CandidateView.setSuggestions(String[]) — 0-element o'rtada qalin
@@ -180,7 +184,7 @@ Codec:
 | Fayl | Joyi | Format |
 |---|---|---|
 | `uz_words.txt` | assets | `so'z<TAB>chastota`, kichik harf bo'yicha alifbo tartibida; atoqli ot bosh harf bilan; chastota 0 — faqat imlo lug'atidan |
-| `uz_ngrams.txt` | assets | `kontekst<TAB>so'z:soni so'z:soni …` (ko'pi bilan 8); kontekst `<s>`, `so'z` yoki `so'z1 so'z2`; kichik harf |
+| `uz_ngrams.txt` | assets | `kontekst<TAB>=N so'z:soni so'z:soni …` — `=N` kontekst jami soni (1.5.0; yo'q bo'lsa — saqlangan sonlar yig'indisi, eski ilova `:` siz tokenni o'tkazib yuboradi); eng chastotali 5000 kontekstda 16 tagacha davom, qolganlarida 8; kontekst `<s>`, `so'z` yoki `so'z1 so'z2`; kichik harf |
 | `blocklist.txt` | assets | `p <xesh>` (prefiks) yoki `e <xesh>` (aynan); xesh = SHA-1(`"ya1:" + so'z`) ning birinchi 16 hex belgisi |
 | `emoji.txt` | assets | `# izoh`, `@toifa` qatori, keyingi qatorda emojilar bo'sh joy bilan (CLDR tartibi) |
 | `emoji_kw_{uz,ru,en}.txt` | assets | `# manba` + `kalit<TAB>e1 e2 e3` (1–3 emoji), kalit `Lang.canonical` ko'rinishida, `String.compareTo` tartibida; uzc uz faylini ishlatadi (`tools/build_emoji_kw.py`) |

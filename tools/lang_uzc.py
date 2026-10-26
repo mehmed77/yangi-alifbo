@@ -17,7 +17,12 @@ import tarfile
 
 SALT = "ya1:"
 TOP_WORDS = 130000      # lug'atdagi so'zlar soni (o'zbek lotin ~124k)
+OLD = __import__("os").environ.get("YA_NGRAM_OLD") == "1"   # 1.4.0 formati (8 davom, =N siz) — faqat oflayn baholash
 TOP_NEXT = 8            # har kontekst uchun keyingi so'zlar
+TOP_NEXT_DENSE = 8 if OLD else 16   # eng chastotali DENSE_CONTEXTS kontekstda (kontekstli to'ldirish, 1.5.0 F3)
+DENSE_CONTEXTS = 5000
+# Leipzig gap raqami shunga bo'linsa — n-gramga kirmaydi: o'qitishda ko'rilmagan matn (tests/PredictEval, ~4%)
+HOLDOUT = int(__import__("os").environ.get("YA_HOLDOUT", "25"))   # 0 — ajratilmaydi (1.4.0 ni qayta hosil qilish)
 MIN_BI = 2
 MIN_TRI = 2
 MAX_CONTEXTS = 30000    # xotira byudjeti (o'zbek lotin ~26k kontekst ~15 MB)
@@ -102,7 +107,7 @@ def to_cyrillic_variants(w, limit=32):
 
 # ---------- korpus ----------
 def corpus_sentences(tar_path):
-    """Leipzig arxividagi *-sentences.txt qatorlari (raqam<TAB>gap)."""
+    """Leipzig arxividagi *-sentences.txt qatorlari (raqam<TAB>gap) → (raqam, gap); raqam yo'q bo'lsa -1."""
     with tarfile.open(tar_path, "r:gz") as t:
         for m in t.getmembers():
             if m.name.endswith("-sentences.txt"):
@@ -110,7 +115,8 @@ def corpus_sentences(tar_path):
                 for raw in f:
                     line = raw.decode("utf-8", "replace").rstrip("\n")
                     tab = line.find("\t")
-                    yield line[tab + 1:] if tab >= 0 else line
+                    num = line[:tab] if tab >= 0 else ""
+                    yield (int(num) if num.isdigit() else -1), (line[tab + 1:] if tab >= 0 else line)
 
 
 def load_latin(words_path):
@@ -155,10 +161,14 @@ def build(dic, tar, latin_words, latin_ngrams, blocklist_src, out):
     tri = collections.defaultdict(collections.Counter)
     known_cache = {}
     kept = total = 0
-    for sent in corpus_sentences(tar):
+    held = 0
+    for num, sent in corpus_sentences(tar):
         total += 1
         if TEMPLATE.search(sent):
             continue
+        # Baholash uchun ajratilgan gap: so'z sanog'iga kiradi (lug'at 1.4.0 dagidek), n-gramga — yo'q
+        hold = HOLDOUT > 0 and num >= 0 and num % HOLDOUT == 0
+        held += hold
         for part in SENT_SPLIT.split(sent):
             for clause in CLAUSE_SPLIT.split(part):
                 toks = WORD.findall(clause)
@@ -181,6 +191,8 @@ def build(dic, tar, latin_words, latin_ngrams, blocklist_src, out):
                     counts[k] += 1
                     if j > 0:
                         forms[k][t] += 1
+                if hold:
+                    continue
                 # n-gram kalitlari — norm (Predictor ham lang.canonical = norm bilan qidiradi)
                 nk = [norm(k) if known_cache[k] else None for k in keys]
                 # Har bo'lak boshi (verguldan keyin ham) — gap boshi: klaviatura verguldan keyin shu ro'yxatni beradi
@@ -191,7 +203,7 @@ def build(dic, tar, latin_words, latin_ngrams, blocklist_src, out):
                 for a, b, c in zip(seq, seq[1:], seq[2:]):
                     if a and b and c:
                         tri[a + " " + b][c] += 1
-    print(f"korpus: {total} gap, o'zbekcha bo'laklar: {kept}, so'z shakllari: {len(counts)}")
+    print(f"korpus: {total} gap (n-gramdan ajratilgan: {held}), o'zbekcha bo'laklar: {kept}, so'z shakllari: {len(counts)}")
 
     # ---- lug'at: korpus soni + lotin chastotasi; hunspell o'zaklari korpusda bo'lmasa ham.
     # Lotin ko'rinishi bir xil kirill shakllar (мен/мэн, лекин/леькин, ёрдам/йордам) — bitta guruh: lotin chastotasini
@@ -289,20 +301,26 @@ def build(dic, tar, latin_words, latin_ngrams, blocklist_src, out):
     print(f"lotin n-gramlaridan qo'shildi: {added}")
     # Atoqli ot → atoqli ot (ism → familiya) bashorat qilinmaydi: korpus yangiliklardan, oddiy fuqarolar ham tilga olingan
     proper = {nk for nk, form, f, k in rows if form[:1].isupper()}
+    # Kontekst jami soni (=N, stupid backoff maxraji) — barcha davomlar, saqlanmaganlari ham
+    totals = {ctx: sum(nxt.values()) for table in (bi, tri) for ctx, nxt in table.items()}
+    dense = set(sorted(totals, key=lambda k: (-totals[k], k))[:DENSE_CONTEXTS])
     ctxs = []
     for table, minc in ((bi, MIN_BI), (tri, MIN_TRI)):
         for ctx, nxt in table.items():
             last = ctx.split(" ")[-1]
-            best = [(w, c) for w, c in nxt.most_common(TOP_NEXT + 4)
-                    if c >= minc and w in vocab and not (last in proper and w in proper)][:TOP_NEXT]
+            keep = TOP_NEXT_DENSE if ctx in dense else TOP_NEXT
+            best = [(w, c) for w, c in nxt.most_common(keep + 4)
+                    if c >= minc and w in vocab and not (last in proper and w in proper)][:keep]
             if best:
-                ctxs.append((sum(c for _, c in best), ctx, best))
+                # tanlov (MAX_CONTEXTS) 1.4.0 dagidek — birinchi 8 davom bo'yicha
+                ctxs.append((sum(c for _, c in best[:TOP_NEXT]), ctx, best))
     ctxs.sort(key=lambda r: -r[0])
     ctxs = ctxs[:MAX_CONTEXTS]
     ctxs.sort(key=lambda r: r[1])
     with open(out + "/uzc_ngrams.txt", "w", encoding="utf-8", newline="\n") as fo:
         for _, ctx, best in ctxs:
-            fo.write(ctx + "\t" + " ".join(f"{w}:{c}" for w, c in best) + "\n")
+            head = "" if OLD else f"={totals[ctx]} "
+            fo.write(ctx + "\t" + head + " ".join(f"{w}:{c}" for w, c in best) + "\n")
     print(f"uzc_ngrams.txt: {len(ctxs)} kontekst")
 
     # ---- qo'pol so'zlar: lotin manba ro'yxati → barcha kirill variantlari (xesh)

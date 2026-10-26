@@ -114,6 +114,32 @@ public final class PersonalPhrases {
         return out;
     }
 
+    /** "kontekst → so'z" necha marta yozilgan (yo'q bo'lsa 0). */
+    public synchronized int count(String ctx, String word) {
+        HashMap<String, Next> m = map.get(ctx);
+        Next n = m == null ? null : m.get(word);
+        return n == null ? 0 : n.count;
+    }
+
+    /** Kontekstdan keyin yozilgan barcha so'zlar soni (bir martaliklar ham) — shaxsiy n-gram maxraji. */
+    public synchronized int total(String ctx) {
+        HashMap<String, Next> m = map.get(ctx);
+        if (m == null) return 0;
+        int t = 0;
+        for (Next n : m.values()) t += n.count;
+        return t;
+    }
+
+    /** Oxirgi marta yozilgan payt (tartib raqami, vaqt emas; yo'q bo'lsa 0) — yaqinda ishlatilganlik (ContextRanker). */
+    public synchronized long last(String ctx, String word) {
+        HashMap<String, Next> m = map.get(ctx);
+        Next n = m == null ? null : m.get(word);
+        return n == null ? 0 : n.last;
+    }
+
+    /** Hozirgi tartib raqami (har iborada +1). */
+    public synchronized long clock() { return clock; }
+
     /** So'z yashirilganda — u ishtirok etgan barcha iboralar ham o'chiriladi. */
     public synchronized void forget(String word) {
         for (Iterator<Map.Entry<String, HashMap<String, Next>>> it = map.entrySet().iterator(); it.hasNext(); ) {

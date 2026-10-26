@@ -168,6 +168,22 @@ public final class PersonalWords {
         return e == null ? 0 : e.count;
     }
 
+    /** Oxirgi marta yozilgan payt (tartib raqami, vaqt emas; yo'q bo'lsa 0) — yaqinda ishlatilganlik (ContextRanker). */
+    public synchronized long last(String key) {
+        Entry e = words.get(key);
+        return e == null ? 0 : e.last;
+    }
+
+    /** Hozirgi tartib raqami (har o'rganilgan so'zda +1). */
+    public synchronized long clock() { return clock; }
+
+    /** Barcha shaxsiy so'zlar sonlari yig'indisi (shaxsiy unigram maxraji). */
+    public synchronized long total() {
+        long t = 0;
+        for (Entry e : words.values()) t += e.count;
+        return t;
+    }
+
     public void clear() {
         synchronized (this) {
             words.clear();

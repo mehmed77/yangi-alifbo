@@ -13,7 +13,7 @@ rm -rf "$OUT" && mkdir -p "$OUT"
 # Takliflar tizimining Android'siz klasslari (til paketlari bilan)
 CORE="$K/Engine.java $K/Suggester.java $K/Blocklist.java $K/PersonalWords.java $K/PersonalPhrases.java \
       $K/NgramModel.java $K/SecureFile.java $K/Predictor.java $K/Corrector.java $K/Lang.java $K/LanguagePack.java \
-      $K/Transliterator.java $K/EmojiKeywords.java $K/EmojiData.java"
+      $K/Transliterator.java $K/EmojiKeywords.java $K/EmojiData.java $K/ContextRanker.java"
 
 javac -encoding UTF-8 -d "$OUT" $K/Engine.java $K/TypingLogic.java tests/TypingLogicTest.java
 java -cp "$OUT" TypingLogicTest
@@ -73,5 +73,9 @@ java -Dstdout.encoding=UTF-8 -cp "$OUT" uz.yangialifbo.keyboard.EmojiKeywordsTes
 # chekka holatlar: assets formati, oxirgilar tartibi, tutuq/apostrof, kirill/ru/en, kontekst chegaralari, isEmoji yo'naltirishi
 javac -encoding UTF-8 -d "$OUT" $CORE tests/EmojiKeywordsEdgeTest.java
 java -Dstdout.encoding=UTF-8 -cp "$OUT" uz.yangialifbo.keyboard.EmojiKeywordsEdgeTest $A
+
+# 1.5.0: kontekstli to'ldirish va yaqinda ishlatilganlik (ContextRanker, stupid backoff), n-gram =N formati
+javac -encoding UTF-8 -d "$OUT" $CORE tests/ContextRankerTest.java
+java -Dstdout.encoding=UTF-8 -cp "$OUT" uz.yangialifbo.keyboard.ContextRankerTest $A
 
 echo "OK: barcha testlar o'tdi"

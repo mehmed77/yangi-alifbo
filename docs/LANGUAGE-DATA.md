@@ -117,6 +117,21 @@ Hosila ma'lumot fayllari (lug'at, n-gram) **CC BY-SA 4.0** sifatida belgilanadi.
   yozish paytida emoji chiqib-yo'qolishi 183 → 4 (chegara 20) — `Predictor.emojiFor` yozilayotgan so'zga faqat kalit ≥ 4 harf va
   lug'atdagi davomlari ≥ 2 baravar kam bo'lsa emoji beradi; qisqa so'zlar (`it`, `oh`) — bo'sh joydan keyin.
 
+## 8a. N-gram formati 1.5.0 (`=N`, 16 davom, baholash uchun ajratilgan gaplar)
+- Har kontekst qatorida `=N` — kontekstning jami soni (saqlanmagan, bir martalik davomlar ham): stupid backoff maxraji
+  (`ContextRanker`). Eng chastotali 5000 kontekstda 16 tagacha davom, qolganlarida 8 (`DENSE_CONTEXTS`, `TOP_NEXT_DENSE`).
+  Kontekstlar tanlovi (`MAX_CONTEXTS` = 30 000, uzc/ru/en) 1.4.0 dagidek — birinchi 8 davom yig'indisi bo'yicha.
+- Orqaga moslik: 1.4.0 ilovasi `:` siz tokenni o'tkazib yuboradi; yangi `NgramModel` `=N` siz faylda jami = yig'indi.
+  `lang_uzc.py` lotin `uz_ngrams.txt` ni o'qiyotganda `=N` ni o'tkazib yuboradi.
+- Baholash uchun ajratilgan (n-gramga KIRMAYDI, so'z sanog'iga kiradi — lug'at o'zgarmaydi): Leipzig gap raqami `% 25 == 0`
+  (uzc, ~4%, 26 081 gap), Tatoeba gap raqami `% 50 == 0` (ru/en, 2%). uz lotin Leipzig'dan qurilmaydi — butun Leipzig "ko'rilmagan".
+  `YA_HOLDOUT=0` — ajratmasdan; `YA_NGRAM_OLD=1` — 1.4.0 formati (8 davom, `=N` siz): ikkalasi bilan 4 til fayli 1.4.0 dagisi
+  bilan **bayt-bayt bir xil** chiqdi (generatorlar deterministik). Baholash — `tests/PredictEval.java`, natijalar — [[TESTING]].
+- Hajm: uz 766 → 914 KB (+19%), uzc 3 162 → 3 836 KB (+21%), ru 3 417 → 4 098 KB (+20%), en 2 133 → 2 628 KB (+23%) —
+  chegara +35%. Xotira (JVM) kamaydi: davom so'zlari yuklashda bitta `String` nusxasiga keltiriladi (`NgramModel.load`).
+- Qayta qurish: `python3 tools/build_lang.py uz` (uz uchun n-gram hunspell'siz ham: `build_ngrams.py` alohida), keyin `uzc`
+  (lotin `uz_ngrams.txt` dan foydalanadi), `ru`, `en`. Lug'at va blocklist fayllari o'zgarmadi (tekshirildi).
+
 ## 9. Unicode License V3 (CLDR emoji nomlari va `emoji.txt` — to'liq matn, litsenziya talabi)
 ```
 UNICODE LICENSE V3

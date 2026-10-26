@@ -193,4 +193,17 @@ public final class Suggester {
         while (i < before.length() && norm(before.charAt(i)) == '\'') i++;
         return before.subSequence(i, before.length()).toString();
     }
+
+    private volatile long totalFreq = -1;
+
+    /** Barcha so'zlar chastotasi yig'indisi (unigram maxraji — ContextRanker). Birinchi chaqiruvda hisoblanadi. */
+    public long totalFreq() {
+        long t = totalFreq;
+        if (t < 0) {
+            t = 0;
+            for (int i = 0; i < count; i++) t += freq[i];
+            totalFreq = t;
+        }
+        return t;
+    }
 }

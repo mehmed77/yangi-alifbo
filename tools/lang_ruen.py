@@ -22,7 +22,12 @@ import zlib
 
 SALT = "ya1:"
 TOP_WORDS = 80000
+OLD = __import__("os").environ.get("YA_NGRAM_OLD") == "1"   # 1.4.0 formati (8 davom, =N siz) — faqat oflayn baholash
 TOP_NEXT = 8
+TOP_NEXT_DENSE = 8 if OLD else 16   # eng chastotali DENSE_CONTEXTS kontekstda (kontekstli to'ldirish, 1.5.0 F3)
+DENSE_CONTEXTS = 5000
+# Tatoeba gap raqami shunga bo'linsa — n-gramga kirmaydi: o'qitishda ko'rilmagan matn (tests/PredictEval, 2%)
+HOLDOUT = int(__import__("os").environ.get("YA_HOLDOUT", "50"))   # 0 — ajratilmaydi (1.4.0 ni qayta hosil qilish)
 MIN_COUNT = 2
 MAX_CONTEXTS = 30000
 MAX_LEN = 24
@@ -197,7 +202,11 @@ def tatoeba(path):
         for line in f:
             parts = line.rstrip("\n").split("\t")
             if len(parts) >= 3:
-                yield parts[2]
+                # baholash uchun ajratilgan gap (HOLDOUT): atoqli ot sanog'iga kiradi, n-gramga — yo'q
+                if HOLDOUT and parts[0].isdigit() and int(parts[0]) % HOLDOUT == 0:
+                    yield (parts[2], True)
+                else:
+                    yield parts[2]
 
 
 def lines(path):
@@ -221,6 +230,9 @@ def count_ngrams(lang, vocab, sources):
         for sent in gen:
             m += 1
             n += 1
+            hold = isinstance(sent, tuple)
+            if hold:
+                sent = sent[0]
             for part in SENT_SPLIT.split(sent):
                 first = True
                 for clause in CLAUSE_SPLIT.split(part):
@@ -237,6 +249,8 @@ def count_ngrams(lang, vocab, sources):
                         if k in vocab:
                             (upper if t[:1].isupper() else lower_)[k] += 1
                     first = False
+                    if hold:
+                        continue
                     for a, b in zip(seq, seq[1:]):
                         if a and b:
                             bi[a + "\t" + b] += weight
@@ -253,21 +267,28 @@ def count_ngrams(lang, vocab, sources):
 
 def write_ngrams(path, vocab, bi, tri):
     nxt = collections.defaultdict(collections.Counter)
+    totals = collections.Counter()      # =N — kontekst jami soni (stupid backoff maxraji), bir martaliklar ham
     for table in (bi, tri):
         for k, c in table.items():
+            ctx, w = k.split("\t")
+            totals[ctx] += c
             if c >= MIN_COUNT:
-                ctx, w = k.split("\t")
                 nxt[ctx][w] += c
+    dense = set(sorted(nxt, key=lambda k: (-totals[k], k))[:DENSE_CONTEXTS])
     ctxs = []
     for ctx, c in nxt.items():
-        best = [(w, n) for w, n in c.most_common(TOP_NEXT) if w in vocab]
+        keep = TOP_NEXT_DENSE if ctx in dense else TOP_NEXT
+        best = [(w, n) for w, n in c.most_common(keep) if w in vocab]
         if best:
-            ctxs.append((sum(n for _, n in best), ctx, best))
+            # tanlov (MAX_CONTEXTS) 1.4.0 dagidek — birinchi 8 davom bo'yicha
+            top8 = [(w, n) for w, n in c.most_common(TOP_NEXT) if w in vocab]
+            ctxs.append((sum(n for _, n in top8), ctx, best))
     ctxs.sort(key=lambda r: -r[0])
     ctxs = sorted(ctxs[:MAX_CONTEXTS], key=lambda r: r[1])
     with open(path, "w", encoding="utf-8", newline="\n") as fo:
         for _, ctx, best in ctxs:
-            fo.write(ctx + "\t" + " ".join(f"{w}:{c}" for w, c in best) + "\n")
+            head = "" if OLD else f"={totals[ctx]} "
+            fo.write(ctx + "\t" + head + " ".join(f"{w}:{c}" for w, c in best) + "\n")
     return len(ctxs)
 
 

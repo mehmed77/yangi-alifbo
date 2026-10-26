@@ -10,12 +10,11 @@ import java.util.Set;
  * Takliflar qatorini to'ldiradi — professional klaviaturalardagi kabi kontekstga qarab.
  *
  * Ustuvorlik tartibi (yuqoridagisi birinchi):
- *   0. Xato yozilgan so'z bo'lsa — tuzatish takliflari (Corrector; avtomatik almashtirilmaydi)
- *   1. Shaxsiy trigram  — foydalanuvchi "so'z1 so'z2" dan keyin ko'p yozgan so'z
- *   2. Shaxsiy bigram   — "so'z" dan keyin ko'p yozgan so'z
- *   3. Umumiy trigram   — o'zbek tili korpusidan
- *   4. Umumiy bigram
- *   5. (so'z yozilayotgan bo'lsa) foydalanuvchi ko'p yozgan so'zlar, keyin umumiy lug'at
+ *   0. Aralash yozuv tuzatishi (fixMixed), ingliz apostrofsiz qisqartma, xato so'z tuzatishi (Corrector; faqat taklif)
+ *   1. Shaxsiy trigram, shaxsiy bigram, umumiy trigram, umumiy bigram (prefiksga mos)
+ *   2. Kontekst bo'yicha hech narsa yo'q (verguldan keyin) — gap boshi ro'yxati
+ *   3. (so'z yozilayotgan bo'lsa) foydalanuvchi ko'p yozgan so'zlar, keyin umumiy lug'at
+ *   contextRank = true (1.5.0 F3, hozircha o'chiq) — 1 va 3 o'rniga ContextRanker: barcha nomzodlar bitta havzada ball bilan.
  *
  * So'z boshi yozilmagan bo'lsa (bo'sh joydan keyin) — keyingi so'z bashorat qilinadi,
  * tanlangach yana keyingisi chiqadi: foydalanuvchi butun gapni takliflardan tanlab yozishi mumkin.
@@ -33,6 +32,12 @@ public final class Predictor {
     public boolean usePersonal = true;
     public boolean correct = true;      // xato yozilgan so'zga tuzatish taklifi (sozlama)
     public boolean tutuq;               // o'zbek lotin: so'z ichidagi ' — rasmiy tutuq belgisi ʼ bilan ko'rsatiladi (sozlama)
+    /**
+     * 1.5.0 F3: ContextRanker (stupid backoff + shaxsiy model + yaqinlik) bilan saralash. O'CHIQ: oflayn o'lchovda (PredictEval,
+     * docs/TESTING.md) qabul mezoni bajarilmadi — ROADMAP bo'yicha faqat ma'lumot qismi (=N, 16 davom) qabul qilindi.
+     * false — 1.4.0 tartibi: shaxsiy tri/bigram → umumiy tri/bigram → shaxsiy so'z → lug'at.
+     */
+    public boolean contextRank;
     // Emoji taklifi (3-o'rin): til paketidagi kalit so'zlar, telefon ko'rsata oladigan emojilar filtri, oxirgi emojilar
     // (faqat o'qiladi — saralash uchun). emojiKw null — emoji taklifi yo'q. predict() ularni ishlatmaydi.
     public EmojiKeywords emojiKw;
@@ -133,6 +138,43 @@ public final class Predictor {
     private static String pkey(String w) { return NgramModel.START.equals(w) ? w : PersonalWords.key(w); }
     private String bkey(String w) { return NgramModel.START.equals(w) ? w : lang.canonical(w); }
 
+    private final ContextRanker ranker = new ContextRanker();
+
+    /** ContextRanker uchun ma'lumot: maydonlar har chaqiruvda o'qiladi (use() yoki qo'lda o'rnatilgan bo'lishi mumkin). */
+    private final ContextRanker.Source source = new ContextRanker.Source() {
+        @Override String baseKey(String w) { return bkey(w); }
+        @Override String personalKey(String w) { return pkey(w); }
+        @Override boolean rejected(String key) { return Predictor.this.rejected(key); }
+        @Override String[] baseNext(String ctx) { NgramModel b = base; return b == null ? new String[0] : b.next(ctx); }
+        @Override int baseCount(String ctx, String w) { NgramModel b = base; return b == null ? 0 : b.count(ctx, w); }
+        @Override int baseTotal(String ctx) { NgramModel b = base; return b == null ? 0 : b.total(ctx); }
+        @Override long uniFreq(String key) { Suggester d = dict; return d == null ? 0 : d.freq(key); }
+        @Override long uniTotal() { Suggester d = dict; return d == null ? 0 : d.totalFreq(); }
+        @Override String[] dictPrefix(String prefix, int n) { Suggester d = dict; return d == null ? new String[0] : d.suggest(prefix, n); }
+        @Override boolean known(String key) { Suggester d = dict; return d != null && d.contains(key); }
+        @Override boolean usePersonal() { return usePersonal; }
+        @Override List<String> personalNext(String ctx) {
+            PersonalPhrases ph = phrases;
+            return ph == null ? new ArrayList<String>() : ph.next(ctx);
+        }
+        @Override int personalCount(String ctx, String w) { PersonalPhrases ph = phrases; return ph == null ? 0 : ph.count(ctx, w); }
+        @Override int personalTotal(String ctx) { PersonalPhrases ph = phrases; return ph == null ? 0 : ph.total(ctx); }
+        @Override List<String> personalWords(String prefix, int n) {
+            PersonalWords pw = words;
+            List<String> out = new ArrayList<>();
+            if (pw == null) return out;
+            final Suggester d = dict;
+            for (String w : pw.suggest(prefix, n, d == null ? null : new PersonalWords.Known() {
+                @Override public boolean contains(String key) { return d.contains(key); }
+            })) out.add(PersonalWords.key(w));
+            return out;
+        }
+        @Override int wordCount(String key) { PersonalWords pw = words; return pw == null ? 0 : pw.count(key); }
+        @Override long wordTotal() { PersonalWords pw = words; return pw == null ? 0 : pw.total(); }
+        @Override long wordLast(String key) { PersonalWords pw = words; return pw == null ? 0 : pw.last(key); }
+        @Override long wordClock() { PersonalWords pw = words; return pw == null ? 0 : pw.clock(); }
+    };
+
     private boolean rejected(String key) {
         if (blockRude && block != null && block.isBlocked(key)) return true;
         return words != null && words.isHidden(key);
@@ -150,7 +192,6 @@ public final class Predictor {
         final List<String> keys = new ArrayList<>();
         final Set<String> seen = new HashSet<>();
         String pref = c.prefix.isEmpty() ? "" : PersonalWords.key(c.prefix);
-        String bpref = c.prefix.isEmpty() ? "" : lang.canonical(c.prefix);
 
         // Kirill va lotin harflari aralash so'z (Тoшкент — "о" lotin): bir yozuvdagi shakli — birinchi taklif
         // Faqat faol til yozuviga (uz/en — lotin, uzc/ru — kirill): boshqa yozuvdagi so'z bu tilning qo'pol so'zlar filtridan o'tmaydi
@@ -176,7 +217,12 @@ public final class Predictor {
             keys.add(k);
         }
 
-        if (c.prev1 != null) {
+        String bpref = c.prefix.isEmpty() ? "" : lang.canonical(c.prefix);
+        if (contextRank) {
+            // 1.5.0 F3: barcha manbalar bitta havzada ball bilan (ContextRanker) — hozircha o'chiq (docs/TESTING.md o'lchovi)
+            if (keys.size() < n && (c.prev1 != null || !c.prefix.isEmpty()))
+                for (String k : ranker.rank(c.prev2, c.prev1, c.prefix, n - keys.size(), source, seen)) take1(k, "", keys, seen, n);
+        } else if (c.prev1 != null) {
             if (usePersonal && phrases != null) {
                 if (c.prev2 != null) take(phrases.next(pkey(c.prev2) + " " + pkey(c.prev1)), pref, keys, seen, n);
                 take(phrases.next(pkey(c.prev1)), pref, keys, seen, n);
@@ -191,7 +237,7 @@ public final class Predictor {
             if (usePersonal && phrases != null) take(phrases.next(NgramModel.START), "", keys, seen, n);
             if (base != null) take(asList(base.next(NgramModel.START)), "", keys, seen, n);
         }
-        if (!c.prefix.isEmpty()) {
+        if (!contextRank && !c.prefix.isEmpty()) {
             if (usePersonal && words != null) {
                 final Suggester d = dict;
                 for (String w : words.suggest(c.prefix, n, d == null ? null : new PersonalWords.Known() {

@@ -23,12 +23,13 @@ bo'lgan oddiy foydalanuvchilar — maxfiylik birinchi o'rinda (internetsiz, hech
 | `Engine` | `sh→ş ch→ç o'→ö g'→ğ` sof funksiya (= Windows `engine.c`) | `TypingLogic`, `Blocklist`, `Transliterator` |
 | `Transliterator` | Alifbo o'girish qoidalari (bitta joy): "Aa" konvertor (Тошкент → Toşkent, eski lotin ham; teskari: → Ўзбекча, → eski lotin), Ўзбекча → lotin yozish rejimi (`typed`), aralash yozuvli so'z (`fixMixed`) | `Engine`, → `AlifboIME`, `Predictor` |
 | `Fields` | Maydon turi qoidalari (`inputType`): parol, texnik, almashtirish mumkinmi (Android'siz) | `AlifboIME` |
-| `Predictor` | Takliflar tartibi: tuzatish → shaxsiy tri/bigram → umumiy tri/bigram → shaxsiy so'z → lug'at; `use(LanguagePack)` | `Suggester`, `NgramModel`, `PersonalWords`, `PersonalPhrases`, `Blocklist`, `Corrector`, `Lang` |
+| `Predictor` | Takliflar tartibi: `fixMixed` → en qisqartma → tuzatish → shaxsiy tri/bigram → umumiy tri/bigram → gap boshi → shaxsiy so'z → lug'at (`contextRank` — `ContextRanker`, o'chiq); `use(LanguagePack)` | `ContextRanker`, `Suggester`, `NgramModel`, `PersonalWords`, `PersonalPhrases`, `Blocklist`, `Corrector`, `Lang` |
+| `ContextRanker` | 1.5.0: barcha nomzodlar (shaxsiy/umumiy tri/bigram, lug'at, shaxsiy so'z) bitta havzada ball bilan — stupid backoff + shaxsiy model + yaqinda ishlatilganlik (`last`) (Android'siz); `Predictor.contextRank=false` — mezon bajarilmadi | `Predictor` (Source) |
 | `Lang` | Til tavsifi: id (uz/uzc/ru/en), assets fayllari, tuzatish alifbosi, klaviatura qatorlari, `canonical()`, shaxsiy fayl qo'shimchasi | hammasi |
 | `LanguagePack` | Faol til ma'lumoti: lug'at + n-gram + qo'pol so'zlar + tuzatgich; fonda yuklanadi; `loadLight` — n-gramsiz (imlo tekshiruvi) | `PackStore`, `Predictor` |
 | `Corrector` | Xato so'zga tuzatish nomzodlari (Damerau-Levenshtein 1, klaviatura qo'shniligi) — har til uchun nusxa | `Predictor`, `LanguagePack` |
 | `Suggester` | 124k so'zli lug'at (`uz_words.txt`) bitta `char[]` da; prefiks qidiruv, `freq`, `contains` | `Predictor`, `PersonalWords` |
-| `NgramModel` | Umumiy keyingi-so'z modeli (`uz_ngrams.txt`) | `Predictor` |
+| `NgramModel` | Umumiy keyingi-so'z modeli (`<til>_ngrams.txt`; `=N` — kontekst jami, `total`/`count`) | `Predictor` |
 | `PersonalWords` | Shaxsiy so'zlar (so'z + soni), yashirilganlar; har til uchun alohida shifrlangan fayl | `SecureFile`, `KeystoreCodec` |
 | `PersonalPhrases` | Shaxsiy bigram/trigramlar; har til uchun alohida shifrlangan fayl | `SecureFile`, `KeystoreCodec` |
 | `SecureFile` | Atomar yozish (.tmp + rename), fon oqimi, `Codec` interfeysi | `KeystoreCodec` |
