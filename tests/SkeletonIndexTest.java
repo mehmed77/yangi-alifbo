@@ -86,6 +86,9 @@ public class SkeletonIndexTest {
 
         // 5. Predictor
         Predictor p = fresh(uzp);
+        // linguist (2026-10-26): yozilgan so'z lug'atda f=0 bo'lsa, variant kamida RESTORE_MIN_KNOWN (jon → jön chiqmasin)
+        expect(!rest(p, "Men jon").contains("jön"), "jon (lug'atda, f=0) → jön tiklanmaydi: " + rest(p, "Men jon"));
+        expect(rest(p, "Bu togri").contains("töğri"), "togri → töğri baribir tiklanadi");
         expect("Töğri".equals(first(pred(p, "Togri"))), "Togri → birinchi Töğri: " + pred(p, "Togri"));
         expect(pred(p, "U yoq").contains("yöq"), "yoq → yöq takliflarda: " + pred(p, "U yoq"));
         expect(pred(p, "ozbekis").contains("Özbekiston"), "ozbekis → Özbekiston: " + pred(p, "ozbekis"));

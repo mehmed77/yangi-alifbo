@@ -222,6 +222,7 @@ public final class Predictor {
      * Lug'at chastotalari kichik (yölga 27 / yolga 3) — 20 baravar ko'p haqiqiy tiklashni to'sardi.
      */
     static final int RESTORE_RATIO = 5;
+    static final int RESTORE_MIN_KNOWN = 3;   // lug'atda f=0 bo'lgan yozilgan so'z uchun variantning eng kam chastotasi
     /** To'ldirishda yozilgan shakl lug'atda bo'lsa — skelet davomi undan shuncha baravar ko'p bo'lsin (qon ↛ qönğiroq). */
     static final int RESTORE_PREFIX_RATIO = 20;
     /** Variant oldingi so'zdan keyin umumiy bigramda uchrasa — chastotasi shuncha baravar og'irroq. */
@@ -250,6 +251,9 @@ public final class Predictor {
         boolean proper = Character.isUpperCase(c.prefix.charAt(0)) && !c.sentenceStart();
         if (c.prefix.equals(c.prefix.toUpperCase(Locale.ROOT))) return out;
         long f0 = Math.max(d.freq(key), 0);
+        // Yozilgan so'z lug'atda bor, lekin korpusda uchramagan (jon: f=0) — variant kamida RESTORE_MIN_KNOWN marta bo'lsin
+        // (linguist: jon → jön yo'qoladi, top-1 −0.1 pp)
+        long minVar = f0 == 0 && d.contains(key) ? RESTORE_MIN_KNOWN : 1;
         String[] next = base != null && c.prev1 != null ? base.next(bkey(c.prev1)) : new String[0];
         String bk = lang.canonical(c.prefix);
         for (String w : next) if (w.equals(bk)) return out;          // "... yoq" bigramda bor — ataylab yozilgan
@@ -259,7 +263,7 @@ public final class Predictor {
         for (int i = 0; i < ex.size(); i++) {
             long fv = Math.max(d.freq(ex.get(i)), 0);
             for (String w : next) if (w.equals(ex.get(i))) { fv *= RESTORE_BIGRAM; break; }
-            score[i] = fv >= 1 && (f0 == 0 || fv >= RESTORE_RATIO * f0) ? fv : 0;
+            score[i] = fv >= minVar && (f0 == 0 || fv >= RESTORE_RATIO * f0) ? fv : 0;
         }
         for (int taken = 0; taken < RESTORE_EXACT && out.size() < n; taken++) {
             int best = -1;
