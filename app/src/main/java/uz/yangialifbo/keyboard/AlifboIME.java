@@ -93,6 +93,13 @@ public final class AlifboIME extends InputMethodService
     private SharedPreferences prefs;
     private EditorInfo editorInfo;
     private boolean sensitiveField;       // parol maydoni
+    // Aqlli tegish (1.5.0 F2): sozlama + maydon (parol/texnik/inkognito — o'chiq); harf ehtimollari buferi
+    private boolean touchOn;
+    private float[] touchBuf;
+    // Prior hisoblangan paket va so'z oxiri (≤ 4 harf, faqat xotirada) — onKey'da darhol yangilash uchun (tez ikki barmoqli
+    // yozishda onUpdateSelection kechikadi). null — dekoder o'chiq.
+    private LanguagePack touchPack;
+    private String touchPrefix;
     private boolean autoCaps = true;
     private int selStart, selEnd;
     private long lastShiftTap;
@@ -413,6 +420,11 @@ public final class AlifboIME extends InputMethodService
         view.setKeySize(KeySize.effectiveScale(ks, dm.heightPixels / dm.density, getResources().getConfiguration().orientation
                 == Configuration.ORIENTATION_LANDSCAPE, numberRow), KeySize.labelScale(ks), KeySize.bold(ks), KeySize.cornerHints(ks));
         view.setOneHand(prefs.getInt(Settings.ONE_HAND, KeyboardView.HAND_OFF));
+        // Aqlli tegish: parol, email/URL/raqam, "takliflarsiz" va inkognito maydonlarida — oddiy eng yaqin tugma.
+        // Siljish faqat o'rganiladigan maydonda (learnField) va faqat xotirada; yangi maydon yoki parolda — tozalanadi.
+        touchOn = prefs.getBoolean(Settings.TOUCH_MODEL, true) && fieldSuggest && !incognito;
+        view.setTouch(touchOn, learnField && prefs.getBoolean(Settings.LEARN, true));
+        if (!restarting || sensitiveField) view.resetTouch();
         selectMode = false;
         view.setSelectMode(false);
         applyTheme();
@@ -498,17 +510,25 @@ public final class AlifboIME extends InputMethodService
     // ---------- so'z takliflari (faol til paketi bo'yicha) ----------
     private void updateSuggestions() {
         if (candidates == null) return;
+        view.setTouchPrior(null, null);
+        touchPack = null;
         if (showNumberWords()) return;
         LanguagePack lp = activePack();
         InputConnection ic = getCurrentInputConnection();
+        // Aqlli tegish: keyingi harf ehtimoli — statik harf modelidan, joriy so'zning oxirgi ≤ 4 harfi bo'yicha (o'rganilmaydi)
+        boolean touch = touchOn && lp != null && lp.letters != null && ic != null && selStart == selEnd
+                && view.getKeyboardLayout() == letters && lp.lang.id.equals(letters.id);
         // Qo'pol so'zlar filtri yuklanmagan tilda takliflar ham yo'q (filtrsiz taklif ko'rsatilmaydi)
         if (!suggestOn || !fieldSuggest || lp == null || !lp.usable() || lp.block == null || ic == null || selStart != selEnd
                 || view.getKeyboardLayout() != letters) {
+            if (touch)          // takliflar o'chiq — faqat 5 belgi o'qiladi
+                touchFor(lp, Predictor.context(ic.getTextBeforeCursor(LetterModel.ORDER + 1, 0)).prefix);
             candidates.setSuggestions(NONE);
             return;
         }
         // Kursordan oldingi joriy so'z va undan oldingi 2 ta so'z kerak — 100 belgidan ortiq o'qilmaydi
         Predictor.Context c = Predictor.context(ic.getTextBeforeCursor(Predictor.WINDOW, 0));
+        if (touch) touchFor(lp, c.prefix);
         // Verguldan keyin (kontekst yo'q) ham — Predictor gap boshi ro'yxatini beradi
         boolean personalOn = prefs.getBoolean(Settings.LEARN, true) && !incognito;
         predictor.use(lp);
@@ -529,6 +549,20 @@ public final class AlifboIME extends InputMethodService
             s[2] = e;
         }
         candidates.setSuggestions(s);
+    }
+
+    /**
+     * Aqlli tegish: so'z oxiri bo'yicha keyingi harf ehtimollari → KeyboardView. So'z boshida (bo'sh prefiks — bo'sh joy, taklif
+     * tanlangan, kursor ko'chgan) avvalgi so'zning ⌫ holati va kutilayotgan bosishlari tashlanadi.
+     */
+    private void touchFor(LanguagePack lp, String prefix) {
+        if (prefix == null) prefix = "";
+        if (prefix.length() > LetterModel.ORDER) prefix = prefix.substring(prefix.length() - LetterModel.ORDER);
+        if (prefix.isEmpty()) view.touchWordStart();
+        touchPack = lp;
+        touchPrefix = prefix;
+        touchBuf = lp.letters.next(prefix, lp.lang.alphabet, touchBuf);
+        view.setTouchPrior(touchBuf, lp.lang.alphabet);
     }
 
     // ---------- summa/son so'z bilan (NumberWords) ----------
@@ -867,6 +901,8 @@ public final class AlifboIME extends InputMethodService
         convOrig = null;
         switch (key.code) {
             case Layouts.CHAR: {
+                // Aqlli tegish: keyingi bosish uchun prior darhol (onUpdateSelection kutilmaydi); aniq qiymat — updateSuggestions
+                if (touchPack != null) touchFor(touchPack, isWordChar(key.text) ? touchPrefix + key.text : "");
                 if (isWordChar(key.text)) { onWordCharTyped(); autoSpace = false; }
                 else if (isSeparator(key.text)) { learnCurrentWord(); endChain(endsSentence(key.text)); }
                 else { tainted = true; chainOk = false; autoSpace = false; lastKeyTime = SystemClock.uptimeMillis(); }

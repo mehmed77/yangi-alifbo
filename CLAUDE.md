@@ -43,6 +43,8 @@ bo'lgan oddiy foydalanuvchilar — maxfiylik birinchi o'rinda (internetsiz, hech
 | `NumberWords` | Summa/son so'z bilan: kursordan oldingi raqam (karta/telefon/sana rad) → uz/uzc/ru/en so'zlari, `(…) söm` (Android'siz) | `Transliterator`, → `AlifboIME`, `CandidateView` |
 | `EmojiKeywords` | O'zbekcha emoji taklifi: `emoji_kw_<til>.txt` (CLDR + qo'lda) bo'yicha kalit → emoji; `Predictor.emojiFor` (Android'siz) | `LanguagePack`, `Predictor` |
 | `KeySize` | Klaviatura o'lchami S/M/L/XL: qator balandligi, harf masshtabi, ekran cheklovi (Android'siz) | → `KeyboardView`, `KeyPopupView` |
+| `TouchDecoder` | Ehtimoliy tegish: langar (markaz 70%) — o'sha harf, chetda Gauss × harf ehtimoli; ⌫ qoidasi; qator siljishi faqat xotirada (Android'siz) | → `KeyboardView` |
+| `LetterModel` | Harf modeli P(harf \| oldingi 1–4 harf), `<til>_letters.txt` (statik, lug'atdan; Android'siz) | `LanguagePack`, → `AlifboIME` |
 | `Settings` | SharedPreferences ("sozlamalar") kalitlari | hammasi |
 | `SetupActivity` | Ixcham sozlash ekrani: yoqish (kerak bo'lsa), tillar, yozish, ko'rinish, eslab qolish; pastda — maxfiylik holati (haqiqiy tekshiruv) va manbalar havolasi | `PersonalWords`, `PersonalPhrases`, `KeystoreCodec` |
 

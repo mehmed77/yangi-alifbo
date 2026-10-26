@@ -85,6 +85,14 @@ final class KeyboardView extends View {
     private boolean delSwipe;                 // ⌫ dan chapga surilmoqda
     private int delWords;                     // shu paytgacha belgilangan so'zlar soni
     private float downX;
+    // Ehtimoliy tegish (1.5.0 F2): ko'rinmas chegara — mantiq TouchDecoder'da (sof, test qilinadi)
+    private final TouchDecoder decoder = new TouchDecoder();
+    private Layouts.Key[] decKeys = new Layouts.Key[0];   // decoder tugmalari tartibi (faqat harflar sahifasidagi harflar)
+    private String decGeom = "";              // oxirgi harflar geometriyasi — o'zgarsa siljish yangidan o'rganiladi
+    private Layouts.Layout decLayout;         // decKeys qaysi joylashuvniki
+    private boolean touchOn;                  // sozlama + maydon (parol/texnik/inkognito — o'chiq)
+    private Layouts.Key rawDown, decodedDown; // bosilganda: oddiy eng yaqin tugma va dekoder tanlagani
+    private float pressX, pressY;             // bosish nuqtasi (siljishni o'rganish uchun — so'z tugaguncha, harfsiz)
 
     KeyboardView(Context ctx, Listener l) {
         super(ctx);
@@ -218,6 +226,92 @@ final class KeyboardView extends View {
             swap.x = sx; swap.w = sw; swap.y = mid - kh - 2 * dp; swap.h = kh;
             full.x = sx; full.w = sw; full.y = mid + 2 * dp; full.h = kh;
         }
+        updateDecoderKeys();
+    }
+
+    /** Harf tugmalari geometriyasi → TouchDecoder (bir qo'l rejimi va KeySize bilan ham — joylar shu yerda hisoblangan). */
+    private void updateDecoderKeys() {
+        if (!layout.letters()) {
+            decLayout = layout;
+            decKeys = new Layouts.Key[0];
+            decoder.setKeys(new float[0], new float[0], new float[0], new float[0], new char[0], new int[0]);
+            return;
+        }
+        List<Layouts.Key> keys = new ArrayList<>();
+        List<Integer> rows = new ArrayList<>();
+        int letterRow = 0;
+        for (List<Layouts.Key> row : layout.rows) {
+            boolean any = false;
+            for (Layouts.Key k : row) if (k.isLetter()) { keys.add(k); rows.add(letterRow); any = true; }
+            if (any) letterRow++;
+        }
+        int n = keys.size();
+        float[] cx = new float[n], cy = new float[n], w = new float[n], h = new float[n];
+        char[] ch = new char[n];
+        int[] row = new int[n];
+        StringBuilder geom = new StringBuilder(layout.id).append(oneHand);
+        for (int i = 0; i < n; i++) {
+            Layouts.Key k = keys.get(i);
+            cx[i] = k.x + k.w / 2; cy[i] = k.y + k.h / 2; w[i] = k.w; h[i] = k.h;
+            ch[i] = Character.toLowerCase(k.text.charAt(0));
+            row[i] = rows.get(i);
+            geom.append(',').append(Math.round(k.x)).append(':').append(Math.round(k.y)).append(':').append(Math.round(k.w));
+        }
+        String g = geom.toString();
+        if (layout == decLayout && g.equals(decGeom)) return;   // oddiy qayta joylash — prior va kutilayotganlar saqlanadi
+        decLayout = layout;
+        decKeys = keys.toArray(new Layouts.Key[0]);
+        decoder.setKeys(cx, cy, w, h, ch, row);
+        if (!g.equals(decGeom)) {            // o'lcham/joylashuv/til o'zgardi — eski siljish yaroqsiz
+            decoder.resetOffsets();
+            decGeom = g;
+        }
+    }
+
+    /** Aqlli tegish yoqiqmi (sozlama va maydon) va siljish o'rganiladimi (parol/inkognito/o'rganilmaydigan maydonda — yo'q). */
+    void setTouch(boolean on, boolean learn) {
+        touchOn = on;
+        decoder.setLearn(on && learn);
+        if (!on) decoder.setPrior(null);
+    }
+
+    /** Keyingi harf ehtimollari (LetterModel.next, `alphabet` tartibida); null — oddiy eng yaqin tugma. */
+    void setTouchPrior(float[] p, String alphabet) {
+        decoder.setPrior(touchOn && !password && layout != null && layout.letters() ? p : null, alphabet);
+    }
+
+    /** So'z boshi (AlifboIME: bo'sh prefiks): ⌫ holati va kutilayotgan bosishlar o'rganmasdan tashlanadi. */
+    void touchWordStart() { decoder.dropPending(); }
+
+    /** O'rganilgan siljish va kutilayotgan bosishlarni tozalash (yangi maydon, parol maydoni). Diskda hech narsa yo'q. */
+    void resetTouch() {
+        decoder.resetOffsets();
+        decoder.dropPending();
+    }
+
+    /** Bosilgan joydagi tugma: harflar sahifasidagi harf bo'lsa — TouchDecoder hal qiladi (langar ichida — o'zi). */
+    private Layouts.Key keyAtDown(float x, float y) {
+        Layouts.Key k = keyAt(x, y);
+        rawDown = k;
+        decodedDown = k;
+        pressX = x;
+        pressY = y;
+        if (k == null || !touchOn || password || !k.isLetter() || layout == null || !layout.letters()) return k;
+        int ni = -1;
+        for (int i = 0; i < decKeys.length; i++) if (decKeys[i] == k) { ni = i; break; }
+        int r = decoder.resolve(x, y, ni);
+        if (r >= 0 && r < decKeys.length) decodedDown = decKeys[r];
+        return decodedDown;
+    }
+
+    /** Tugma yozildi: harf — siljish uchun kutadi (so'z ⌫ siz tugasa); bo'sh joy, Enter, tinish belgisi — so'z chegarasi. */
+    private void touchTyped(Layouts.Key k, boolean fromDown) {
+        if (k.code == Layouts.CHAR) {
+            if (k.isLetter()) {
+                if (fromDown)
+                    for (int i = 0; i < decKeys.length; i++) if (decKeys[i] == k) { decoder.record(i, pressX, pressY); break; }
+            } else if (Suggester.norm(k.text.charAt(0)) != '\'') decoder.wordBoundary();
+        } else if (k.code == Layouts.SPACE || k.code == Layouts.ENTER) decoder.wordBoundary();
     }
 
     private float rowWeight(int ri) {
@@ -427,6 +521,7 @@ final class KeyboardView extends View {
     }
 
     private void startPress(Layouts.Key k, int pointerId, float x) {
+        if (k != null && k.code == Layouts.DEL) decoder.undoInWord();   // ⌫ — shu so'z oxirigacha oddiy eng yaqin tugma
         pressed = k;
         pressedPointer = pointerId;
         longFired = false;
@@ -464,8 +559,16 @@ final class KeyboardView extends View {
             String t = popup.selectedText();
             moreKey = null;
             popup.hideMore();
-            if (t != null) listener.onMoreKey(mk, mk.more[indexOf(mk.more, t)]);
-        } else if (k != null && !longFired && !Layouts.disabled(k.code, password)) listener.onKey(k);
+            if (t != null) {
+                String v = mk.more[indexOf(mk.more, t)];
+                // variant (ş, é …) — so'z davom etadi, bosish nuqtasi o'rganilmaydi; tinish belgisi — so'z chegarasi
+                if (!Character.isLetter(v.charAt(0)) && Suggester.norm(v.charAt(0)) != '\'') decoder.wordBoundary();
+                listener.onMoreKey(mk, v);
+            }
+        } else if (k != null && !longFired && !Layouts.disabled(k.code, password)) {
+            touchTyped(k, k == decodedDown && rawDown != null);
+            listener.onKey(k);
+        }
         invalidate();
     }
 
@@ -513,7 +616,7 @@ final class KeyboardView extends View {
         switch (action) {
             case MotionEvent.ACTION_DOWN:
                 endShiftChord();
-                startPress(keyAt(e.getX(idx), e.getY(idx)), id, e.getX(idx));
+                startPress(keyAtDown(e.getX(idx), e.getY(idx)), id, e.getX(idx));
                 return true;
             case MotionEvent.ACTION_POINTER_DOWN:
                 if (pressed != null && pressed.code == Layouts.SHIFT && !longFired && shiftPointer < 0) {
@@ -527,7 +630,7 @@ final class KeyboardView extends View {
                     // Ikki barmoq bilan tez yozish: oldingi tugmani darhol yozamiz (variant oynasi ochiq bo'lsa — tanlangani)
                     releasePress();
                 }
-                startPress(keyAt(e.getX(idx), e.getY(idx)), id, e.getX(idx));
+                startPress(keyAtDown(e.getX(idx), e.getY(idx)), id, e.getX(idx));
                 return true;
             case MotionEvent.ACTION_MOVE: {
                 if (pressed == null || pressedPointer < 0) return true;
@@ -561,6 +664,7 @@ final class KeyboardView extends View {
                         longFired = true;            // qo'yib yuborilganda bo'sh joy yozilmasin
                         handler.removeCallbacks(longPressTask);
                         listener.onCursorDrag(true);
+                        decoder.dropPending();       // kursor ko'chdi — joriy so'z endi boshqa
                         invalidate();
                     }
                     if (steps != 0) {
@@ -570,8 +674,10 @@ final class KeyboardView extends View {
                     return true;
                 }
                 Layouts.Key k = keyAt(x, e.getY(pi));
+                if (k == rawDown && rawDown != null) k = decodedDown;   // dekoder tanlagan tugma: o'sha joyda qimirlash — sirpanish emas
                 if (k != pressed && !longFired && !Layouts.repeats(pressed.code)) {
-                    // barmoq boshqa tugmaga sirpandi
+                    // barmoq boshqa tugmaga sirpandi (foydalanuvchi o'zi to'g'rilaydi — oddiy eng yaqin tugma, o'rganilmaydi)
+                    rawDown = null;
                     handler.removeCallbacks(longPressTask);
                     pressed = k;
                     downX = x;               // aks holda , dan bo'sh joyga sirpanish darhol kursor surish bo'lib qoladi

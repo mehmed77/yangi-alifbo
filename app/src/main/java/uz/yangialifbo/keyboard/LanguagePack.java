@@ -21,6 +21,8 @@ final class LanguagePack {
     final EmojiKeywords emojiKw;   // emoji takliflari ("rahmat" → 🙏); yengil paketda va fayl yo'q bo'lsa — null
     final boolean light;        // yengil paket (imlo tekshiruvi): n-gram yuklanmagan
     final long loadMillis;      // o'lchov uchun (testlar va TESTING.md)
+    /** Harf modeli — ehtimoliy tegish (1.5.0 F2, TouchDecoder); yengil paketda va fayl yo'q bo'lsa — null. */
+    LetterModel letters;
 
     private LanguagePack(Lang lang, Suggester dict, NgramModel ngrams, Blocklist block, EmojiKeywords emojiKw,
                          boolean light, long loadMillis) {
@@ -43,7 +45,12 @@ final class LanguagePack {
         // Emoji kalit so'zlari — ixtiyoriy: xatosi qolgan qismlarga ta'sir qilmaydi
         EmojiKeywords emojiKw = null;
         try (InputStream in = opener.open(lang.emojiKw)) { emojiKw = EmojiKeywords.load(in); } catch (Exception ignored) {}
-        return new LanguagePack(lang, dict, ngrams, block, emojiKw, false, (System.nanoTime() - t0) / 1000000);
+        // Harf modeli (ehtimoliy tegish) — ixtiyoriy: yo'q bo'lsa tegish oddiy eng yaqin tugma bo'yicha
+        LetterModel letters = null;
+        try (InputStream in = opener.open(lang.lettersFile())) { letters = LetterModel.load(in); } catch (Exception ignored) {}
+        LanguagePack p = new LanguagePack(lang, dict, ngrams, block, emojiKw, false, (System.nanoTime() - t0) / 1000000);
+        p.letters = letters;
+        return p;
     }
 
     /** Yengil paket — imlo tekshiruvi uchun: lug'at va qo'pol so'zlar filtri, n-gram va emojisiz (xotira kamroq). */

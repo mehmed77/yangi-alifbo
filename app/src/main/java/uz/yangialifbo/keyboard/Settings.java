@@ -38,6 +38,11 @@ final class Settings {
     static final String TUTUQ = "tutuq";
     /** Bo'sh joyda barmoq surish — kursor siljiydi (standart yoqiq) */
     static final String SPACE_CURSOR = "space_cursor";
+    /**
+     * Aqlli tegish (1.5.0 F2): tugma chegarasidagi bosish keyingi harf ehtimoli bilan hal qilinadi (standart yoqiq).
+     * Faqat ha/yo'q — siljish va harflar diskka yozilmaydi (TouchDecoder, faqat xotirada).
+     */
+    static final String TOUCH_MODEL = "touch_model";
     /** O'rgatuvchi maslahatlar ("sh → ş · ⌫ — bekor") yana nechta ko'rsatiladi — faqat son, matn emas */
     static final String HINTS_LEFT = "hints_left";
     static final int HINTS_DEFAULT = 20;
