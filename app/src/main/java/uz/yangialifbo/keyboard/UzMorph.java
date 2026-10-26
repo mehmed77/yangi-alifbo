@@ -29,8 +29,8 @@ final class UzMorph {
     /** Faqat unlidan keyin qo'shiladi. */
     private static final Set<String> AFTER_VOWEL = set("m ng miz ngiz si b y l n ş r nçi t k");
     /** Ikki harfli fe'l o'zaklari (ol-moq, de-moq…) — boshqa o'zaklar kamida 3 harf (aks holda "tomnidan" = to-moq + …). */
-    private static final Set<String> SHORT_VERB = set("ol de ye et ur ot ek iç ut ay oş uç in");
-    private static final String VOWELS = "aeiouö";
+    static final Set<String> SHORT_VERB = set("ol de ye et ur ot ek iç ut ay oş uç in");
+    static final String VOWELS = "aeiouö";
 
     /** Yolg'iz yozilgan qo'shimcha ("Maşʼal" ning, 400 dan, OAV larda) — xato emas. */
     static final Set<String> DETACHED = set("ning ni ga da dan ta tasi tasida tasini tadan nçi inçi dagi gi lar larda larni"
@@ -67,7 +67,7 @@ final class UzMorph {
         return false;
     }
 
-    private static boolean attaches(String prev, String suf) {
+    static boolean attaches(String prev, String suf) {
         if (prev.isEmpty()) return true;
         boolean vowel = VOWELS.indexOf(prev.charAt(prev.length() - 1)) >= 0;
         if (vowel && AFTER_CONS.contains(suf)) return false;

@@ -1,0 +1,299 @@
+package uz.yangialifbo.keyboard;
+
+import java.io.BufferedReader;
+import java.io.ByteArrayInputStream;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.security.MessageDigest;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Random;
+import java.util.Set;
+
+/**
+ * 1.6.0 F1: qo'shimchali shakllar — Suffixes (jadval, complete, wellFormed) va Predictor ulanishi (bo'sh o'rinlar, suffixGuard).
+ *   java ... SuffixesTest <assets>
+ */
+public class SuffixesTest {
+    static int total, fails;
+    static void expect(boolean ok, String msg) { total++; if (!ok) { fails++; System.out.println("XATO: " + msg); } }
+
+    static InputStream text(String s) throws IOException { return new ByteArrayInputStream(s.getBytes("UTF-8")); }
+
+    /** Kichik lug'at: "so'z:chastota ..." (Suggester tartibi — norm bo'yicha alifbo). */
+    static Suggester dict(String spec) throws IOException {
+        List<String> rows = new ArrayList<>();
+        for (String t : spec.trim().split("\\s+")) { int c = t.lastIndexOf(':'); rows.add(t.substring(0, c) + "\t" + t.substring(c + 1)); }
+        Collections.sort(rows);
+        StringBuilder sb = new StringBuilder();
+        for (String r : rows) sb.append(r).append('\n');
+        return Suggester.load(text(sb.toString()));
+    }
+
+    static UzMorph.Dict md(final Suggester d) {
+        return new UzMorph.Dict() { @Override public int freq(String k) { return d.freq(k); } };
+    }
+
+    static List<String> comp(Suffixes s, String spec, String key, int n) throws IOException {
+        return s.complete(key, n, md(dict(spec)), null);
+    }
+
+    static LanguagePack load(final File assets, String id) {
+        return LanguagePack.load(Lang.byId(id), opener(assets));
+    }
+
+    static LanguagePack.Opener opener(final File assets) {
+        return new LanguagePack.Opener() {
+            @Override public InputStream open(String name) throws IOException { return new FileInputStream(new File(assets, name)); }
+        };
+    }
+
+    static Predictor fresh(LanguagePack pk) {
+        Predictor p = new Predictor();
+        p.use(pk);
+        p.words = PersonalWords.inMemory();
+        p.phrases = PersonalPhrases.inMemory();
+        return p;
+    }
+
+    static List<String> pred(Predictor p, String t) { return Arrays.asList(p.predict(Predictor.context(t), 3)); }
+
+    public static void main(String[] a) throws Exception {
+        final File assets = new File(a[0]);
+        File table = new File(assets, LanguagePack.SUFFIXES_UZ);
+
+        // 1. uz_suffixes.txt: sarlavha (manba sha256 = hozirgi uz_words.txt), 4 maydon, N|V, sanoq > 0, tartib, ≤ 3000, ≤ 40 KB
+        List<String> lines = new ArrayList<>();
+        try (BufferedReader r = new BufferedReader(new InputStreamReader(new FileInputStream(table), "UTF-8"))) {
+            for (String l; (l = r.readLine()) != null; ) lines.add(l);
+        }
+        MessageDigest sha = MessageDigest.getInstance("SHA-256");
+        byte[] words = java.nio.file.Files.readAllBytes(new File(assets, "uz_words.txt").toPath());
+        StringBuilder hex = new StringBuilder();
+        for (byte b : sha.digest(words)) hex.append(String.format("%02x", b));
+        expect(!lines.isEmpty() && lines.get(0).startsWith("# manba: uz_words.txt sha256=" + hex),
+                "sarlavha: manba sha256 hozirgi uz_words.txt bilan bir xil (tools/build_suffixes.py qayta ishga tushirilsin)");
+        expect(lines.get(0).contains("TABLE_STEM_FREQ=" + Suffixes.TABLE_STEM_FREQ), "sarlavhadagi TABLE_STEM_FREQ = Suffixes.java");
+        int rows = 0, bad = 0, unsorted = 0;
+        String prev = null;
+        for (String l : lines) {
+            if (l.startsWith("#")) continue;
+            rows++;
+            String[] f = l.split("\t", -1);
+            if (f.length != 4 || !(f[3].equals("N") || f[3].equals("V")) || Integer.parseInt(f[2]) <= 0
+                    || !f[1].replace("+", "").equals(f[0])) { bad++; continue; }
+            String k = f[0] + "\t" + f[3];
+            if (prev != null) {
+                String[] pp = prev.split("\t");
+                int c = pp[0].compareTo(f[0]);
+                if (c > 0 || (c == 0 && pp[1].compareTo(f[3]) >= 0)) unsorted++;
+            }
+            prev = k;
+        }
+        expect(bad == 0, "4 maydon, N|V, sanoq > 0, qismlar = zanjir: buzuq " + bad);
+        expect(unsorted == 0, "zanjir, keyin tur bo'yicha qat'iy tartib (takrorsiz): " + unsorted);
+        expect(rows > 300 && rows <= 3000, "qatorlar 300…3000: " + rows);
+        expect(table.length() <= 40 * 1024, "hajm ≤ 40 KB: " + table.length());
+        Suffixes sx;
+        long best = Long.MAX_VALUE;
+        Suffixes tmp = null;
+        for (int k = 0; k < 5; k++) {
+            long t0 = System.nanoTime();
+            try (InputStream in = new FileInputStream(table)) { tmp = Suffixes.load(in); }
+            best = Math.min(best, System.nanoTime() - t0);
+        }
+        sx = tmp;
+        expect(sx.size() == rows, "load: hamma qator o'qildi " + sx.size() + "/" + rows);
+
+        // 2. Har zanjir UzMorph qoidalaridan o'tadi (Python ↔ Java): qism mos to'plamda, ≤ 7 harf, ≤ 5 ta, ketma-ket attaches
+        int badChain = 0;
+        String badEx = "";
+        for (int i = 0; i < sx.size(); i++) {
+            String[] parts = sx.partsAt(i).split("\\+");
+            Set<String> set = sx.verbAt(i) ? UzMorph.VERB : UzMorph.NOUN;
+            boolean ok = parts.length <= 5;
+            for (int k = 0; k < parts.length && ok; k++) {
+                ok = set.contains(parts[k]) && parts[k].length() <= 7 && (k == 0 || UzMorph.attaches(parts[k - 1], parts[k]));
+            }
+            if (!ok) { badChain++; if (badEx.length() < 200) badEx += " " + sx.partsAt(i); }
+        }
+        expect(badChain == 0, "zanjirlar UzMorph qoidalarida: buzuq " + badChain + badEx);
+        // Buzuq qatorlar o'tkaziladi, tartibsiz kirish qayta tartiblanadi
+        Suffixes small = Suffixes.load(text("# izoh\nlar\tlar\t5\tN\nbuzuq\nda\td+b\t3\tN\nga\tga\t0\tN\nni\tni\tx\tN\nda\tda\t9\tN\nlar\tlar\t2\tQ\n"));
+        expect(small.size() == 2 && small.chainAt(0).equals("da") && small.chainAt(1).equals("lar"),
+                "buzuq qatorlar o'tkaziladi, tartiblanadi: " + small.size());
+
+        // 3. universitet:50 → universitetlarimizd → universitetlarimizda
+        List<String> r = comp(sx, "universitet:50", "universitetlarimizd", 3);
+        expect(r.contains("universitetlarimizda"), "universitetlarimizd → " + r);
+        // 4. olma:30 → olmas ∋ olmasi; olmai hech qachon; kitob:40 → kitobi bor, kitobsi yo'q
+        r = comp(sx, "olma:30", "olmas", 5);
+        expect(r.contains("olmasi"), "olmas → olmasi: " + r);
+        r = comp(sx, "olma:30", "olma", 3000);
+        expect(!r.contains("olmai") && !r.contains("olmaim"), "olma + i (undoshdan keyingi) yo'q");
+        r = comp(sx, "kitob:40", "kitob", 3000);
+        expect(r.contains("kitobi") && !r.contains("kitobsi") && !r.contains("kitobm"), "kitobi bor, kitobsi/kitobm yo'q");
+        // 5. k→g, q→ğ: qişloq:40 → qişloğimizd → qişloğimizda; yurak:50 → yurag → yuragi; qişloq + imiz / qişloğ + lar yo'q
+        r = comp(sx, "qişloq:40", "qişloğimizd", 3);
+        expect(r.contains("qişloğimizda"), "qişloğimizd → " + r);
+        r = comp(sx, "yurak:50", "yurag", 10);
+        expect(r.contains("yuragi"), "yurag → yuragi: " + r);
+        r = comp(sx, "qişloq:40", "qişloq", 3000);
+        expect(r.contains("qişloqda") && !r.contains("qişloqimiz") && !r.contains("qişloqi"), "qişloq + unli — ğ bilan (qişloqi yo'q)");
+        r = comp(sx, "qişloq:40", "qişloğ", 3000);
+        expect(r.contains("qişloği") && !r.contains("qişloğlar") && !r.contains("qişloğda"), "qişloğ + undosh yo'q");
+        // bir bo'g'inli yoki lug'atda -i bilan (huquqi) — almashmaydi
+        r = comp(sx, "huquq:40 huquqi:5", "huquq", 3000);
+        expect(r.contains("huquqimiz") || r.contains("huquqida"), "huquq + i (lug'atda huquqi) qoladi: " + r.size());
+        // 6. Fe'l: yaratmoq:25 → yaratayotg → yaratayotgan
+        r = comp(sx, "yaratmoq:25", "yaratayotg", 3);
+        expect(r.contains("yaratayotgan"), "yaratayotg → " + r);
+        // 7. 2 harfli o'zak: to (SHORT_VERB emas) — bo'sh; ol + moq lug'atda → olib ishlaydi
+        r = comp(sx, "to:100 tomoq:50", "tomnid", 3);
+        expect(r.isEmpty(), "to + mnid… — bo'sh: " + r);
+        r = comp(sx, "olmoq:10", "olib", 3);
+        expect(!r.isEmpty() && r.get(0).startsWith("olib"), "ol(moq) + ib… : " + r);
+        expect(comp(sx, "ab:100", "abla", 3).isEmpty(), "2 harfli ot o'zagi yo'q");
+        // 8. chegaralar
+        expect(comp(sx, "kitob:" + (Suffixes.MIN_STEM_FREQ - 1), "kitobl", 3).isEmpty(), "o'zak f < MIN_STEM_FREQ → bo'sh");
+        expect(comp(sx, "kitob:" + Suffixes.MIN_STEM_FREQ, "kitobl", 3).contains("kitoblar"), "o'zak f = MIN_STEM_FREQ → bor");
+        expect(comp(sx, "ota:50", "ota", 3).isEmpty(), "kalit < 4 harf → bo'sh");
+        String longStem = "aaaaaaaaaaaaaaaaaaaa";
+        r = comp(sx, longStem + ":50", longStem + "l", 50);
+        boolean shortOk = true;
+        for (String w : r) if (w.length() > Suffixes.MAX_LEN) shortOk = false;
+        expect(shortOk, "natija ≤ " + Suffixes.MAX_LEN + " harf");
+        expect(comp(sx, "kitob:40", "kitob", 2).size() == 2, "n hurmat qilinadi");
+        Set<String> ex = new HashSet<>(comp(sx, "kitob:40", "kitob", 2));
+        r = sx.complete("kitob", 5, md(dict("kitob:40")), ex);
+        boolean exOk = true;
+        for (String w : r) if (ex.contains(w)) exOk = false;
+        expect(exOk && r.size() == 5, "exclude hurmat qilinadi: " + r);
+        r = comp(sx, "kitob:40 kitobi:30 kitoblar:30", "kitobl", 100);
+        expect(new HashSet<>(r).size() == r.size(), "takror yo'q");
+        boolean prefOk = true;
+        for (String w : comp(sx, "universitet:50 universitetlar:30", "universitetla", 100))
+            if (!w.startsWith("universitetla") || w.equals("universitetla")) prefOk = false;
+        expect(prefOk, "hammasi kalit bilan boshlanadi va undan uzun");
+        expect(sx.complete(null, 3, md(dict("a:1")), null).isEmpty() && sx.complete("kitob", 3, null, null).isEmpty()
+                && sx.complete("kitob", 0, md(dict("kitob:40")), null).isEmpty(), "null / n=0 — bo'sh, istisno yo'q");
+        // qo'shimchali uzun o'zak: telefonim + gi yo'q (qisqa o'zakdan "imgi" zanjir emas), telefonim + ga bor
+        r = comp(sx, "telefon:30 telefonim:5", "telefonimg", 10);
+        expect(r.contains("telefonimga") && !r.contains("telefonimgi"), "telefonimg → " + r);
+
+        // 9. wellFormed (haqiqiy lug'at)
+        LanguagePack uz = load(assets, "uz");
+        UzMorph.Dict real = md(uz.dict);
+        for (String w : new String[]{"jamiyati", "sudi", "saylovi"}) expect(Suffixes.wellFormed(w, real), "wellFormed: " + w);
+        for (String w : new String[]{"builan", "ularniing", "majvud", "kitob", "bilan"}) expect(!Suffixes.wellFormed(w, real), "wellFormed emas: " + w);
+        expect(!Suffixes.wellFormed(null, real) && !Suffixes.wellFormed("sudi", null), "null — false");
+
+        // 10. Predictor.corrections: to'g'ri tuzilgan so'z tuzatilmaydi; skelet va chastotali so'z opechatkasi qoladi
+        expect(uz.suffixes != null && uz.suffixes.size() == rows, "LanguagePack uz: suffixes yuklandi");
+        Predictor p = fresh(uz);
+        expect(p.sfx == uz.suffixes, "Predictor.use → sfx");
+        for (String w : new String[]{"jamiyati", "sudi", "saylovi"}) expect(p.corrections(w, 3).isEmpty(), "tuzatilmaydi: " + w + " " + p.corrections(w, 3));
+        expect(p.corrections("xayotga", 3).contains("hayotga"), "xayotga → hayotga (skelet)");
+        expect(p.corrections("builan", 3).contains("bilan"), "builan → bilan");
+        expect(p.corrections("bizing", 3).contains("bizning"), "bizing → bizning (f ≥ SUFFIX_KEEP_FREQ)");
+        Predictor pg = fresh(uz);
+        pg.suffixGuard = false;
+        expect(!pg.corrections("sudi", 3).isEmpty(), "suffixGuard=false — 1.5.2 kabi tuzatiladi: " + pg.corrections("sudi", 3));
+
+        // 11. predict(): lug'at davomlari birinchi, yaratilgan shakllar faqat bo'sh o'rinlarda; contextRank — o'zgarmaydi
+        expect(pred(p, "universitetlarimizd").contains("universitetlarimizda"), "predict universitetlarimizd: " + pred(p, "universitetlarimizd"));
+        expect(pred(p, "Universitetlarimizd").contains("Universitetlarimizda"), "bosh harf: " + pred(p, "Universitetlarimizd"));
+        // Faqat suffixComplete (suffixGuard ataylab tuzatishlarni olib tashlaydi — pastda alohida)
+        Predictor p0 = fresh(uz), pa = fresh(uz);
+        p0.sfx = null;
+        pa.suffixGuard = false;
+        Random rnd = new Random(7);
+        List<String> prefixes = new ArrayList<>();
+        int nonPrefix = 0, gained = 0;
+        String npEx = "";
+        for (int k = 0; k < 2000; k++) {
+            String w = uz.dict.keyAt(rnd.nextInt(uz.dict.size()));
+            if (w.length() < 5) continue;
+            String pre = w.substring(0, 4 + rnd.nextInt(w.length() - 4));
+            prefixes.add(pre);
+            List<String> b = pred(p0, pre), n = pred(pa, pre);
+            if (n.size() < b.size() || !n.subList(0, b.size()).equals(b)) { nonPrefix++; if (npEx.length() < 200) npEx += " " + pre + b + n; }
+            if (n.size() > b.size()) gained++;
+        }
+        expect(nonPrefix == 0, "1.5.2 natijasi o'zgarmaydi, faqat bo'sh o'rinlar to'ldiriladi: " + nonPrefix + npEx);
+        expect(gained > 0, "bo'sh o'rinlar to'ldirildi: " + gained);
+        Predictor pr = fresh(uz), pr0 = fresh(uz);
+        pr.contextRank = true; pr0.contextRank = true; pr0.sfx = null; pr.suffixGuard = false;
+        int diff = 0;
+        for (int k = 0; k < 300; k++) if (!pred(pr, prefixes.get(k)).equals(pred(pr0, prefixes.get(k)))) diff++;
+        expect(diff == 0, "contextRank = true — natija o'zgarmaydi: " + diff);
+        // suffixGuard yozilayotgan so'zda ham: to'g'ri tuzilgan prefiks (qizilli = qizil + li) tuzatilmaydi, lug'at davomi chiqadi
+        int guardDiff = 0;
+        for (int k = 0; k < 300; k++) if (!pred(p, prefixes.get(k)).equals(pred(pa, prefixes.get(k)))) guardDiff++;
+        expect(guardDiff < 30, "suffixGuard faqat kam holatda o'zgartiradi (300 dan): " + guardDiff);
+        expect(!pred(p, "qizilli").contains("qizilmi") && pred(pa, "qizilli").contains("qizilmi"),
+                "qizilli: tuzatish (qizilmi) faqat suffixGuard=false da — " + pred(p, "qizilli") + " / " + pred(pa, "qizilli"));
+        Predictor pc = fresh(uz);
+        pc.suffixComplete = false;
+        expect(!pred(pc, "universitetlarimizd").contains("universitetlarimizda"), "suffixComplete=false — yaratilmaydi");
+
+        // 12. uzc/ru/en va yengil paket: suffixes yo'q (mavjud testlar o'zgarishsiz)
+        for (String id : new String[]{"uzc", "ru", "en"}) {
+            LanguagePack lp = load(assets, id);
+            expect(lp.suffixes == null && fresh(lp).sfx == null, id + ": suffixes yo'q");
+        }
+        expect(LanguagePack.loadLight(Lang.UZ, opener(assets)).suffixes == null, "yengil paket (imlo) — suffixes yuklanmaydi");
+        LanguagePack noFile = LanguagePack.load(Lang.UZ, new LanguagePack.Opener() {
+            @Override public InputStream open(String name) throws IOException {
+                if (name.equals(LanguagePack.SUFFIXES_UZ)) throw new IOException("yo'q");
+                return new FileInputStream(new File(assets, name));
+            }
+        });
+        expect(noFile.suffixes == null && noFile.usable() && fresh(noFile).predict(Predictor.context("kito"), 3).length > 0,
+                "uz_suffixes.txt yo'q — qolgani ishlaydi");
+
+        // 13. Blocklist: qo'pol o'zak (faqat aniq shakl "e") bilan yaratilgan shakl ko'rsatilmaydi
+        Predictor pb = new Predictor();
+        pb.dict = dict("xyzab:50 kitob:40");
+        pb.sfx = sx;
+        pb.words = PersonalWords.inMemory();
+        pb.phrases = PersonalPhrases.inMemory();
+        expect(pred(pb, "xyzabl").contains("xyzablar"), "filtrsiz — yaratiladi: " + pred(pb, "xyzabl"));
+        pb.block = Blocklist.load(text("e " + Blocklist.hash("xyzab") + "\n"));
+        expect(!pred(pb, "xyzabl").contains("xyzablar") && pred(pb, "xyzabl").isEmpty(), "qo'pol o'zak — yo'q: " + pred(pb, "xyzabl"));
+        expect(pred(pb, "kitobl").contains("kitoblar"), "boshqa o'zak — bor");
+        pb.blockRude = false;
+        expect(pred(pb, "xyzabl").contains("xyzablar"), "blockRude=false — bor");
+
+        // 14. Tezlik va xotira (haqiqiy fayllar)
+        System.out.printf("load: %.1f ms (5 dan eng tezi), xotira ~%d KB, %d zanjir%n", best / 1e6, sx.memoryBytes() / 1024, sx.size());
+        expect(best < 30_000_000L, "load < 30 ms: " + best / 1e6);
+        expect(sx.memoryBytes() < 300 * 1024, "xotira < 300 KB: " + sx.memoryBytes() / 1024);
+        List<String> keys = new ArrayList<>();
+        for (int k = 0; k < 12000; k++) {
+            String w = uz.dict.keyAt(rnd.nextInt(uz.dict.size()));
+            if (w.length() < 4) { k--; continue; }
+            keys.add(w.substring(0, 4 + rnd.nextInt(w.length() - 3)));
+        }
+        for (int k = 0; k < 2000; k++) sx.complete(keys.get(k), 3, real, null);     // isinish
+        long sum = 0, max = 0;
+        for (int k = 2000; k < 12000; k++) {
+            long t0 = System.nanoTime();
+            sx.complete(keys.get(k), 3, real, null);
+            long dt = System.nanoTime() - t0;
+            sum += dt; max = Math.max(max, dt);
+        }
+        System.out.printf("complete: o'rtacha %.4f ms, maksimum %.3f ms (10 000 prefiks)%n", sum / 1e6 / 10000, max / 1e6);
+        expect(sum / 10000 < 200_000L, "complete o'rtacha < 0.2 ms: " + sum / 1e6 / 10000);
+        expect(max < 3_000_000L, "complete maksimum < 3 ms: " + max / 1e6);
+
+        System.out.println("SuffixesTest: " + (total - fails) + "/" + total + " o'tdi");
+        if (fails > 0) System.exit(1);
+    }
+}

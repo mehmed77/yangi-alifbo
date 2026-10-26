@@ -5,7 +5,7 @@ Bog'liq: [[DECISIONS]] · [[CHANGELOG]] · [[TESTING]] · [[ROADMAP]]
 Klaviatura bitta jarayonda ishlaydi: `AlifboIME` (InputMethodService) va `SetupActivity`. Hech qanday XML layout yo'q —
 `KeyboardView`, `CandidateView`, `EmojiView` Canvas'da o'zi chiziladi. Android'ga bog'liq bo'lmagan mantiq
 (`Engine`, `TypingLogic`, `Suggester`, `Predictor`, `Corrector`, `PersonalWords`, `PersonalPhrases`, `NgramModel`,
-`Blocklist`, `SecureFile`, `EmojiData`, `EmojiRecents`, `Layouts`, `Theme`, `Transliterator`, `Fields`) oddiy JDK bilan
+`Blocklist`, `SecureFile`, `EmojiData`, `EmojiRecents`, `Layouts`, `Theme`, `Transliterator`, `Fields`, `UzMorph`, `Suffixes`) oddiy JDK bilan
 test qilinadi (`tests/`).
 
 ## Ko'rinish (oyna tuzilishi)
@@ -80,6 +80,7 @@ Lang (o'zgarmas tavsif)              LanguagePack (faol til ma'lumoti, xotirada 
   alphabet, rows, rowShift             block   Blocklist   ← <til>_blocklist.txt (uz: blocklist.txt)
   personalSuffix ("" | uzc | ru | en)  corrector Corrector(lang)
                                        skel    SkeletonIndex ← dict dan quriladi (faqat uz/uzc, yengil paketda yo'q)
+                                       suffixes Suffixes   ← uz_suffixes.txt (1.6.0 F1; faqat uz, yengil paketda yo'q)
   canonical(): kichik harf, ' , ё→е; uz — eski lotin → yangi (boshqa tillarda "she" o'zgarmaydi)
 ```
 - `AlifboIME.loadLanguage(lang)` — fon oqimi `til-<id>`: `PersonalWords/PersonalPhrases.get(dir, codec, suffix)` +
@@ -146,8 +147,12 @@ Predictor.predict(context, 3, shift):
    −1. Transliterator.fixMixed(prefix) — aralash yozuvli so'z (Тoшкент) bo'lsa, tuzatilgani birinchi
    −½. restorations() — apostrofsiz/diakritikasiz so'z (togri → töğri, кандай → қандай; uz/uzc, ≥2 harf) → SkeletonIndex
    0. corrections()  — prefiks ≥3 harf, lug'atda/shaxsiyda yo'q, korpusda uchragan davomi yo'q → Corrector.correct
+      suffixGuard (1.6.0 F1, faqat uz): lug'atda yo'q, lekin o'zak + qo'shimchalar (Suffixes.wellFormed = UzMorph.analyzable:
+      jamiyati, sudi) — nomzodlardan faqat skelet juftligi (xayotga → hayotga) va f ≥ SUFFIX_KEEP_FREQ (bizing → bizning) qoladi
    1. PersonalPhrases trigram  2. bigram (usePersonal)  3. NgramModel trigram  4. bigram (16 tagacha davom, 1.5.0)
    5. PersonalWords.suggest(prefix)  6. Suggester.suggest(prefix)
+   6½. suffixComplete (1.6.0 F1, faqat uz, contextRank=false): FAQAT bo'sh qolgan o'rinlarga Suffixes.complete —
+      lug'atda yo'q o'zak + qo'shimchalar zanjiri (universitetlarimizd → universitetlarimizda); o'zagi qo'pol so'z — yo'q
    [contextRank=true — hozircha O'CHIQ, TESTING "Bashorat sifati 1.5.0": 1–6 o'rniga ContextRanker.rank — nomzodlar havzasi: PersonalPhrases tri/bigram (usePersonal, ≥2 marta), NgramModel
       tri/bigram (16 tagacha davom), Suggester.suggest(prefix, 24), PersonalWords.suggest(prefix); ball =
       stupid backoff (c3/T3 | 0.4·c2/T2 | 0.16·f/U; T — n-gram faylidagi =N) + 2·shaxsiy tri/bi backoff +
@@ -236,6 +241,7 @@ Codec:
 | Tuzatish | ≥3 harf, masofa 1, qo'shni harf bonusi 0.7, shaxsiy +100 | `Corrector`, `Predictor` |
 | Apostrofsiz tiklash | ≥2 harf, variant ≥ 5× yozilgan shakldan (to'ldirishda lug'atdagi shakldan 20×), bigram ×5, ≤ 2 aniq variant | `Predictor.RESTORE_*`, `SkeletonIndex` |
 | Noto'g'ri joylashuv | ≥ 3 harf (moslangan), ≤ 8 nomzod, top 15 000 so'z (uz 22 000), uz o'zak+qo'shimcha ≥ 5 harf | `LayoutSwap` |
+| Qo'shimchali shakllar | kalit ≥ 4 harf, o'zak ≥ 3 harf (fe'l — `SHORT_VERB`) va f ≥ 3, ≤ 3 o'zak, natija ≤ 24 harf; jadval: o'zak f ≥ 20, sanoq ≥ 3; to'g'ri shaklga ham tuzatish — nomzod f ≥ 100 | `Suffixes`, `Predictor.SUFFIX_KEEP_FREQ` (SuffixEval bilan sozlangan) |
 | Oxirgi emojilar | 32 | `EmojiRecents.MAX` |
 | Uzoq bosish / ⌫ takrori | 380 ms / 50 ms; taklifni yashirish 600 ms | `KeyboardView`, `CandidateView` |
 | Aqlli tegish | langar 70%, σ = 0.40, λ = 0.25, qo'shnilar ≤ 1.5 tugma; siljish n ≤ 800 (+50), nolga tortish 20, kutish ≤ 24 bosish | `TouchDecoder` (TouchEval bilan sozlangan) |
@@ -243,4 +249,5 @@ Codec:
 ## Lug'atlar qanday yaratiladi
 `tools/build_all.sh <manbalar>` → `build_dict.py` (korpus chastotalari + hunspell tekshiruvi + imlo lug'atidagi
 asoslar chastota 0 bilan, yangi alifboga o'tkazish) → `build_ngrams.py` (gap/bo'lak chegaralari bilan bi/trigram,
-`seed_phrases.txt` ×30 og'irlik) → `build_blocklist.py`. Emoji: `build_emoji.py` (Unicode `emoji-test.txt`).
+`seed_phrases.txt` ×30 og'irlik) → `build_blocklist.py` → `build_suffixes.py` (uz qo'shimchalar zanjiri — lug'atdan hosila,
+qo'shimcha ro'yxatlari `UzMorph.java` dan o'qiladi). Emoji: `build_emoji.py` (Unicode `emoji-test.txt`).

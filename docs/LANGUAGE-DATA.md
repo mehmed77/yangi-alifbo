@@ -148,6 +148,18 @@ Hosila ma'lumot fayllari (lug'at, n-gram) **CC BY-SA 4.0** sifatida belgilanadi.
 - Qayta qurish: `python3 tools/build_lang.py uz` (uz uchun n-gram hunspell'siz ham: `build_ngrams.py` alohida), keyin `uzc`
   (lotin `uz_ngrams.txt` dan foydalanadi), `ru`, `en`. Lug'at va blocklist fayllari o'zgarmadi (tekshirildi).
 
+## 8c. Qo'shimchalar zanjiri — `uz_suffixes.txt` (1.6.0, F1)
+- Manba: **faqat bizning lug'at** (`uz_words.txt`) — yangi yuklash yo'q, litsenziya lug'atnikidan (D-024; R-4 GPL masalasi
+  o'zgarmaydi). Jadvalda **so'z yo'q** — faqat qo'shimcha ketma-ketliklari (`larimizda`, `ayotgan`) va ularning sanog'i.
+  Sarlavhada manba lug'atning SHA-256 si (`SuffixesTest` uni hozirgi `uz_words.txt` bilan solishtiradi).
+- Usul: lug'atdagi har so'z (f ≥ 1) uchun eng uzun o'zak (ot — f ≥ `TABLE_STEM_FREQ` = 20, k→g/q→ğ bilan; fe'l — `o'zak+moq`
+  lug'atda) va qolgan qism `UzMorph` qo'shimchalariga bo'linsa (uzun qism birinchi, ≤ 5 ta, unli/undosh mosligi) — zanjir
+  sanog'iga so'z chastotasi qo'shiladi; sanoq ≥ 3, top 3000. Qo'shimcha ro'yxatlari `UzMorph.java` dan regex bilan o'qiladi
+  (Python'da takrorlanmaydi); `SuffixesTest` har zanjirni Java qoidalari bilan qayta tekshiradi.
+- Hajm (2026-10-26): 933 zanjir (306 ot, 627 fe'l), 19 KB (chegara 40 KB); APK +11 KB (klass bilan). Xotira ~156 KB.
+- Qayta qurish: `python3 tools/build_suffixes.py app/src/main/assets/uz_words.txt app/src/main/assets/uz_suffixes.txt`
+  (`build_all.sh` oxirida). uzc (Ўзбекча) — keyin (ROADMAP "uzc qo'shimchalari").
+
 ## 9. Unicode License V3 (CLDR emoji nomlari va `emoji.txt` — to'liq matn, litsenziya talabi)
 ```
 UNICODE LICENSE V3

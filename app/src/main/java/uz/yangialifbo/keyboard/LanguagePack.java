@@ -26,6 +26,9 @@ final class LanguagePack {
     // Apostrofsiz yozuvni tiklash indeksi (F1) — lug'atdan quriladi (fon oqimida), faqat uz/uzc; yengil paketda null.
     // Qurish vaqti loadMillis ga kirmaydi — skel.buildMillis.
     final SkeletonIndex skel;
+    /** Qo'shimchali shakllar jadvali (1.6.0 F1) — faqat "uz" to'liq paketda; yengil paketda va fayl yo'q bo'lsa — null. */
+    Suffixes suffixes;
+    static final String SUFFIXES_UZ = "uz_suffixes.txt";
 
     private LanguagePack(Lang lang, Suggester dict, NgramModel ngrams, Blocklist block, EmojiKeywords emojiKw,
                          boolean light, long loadMillis) {
@@ -52,8 +55,13 @@ final class LanguagePack {
         // Harf modeli (ehtimoliy tegish) — ixtiyoriy: yo'q bo'lsa tegish oddiy eng yaqin tugma bo'yicha
         LetterModel letters = null;
         try (InputStream in = opener.open(lang.lettersFile())) { letters = LetterModel.load(in); } catch (Exception ignored) {}
+        // Qo'shimchalar zanjiri (faqat o'zbek lotin) — ixtiyoriy: xatosi qolgan qismlarga ta'sir qilmaydi
+        Suffixes suffixes = null;
+        if ("uz".equals(lang.id))
+            try (InputStream in = opener.open(SUFFIXES_UZ)) { suffixes = Suffixes.load(in); } catch (Exception ignored) {}
         LanguagePack p = new LanguagePack(lang, dict, ngrams, block, emojiKw, false, (System.nanoTime() - t0) / 1000000);
         p.letters = letters;
+        p.suffixes = suffixes;
         return p;
     }
 

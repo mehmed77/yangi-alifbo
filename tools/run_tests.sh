@@ -13,7 +13,8 @@ rm -rf "$OUT" && mkdir -p "$OUT"
 # Takliflar tizimining Android'siz klasslari (til paketlari bilan)
 CORE="$K/Engine.java $K/Suggester.java $K/Blocklist.java $K/PersonalWords.java $K/PersonalPhrases.java \
       $K/NgramModel.java $K/SecureFile.java $K/Predictor.java $K/Corrector.java $K/Lang.java $K/LanguagePack.java \
-      $K/Transliterator.java $K/EmojiKeywords.java $K/EmojiData.java $K/LetterModel.java $K/SkeletonIndex.java $K/ContextRanker.java"
+      $K/Transliterator.java $K/EmojiKeywords.java $K/EmojiData.java $K/LetterModel.java $K/SkeletonIndex.java $K/ContextRanker.java \
+      $K/UzMorph.java $K/Suffixes.java"
 
 javac -encoding UTF-8 -d "$OUT" $K/Engine.java $K/TypingLogic.java tests/TypingLogicTest.java
 java -cp "$OUT" TypingLogicTest
@@ -99,5 +100,9 @@ java -Dstdout.encoding=UTF-8 -cp "$OUT" uz.yangialifbo.keyboard.LayoutGeometryTe
 # 1.6.0 F2: noto'g'ri joylashuvda yozilgan so'z (ghbdtn → привет) — joylashuv Layouts dan, swap_<til>.txt, faqat taklif
 javac -encoding UTF-8 -d "$OUT" $CORE $K/Layouts.java $K/UzMorph.java $K/LayoutSwap.java tests/LayoutSwapTest.java
 java -Dstdout.encoding=UTF-8 -cp "$OUT" uz.yangialifbo.keyboard.LayoutSwapTest $A
+
+# 1.6.0 F1: qo'shimchali shakllar — uz_suffixes.txt (UzMorph qoidalari), to'ldirish faqat bo'sh o'rinlarda, to'g'ri shakl tuzatilmaydi
+javac -encoding UTF-8 -d "$OUT" $CORE $K/UzMorph.java $K/Suffixes.java tests/SuffixesTest.java
+java -Dstdout.encoding=UTF-8 -cp "$OUT" uz.yangialifbo.keyboard.SuffixesTest $A
 
 echo "OK: barcha testlar o'tdi"
