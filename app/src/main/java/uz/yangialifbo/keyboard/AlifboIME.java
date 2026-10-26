@@ -488,6 +488,7 @@ public final class AlifboIME extends InputMethodService
     // ---------- so'z takliflari (faol til paketi bo'yicha) ----------
     private void updateSuggestions() {
         if (candidates == null) return;
+        if (showNumberWords()) return;
         LanguagePack lp = activePack();
         InputConnection ic = getCurrentInputConnection();
         // Qo'pol so'zlar filtri yuklanmagan tilda takliflar ham yo'q (filtrsiz taklif ko'rsatilmaydi)
@@ -508,6 +509,78 @@ public final class AlifboIME extends InputMethodService
         predictor.correct = prefs.getBoolean(Settings.CORRECT, true);
         predictor.tutuq = tutuq;
         candidates.setSuggestions(predictor.predict(c, 3, view.getShift() != KeyboardView.SHIFT_OFF));
+    }
+
+    // ---------- summa/son so'z bilan (NumberWords) ----------
+    // Kursordan oldingi raqam va tili — faqat xotirada, keyingi yangilanishgacha (saqlanmaydi, o'rganilmaydi)
+    private NumberWords.Amount numAmount;
+    private String numLang;
+
+    /**
+     * Kursor raqamdan keyin turibdimi (1250000|) — takliflar o'rnida [so'z bilan | (…) söm]. Takliflar shartlari bilan bir xil
+     * (parol/texnik maydonda yo'q); harflar va ?123 sahifalarida. Kursordan oldin ko'pi bilan NumberWords.WINDOW (32) belgi.
+     */
+    private boolean showNumberWords() {
+        numAmount = null;
+        InputConnection ic = getCurrentInputConnection();
+        Layouts.Layout l = view == null ? null : view.getKeyboardLayout();
+        NumberWords.Amount a = null;
+        CharSequence before = null;
+        if (suggestOn && fieldSuggest && !sensitiveField && ic != null && selStart == selEnd
+                && l != null && (l == letters || l == sym || l == sym2)) {
+            before = ic.getTextBeforeCursor(NumberWords.WINDOW, 0);
+            a = NumberWords.trailing(before);
+        }
+        if (a == null) { candidates.setNumber(null, null); return false; }
+        String lang = currentLang().id;
+        String w = null;
+        if (a.cents < 0) {
+            // Gap boshida hujjat uslubi va bosh harf: "Bir ming beş yuz kişi keldi"
+            boolean ss = sentenceStart(before, a.length);
+            w = NumberWords.words(a.whole, lang, ss);
+            if (ss) w = NumberWords.capitalizeFirst(w);
+        }
+        numAmount = a;
+        numLang = lang;
+        candidates.setNumber(w, NumberWords.actionLabel(lang));
+        return true;
+    }
+
+    @Override
+    public void onNumber(int action) {
+        convOrig = null;
+        NumberWords.Amount a = numAmount;
+        String lang = numLang;
+        numAmount = null;
+        candidates.setNumber(null, null);
+        InputConnection ic = getCurrentInputConnection();
+        if (ic == null || a == null || lang == null || selStart != selEnd) { updateSuggestions(); return; }
+        ic.beginBatchEdit();
+        // Ko'rsatilgandan keyin matn o'zgargan bo'lsa (ilova o'zi yozdi) — hech narsa qilinmaydi
+        CharSequence before = ic.getTextBeforeCursor(NumberWords.WINDOW, 0);
+        NumberWords.Amount now = NumberWords.trailing(before);
+        boolean same = now != null && now.whole == a.whole && now.cents == a.cents && now.length == a.length;
+        if (same && action == 0 && a.cents < 0) {
+            boolean ss = sentenceStart(before, a.length);
+            String w = NumberWords.words(a.whole, lang, ss);
+            if (ss) w = NumberWords.capitalizeFirst(w);
+            ic.deleteSurroundingText(a.length, 0);
+            ic.commitText(w + " ", 1);
+        } else if (same && action == 1) {
+            ic.commitText(" " + NumberWords.currency(a, lang) + " ", 1);
+        } else same = false;
+        ic.endBatchEdit();
+        if (!same) { updateSuggestions(); return; }
+        // O'rganilmaydi (personal.learn chaqirilmaydi)
+        endChain(false);
+        logic.reset();
+        autoSpace = true;
+        ownStart = -1;
+        tainted = false;
+        expectJump = true;
+        lastKeyTime = SystemClock.uptimeMillis();
+        if (view.getShift() == KeyboardView.SHIFT_ONCE) view.setShift(KeyboardView.SHIFT_OFF);
+        updateAutoShift();
     }
 
     private boolean rude(String w) {

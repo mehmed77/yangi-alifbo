@@ -19,6 +19,7 @@ import android.view.accessibility.AccessibilityNodeProvider;
  * Klaviatura ustidagi qator: so'z takliflari [2-taklif] [1-taklif] [3-taklif].
  * Taklif yo'q paytda — asboblar paneli (emoji, tahrirlash, "Aa" konvertor, bir qo'l rejimi, sozlamalar, yashirish).
  * Takliflar o'rnida vaqtincha: o'rgatuvchi maslahat ("sh → ş · ⌫ — bekor") yoki "Aa" yo'nalishlarini tanlash.
+ * Kursor raqamdan keyin bo'lsa — ikki qism: [so'z bilan (≈72%)] [(…) söm] (NumberWords).
  */
 final class CandidateView extends View {
 
@@ -28,6 +29,7 @@ final class CandidateView extends View {
         void onTool(int tool);      // asboblar panelidagi tugma
         void onToolLong(int tool);  // asbobni bosib turish ("Aa" — yo'nalish tanlash)
         void onChoice(int index);   // setChoices ro'yxatidan tanlandi
+        void onNumber(int action);  // setNumber: 0 — raqam so'z bilan almashadi, 1 — "(…) söm" qo'shiladi
     }
 
     static final int TOOL_EMOJI = 0, TOOL_EDIT = 1, TOOL_CONVERT = 2, TOOL_ONE_HAND = 3, TOOL_SETTINGS = 4, TOOL_HIDE = 5;
@@ -71,6 +73,10 @@ final class CandidateView extends View {
     private boolean editOn, oneHandOn, convertOn = true;
     private String hint;            // o'rgatuvchi maslahat — keyingi tugmagacha takliflar o'rnida
     private String[] choices;       // tanlov tugmalari (masalan "Aa" yo'nalishlari)
+    private String numWords;        // raqam so'z bilan (chap zona; kasr bo'lsa null — faqat o'ng tugma)
+    private String numAction;       // "(…) söm" tugmasi; null — raqam holati yo'q
+    private static final float NUM_SPLIT = 0.72f;
+    static final String NUM_ACTION_NAME = "Söm bilan qöşiş";
 
     CandidateView(Context c, Listener l) {
         super(c);
@@ -115,8 +121,31 @@ final class CandidateView extends View {
 
     boolean choosing() { return choices != null; }
 
-    private boolean toolsShown() { return choices == null && hint == null && words.length == 0 && toolbar; }
-    private int slots() { return choices != null ? choices.length : hint != null ? 0 : toolsShown() ? TOOL_ICONS.length : SLOTS; }
+    /** Raqam holati: words — so'z bilan (null — chap zona yo'q), action — o'ng tugma yozuvi; action null — holat o'chadi. */
+    void setNumber(String words, String action) {
+        if (action == null) words = null;
+        if ((words == null ? numWords == null : words.equals(numWords)) && (action == null ? numAction == null : action.equals(numAction))) return;
+        numWords = words;
+        numAction = action;
+        a11yChanged();
+        pressedSlot = -1;
+        invalidate();
+    }
+
+    private boolean numberShown() { return choices == null && hint == null && numAction != null; }
+    private boolean toolsShown() { return choices == null && hint == null && numAction == null && words.length == 0 && toolbar; }
+    private int slots() {
+        return choices != null ? choices.length : hint != null ? 0 : numberShown() ? 2 : toolsShown() ? TOOL_ICONS.length : SLOTS;
+    }
+
+    /** Barmoq ostidagi bo'lak (raqam holatida zonalar teng emas: 72% / 28%, kasrda — butun qator o'ng tugma). */
+    private int slotAt(float x) {
+        int n = slots();
+        if (n == 0) return -1;
+        if (numberShown()) return numWords == null || x >= getWidth() * NUM_SPLIT ? 1 : 0;
+        int slot = (int) (x / (getWidth() / (float) n));
+        return slot >= 0 && slot < n ? slot : -1;
+    }
 
     private String wordAt(int slot) {
         int idx = ORDER[slot];
@@ -135,6 +164,7 @@ final class CandidateView extends View {
         float h = getHeight();
         if (choices != null) { drawChoices(c, h); return; }
         if (hint != null) { drawHint(c, h); return; }
+        if (numberShown()) { drawNumber(c, h); return; }
         if (toolsShown()) { drawTools(c, h); return; }
         float w = getWidth() / (float) SLOTS;
         for (int s = 0; s < SLOTS; s++) {
@@ -168,6 +198,38 @@ final class CandidateView extends View {
         text.setTextSize(size);
         while (text.measureText(hint) > getWidth() - 24 * dp && size > 10 * dp) { size -= dp; text.setTextSize(size); }
         c.drawText(hint, getWidth() / 2f, h / 2 - (text.descent() + text.ascent()) / 2, text);
+    }
+
+    private void drawNumber(Canvas c, float h) {
+        float split = numWords == null ? 0 : getWidth() * NUM_SPLIT;
+        if (numWords != null) {
+            if (pressedSlot == 0) {
+                pressPaint.setColor(theme.keyPressed);
+                rect.set(4 * dp, 4 * dp, split - 4 * dp, h - 4 * dp);
+                c.drawRoundRect(rect, 8 * dp, 8 * dp, pressPaint);
+            }
+            text.setColor(theme.text);
+            text.setTypeface(medium);
+            float size = 17 * dp, avail = split - 16 * dp;
+            text.setTextSize(size);
+            while (text.measureText(numWords) > avail && size > 11 * dp) { size -= dp; text.setTextSize(size); }
+            String s = numWords;
+            // 11 da ham sig'masa — oxiri "…" (bosilganda baribir to'liq matn yoziladi)
+            if (text.measureText(s) > avail) {
+                while (s.length() > 1 && text.measureText(s + "…") > avail) s = s.substring(0, s.length() - 1);
+                s = s.trim() + "…";
+            }
+            c.drawText(s, split / 2, h / 2 - (text.descent() + text.ascent()) / 2, text);
+        }
+        pressPaint.setColor(pressedSlot == 1 ? theme.keyPressed : theme.keySpecial);
+        rect.set(split + 4 * dp, 5 * dp, getWidth() - 4 * dp, h - 5 * dp);
+        c.drawRoundRect(rect, 8 * dp, 8 * dp, pressPaint);
+        text.setColor(theme.text);
+        text.setTypeface(medium);
+        float size = 15 * dp;
+        text.setTextSize(size);
+        while (text.measureText(numAction) > rect.width() - 12 * dp && size > 10 * dp) { size -= dp; text.setTextSize(size); }
+        c.drawText(numAction, rect.centerX(), h / 2 - (text.descent() + text.ascent()) / 2, text);
     }
 
     private void drawChoices(Canvas c, float h) {
@@ -216,11 +278,16 @@ final class CandidateView extends View {
     private String slotName(int slot) {
         if (choices != null) return slot < choices.length ? choices[slot] : null;
         if (hint != null) return null;
+        if (numberShown()) return slot == 0 ? numWords : slot == 1 ? NUM_ACTION_NAME : null;
         if (toolsShown()) return slot < Layouts.TOOL_NAMES.length ? Layouts.TOOL_NAMES[slot] : null;
         return slot < SLOTS ? wordAt(slot) : null;
     }
 
     private android.graphics.Rect slotRect(int slot) {
+        if (numberShown()) {
+            int split = numWords == null ? 0 : (int) (getWidth() * NUM_SPLIT);
+            return slot == 0 ? new android.graphics.Rect(0, 0, split, getHeight()) : new android.graphics.Rect(split, 0, getWidth(), getHeight());
+        }
         int n = slots(), w = n == 0 ? 0 : getWidth() / n;
         return new android.graphics.Rect(slot * w, 0, (slot + 1) * w, getHeight());
     }
@@ -258,6 +325,7 @@ final class CandidateView extends View {
             if (id == View.NO_ID) return performAccessibilityAction(action, args);
             if (action != AccessibilityNodeInfo.ACTION_CLICK || id < 0 || id >= slots() || slotName(id) == null) return false;
             if (choices != null) listener.onChoice(id);
+            else if (numberShown()) listener.onNumber(id);
             else if (toolsShown()) listener.onTool(id);
             else listener.onPick(wordAt(id));
             return true;
@@ -283,8 +351,8 @@ final class CandidateView extends View {
         AccessibilityManager am = (AccessibilityManager) getContext().getSystemService(Context.ACCESSIBILITY_SERVICE);
         int n = slots();
         if (am == null || !am.isTouchExplorationEnabled() || n == 0) return super.dispatchHoverEvent(e);
-        int slot = (int) (e.getX() / (getWidth() / (float) n));
-        if (slot < 0 || slot >= n || slotName(slot) == null) slot = -1;
+        int slot = slotAt(e.getX());
+        if (slot < 0 || slotName(slot) == null) slot = -1;
         int a = e.getActionMasked();
         if (a == MotionEvent.ACTION_HOVER_EXIT) slot = -1;
         if (slot != hoverSlot) {
@@ -309,17 +377,16 @@ final class CandidateView extends View {
 
     @Override
     public boolean onTouchEvent(MotionEvent e) {
-        boolean tools = toolsShown(), choose = choices != null;
+        boolean tools = toolsShown(), choose = choices != null, num = numberShown();
         int n = slots();
         if (n == 0) return true;            // maslahat — bosish hech narsa qilmaydi
-        int slot = (int) (e.getX() / (getWidth() / (float) n));
-        if (slot < 0 || slot >= n) slot = -1;
+        int slot = slotAt(e.getX());
         switch (e.getActionMasked()) {
             case MotionEvent.ACTION_DOWN:
-                pressedSlot = (slot >= 0 && (tools || choose || wordAt(slot) != null)) ? slot : -1;
+                pressedSlot = (slot >= 0 && (tools || choose || (num ? slotName(slot) != null : wordAt(slot) != null))) ? slot : -1;
                 longFired = false;
                 handler.removeCallbacks(longPress);
-                if (pressedSlot >= 0 && !choose && (!tools || slot == TOOL_CONVERT)) handler.postDelayed(longPress, tools ? 450 : 600);
+                if (pressedSlot >= 0 && !choose && !num && (!tools || slot == TOOL_CONVERT)) handler.postDelayed(longPress, tools ? 450 : 600);
                 if (pressedSlot >= 0 && haptics) performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
                 invalidate();
                 return true;
@@ -337,6 +404,7 @@ final class CandidateView extends View {
                     pressedSlot = -1;
                     invalidate();
                     if (choose) listener.onChoice(slot);
+                    else if (num) listener.onNumber(slot);
                     else if (tools) listener.onTool(slot);
                     else {
                         String w = wordAt(slot);

@@ -51,8 +51,11 @@ Yangi mavzu qo'shilsa ham o'chiq holat alohida rang talab qilmaydi — `hint` da
 ## Takliflar qatori holatlari (ustuvorlik tartibida)
 1. Tanlov ("Aa" bosib turilganda): `Ўзбекча · Yangi lotin · Eski: oʻ sh`.
 2. Maslahat: `sh → ş · ⌫ — bekor`, `⌫ — asl holiga qaytariş`, bo'sh joyda surish paytida `◀ ▶`.
-3. Takliflar: [2] [1 — qalin] [3].
-4. Asboblar: Emoji · Tahrirlaş · Aa · Bir qöl · Sozlamalar · Yaşiriş.
+3. Raqam (kursor `1250000|` dan keyin, 1.4.0): [so'z bilan, qalin, 72% — 17→11dp, sig'masa `…`] [`(…) söm` — `keySpecial` fonli
+   tugma, 28%]. Kasrda (`350000,50`) — faqat o'ng tugma, butun qator. ru: `(…) сум`, uzc: `(…) сўм`, en: `( … )`.
+   TalkBack: chap — so'zlarning o'zi, o'ng — "Söm bilan qöşiş". Bosib turish yo'q.
+4. Takliflar: [2] [1 — qalin] [3].
+5. Asboblar: Emoji · Tahrirlaş · Aa · Bir qöl · Sozlamalar · Yaşiriş.
 
 ## Sozlash ekrani — imlo tekshiruvi
 "Yozish" bo'limida: "Imlo tekşiruvi (boşqa ilovalarda ham)" + holat qatori (yoqilgan — yashil "✓ Yoqilgan…", aks holda yo'l:
