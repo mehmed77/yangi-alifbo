@@ -81,6 +81,7 @@ public final class EmojiData {
 
     /**
      * Matnning hammasi emojimi — oddiy matn belgilari (U+2000 dan oldingi: lotin, kirill, raqam, tinish belgisi) yo'q.
+     * U+2000–U+206F (umumiy tinish belgilari: … — “) emoji emas, ‼ ⁉ dan tashqari.
      * Istisno: © ® va keycap (1️⃣, #️⃣ — belgidan keyin FE0F/20E3 keladi).
      */
     static boolean isEmoji(CharSequence s) {
@@ -88,6 +89,8 @@ public final class EmojiData {
         for (int i = 0; i < s.length(); ) {
             int cp = Character.codePointAt(s, i);
             i += Character.charCount(cp);
+            // Umumiy tinish belgilari (… — – “ ”) emoji emas — … kabi taklif so'z sifatida o'rganilsin; ‼ ⁉ — emoji
+            if (cp >= 0x2000 && cp <= 0x206F && cp != 0x200D && cp != 0x203C && cp != 0x2049) return false;   // 200D — ZWJ (👨‍👩‍👧)
             if (cp >= 0x2000 || cp == 0xA9 || cp == 0xAE) continue;
             boolean keycap = (cp == '#' || cp == '*' || (cp >= '0' && cp <= '9'))
                     && i < s.length() && (s.charAt(i) == '️' || s.charAt(i) == '⃣');

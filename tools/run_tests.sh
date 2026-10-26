@@ -63,9 +63,15 @@ java -Dstdout.encoding=UTF-8 -cp "$OUT" uz.yangialifbo.keyboard.NumberWordsTest
 # 1.4.0: klaviatura o'lchami S/M/L/XL (Örta = hozirgi o'lcham aynan, ekranning ≤ 50%)
 javac -encoding UTF-8 -d "$OUT" $K/KeySize.java $K/Layouts.java tests/KeySizeTest.java
 java -Dstdout.encoding=UTF-8 -cp "$OUT" uz.yangialifbo.keyboard.KeySizeTest
+# o'lcham × har joylashuv: tugma balandligi ≥ minimal, raqamlar paneli/tahrirlash/emoji paneli, landshaft, surish chegaralari
+javac -encoding UTF-8 -d "$OUT" $K/KeySize.java $K/Layouts.java tests/KeySizeLayoutTest.java
+java -Dstdout.encoding=UTF-8 -cp "$OUT" uz.yangialifbo.keyboard.KeySizeLayoutTest $K
 
 # 1.4.0: o'zbekcha emoji taklifi — kalit so'zlar jadvali (CLDR + qo'lda), Predictor.emojiFor
 javac -encoding UTF-8 -d "$OUT" $CORE tests/EmojiKeywordsTest.java
 java -Dstdout.encoding=UTF-8 -cp "$OUT" uz.yangialifbo.keyboard.EmojiKeywordsTest $A
+# chekka holatlar: assets formati, oxirgilar tartibi, tutuq/apostrof, kirill/ru/en, kontekst chegaralari, isEmoji yo'naltirishi
+javac -encoding UTF-8 -d "$OUT" $CORE tests/EmojiKeywordsEdgeTest.java
+java -Dstdout.encoding=UTF-8 -cp "$OUT" uz.yangialifbo.keyboard.EmojiKeywordsEdgeTest $A
 
 echo "OK: barcha testlar o'tdi"

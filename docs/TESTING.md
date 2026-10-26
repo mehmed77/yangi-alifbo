@@ -24,6 +24,10 @@ sh tools/run_tests.sh      # 17 ta to'plam, faqat JDK kerak
 | `PackStoreTest` | 1.3.0: klaviatura yuklanmagan (Gboard) — yengil paket o'zi yuklanadi va ishlaydi; klaviatura bilan bitta nusxa; 8 parallel oqim — bir marta yuklash; 2 daqiqadan keyin tashlash; `release` → boshqa til, `release(MAX/2)` (onDestroy), to'liq paketga tegmasligi, `dropFull` → qayta `full`, Opener xato/null/RuntimeException — bo'sh paket, `check` OK, istisno yo'q |
 | `NumberWordsTest` | 1.4.0 summa/son so'z bilan: uz (yuz/bir yuz, ming/bir ming, 999 trillion), uzc, ru (одна/две/пять тысяч, сум/сума/сумов, тийин), en (twenty-one); `currency` (kasr, 0 tiyin), `trailing` — topadi (`Summa 1250000`, `(1500`, `1 250 000`, NBSP) va rad etadi (karta, telefon, `+998…`, sana, vaqt, `ali1990`, `007`, `12`, `A-123`, `№123`, 16 raqam); manfiy/MAX+1 → null; 1..10000 × 4 til shakli; tezlik (< 0.05 ms) |
 | `EmojiKeywordsTest` | 1.4.0: `emoji_kw_*` tartibi, kalit = `canonical`, emojilar `emoji.txt` da (1–3), hajm ≤ 150 KB, 🖕 yo'q; `yurak/rahmat/haha`; eski alifbo va katta harf (`o'pdim`, `TUGʻILGAN`); oxirgilar ustunligi, filtr (bittasi / hammasi yashirin); buzuq fayl; `LanguagePack` (load/loadLight/fayl yo'q); `emojiFor` (prefiks, bitta bo'sh joy, 2 bo'sh joy, vergul, 1 harf); blocklist; uzc `раҳмат`, ru `спасибо`, en `fire`; top-200 so'zda ≤ 5%; 40 so'zli qabul ro'yxati ≥ 85%; `predict()` o'zgarmaydi; tezlik va xotira |
+| `EmojiKeywordsEdgeTest` | 1.4.0 chekkalar: `emoji_kw_*` formati (BOM, yolg'iz CR, bitta TAB, ortiqcha bo'sh joy, takror kalit/emoji, raqamli va bosh harfli kalit, sarlavhada CLDR litsenziyasi/sha256), har emoji `isEmoji` (onPick → pickEmoji), 4 til lug'atida `isEmoji` so'z yo'q; stop-so'zlar; bir kalitda 3 emoji — recents tartibi, takror recents, recents + filtr; tutuq/apostrof turlari (`maʼlumot`, `ma’lumot`, ``ma`lumot``), gap boshi/KATTA harf/shift; `
+`, TAB, NBSP, emoji, raqam, qavsdan keyin — yo'q; uzc `маълумот`/`юрак`/lotin `rahmat`, ru `ёлка` (ё=е), en `o’clock`; `predict()` hech qachon emoji bermaydi; uzc eng yomon holat < 0.3 ms |
+| `KeySizeTest` | 1.4.0 `KeySize`: koeffitsientlar, Örta = 258dp aynan, ≤ 50% ekran, landshaft ≤ Örta, pastki chegara, monotonlik, nomlar, yorliqlar sig'ishi (S/XL), bir qo'l doiralari |
+| `KeySizeLayoutTest` | 1.4.0: har joylashuv (uz/uzc/ru/en ± raqamlar qatori, sym, sym2, 3 xil raqamlar paneli, tahrirlash) × 4 daraja × portret/landshaft ekranlar × 6 zichlik — qator ≥ 44dp, raqamlar qatori ≥ 35dp (onMeasure/positionKeys formulasi pikselda); panel/tahrirlash 4 teng qator; emoji paneli to'ri ≥ 2 qator; landshaft ≤ Örta; manba tekshiruvi: surish chegaralari 14/9/24dp va 0.84 o'zgarmagan, `setKeySize` → requestLayout/popup/TalkBack, `setNumberRow` → `setKeySize` tartibi |
 | `UiTest` | 1.3.0: har joylashuvdagi har tugmaning TalkBack nomi, parolda harf aytilmasligi, maxsus nomlar takrorlanmasligi, parolda Nusxa/Kesiş o'chiq; har kod uchun `describe`/`disabled` (noma'lum kod → null), bir qo'l tugmalari, uzc/ru harflari, `TOOL_NAMES` ↔ `CandidateView.TOOL_*` tartibi (manbadan); joylashuvlar (uz/ru/en ± raqamlar qatori, sym, sym2, edit): qatorlar, kengliklar, `alt == more[0]`, variantlar; mavzular kontrasti va id'lari |
 
 Android'ga bog'liq qism (`AlifboIME`, View'lar, `KeystoreCodec`, `SetupActivity`) faqat telefonda — pastdagi ro'yxat.
@@ -89,6 +93,16 @@ Har chiqarishdan oldin. Kamida bitta eski (Android 5–8) va bitta yangi (Androi
 - [ ] `o'pdim` (eski alifbo) → 😘; Ўзбекча `раҳмат` → 🙏; Русский `спасибо` → 🙏; English `fire` → 🔥.
 - [ ] Panelda 💙 tanlang, keyin `yurak` → 💙 (oxirgilar ustun). Inkognito/parol/email — emoji "Oxirgilar"ga tushmaydi.
 - [ ] Emoji taklifini bosib turish — hech narsa yashirilmaydi. "Takliflar" o'chiq — emoji ham yo'q. Android 6+ da taklifda tofu yo'q.
+- [ ] Emoji tanlangach: keyingi takliflar qatorida emoji qayta chiqmaydi (`yurak ❤️|`); keyin harf yozilsa — `❤️salom` (bo'sh joy
+      avtomatik qo'shilmaydi — spetsifikatsiya bo'yicha; qabul qilinadimi?). ⌫ — emoji butunligicha o'chadi (ZWJ: `🧑‍⚕️` kalit `şifokor`).
+- [ ] So'z tanlangan emojidan keyin shaxsiy lug'atga emoji tushmaydi: `rahmat 🙏` dan so'ng `rahmat` + bo'sh joy bashoratida 🙏 so'z
+      sifatida yo'q (faqat 3-o'rindagi emoji taklifi).
+- [ ] Ism maydoni (kontaktlar → ism) va manzil maydonida emoji taklifi bosilsa — `Oxirgilar`ga tushmaydi, so'z o'rganilmaydi.
+- [ ] Inkognito (Chrome) — `yurak` → ❤️ bosilsa, keyin emoji panelidagi `Oxirgilar` o'zgarmagan.
+- [ ] Emoji ro'yxati hali yuklanmagan (klaviatura birinchi ochilgan zahoti) — emoji taklifi yo'q, keyin paydo bo'ladi; ilova yiqilmaydi.
+- [ ] Shift bir martalik yoqiq paytida emoji taklifini bosish — Shift o'chadi; Caps Lock — saqlanadi.
+- [ ] TalkBack: 3-o'rindagi emoji taklifi nomi (emoji tavsifi aytiladimi yoki xom belgi?), ikki marta bosish ishlaydi.
+- [ ] Android 5.0–5.1 (filtr yo'q, `emojiFilter == null`): taklifda tofu chiqishi mumkin — qabul qilinadimi.
 
 ### Maxfiylik
 - [ ] Inkognito rejimda so'zlar o'rganilmaydi (yozib, keyin oddiy maydonda tekshiring).
@@ -257,6 +271,24 @@ ishlatilgan). Tezlik: JVM'da 1 so'z 0.06–0.15 ms (eski telefonda ~10× → < 2
 - [ ] API 21–22 emulyatorda (Keystore yo'q): shaxsiy so'z (masalan 2 marta yozilgan `kitbo`) — baribir belgilanadi
       (shaxsiy so'zlar ishlatilmaydi), ilova yiqilmaydi; API 23+ da shu so'z belgilanmaydi.
 - [ ] Inkognito / parol maydonida imlo — tizim o'zi so'ramaydi; agar so'rasa ham hech narsa saqlanmaydi (`adb shell ls files/no_backup` — o'zgarish yo'q).
+
+### Klaviatura ölçami (1.4.0)
+- [ ] Sozlash → Körinişi → "Klaviatura ölçami — Örta"; Kiçik/Katta/Juda katta tanlang, Toast chiqadi; klaviaturani qayta oching —
+      o'lcham o'zgargan. Örta — 1.3.0 bilan piksel aniq bir xil (skrinshot solishtiring).
+- [ ] Juda katta: harflar qalin, burchakdagi kichik belgilar (`%`, `@`) yo'q, lekin bosib turish variantlari ishlaydi.
+- [ ] Kichik ekran (Android 5 emulyator, 640dp va 480dp): Juda katta — klaviatura + takliflar ekranning yarmidan oshmaydi (640dp);
+      480dp da Örta o'lchamida qoladi.
+- [ ] Landshaft: har daraja ≤ Örta; burish (portret ↔ landshaft) paytida o'lcham to'g'ri qayta hisoblanadi (klaviatura ochiq holda).
+- [ ] Emoji paneli va tahrirlash sahifasi (✂) — har darajada oyna balandligi sakramaydi (D-019): harflar ↔ emoji ↔ tahrirlash
+      almashganda ilova kontenti siljimaydi. Raqamlar paneli (telefon maydoni) ham shu balandlikda.
+- [ ] Bosilgan harf ko'rinishi va variantlar oynasi: XL'da harf kattaroq, yuqori qatorda (raqamlar qatorisiz `q`) oyna kesilmaydi;
+      Kiçik'da harf tugmadan katta ko'rinmaydi.
+- [ ] Bo'sh joyda surish va ⌫ dan surish — XL va Kiçik'da ham bir xil masofada boshlanadi (14dp / 9dp / 24dp).
+- [ ] Bir qo'l rejimi + Juda katta: ⇄ ⤢ doiralari sig'adi, tugmalar ustma-ust tushmaydi.
+- [ ] TalkBack: o'lchamni almashtirib klaviaturani oching — barmoq bilan surib o'rganishda ramka tugma ustida (eski joyda emas);
+      tugma nomlari o'zgarmagan.
+- [ ] Uzc (12 ustun) 320–360dp kenglikda Juda katta: harflar sig'adi (kichraytirish sikli), yorliqlar `?123`/`ABC` kesilmaydi.
+- [ ] Sozlama noto'g'ri qiymat (`adb shell` bilan `key_size=9`) — Örta kabi ishlaydi, sozlash ekrani "Örta" ko'rsatadi.
 
 ### Summa/son so'z bilan (1.4.0)
 - [ ] Telegram: `1250000` → takliflar o'rnida `[bir million ikki yuz ellik ming | (…) söm]`; chap → `bir million ikki yuz ellik ming `,
