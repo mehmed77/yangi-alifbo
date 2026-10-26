@@ -388,6 +388,7 @@ public final class AlifboIME extends InputMethodService
         autoCaps = prefs.getBoolean(Settings.AUTO_CAPS, true);
         view.setHaptics(prefs.getBoolean(Settings.HAPTICS, true));
         view.setSpaceCursor(prefs.getBoolean(Settings.SPACE_CURSOR, true));
+        view.setPassword(sensitiveField);
         // Parol harflari kattalashib ko'rinmasin (yonidagi odam yoki ekran yozuvi)
         view.setPreview(prefs.getBoolean(Settings.KEY_PREVIEW, true) && !sensitiveField);
         candidates.setHaptics(prefs.getBoolean(Settings.HAPTICS, true));
@@ -753,6 +754,8 @@ public final class AlifboIME extends InputMethodService
         InputConnection ic = getCurrentInputConnection();
         candidates.setHint(null);
         candidates.setChoices(null);
+        // Parol maydonida nusxa/kesish o'chiq — parol buferga tushmasin (KeyboardView ham bosishni o'tkazmaydi)
+        if (Layouts.disabled(key.code, sensitiveField)) return;
         if (key.code == Layouts.DEL && undoConvert(ic)) return;
         convOrig = null;
         switch (key.code) {

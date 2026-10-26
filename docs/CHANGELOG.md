@@ -10,6 +10,9 @@ Format: eng yangisi tepada. Har vazifa oxirida "Chiqarilmagan" bo'limiga yozing;
 - **Bo'sh joyda surish — kursor (yaxshilandi):** surish rejimida bo'sh joy tugmasida va takliflar qatorida `◀ ▶`,
   har qadamda yengil tebranish; sozlama "Böşliqni surib kursorni siljitiş" (standart yoqiq). 14dp chegara va 9dp qadam
   o'zgarmadi — mantiq sof `CursorDrag` klassiga ko'chdi (`CursorDragTest`).
+- **Tahrirlash paneli (yaxshilandi, D-034):** parol maydonida Nusxa va Kesiş o'chiq (xira, bosilmaydi — parol buferga
+  tushmaydi). TalkBack: klaviatura va asboblar qatorining har tugmasi o'zbekcha nom bilan aytiladi ("Çapga", "Nusxalaş",
+  "Bosh harf"…), parol maydonida harflar aytilmaydi ("Belgi"). Yangi `docs/UI-SPEC.md`.
 
 ## 1.2.0 — 2026-10-26 (versionCode 9)
 ### Qo'shildi (D-030, D-031 · product-ideas 2026-10-26, [[ROADMAP]])

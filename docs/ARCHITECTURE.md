@@ -26,7 +26,10 @@ android-23 jar bilan kompilyatsiya bo'lishi uchun). Ikonkalar — `Icons` (Canva
 `CandidateView` taklif bo'lmaganda `onTool(int)`: emoji · tahrirlash (`Layouts.edit()` sahifasi) · bir qo'l rejimi ·
 sozlamalar (`SetupActivity`) · yashirish. Tahrirlash sahifasi: strelkalar va Home/End `KeyEvent` sifatida yuboriladi
 ("Belgilash" yoqilsa — Shift bilan); Hammasi/Nusxa/Kesish/Qo'yish — `InputConnection.performContextMenuAction(android.R.id.*)`.
-**Bufer klaviatura tomonidan o'qilmaydi** — buyruqni ilovaning o'zi bajaradi.
+**Bufer klaviatura tomonidan o'qilmaydi** — buyruqni ilovaning o'zi bajaradi. Parol maydonida Nusxa/Kesiş o'chiq:
+`Layouts.disabled(code, password)` — `KeyboardView` xira chizadi va bosishni o'tkazmaydi, `AlifboIME.onKey` ham tekshiradi.
+TalkBack: `KeyboardView`/`CandidateView` — `AccessibilityNodeProvider` (har tugma virtual tugun, nomi `Layouts.describe`,
+asboblar — `Layouts.TOOL_NAMES`); o'lchamlar va yorliqlar — [[UI-SPEC]].
 "Aa" (`TOOL_CONVERT`) → `convertField()`: tanlov bo'lsa `getSelectedText`, aks holda `getExtractedText` (butun maydon) →
 `Transliterator.convert` → almashtiriladi, kursor o'girilgan prefiks uzunligiga qo'yiladi. `convOrig` (faqat xotirada) —
 keyingi tugma ⌫ bo'lsa va kursor joyida bo'lsa `undoConvert()` asl matnni qaytaradi; boshqa har qanday tugmada tozalanadi. Bo'sh joyda barmoq surilsa —

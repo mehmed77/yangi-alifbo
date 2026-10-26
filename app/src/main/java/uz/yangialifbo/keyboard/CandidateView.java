@@ -9,6 +9,11 @@ import android.util.TypedValue;
 import android.view.HapticFeedbackConstants;
 import android.view.MotionEvent;
 import android.view.View;
+import android.view.ViewParent;
+import android.view.accessibility.AccessibilityEvent;
+import android.view.accessibility.AccessibilityManager;
+import android.view.accessibility.AccessibilityNodeInfo;
+import android.view.accessibility.AccessibilityNodeProvider;
 
 /**
  * Klaviatura ustidagi qator: so'z takliflari [2-taklif] [1-taklif] [3-taklif].
@@ -80,11 +85,13 @@ final class CandidateView extends View {
     /** Asboblar paneli: sozlamada o'chirilishi mumkin; faol holatlar ajratib ko'rsatiladi. */
     void setToolbar(boolean on, boolean edit, boolean oneHand, boolean convert) {
         toolbar = on; editOn = edit; oneHandOn = oneHand; convertOn = convert;
+        a11yChanged();
         invalidate();
     }
 
     void setSuggestions(String[] w) {
         words = w == null ? new String[0] : w;
+        a11yChanged();
         pressedSlot = -1;
         invalidate();
     }
@@ -92,6 +99,7 @@ final class CandidateView extends View {
     void setHint(String h) {
         if (h == null ? hint == null : h.equals(hint)) return;
         hint = h;
+        a11yChanged();
         invalidate();
     }
 
@@ -100,6 +108,7 @@ final class CandidateView extends View {
     /** null — tanlov yopiladi. */
     void setChoices(String[] c) {
         choices = c;
+        a11yChanged();
         pressedSlot = -1;
         invalidate();
     }
@@ -200,6 +209,102 @@ final class CandidateView extends View {
                 Icons.draw(c, TOOL_ICONS[i], cx, cy, size, iconPaint);
             }
         }
+    }
+
+    // ---------- kirish imkoniyatlari (TalkBack): har bo'lak — virtual tugun ----------
+    /** Bo'lak nomi: asbob (Layouts.TOOL_NAMES), tanlov yozuvi yoki taklif so'zi; maslahat va bo'sh joy — null. */
+    private String slotName(int slot) {
+        if (choices != null) return slot < choices.length ? choices[slot] : null;
+        if (hint != null) return null;
+        if (toolsShown()) return slot < Layouts.TOOL_NAMES.length ? Layouts.TOOL_NAMES[slot] : null;
+        return slot < SLOTS ? wordAt(slot) : null;
+    }
+
+    private android.graphics.Rect slotRect(int slot) {
+        int n = slots(), w = n == 0 ? 0 : getWidth() / n;
+        return new android.graphics.Rect(slot * w, 0, (slot + 1) * w, getHeight());
+    }
+
+    private final AccessibilityNodeProvider a11y = new AccessibilityNodeProvider() {
+        @Override public AccessibilityNodeInfo createAccessibilityNodeInfo(int id) {
+            if (id == View.NO_ID) {
+                AccessibilityNodeInfo host = AccessibilityNodeInfo.obtain(CandidateView.this);
+                onInitializeAccessibilityNodeInfo(host);
+                if (hint != null) host.setContentDescription(hint);
+                for (int i = 0; i < slots(); i++) if (slotName(i) != null) host.addChild(CandidateView.this, i);
+                return host;
+            }
+            String name = id >= 0 && id < slots() ? slotName(id) : null;
+            if (name == null) return null;
+            AccessibilityNodeInfo n = AccessibilityNodeInfo.obtain(CandidateView.this, id);
+            n.setPackageName(getContext().getPackageName());
+            n.setClassName("android.widget.Button");
+            n.setParent(CandidateView.this);
+            n.setContentDescription(name);
+            android.graphics.Rect r = slotRect(id);
+            n.setBoundsInParent(r);
+            int[] loc = new int[2];
+            getLocationOnScreen(loc);
+            r.offset(loc[0], loc[1]);
+            n.setBoundsInScreen(r);
+            n.setVisibleToUser(true);
+            n.setEnabled(!(toolsShown() && id == TOOL_CONVERT && !convertOn));
+            n.setClickable(true);
+            n.addAction(AccessibilityNodeInfo.ACTION_CLICK);
+            return n;
+        }
+
+        @Override public boolean performAction(int id, int action, android.os.Bundle args) {
+            if (id == View.NO_ID) return performAccessibilityAction(action, args);
+            if (action != AccessibilityNodeInfo.ACTION_CLICK || id < 0 || id >= slots() || slotName(id) == null) return false;
+            if (choices != null) listener.onChoice(id);
+            else if (toolsShown()) listener.onTool(id);
+            else listener.onPick(wordAt(id));
+            return true;
+        }
+    };
+
+    @Override
+    public AccessibilityNodeProvider getAccessibilityNodeProvider() { return a11y; }
+
+    private int hoverSlot = -1;
+
+    /**
+     * Bo'laklar o'zgardi (takliflar, rejim): TalkBack eski tugunni ushlab qolmasin — eski so'z aytilib, ikki marta bosilganda
+     * boshqasi qo'yilmasin. TalkBack o'chiq bo'lsa sendAccessibilityEvent hech narsa qilmaydi.
+     */
+    private void a11yChanged() {
+        hoverSlot = -1;
+        sendAccessibilityEvent(AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED);
+    }
+
+    @Override
+    public boolean dispatchHoverEvent(MotionEvent e) {
+        AccessibilityManager am = (AccessibilityManager) getContext().getSystemService(Context.ACCESSIBILITY_SERVICE);
+        int n = slots();
+        if (am == null || !am.isTouchExplorationEnabled() || n == 0) return super.dispatchHoverEvent(e);
+        int slot = (int) (e.getX() / (getWidth() / (float) n));
+        if (slot < 0 || slot >= n || slotName(slot) == null) slot = -1;
+        int a = e.getActionMasked();
+        if (a == MotionEvent.ACTION_HOVER_EXIT) slot = -1;
+        if (slot != hoverSlot) {
+            sendA11y(hoverSlot, AccessibilityEvent.TYPE_VIEW_HOVER_EXIT);
+            hoverSlot = slot;
+            sendA11y(slot, AccessibilityEvent.TYPE_VIEW_HOVER_ENTER);
+        }
+        return true;
+    }
+
+    private void sendA11y(int slot, int type) {
+        ViewParent parent = getParent();
+        String name = slot >= 0 && slot < slots() ? slotName(slot) : null;
+        if (name == null || parent == null) return;
+        AccessibilityEvent ev = AccessibilityEvent.obtain(type);
+        ev.setPackageName(getContext().getPackageName());
+        ev.setClassName("android.widget.Button");
+        ev.setContentDescription(name);
+        ev.setSource(this, slot);
+        parent.requestSendAccessibilityEvent(this, ev);
     }
 
     @Override

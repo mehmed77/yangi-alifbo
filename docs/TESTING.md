@@ -19,7 +19,7 @@ sh tools/run_tests.sh      # 15 ta to'plam, faqat JDK kerak
 | `PredictorFallbackTest` | 1.1.1: verguldan/noma'lum so'zdan keyin gap boshi ro'yxati (4 til), prefiks yozilayotganda aralashmasligi, inkognito/yashirilgan shaxsiy so'z, en `im → I'm` birinchi, yashirilgan qisqartma, tezlik |
 | `AlphabetToolsTest` | 1.2.0: tutuq ʼ (yozish, ⌫, "Aa", takliflar), teskari konvertor (→ Ўзбекча, → eski lotin), aralash yozuv (`fixMixed`, Predictor birinchi taklif), ⌫ dan surish uzunligi, maslahat matni, raqamlar paneli (telefon/raqam/sana) |
 | `CursorDragTest` | 1.3.0: bo'sh joyda surish — 14dp chegara (bosish/surish), 9dp qadamlar, yo'nalish o'zgarishi, katta sakrash, sirpanish, `reset` |
-| `UiTest` | joylashuvlar (uz/ru/en ± raqamlar qatori, sym, sym2, edit): qatorlar, kengliklar, `alt == more[0]`, variantlar; mavzular kontrasti va id'lari |
+| `UiTest` | 1.3.0: har joylashuvdagi har tugmaning TalkBack nomi, parolda harf aytilmasligi, maxsus nomlar takrorlanmasligi, parolda Nusxa/Kesiş o'chiq; har kod uchun `describe`/`disabled` (noma'lum kod → null), bir qo'l tugmalari, uzc/ru harflari, `TOOL_NAMES` ↔ `CandidateView.TOOL_*` tartibi (manbadan); joylashuvlar (uz/ru/en ± raqamlar qatori, sym, sym2, edit): qatorlar, kengliklar, `alt == more[0]`, variantlar; mavzular kontrasti va id'lari |
 
 Android'ga bog'liq qism (`AlifboIME`, View'lar, `KeystoreCodec`, `SetupActivity`) faqat telefonda — pastdagi ro'yxat.
 
@@ -186,3 +186,20 @@ Har chiqarishdan oldin. Kamida bitta eski (Android 5–8) va bitta yangi (Androi
 - [ ] Surish paytida maslahat ("sh → ş · ⌫ — bekor") ko'rinib turgan bo'lsa — `◀ ▶` uni almashtiradi, qo'yib yuborilganda takliflar ko'rinadi.
 - [ ] Raqamlar paneli (`␣` tor tugma): surish ishlaydi, takliflar qatorida `◀ ▶` (tugmaning o'zida yozuv o'zgarmaydi).
 - [ ] Belgilash rejimi (tahrirlash sahifasi → belgilash) yoqiq bo'lsa bo'sh joyni surish matnni belgilab boradi.
+
+### Tahrirlash paneli va TalkBack (1.3.0)
+- [ ] Parol maydonida tahrirlash paneli: Nusxa va Kesiş xira, bosilsa hech narsa bo'lmaydi; Qöyiş, Hammasi, strelkalar ishlaydi.
+- [ ] Oddiy maydonda Nusxa/Kesiş/Qöyiş — ilovaning o'zi bajaradi (boshqa ilovaga qo'yib tekshiring).
+- [ ] TalkBack yoqilgan: klaviaturada barmoq surilsa tugmalar o'zbekcha aytiladi ("Öçiriş", "Böşliq", "Çapga"); ikki marta bosish — tugma ishlaydi.
+- [ ] TalkBack + parol maydoni: harflar "Belgi" deb aytiladi.
+- [ ] TalkBack: asboblar qatori ("Emoji", "Tahrirlaş paneli"…), takliflar — so'zning o'zi.
+- [ ] TalkBack + bir qo'l rejimi: yoqing/o'chiring (asboblar → bir qo'l, keyin chetdagi "Töliq klaviatura") — barmoq ostidagi
+      tugma nomi va ramka joyi to'g'ri (eski joyda emas); chetdagi ikki tugma aytiladi va ikki marta bosish ishlaydi.
+- [ ] TalkBack: harflar → `?123` → `=\<` → ABC → Ўзбекча → русский: har sahifada ramka va nom yangi tugmaga mos.
+- [ ] TalkBack + takliflar: so'z yozing, taklifga fokus qo'ying, yana bir harf yozing (takliflar almashadi), keyin
+      ikki marta bosing — aytilgan so'z emas, boshqasi qo'yilmasin. Asboblar ↔ takliflar ↔ maslahat ("sh → ş") almashganda ham.
+- [ ] TalkBack + Shift yoqiq: harf nomi (katta/kichik) — aytilishi ekrandagi bilan mosmi.
+- [ ] TalkBack + parol maydoni: Nusxa/Kesiş "o'chiq" deb aytiladi va ikki marta bosish hech narsa qilmaydi;
+      parol maydonidan oddiy maydonga o'tganda harflar yana nomi bilan aytiladi.
+- [ ] TalkBack + maslahat ko'rinib turgan takliflar qatori: maslahat matni o'qiladi, qulash/bo'sh tugun yo'q.
+- [ ] API 21 emulyatorida TalkBack bilan klaviatura ochiladi (a11y API'lari ≤ 16, lekin qurilmada tekshirish kerak).

@@ -4,14 +4,21 @@ import android.content.Context;
 import android.content.res.Configuration;
 import android.graphics.Canvas;
 import android.graphics.Paint;
+import android.graphics.Rect;
 import android.graphics.RectF;
 import android.graphics.Typeface;
+import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.util.TypedValue;
 import android.view.HapticFeedbackConstants;
 import android.view.MotionEvent;
 import android.view.View;
+import android.view.ViewParent;
+import android.view.accessibility.AccessibilityEvent;
+import android.view.accessibility.AccessibilityManager;
+import android.view.accessibility.AccessibilityNodeInfo;
+import android.view.accessibility.AccessibilityNodeProvider;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -69,6 +76,8 @@ final class KeyboardView extends View {
     private Layouts.Key moreKey;              // variantlar oynasi ochiq (shu tugmaniki)
     private CursorDrag drag;                  // bo'sh joyda surish (14dp chegara, 9dp qadam) — sof mantiq
     private boolean spaceCursor = true;       // sozlama: bo'sh joyda surish kursorni siljitadi
+    private boolean password;                 // parol maydoni: nusxa/kesish o'chiq, TalkBack harflarni aytmaydi
+    private int hoverKey = -1;                // TalkBack: barmoq ostidagi tugma (virtual tugun raqami)
     private boolean delSwipe;                 // ⌫ dan chapga surilmoqda
     private int delWords;                     // shu paytgacha belgilangan so'zlar soni
     private float downX;
@@ -106,7 +115,9 @@ final class KeyboardView extends View {
 
     void setLayout(Layouts.Layout l) {
         layout = l;
+        hoverKey = -1;
         cancelPress();
+        sendAccessibilityEvent(AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED);   // TalkBack tugmalar ro'yxatini yangilasin
         if (getWidth() > 0) positionKeys();
         requestLayout();
         invalidate();
@@ -120,6 +131,13 @@ final class KeyboardView extends View {
     void setPreview(boolean on) { preview = on; }
     void setSelectMode(boolean on) { selectMode = on; invalidate(); }
     void setSpaceCursor(boolean on) { spaceCursor = on; }
+    void setPassword(boolean on) {
+        if (on == password) return;
+        password = on;
+        hoverKey = -1;
+        sendAccessibilityEvent(AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED);   // nomlar ("Belgi") va holat o'zgardi
+        invalidate();
+    }
 
     void setNumberRow(boolean on) {
         if (on != numberRow) { numberRow = on; requestLayout(); }
@@ -130,6 +148,8 @@ final class KeyboardView extends View {
         oneHand = mode;
         cancelPress();
         if (getWidth() > 0) positionKeys();
+        hoverKey = -1;
+        sendAccessibilityEvent(AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED);   // tugmalar joyi va soni (⇄ ⤢) o'zgardi
         invalidate();
     }
     int getOneHand() { return oneHand; }
@@ -266,6 +286,7 @@ final class KeyboardView extends View {
 
     private void drawLabel(Canvas c, Layouts.Key k, boolean onAccent) {
         int color = onAccent ? theme.onAccent : theme.text;
+        if (Layouts.disabled(k.code, password)) color = (theme.hint & 0x00FFFFFF) | 0x66000000;   // o'chiq tugma — xira
         float cx = rect.centerX(), cy = rect.centerY();
         int icon = iconFor(k);
         if (icon != 0) {
@@ -421,7 +442,7 @@ final class KeyboardView extends View {
             moreKey = null;
             popup.hideMore();
             if (t != null) listener.onMoreKey(mk, mk.more[indexOf(mk.more, t)]);
-        } else if (k != null && !longFired) listener.onKey(k);
+        } else if (k != null && !longFired && !Layouts.disabled(k.code, password)) listener.onKey(k);
         invalidate();
     }
 
@@ -559,6 +580,107 @@ final class KeyboardView extends View {
                 return true;
         }
         return super.onTouchEvent(e);
+    }
+
+    // ---------- kirish imkoniyatlari (TalkBack): har tugma — virtual tugun, nomi Layouts.describe ----------
+    /** Ko'rinadigan tugmalar (GAP siz) — virtual tugun raqami shu ro'yxatdagi indeks. */
+    private List<Layouts.Key> a11yKeys() {
+        List<Layouts.Key> out = new ArrayList<>();
+        if (layout == null) return out;
+        for (List<Layouts.Key> row : layout.rows) for (Layouts.Key k : row) if (k.code != Layouts.GAP) out.add(k);
+        if (oneHand != HAND_OFF) out.addAll(handKeys);
+        return out;
+    }
+
+    /** TalkBack nomi: harf — ekrandagidek (Shift bo'lsa katta), parolda "Belgi"; boshqalari — Layouts.describe. */
+    private String a11yName(Layouts.Key k) {
+        return k.code == Layouts.CHAR && !password ? shown(k.text) : Layouts.describe(k, password);
+    }
+
+    private Rect keyRect(Layouts.Key k) {
+        return new Rect((int) k.x, (int) k.y, (int) (k.x + k.w), (int) (k.y + k.h));
+    }
+
+    private final AccessibilityNodeProvider a11y = new AccessibilityNodeProvider() {
+        @Override public AccessibilityNodeInfo createAccessibilityNodeInfo(int id) {
+            List<Layouts.Key> keys = a11yKeys();
+            if (id == View.NO_ID) {
+                AccessibilityNodeInfo host = AccessibilityNodeInfo.obtain(KeyboardView.this);
+                onInitializeAccessibilityNodeInfo(host);
+                for (int i = 0; i < keys.size(); i++) host.addChild(KeyboardView.this, i);
+                return host;
+            }
+            if (id < 0 || id >= keys.size()) return null;
+            Layouts.Key k = keys.get(id);
+            AccessibilityNodeInfo n = AccessibilityNodeInfo.obtain(KeyboardView.this, id);
+            n.setPackageName(getContext().getPackageName());
+            n.setClassName("android.widget.Button");
+            n.setParent(KeyboardView.this);
+            n.setContentDescription(a11yName(k));
+            Rect r = keyRect(k);
+            n.setBoundsInParent(r);
+            int[] loc = new int[2];
+            getLocationOnScreen(loc);
+            r.offset(loc[0], loc[1]);
+            n.setBoundsInScreen(r);
+            n.setVisibleToUser(true);
+            n.setEnabled(!Layouts.disabled(k.code, password));
+            n.setClickable(true);
+            n.addAction(AccessibilityNodeInfo.ACTION_CLICK);
+            return n;
+        }
+
+        @Override public boolean performAction(int id, int action, Bundle args) {
+            if (id == View.NO_ID) return performAccessibilityAction(action, args);
+            List<Layouts.Key> keys = a11yKeys();
+            if (id < 0 || id >= keys.size() || action != AccessibilityNodeInfo.ACTION_CLICK) return false;
+            Layouts.Key k = keys.get(id);
+            if (Layouts.disabled(k.code, password)) return false;
+            listener.onKey(k);
+            sendA11y(id, AccessibilityEvent.TYPE_VIEW_CLICKED);
+            return true;
+        }
+    };
+
+    @Override
+    public AccessibilityNodeProvider getAccessibilityNodeProvider() { return a11y; }
+
+    /** TalkBack "teginib o'rganish" rejimida barmoq ostidagi tugma nomi aytiladi. */
+    @Override
+    public boolean dispatchHoverEvent(MotionEvent e) {
+        AccessibilityManager am = (AccessibilityManager) getContext().getSystemService(Context.ACCESSIBILITY_SERVICE);
+        if (am == null || !am.isTouchExplorationEnabled()) return super.dispatchHoverEvent(e);
+        Layouts.Key k = keyAt(e.getX(), e.getY());
+        int id = k == null ? -1 : a11yKeys().indexOf(k);
+        switch (e.getActionMasked()) {
+            case MotionEvent.ACTION_HOVER_ENTER:
+            case MotionEvent.ACTION_HOVER_MOVE:
+                if (id != hoverKey) {
+                    sendA11y(hoverKey, AccessibilityEvent.TYPE_VIEW_HOVER_EXIT);
+                    hoverKey = id;
+                    sendA11y(id, AccessibilityEvent.TYPE_VIEW_HOVER_ENTER);
+                }
+                return true;
+            case MotionEvent.ACTION_HOVER_EXIT:
+                sendA11y(hoverKey, AccessibilityEvent.TYPE_VIEW_HOVER_EXIT);
+                hoverKey = -1;
+                return true;
+        }
+        return super.dispatchHoverEvent(e);
+    }
+
+    private void sendA11y(int id, int type) {
+        List<Layouts.Key> keys = a11yKeys();
+        ViewParent parent = getParent();
+        if (id < 0 || id >= keys.size() || parent == null) return;
+        Layouts.Key k = keys.get(id);
+        AccessibilityEvent ev = AccessibilityEvent.obtain(type);
+        ev.setPackageName(getContext().getPackageName());
+        ev.setClassName("android.widget.Button");
+        ev.setContentDescription(a11yName(k));
+        ev.setEnabled(!Layouts.disabled(k.code, password));
+        ev.setSource(this, id);
+        parent.requestSendAccessibilityEvent(this, ev);
     }
 
     @Override

@@ -122,6 +122,38 @@ public class UiTest {
 
         moreChecks(uz, uz4, ru, ru4, en, sym, ed);
 
+        // --- 1.3.0: TalkBack nomlari va parol maydonida o'chiq tugmalar
+        java.util.Set<String> specialNames = new java.util.HashSet<>();
+        int specials = 0;
+        for (Layouts.Layout l : new Layouts.Layout[]{uz, uz4, Layouts.uzbekCyrillic(true), ru, ru4, en, sym, Layouts.symbols2(), ed,
+                Layouts.numpad(Layouts.PAD_PHONE), Layouts.numpad(Layouts.PAD_NUMBER), Layouts.numpad(Layouts.PAD_DATE)}) {
+            for (List<Layouts.Key> row : l.rows)
+                for (Layouts.Key k : row) {
+                    String d = Layouts.describe(k, false);
+                    if (k.code == Layouts.GAP) { expect(d == null, "GAP — nomsiz"); continue; }
+                    expect(d != null && !d.trim().isEmpty(), l.id + ": tugma nomi bor (kod " + k.code + ")");
+                    String pd = Layouts.describe(k, true);
+                    if (k.code == Layouts.CHAR) expect("Belgi".equals(pd), l.id + ": parolda harf aytilmaydi: " + k.text);
+                    else expect(d.equals(pd), l.id + ": maxsus tugma nomi parolda ham o'sha");
+                    if (k.code != Layouts.CHAR && specialNames.add(k.code + ":" + d)) specials++;
+                }
+        }
+        java.util.Set<String> uniq = new java.util.HashSet<>();
+        for (String s : specialNames) uniq.add(s.substring(s.indexOf(':') + 1));
+        expect(uniq.size() == specials, "maxsus tugmalar nomlari takrorlanmaydi: " + specialNames);
+        expect(Layouts.describe(new Layouts.Key(Layouts.HAND_SWAP, null, null, 1f), false) != null
+                && Layouts.describe(new Layouts.Key(Layouts.HAND_FULL, null, null, 1f), false) != null, "bir qo'l tugmalari nomi");
+        expect(Layouts.disabled(Layouts.COPY, true) && Layouts.disabled(Layouts.CUT, true), "parolda nusxa/kesish o'chiq");
+        expect(!Layouts.disabled(Layouts.PASTE, true) && !Layouts.disabled(Layouts.SELECT_ALL, true) && !Layouts.disabled(Layouts.LEFT, true),
+                "parolda qo'yish, hammasi, strelkalar ishlaydi");
+        expect(!Layouts.disabled(Layouts.COPY, false) && !Layouts.disabled(Layouts.CUT, false), "oddiy maydonda nusxa/kesish yoqiq");
+        // asboblar paneli nomlari — CandidateView: emoji, tahrirlash, Aa, bir qo'l, sozlamalar, yashirish (6 ta)
+        expect(Layouts.TOOL_NAMES.length == 6, "asboblar nomlari soni 6");
+        java.util.Set<String> tools = new java.util.HashSet<>(java.util.Arrays.asList(Layouts.TOOL_NAMES));
+        expect(tools.size() == 6 && !tools.contains("") && !tools.contains(null), "asboblar nomlari bo'sh emas va takrorlanmaydi");
+
+        a11yEdgeChecks();
+
         System.out.println((total - fails) + "/" + total + " test o'tdi");
         if (fails > 0) System.exit(1);
     }
@@ -151,7 +183,95 @@ public class UiTest {
     }
 
     /** Qo'shimcha tekshiruvlar: tugmalar tuzilishi, variantlar, sym2, mavzu id'lari. */
-    static void moreChecks(Layouts.Layout uz, Layouts.Layout uz4, Layouts.Layout ru, Layouts.Layout ru4,
+    /** 1.3.0 chekka holatlari: har bir kod uchun describe/disabled, bir qo'l tugmalari, uzc/ru, TOOL_NAMES ↔ CandidateView. */
+    static void a11yEdgeChecks() {
+        // Barcha maxsus kodlar (Layouts konstantalari): GAP dan boshqa hammasi nomli, nomlar har xil
+        int[] codes = {Layouts.SHIFT, Layouts.DEL, Layouts.TO_SYM, Layouts.TO_ABC, Layouts.GLOBE, Layouts.SPACE,
+                       Layouts.ENTER, Layouts.TO_SYM2, Layouts.EMOJI, Layouts.LEFT, Layouts.RIGHT, Layouts.UP,
+                       Layouts.DOWN, Layouts.HOME, Layouts.END, Layouts.SELECT, Layouts.SELECT_ALL, Layouts.COPY,
+                       Layouts.CUT, Layouts.PASTE, Layouts.HAND_SWAP, Layouts.HAND_FULL};
+        Set<String> names = new HashSet<>();
+        for (int c : codes) {
+            String d = Layouts.describe(new Layouts.Key(c, null, null, 1f), false);
+            String pd = Layouts.describe(new Layouts.Key(c, null, null, 1f), true);
+            expect(d != null && !d.trim().isEmpty(), "describe: kod " + c + " nomli");
+            expect(d != null && d.equals(pd), "describe: kod " + c + " parolda ham o'sha nom");
+            expect(names.add(d), "describe: kod " + c + " nomi takrorlanmaydi: " + d);
+            boolean dis = c == Layouts.COPY || c == Layouts.CUT;
+            expect(Layouts.disabled(c, true) == dis, "disabled(parol): kod " + c + " — " + dis);
+            expect(!Layouts.disabled(c, false), "disabled(oddiy): kod " + c + " yoqiq");
+        }
+        // -23..0 oralig'idagi har kod konstantalar ro'yxatida (yangi kod qo'shilsa — describe ham yangilansin)
+        for (int c = Layouts.HAND_FULL; c <= Layouts.CHAR; c++) {
+            if (c == Layouts.CHAR || c == Layouts.GAP) continue;
+            boolean listed = false;
+            for (int x : codes) if (x == c) listed = true;
+            expect(listed, "kod " + c + " describe ro'yxatida");
+        }
+        // GAP va noma'lum kodlar — null (tugma emas)
+        expect(Layouts.describe(new Layouts.Key(Layouts.GAP, null, null, 1f), false) == null, "GAP — null");
+        expect(Layouts.describe(new Layouts.Key(Layouts.GAP, null, null, 1f), true) == null, "GAP parolda — null");
+        int[] unknown = {-24, -100, 1, 7, 999, Integer.MIN_VALUE, Integer.MAX_VALUE};
+        for (int c : unknown) {
+            expect(Layouts.describe(new Layouts.Key(c, null, null, 1f), false) == null, "noma'lum kod " + c + " → null");
+            expect(Layouts.describe(new Layouts.Key(c, null, null, 1f), true) == null, "noma'lum kod " + c + " parolda → null");
+            expect(!Layouts.disabled(c, true) && !Layouts.disabled(c, false), "noma'lum kod " + c + " o'chiq emas");
+        }
+        expect(!Layouts.disabled(Layouts.CHAR, true) && !Layouts.disabled(Layouts.GAP, true), "parolda harf/GAP o'chiq emas");
+
+        // Bir qo'l tugmalari (KeyboardView.handKeys bilan bir xil: Key(HAND_*, null, null, 1f))
+        Layouts.Key swap = new Layouts.Key(Layouts.HAND_SWAP, null, null, 1f);
+        Layouts.Key full = new Layouts.Key(Layouts.HAND_FULL, null, null, 1f);
+        String sn = Layouts.describe(swap, true), fn = Layouts.describe(full, true);
+        expect(sn != null && fn != null && !sn.equals(fn), "bir qo'l: ikki tugma nomi har xil (parolda ham)");
+        expect(!Layouts.disabled(Layouts.HAND_SWAP, true) && !Layouts.disabled(Layouts.HAND_FULL, true), "bir qo'l tugmalari parolda ishlaydi");
+
+        // uzc / ru / en: harf tugmasi nomi = uning matni, parolda "Belgi"; matnsiz CHAR yo'q
+        Layouts.Layout[] letterPages = {Layouts.uzbekCyrillic(true), Layouts.uzbekCyrillic(false),
+                                        Layouts.russian(true), Layouts.russian(false), Layouts.english(false)};
+        String[] samples = {"ў", "ў", "щ", "ъ", "q"};
+        for (int i = 0; i < letterPages.length; i++) {
+            Layouts.Layout l = letterPages[i];
+            Layouts.Key s = find(l, samples[i]);
+            expect(s != null && samples[i].equals(Layouts.describe(s, false)), l.id + ": '" + samples[i] + "' nomi = matni");
+            expect(s != null && "Belgi".equals(Layouts.describe(s, true)), l.id + ": '" + samples[i] + "' parolda Belgi");
+            int chars = 0;
+            for (List<Layouts.Key> row : l.rows)
+                for (Layouts.Key k : row) if (k.code == Layouts.CHAR) {
+                    chars++;
+                    expect(k.text != null && !k.text.isEmpty(), l.id + ": CHAR matnsiz emas");
+                    expect(!Layouts.disabled(k.code, true), l.id + ": harf parolda o'chiq emas: " + k.text);
+                }
+            expect(chars >= 26, l.id + ": harflar soni >= 26 (" + chars + ")");
+        }
+        // Tahrirlash sahifasida parolda aynan 2 tugma o'chiq (nusxa, kesish), qolganlari yoqiq
+        int off = 0;
+        for (List<Layouts.Key> row : Layouts.edit().rows) for (Layouts.Key k : row) if (Layouts.disabled(k.code, true)) off++;
+        expect(off == 2, "tahrirlash sahifasi: parolda 2 tugma o'chiq (" + off + ")");
+
+        // TOOL_NAMES tartibi CandidateView.TOOL_* bilan mos (manba matnidan o'qiladi — Android klassini kompilyatsiyasiz)
+        java.io.File cv = new java.io.File("app/src/main/java/uz/yangialifbo/keyboard/CandidateView.java");
+        String src = null;
+        try { src = new String(java.nio.file.Files.readAllBytes(cv.toPath()), "UTF-8"); } catch (Exception e) { /* pastda xato */ }
+        expect(src != null, "CandidateView.java o'qildi (testni repo ildizidan ishga tushiring)");
+        if (src != null) {
+            String[][] want = {{"TOOL_EMOJI", "Emoji"}, {"TOOL_EDIT", "Tahrir"}, {"TOOL_CONVERT", "Aa"},
+                               {"TOOL_ONE_HAND", "qöl"}, {"TOOL_SETTINGS", "Sozlama"}, {"TOOL_HIDE", "yaşir"}};
+            for (String[] w : want) {
+                java.util.regex.Matcher m = java.util.regex.Pattern.compile(w[0] + "\\s*=\\s*(\\d+)").matcher(src);
+                expect(m.find(), "CandidateView: " + w[0] + " topildi");
+                if (!m.find(0)) continue;
+                int idx = Integer.parseInt(m.group(1));
+                expect(idx >= 0 && idx < Layouts.TOOL_NAMES.length && Layouts.TOOL_NAMES[idx].contains(w[1]),
+                        "TOOL_NAMES[" + w[0] + "=" + idx + "] '" + w[1] + "' ni o'z ichiga oladi");
+            }
+            java.util.regex.Matcher icons = java.util.regex.Pattern.compile("TOOL_ICONS\\s*=\\s*\\{([^}]*)\\}").matcher(src);
+            expect(icons.find() && icons.group(1).split(",").length == Layouts.TOOL_NAMES.length,
+                    "TOOL_ICONS soni = TOOL_NAMES soni (slots() tools rejimida)");
+        }
+    }
+
+    static void moreChecks(Layouts.Layout uz,Layouts.Layout uz4, Layouts.Layout ru, Layouts.Layout ru4,
                            Layouts.Layout en, Layouts.Layout sym, Layouts.Layout ed) {
         Layouts.Layout en4 = Layouts.english(false), sym2 = Layouts.symbols2();
         Layouts.Layout uzc = Layouts.uzbekCyrillic(true), uzc4 = Layouts.uzbekCyrillic(false);

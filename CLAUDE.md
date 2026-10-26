@@ -6,7 +6,7 @@ bo'lgan oddiy foydalanuvchilar — maxfiylik birinchi o'rinda (internetsiz, hech
 
 - **Android qismi** — shu repo (`app/`). Java, tashqi kutubxonasiz, Canvas'da chiziladigan o'z View'lari.
 - **Windows qismi** — alohida loyiha, bu repoda YO'Q. Uning `engine.c` qoidalari `Engine.java` bilan bir xil bo'lishi shart.
-- Kod o'qishdan oldin: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Qarorlar tarixi: [docs/DECISIONS.md](docs/DECISIONS.md).
+- Kod o'qishdan oldin: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) (ko'rinish — [docs/UI-SPEC.md](docs/UI-SPEC.md)). Qarorlar tarixi: [docs/DECISIONS.md](docs/DECISIONS.md).
 
 ## Arxitektura xaritasi (`app/src/main/java/uz/yangialifbo/keyboard/`)
 | Fayl | Nima qiladi | Bog'liqlik |

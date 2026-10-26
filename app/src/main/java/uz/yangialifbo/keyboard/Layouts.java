@@ -232,6 +232,48 @@ final class Layouts {
         return r;
     }
 
+    /**
+     * TalkBack uchun tugma nomi (contentDescription). Parol maydonida harf va belgilar aytilmaydi — "Belgi"
+     * (yonidagi odam yoki ekran yozuvi parolni eşitmasin). GAP — null (tugma emas).
+     */
+    static String describe(Key k, boolean password) {
+        switch (k.code) {
+            case CHAR:       return password ? "Belgi" : k.text;
+            case SHIFT:      return "Bosh harf";
+            case DEL:        return "Öçiriş";
+            case TO_SYM:     return "Raqam va belgilar";
+            case TO_SYM2:    return "Qöşimça belgilar";
+            case TO_ABC:     return "Harflarga qaytiş";
+            case GLOBE:      return "Tilni almaştiriş";
+            case SPACE:      return "Böşliq";
+            case ENTER:      return "Enter";
+            case EMOJI:      return "Emoji";
+            case LEFT:       return "Çapga";
+            case RIGHT:      return "Önga";
+            case UP:         return "Yuqoriga";
+            case DOWN:       return "Pastga";
+            case HOME:       return "Boşiga";
+            case END:        return "Oxiriga";
+            case SELECT:     return "Belgilaş";
+            case SELECT_ALL: return "Hammasini tanlaş";
+            case COPY:       return "Nusxalaş";
+            case CUT:        return "Kesiş";
+            case PASTE:      return "Qöyiş";
+            case HAND_SWAP:  return "Boşqa tomonga ötkaziş";
+            case HAND_FULL:  return "Töliq klaviatura";
+        }
+        return null;
+    }
+
+    /** Asboblar paneli tugmalari nomi (TalkBack) — CandidateView.TOOL_* tartibida. */
+    static final String[] TOOL_NAMES = {"Emoji", "Tahrirlaş paneli", "Aa — alifboga ögiriş", "Bir qöl rejimi",
+                                        "Sozlamalar", "Klaviaturani yaşiriş"};
+
+    /** Parol maydonida o'chiq tugmalar: nusxa va kesish — parol buferga tushmasin. */
+    static boolean disabled(int code, boolean password) {
+        return password && (code == COPY || code == CUT);
+    }
+
     /** Kursor/strelka tugmalari — bosib turilganda takrorlanadi (⌫ kabi). */
     static boolean repeats(int code) {
         return code == DEL || code == LEFT || code == RIGHT || code == UP || code == DOWN;

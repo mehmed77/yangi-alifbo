@@ -1,0 +1,73 @@
+# Ko'rinish spetsifikatsiyasi (UI-SPEC)
+
+Bog'liq: [[ARCHITECTURE]] · [[DECISIONS]] · [[TESTING]]
+
+Klaviatura oynasining hamma qismi Canvas'da chiziladi (XML layout yo'q, D-002). Bu fayl — o'lchamlar, mavzular, panellar va
+kirish imkoniyatlari (TalkBack) bo'yicha yagona ma'lumotnoma. Kod o'zgarsa — shu yer ham.
+
+## O'lchamlar
+| Qism | Qiymat | Joyi |
+|---|---|---|
+| Takliflar / asboblar qatori | 44dp | `CandidateView.onMeasure` |
+| Harf qatori | 52dp; raqamlar qatori — 42dp; pastdan 8dp | `KeyboardView.ROW_DP`, `NUMBER_ROW_DP` |
+| Tugma ichki chekkasi | gorizontal 3dp, vertikal 4.5dp; burchak radiusi 7dp; soya 1.2dp pastga | `KeyboardView` |
+| Barcha sahifalar balandligi | bir xil (harflar sahifasi bo'yicha) — sahifa almashganda oyna sakramaydi | `positionKeys` |
+| Emoji paneli | takliflar qatori + klaviatura balandligi (D-019) | `EmojiView` |
+| Bir qo'l rejimi | tugmalar kenglikning 84% ida, bo'sh chetda ⇄ va ⤢ (56dp gacha doira) | `ONE_HAND_WIDTH` |
+| Bo'sh joyda surish | 14dp chegara, 9dp — bitta belgi (D-034) | `CursorDrag` |
+| ⌫ dan surish | 24dp — bitta so'z | `DEL_STEP_DP` |
+
+## Mavzular
+`Theme.ALL`: Tizimga mos · Material You (Android 12+, `system_<palitra>_<ton>` — `getIdentifier`) · Oçiq · Qoronği ·
+Qora (AMOLED) · Moviy. Har mavzuda: `bg, key, keySpecial, keyPressed, accent, onAccent, text, hint, divider, shadow`.
+Kontrast `UiTest.checkTheme` da tekshiriladi (matn/tugma va hint/tugma).
+
+| Holat | Rang |
+|---|---|
+| Oddiy tugma (harf, bo'sh joy, tahrirlash strelkalari) | `key` |
+| Maxsus tugma (Shift, ⌫, ?123, 🌐) | `keySpecial` |
+| Bosilgan | `keyPressed` |
+| Enter, Caps Lock, "Belgilaş" yoqiq | `accent` (yozuvi `onAccent`) |
+| **O'chiq tugma** (parol maydonida Nusxa/Kesiş) | yozuv `hint` 40% shaffoflikda; bosilmaydi |
+| Maslahat va "◀ ▶" (takliflar qatori) | `hint` |
+| "Aa" yo'nalishlari tanlovi | `keySpecial` fonli 3 tugma |
+
+Yangi mavzu qo'shilsa ham o'chiq holat alohida rang talab qilmaydi — `hint` dan hosil qilinadi.
+
+## Panellar
+- **Harflar** — uz / uzc / ru / en, raqamlar qatori bilan yoki usiz.
+- **Belgilar** — sym, sym2. **Raqamlar paneli** — telefon / raqam / sana maydonlari (3×4, `Layouts.numpad`).
+- **Tahrirlash paneli** (asboblar qatoridagi ✥ tugmasi) — tugmalar o'rnida, asboblar qatori ko'rinib turadi:
+  ```
+  Boşiga   ↑   Oxiriga   Hammasi
+  ←    Belgilaş   →      Nusxa
+  ⌫        ↓    Enter    Kesiş
+  ABC     [ böşliq ]     Qöyiş
+  ```
+  Nusxa/Kesiş/Qöyiş/Hammasi — faqat `performContextMenuAction` (bufer o'qilmaydi, D-022). "Belgilaş" yoqiq bo'lsa strelkalar
+  Shift bilan yuboriladi. **Parol maydonida Nusxa va Kesiş o'chiq** (D-034).
+- **Emoji paneli** — D-019.
+
+## Takliflar qatori holatlari (ustuvorlik tartibida)
+1. Tanlov ("Aa" bosib turilganda): `Ўзбекча · Yangi lotin · Eski: oʻ sh`.
+2. Maslahat: `sh → ş · ⌫ — bekor`, `⌫ — asl holiga qaytariş`, bo'sh joyda surish paytida `◀ ▶`.
+3. Takliflar: [2] [1 — qalin] [3].
+4. Asboblar: Emoji · Tahrirlaş · Aa · Bir qöl · Sozlamalar · Yaşiriş.
+
+## Kirish imkoniyatlari (TalkBack)
+`KeyboardView` va `CandidateView` — `AccessibilityNodeProvider` (android.jar, API 16; AndroidX emas): har tugma virtual tugun,
+"teginib o'rganish" rejimida barmoq ostidagi tugma aytiladi, ikki marta bosish — tugma bosiladi.
+
+| Tugma | Aytiladi | | Tugma | Aytiladi |
+|---|---|---|---|---|
+| harf, belgi | o'zi (parol maydonida — "Belgi") | | ← → ↑ ↓ | Çapga, Önga, Yuqoriga, Pastga |
+| Shift | Bosh harf | | Boşiga / Oxiriga | Boşiga, Oxiriga |
+| ⌫ | Öçiriş | | Belgilaş | Belgilaş |
+| ?123 / =\< / ABC | Raqam va belgilar, Qöşimça belgilar, Harflarga qaytiş | | Hammasi | Hammasini tanlaş |
+| 🌐 | Tilni almaştiriş | | Nusxa / Kesiş / Qöyiş | Nusxalaş, Kesiş, Qöyiş (parolda Nusxa/Kesiş — "o'chiq") |
+| bo'sh joy, Enter, emoji | Böşliq, Enter, Emoji | | ⇄ / ⤢ | Boşqa tomonga ötkaziş, Töliq klaviatura |
+
+Asboblar qatori: Emoji · Tahrirlaş paneli · Aa — alifboga ögiriş · Bir qöl rejimi · Sozlamalar · Klaviaturani yaşiriş
+(`Layouts.TOOL_NAMES`); takliflar — so'zning o'zi; maslahat — qator nomi sifatida.
+Nomlar `Layouts.describe` da (sof funksiya) — `UiTest` har joylashuvdagi har tugmaning nomi borligini va maxsus tugmalar
+nomlari takrorlanmasligini tekshiradi.

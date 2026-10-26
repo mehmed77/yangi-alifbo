@@ -284,3 +284,16 @@ Har yozuv: **sana**, **nima**, **nega**, **rad etilgan variantlar**. Yangi qaror
   "saqlanadi faqat" ro'yxatiga yangi matn qo'shilmaydi (son — sozlama kabi).
 - **Rad etilgan:** sozlash ekranida qoidalar jadvali va "Sinab köring" maydoni — 2026-10-26 ixchamlashtirishda olib
   tashlangan (oxirgi commit), qaytarilmadi; o'rniga bitta "Yangi alifbo maslahatlari" almashtirgichi.
+
+## D-034 · Bo'sh joyda surish va tahrirlash paneli: mavjudi yaxshilandi; TalkBack; parol maydoni
+- **Sana:** 2026-10-26 (1.3.0; foydalanuvchi spetsifikatsiyasi)
+- **Nima:** ikkala funksiya 1.0.x dan bor edi — qayta yozilmadi. Bo'sh joyda surish: mantiq sof `CursorDrag` ga ko'chdi,
+  **14dp chegara va 9dp qadam o'zgarmadi** (foydalanuvchi: "sinalgan"); har qadamda tebranish, `◀ ▶`, sozlama `space_cursor`.
+  Tahrirlash paneli tugmalar o'rnida qoladi (asboblar qatori ko'rinadi); parol maydonida Nusxa/Kesiş o'chiq;
+  `AccessibilityNodeProvider` bilan har tugmaga o'zbekcha nom, parolda harflar "Belgi".
+- **Nega:** spetsifikatsiyadagi "~1 tugma eni / 12dp" telefonda sinalgan qiymatlardan yomonroq bo'lishi mumkin edi;
+  panelning emoji kabi to'liq egallashi tez o'tishni (asboblar qatori) yo'qotardi. Parol buferga tushsa — boshqa ilovalar
+  o'qiy oladi. TalkBack'siz klaviatura ko'rmaydigan foydalanuvchiga yopiq edi.
+- **Rad etilgan:** panelni emoji kabi to'liq balandlikda ochish (foydalanuvchi tanlovi); `ClipboardManager` (D-022);
+  AndroidX `ExploreByTouchHelper` (D-002 — tashqi kutubxona); kursorni `sendDownUpKeyEvents` ga o'tkazish — hozirgi
+  `sendKeyEvent` bilan bir xil ishlaydi va "Belgilaş" rejimidagi Shift meta uchun kerak.
