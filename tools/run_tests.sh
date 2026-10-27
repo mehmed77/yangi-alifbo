@@ -156,5 +156,9 @@ java -Dstdout.encoding=UTF-8 -cp "$OUT" uz.yangialifbo.keyboard.Release190Test $
 # Lex tezlatmasi natijani o'zgartirmaydi, Predictor ulanishi (bo'sh o'rinlar, guard, atoqli ot, uzc/ru/en o'zgarmaydi), Suggester tartibi, tezlik
 javac -encoding UTF-8 -d "$OUT" $CORE tests/MorphFixTest.java
 java -Dstdout.encoding=UTF-8 -cp "$OUT" uz.yangialifbo.keyboard.MorphFixTest $A
+# 1.9.0 yakuniy (tester): MorphFix integratsiyasi — Suggester.find eski algoritm bilan butun lug'at (4 til), hasPrefixFreq/nextLetters/subset,
+# predict tartibi (tiklash → tuzatish → bo'linish → MorphFix), WordAtCursor, DiffMarks, shaxsiy so'z, blocklist (sun'iy: k/g, -moq), inkognito, tezlik
+javac -encoding UTF-8 -d "$OUT" $CORE $K/DiffMarks.java $K/WordAtCursor.java $K/Theme.java tests/MorphFixTest.java tests/Release190MorphTest.java
+java -Dstdout.encoding=UTF-8 -cp "$OUT" uz.yangialifbo.keyboard.Release190MorphTest $A $K
 
 echo "OK: barcha testlar o'tdi"

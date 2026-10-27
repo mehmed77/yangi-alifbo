@@ -1111,6 +1111,12 @@ Telegram, Gmail, Chrome (sahifadagi matn maydoni):
       gap o'rtasida `Kitobimdq` (atoqli ot bo'lishi mumkin), lekin `Özbekistonninv` → `Özbekistonning` (o'zak lug'atda atoqli ot).
 - [ ] Ўзбекча/Русский/English rejimida — o'zgarishsiz. Parol, inkognito — takliflar o'chiq (mavjud qoida).
 - [ ] Tanlangan `kitobimda` oddiy so'z kabi o'rganiladi (D-016: 2 marta); yashirilgan so'z MorphFix'da ham chiqmaydi.
+- [ ] (tester, 1.9.0 yakuniy) Söz ustida tuzatiş: `men kitobimdq bor` da kursorni `kitob|imdq` ga qo'ying → o'rtada `kitobimda`, `a`
+      belgilangan; tanlang — butun so'z almashadi, ` bor` va bo'sh joy saqlanadi, kursor so'z oxirida.
+- [ ] `kitobimdq` ni 2 marta yozib bo'sh joy bilan tasdiqlang (o'rganildi) → keyingi safar `kitobimda` taklif QILINMAYDI. Inkognito
+      maydonda esa taklif chiqadi (shaxsiy ro'yxat o'qilmaydi — Corrector bilan bir xil, kutilgan).
+- [ ] Eski telefon (2–3 GB RAM, Android 7–8): uzun opechatkalar (`kitoblarimizdagilsrga`, `oilamizdagilsrga`) tez yozilganda
+      takliflar qatori kechikmaydi (Release190MorphTest: JDK'da predict p95 1–2 ms, MorphFix ulushi ≈ 0.5–1.4 ms).
 
 Oflayn: `tests/MorphFixEval.java` (`run_tests.sh` ga kirmaydi — korpus repoda yo'q). Leipzig D-041 bo'linmasi (%25, kirill → yangi lotin,
 SuffixEval havzasi 10 925 gap), 3 urug' × 2000 gap, haqiqiy paket, shaxsiysiz, kursor so'z oxirida. "Oldin" — `morphFix = false`.
