@@ -31,6 +31,17 @@ Format: eng yangisi tepada. Har vazifa oxirida "Chiqarilmagan" bo'limiga yozing;
   o'rtada asl so'z bo'lgan tiklash/tuzatishlarning 100% i belgilangan, belgilar aynan kutilgan o'rinda 100%; toza prefiks
   takliflarida yolg'on belgi 0% (266 571 taklif; 1.4% belgili — haqiqiy tuzatish/tiklash); 0.002 ms/chaqiriq.
   `tests/DiffMarksTest.java` (59 tekshiruv).
+### Tuzatildi
+- **Oson yoziş — tester topilmalari (1.9.0 F2):** (1) sakrash tugma chetida qo'shni harf bo'lib yozilardi — filtr TouchDecoder
+  tanlagan harfni tekshirgan, sakrashda esa harf modeli takrorni kam ehtimolli deb dekoder bosishni qo'shniga burgan (`a→s`, `о→р`).
+  Endi qaror dekoderdan **oldin**, xom geometriya bo'yicha: eng yaqin tugma oldingi bosishning xom tugmasi/yozilgan harfi yoki nuqta
+  oldingisidan ≤ 0.5 tugma eni (`TapFilter.NEAR`); ehtimol oldingi yozilgan harf takroriga qaraladi (qo'sh harf qoidasi o'zgarmadi);
+  tashlangan bosish oxirgi harf va nuqtani o'zgartirmaydi. TapEval dekoder bilan: sakrash → qo'shni harf uz 9.2% → **0.16%**, uzc
+  13.4% → **0.27%**; tashlangan sakrash 86.4% → 95.3% / 81.7% → 94.8%; keksa profilda qo'shaloq yo'qolishi 0%. Release190Test
+  (o'sha joy ± 0.34 eni, 4 til): oldin 16–28% → 0%. (2) Shift ushlab harf (shift-chord) endi `up(0)` — `salom` + Shift+M tashlanmaydi.
+  (3) Emoji paneli yuqori kontrastda tugma chegarasini va ajratuvchini divider rangida chizadi (fondan 1.21:1 → 13.4:1).
+  (4) Emoji panelidagi ⌫ takrori va takliflar qatorini bosib turish uzoq bosish sozlamasiga bo'ysunadi (`TapFilter.repeatStartMs/
+  repeatMs`, `holdMs`); Avto — 380/50 va 600/450 ms o'zgarmaydi. Testlar: Release190Test 531 → 571, TapFilterTest 76 → 93.
 
 ## 1.8.0 — 2026-10-27 (versionCode 18)
 Funksiyalarni `product-ideas` chuqur tadqiqot bilan tanladi, kod agentlari parallel yozdi, `tester`, `privacy-guard`,

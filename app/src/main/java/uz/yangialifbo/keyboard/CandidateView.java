@@ -41,6 +41,9 @@ final class CandidateView extends View {
 
     private final android.os.Handler handler = new android.os.Handler(android.os.Looper.getMainLooper());
     private boolean longFired;
+    // Bosib turish (ms): taklifni yashirish va "Aa" yo'nalishlari — uzoq bosish sozlamasidan qisqa emas (Avto — 600 / 450)
+    private int holdWordMs = HOLD_WORD_MS, holdToolMs = HOLD_TOOL_MS;
+    static final int HOLD_WORD_MS = 600, HOLD_TOOL_MS = 450;
     private final Runnable longPress = new Runnable() {
         @Override public void run() {
             if (pressedSlot < 0) return;
@@ -98,6 +101,12 @@ final class CandidateView extends View {
 
     void setTheme(Theme t) { theme = t; invalidate(); }
     void setHaptics(boolean h) { haptics = h; }
+
+    /** Uzoq bosish sozlamasi (KeyboardView.longPressMs) — bosib turish undan qisqa bo'lmaydi. */
+    void setLongPress(int ms) {
+        holdWordMs = TapFilter.holdMs(HOLD_WORD_MS, ms);
+        holdToolMs = TapFilter.holdMs(HOLD_TOOL_MS, ms);
+    }
 
     /** Asboblar paneli: sozlamada o'chirilishi mumkin; faol holatlar ajratib ko'rsatiladi. */
     void setToolbar(boolean on, boolean edit, boolean oneHand, boolean convert) {
@@ -596,7 +605,7 @@ final class CandidateView extends View {
                 pressedSlot = (slot >= 0 && (tools || choose || (num ? slotName(slot) != null : wordAt(slot) != null))) ? slot : -1;
                 longFired = false;
                 handler.removeCallbacks(longPress);
-                if (pressedSlot >= 0 && !choose && !num && (!tools || slot == TOOL_CONVERT)) handler.postDelayed(longPress, tools ? 450 : 600);
+                if (pressedSlot >= 0 && !choose && !num && (!tools || slot == TOOL_CONVERT)) handler.postDelayed(longPress, tools ? holdToolMs : holdWordMs);
                 if (pressedSlot >= 0 && haptics) performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
                 invalidate();
                 return true;

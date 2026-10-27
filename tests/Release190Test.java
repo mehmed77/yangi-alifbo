@@ -65,6 +65,8 @@ public class Release190Test {
         int priorSeq, typedSeq;
         boolean bounce, longFired, delSwipe, password;
         Layouts.Key pressed, moreKey;
+        Layouts.Key rawDown;                          // keyAtDown: xom geometrik tugma (Kv'da dekoder yo'q — bosilgan tugmaning o'zi)
+        float pressX, pressY;                         // Kv tugmalari joylashtirilmagan (w = 0) — "yaqin nuqta" mezoni o'chiq
         Layouts.Layout layout;
         long now;
         int haptics, sounds, previews, records;       // tebranish / ovoz / ko'rinish / decoder.record chaqiruvlari
@@ -92,11 +94,13 @@ public class Release190Test {
             priorSeq++;
         }
         void startPress(Layouts.Key k) {
+            rawDown = k;
             pressed = k;
             longFired = false;
             delSwipe = false;
-            bounce = k != null && tapFilter != null && k.code == Layouts.CHAR && k.isLetter()
-                    && tapFilter.drop(k.text.charAt(0), now, priorSeq != typedSeq ? filterPrior : null, filterAlphabet);
+            bounce = k != null && tapFilter != null && rawDown != null && rawDown.code == Layouts.CHAR && rawDown.isLetter()
+                    && tapFilter.drop(rawDown.text.charAt(0), pressX, pressY, rawDown.w, now,
+                            priorSeq != typedSeq ? filterPrior : null, filterAlphabet);
             if (!bounce) haptics++;
             if (!bounce && k != null) sounds++;
             if (!bounce && k != null && k.code == Layouts.CHAR) previews++;
@@ -106,9 +110,11 @@ public class Release190Test {
             boolean wasBounce = bounce;
             bounce = false;
             pressed = null;
-            if (tapFilter != null)
-                tapFilter.up(k != null && k.code == Layouts.CHAR && k.isLetter() && !longFired && moreKey == null && !delSwipe
-                        ? k.text.charAt(0) : (char) 0, now);
+            if (tapFilter != null) {
+                char w = k != null && k.code == Layouts.CHAR && k.isLetter() && !longFired && moreKey == null && !delSwipe ? k.text.charAt(0) : 0;
+                boolean at = w != 0 && rawDown != null;
+                tapFilter.up(w, at ? rawDown.text.charAt(0) : w, at ? pressX : Float.NaN, at ? pressY : Float.NaN, wasBounce, now);
+            }
             if (delSwipe) { delSwipe = false; out.add("⌫söz"); word = ""; return; }
             if (moreKey != null) {
                 Layouts.Key mk = moreKey;
@@ -125,7 +131,7 @@ public class Release190Test {
         }
         /** ACTION_MOVE: barmoq boshqa tugmaga sirpandi. */
         void slideTo(Layouts.Key k) {
-            if (k != pressed && !longFired && !Layouts.repeats(pressed.code)) { bounce = false; pressed = k; }
+            if (k != pressed && !longFired && !Layouts.repeats(pressed.code)) { rawDown = null; bounce = false; pressed = k; }
         }
         /** longPressTask (uzoq bosish vaqti o'tdi). */
         void longPress() {
@@ -139,7 +145,7 @@ public class Release190Test {
         void delSwipe() { delSwipe = true; longFired = true; }
         void cursorDrag() { longFired = true; }
         /** ACTION_POINTER_DOWN: Shift ushlab turilibdi — Shift releasePress'siz modifikatorga aylanadi. */
-        void shiftChord() { pressed = null; }
+        void shiftChord() { if (tapFilter != null) tapFilter.up((char) 0, now); pressed = null; }
         /** ACTION_POINTER_DOWN: ikki barmoq bilan tez yozish — oldingi tugma darhol yoziladi. */
         void rollover(Layouts.Key k) { if (pressed != null) releasePress(); startPress(k); }
         void cancelPress() { bounce = false; pressed = null; moreKey = null; }
@@ -204,11 +210,15 @@ public class Release190Test {
 
         // ================= 0. Manba qo'riqchilari: Kv nusxasi KeyboardView bilan bir xil =================
         String[] kvLines = {
-            "bounce = k != null && tapFilter != null && k.code == Layouts.CHAR && k.isLetter() && tapFilter.drop(k.text.charAt(0), SystemClock.uptimeMillis(), priorSeq != typedSeq ? filterPrior : null, filterAlphabet);",
+            "bounce = k != null && tapFilter != null && rawDown != null && rawDown.code == Layouts.CHAR && rawDown.isLetter() && tapFilter.drop(rawDown.text.charAt(0), pressX, pressY, rawDown.w, SystemClock.uptimeMillis(), priorSeq != typedSeq ? filterPrior : null, filterAlphabet);",
             "if (haptics && !bounce) performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);",
             "if (sound && !bounce && k != null) click(k.code);",
             "showPreview(bounce ? null : k);",
-            "tapFilter.up(k != null && k.code == Layouts.CHAR && k.isLetter() && !longFired && moreKey == null && !delSwipe ? k.text.charAt(0) : (char) 0, SystemClock.uptimeMillis());",
+            "char w = k != null && k.code == Layouts.CHAR && k.isLetter() && !longFired && moreKey == null && !delSwipe ? k.text.charAt(0) : 0;",
+            "boolean at = w != 0 && rawDown != null;",
+            "tapFilter.up(w, at ? rawDown.text.charAt(0) : w, at ? pressX : Float.NaN, at ? pressY : Float.NaN, wasBounce, SystemClock.uptimeMillis());",
+            "if (tapFilter != null) tapFilter.up((char) 0, SystemClock.uptimeMillis()); // Shift — boshqa tugma: keyingi harf sakrash emas shiftPointer = pressedPointer;",
+            "rawDown = k; decodedDown = k; pressX = x; pressY = y;",
             "if (wasBounce && k.code == Layouts.CHAR) { invalidate(); return; }",
             "if (k.code == Layouts.CHAR) typedSeq = priorSeq;",
             "filterPrior = !password && layout != null && layout.letters() ? p : null;",
@@ -324,9 +334,10 @@ public class Release190Test {
         t = typeWord(k, new Layouts.Key[]{kS, kA, kL, kO, kM}, 1000);
         k.now = t + 20; k.startPress(shift); k.shiftChord();
         k.now = t + 70; k.startPress(kM); k.now = t + 110; k.releasePress();
-        if (k.typed().length() == 5)
-            note("shift-chord: «salom» + (Shift ushlab, 70 ms) M — M sakrash deb tashlandi (Shift up(0) bermaydi). Amalda 150 ms ichida "
-                    + "Shift+harf kam uchraydi; tuzatish — ACTION_POINTER_DOWN Shift tarmog'ida tapFilter.up(0, …).");
+        expect(k.typed().length() == 6, "shift-chord: «salom» + (Shift ushlab, 70 ms) M — yoziladi (Shift → up(0)): " + k.out);
+        // Shift-chord ichidagi ikkinchi harf: M (Shift bilan) yozildi, 60 ms dan keyin o'sha joyda sakrash — tashlanadi
+        k.now = t + 170; k.startPress(kM); k.now = t + 200; k.releasePress();
+        expect(k.typed().length() == 6, "shift-chord dan keyingi M sakrashi — tashlanadi: " + k.out);
         // Ikki barmoq (rollover): oldingi tugma POINTER_DOWN da yoziladi — o'sha harf 0 ms dt bilan keladi
         k = fresh(uzL, lmUz);
         t = typeWord(k, new Layouts.Key[]{kS, kA, kL, kO}, 1000);
@@ -392,16 +403,20 @@ public class Release190Test {
         expect(dz.offX(1) == ox && dz.offY(1) == oy && dz.count(1) == cnt && dz.pendingCount() == pend,
                 "TouchDecoder.resolve holatsiz — tashlangan bosish keyAtDown'da siljish statistikasiga tushmaydi");
 
-        // O'sha joyga qayta tushgan sakrash: birinchi bosish decoder bilan c bo'lgan, sakrashda prior P(c|…c) < P_MIN —
-        // decoder uni qo'shni harfga o'tkazsa, filtr k (decodedDown) ni tekshiradi va qo'shni harf YOZILADI.
+        // O'sha joyga qayta tushgan sakrash (aqlli tegish yoqiq): birinchi bosish dekoder bilan c, sakrashda P(c|…c) < P_MIN.
+        // 1.9.0 tester: filtr dekoder tanlagan harfni tekshirgan — dekoder sakrashni qo'shni harfga bursa, qo'shni harf YOZILGAN
+        // (uz 12%, ru 22.5%). Endi KeyboardView kabi: qaror dekoderdan OLDIN, xom geometrik tugma va nuqta bo'yicha; o'tgan
+        // bosishgina dekoderga boradi. Sakrash nuqtasi — aynan o'sha joy va undan ≤ 0.34 tugma eni siljigan (qo'shni tugmaga ham).
+        java.util.Random jit = new java.util.Random(11);
         for (Lang l : Lang.ALL) {
             LetterModel lm = letters(assets, l);
             TouchDecoder d = TouchDecoder.grid(l, W, H);
             List<String> words = topWords(new File(assets, l.words), 3000);
-            long eligible = 0, leak = 0;
+            long eligible = 0, leak = 0, kept = 0, oldLeak = 0, edge = 0;
             Map<String, Integer> pairs = new HashMap<>();
-            TapFilter f = new TapFilter();
+            TapFilter f = new TapFilter(), old = new TapFilter();
             f.setLang(l);
+            old.setLang(l);
             for (String w : words) {
                 for (int i = 0; i < w.length(); i++) {
                     char c = w.charAt(i);
@@ -410,8 +425,8 @@ public class Release190Test {
                     if (kc < 0) continue;
                     float[] p1 = lm.next(w.substring(0, i), l.alphabet, null);
                     float[] p2 = lm.next(w.substring(0, i + 1), l.alphabet, null);
-                    f.up(c, 1000);
-                    if (!f.drop(c, 1060, p2, l.alphabet)) continue;        // filtr bu takrorni baribir o'tkazadi
+                    int ci = l.alphabet.indexOf(c);
+                    if (ci < 0 || p2[ci] >= TapFilter.P_MIN) continue;      // qo'shaloq ehtimoli yuqori — sakrash ham o'tadi (to'g'ri)
                     float cx = 0, cy = 0;
                     for (int r = 0; r < l.rows.length; r++) {
                         int j = l.rows[r].indexOf(c);
@@ -422,10 +437,21 @@ public class Release190Test {
                         if (d.nearest(x, y) != kc) continue;
                         d.setPrior(p1, l.alphabet);
                         if (d.resolve(x, y, kc) != kc) continue;           // birinchi bosish boshqa harf bo'lgan
-                        d.setPrior(p2, l.alphabet);
-                        int r2 = d.resolve(x, y, kc);
-                        eligible++;
-                        if (r2 != kc) {
+                        for (int b = 0; b < 2; b++) {
+                            float bx = x, by = y;
+                            if (b == 1) { bx += (jit.nextFloat() * 2 - 1) * 0.24f * W; by += (jit.nextFloat() * 2 - 1) * 0.24f * H; }
+                            int raw = d.nearest(bx, by);
+                            if (raw < 0) continue;
+                            if (raw != kc) edge++;
+                            f.up(c, c, x, y, false, 1000);
+                            boolean drop = f.drop(d.charAt(raw), bx, by, W, 1060, p2, l.alphabet);
+                            d.setPrior(p2, l.alphabet);
+                            int r2 = d.resolve(bx, by, raw);
+                            old.up(c, 1000);                                // eski: dekoder tanlagan harf bo'yicha
+                            if (!old.drop(d.charAt(r2), 1060, p2, l.alphabet) && r2 != kc) oldLeak++;
+                            eligible++;
+                            if (drop) continue;
+                            if (r2 == kc) { kept++; continue; }
                             leak++;
                             String key = c + "→" + d.charAt(r2);
                             Integer o = pairs.get(key);
@@ -434,12 +460,36 @@ public class Release190Test {
                     }
                 }
             }
-            double rate = eligible == 0 ? 0 : 100.0 * leak / eligible;
-            System.out.printf(Locale.ROOT, "  %s: o'sha joydagi sakrash qo'shni harfga o'tdi — %.1f%% (%d/%d), ko'p: %s%n",
-                    l.id, rate, leak, eligible, top(pairs, 5));
-            expect(rate <= 1.0, String.format(Locale.ROOT,
-                    "%s: aqlli tegish yoqiq (standart) — o'sha joyga tushgan sakrashning %.1f%% i filtrdan o'tib QO'SHNI harf bo'lib yoziladi "
-                    + "(KeyboardView.startPress: drop() decodedDown harfini tekshiradi, rawDown emas)", l.id, rate));
+            double rate = eligible == 0 ? 0 : 100.0 * leak / eligible, keptR = eligible == 0 ? 0 : 100.0 * kept / eligible;
+            System.out.printf(Locale.ROOT, "  %s: o'sha joydagi sakrash — qo'shni harf %.2f%% (oldin %.1f%%), takror harf %.2f%% (%d bosish, %d tasi "
+                    + "qo'shni tugmaga tushgan)%s%n", l.id, rate, 100.0 * oldLeak / Math.max(1, eligible), keptR, eligible, edge,
+                    pairs.isEmpty() ? "" : "; " + top(pairs, 5));
+            expect(eligible > 100000, l.id + ": sakrash namunasi yetarli: " + eligible);
+            expect(oldLeak > 0, l.id + ": eski usul (dekoder harfi) qo'shni harfga o'tishni ko'rsatadi — test haqiqiy holatni qamraydi");
+            expect(rate <= 1.0, String.format(Locale.ROOT, "%s: o'sha joydagi sakrashning %.2f%% i QO'SHNI harf bo'lib yoziladi", l.id, rate));
+            expect(keptR <= 1.0, String.format(Locale.ROOT, "%s: o'sha joydagi sakrashning %.2f%% i takror harf bo'lib yoziladi", l.id, keptR));
+        }
+        // Qo'sh harf saqlash: qo'shaloq ehtimoli yuqori (kat|t, al|l) — o'sha joyda ikkinchi bosish yoziladi (dekoder c ni qoldiradi)
+        {
+            TouchDecoder d = TouchDecoder.grid(Lang.UZ, W, H);
+            TapFilter f = new TapFilter();
+            f.setLang(Lang.UZ);
+            String[][] dbl = {{"kat", "t"}, {"al", "l"}, {"muham", "m"}, {"yil", "l"}};
+            for (String[] p : dbl) {
+                char c = p[1].charAt(0);
+                int kc = -1;
+                for (int q = 0; q < d.size(); q++) if (d.charAt(q) == c) { kc = q; break; }
+                float cx = 0, cy = 0;
+                for (int r = 0; r < Lang.UZ.rows.length; r++) {
+                    int j = Lang.UZ.rows[r].indexOf(c);
+                    if (j >= 0) { cx = (Lang.UZ.rowShift[r] + j + 0.5f) * W; cy = (r + 0.5f) * H; break; }
+                }
+                float[] p2 = lmUz.next(p[0], Lang.UZ.alphabet, null);       // birinchi c yozilgan ("kat"), ikkinchisi uchun ehtimol
+                f.up(c, c, cx, cy, false, 1000);
+                d.setPrior(p2, Lang.UZ.alphabet);
+                expect(!f.drop(c, cx, cy, W, 1060, p2, Lang.UZ.alphabet) && d.resolve(cx, cy, kc) == kc,
+                        "qo'shaloq " + p[0] + "|" + c + " — o'sha joyda ikkinchi bosish yoziladi");
+            }
         }
 
         // ================= 3. Uzoq bosish vaqtlari =================
@@ -460,9 +510,26 @@ public class Release190Test {
         expect(squash(body(kv, "private boolean hasLongPress(")).contains("k.code == Layouts.SPACE"), "bo'sh joy bosib turiladi (D-042) — o'sha longPressTask");
         Matcher lit = Pattern.compile("postDelayed\\([^;]*\\b\\d{2,}\\b").matcher(kv);
         expect(!lit.find(), "KeyboardView'da raqamli kechikish qolmagan (hammasi sozlamadan)");
-        if (emojiV.contains("REPEAT_START_MS = 380")) note("EmojiView ⌫ takrori sozlamaga bo'ysunmaydi (REPEAT_START_MS 380 / REPEAT_MS 50 doimiy) — "
-                + "\"Uzun (0,9 s)\" tanlangan keksa foydalanuvchida emoji panelidagi ⌫ klaviaturadagidan tezroq o'chiradi.");
-        if (cand.contains("tools ? 450 : 600")) note("CandidateView taklifni bosib turish (yashirish) 600 ms / asboblar 450 ms — uzoq bosish sozlamasiga bo'ysunmaydi.");
+        // EmojiView ⌫ takrori va CandidateView bosib turish — o'sha sozlamadan (yagona manba TapFilter), Avto — eski qiymatlar
+        String emS = squash(emojiV);
+        expect(!emojiV.contains("REPEAT_START_MS") && emS.contains("handler.postDelayed(repeat, repeatStartMs);")
+                && emS.contains("handler.postDelayed(this, repeatMs);")
+                && emS.contains("repeatStartMs = TapFilter.repeatStartMs(ms); repeatMs = TapFilter.repeatMs(ms);"), "EmojiView ⌫ takrori — TapFilter.repeatStartMs/repeatMs");
+        expect(emS.contains("private int repeatStartMs = TapFilter.repeatStartMs(TapFilter.longPressMs(TapFilter.LONG_AUTO, 0)), repeatMs = TapFilter.repeatMs(TapFilter.longPressMs(TapFilter.LONG_AUTO, 0));")
+                && TapFilter.repeatStartMs(TapFilter.longPressMs(TapFilter.LONG_AUTO, 0)) == 380 && TapFilter.repeatMs(TapFilter.longPressMs(TapFilter.LONG_AUTO, 0)) == 50,
+                "EmojiView standart (Avto) — 380 / 50, 1.8.0 bilan bir xil");
+        expect(!cand.contains("tools ? 450 : 600") && candS.contains("handler.postDelayed(longPress, tools ? holdToolMs : holdWordMs);")
+                && candS.contains("holdWordMs = TapFilter.holdMs(HOLD_WORD_MS, ms); holdToolMs = TapFilter.holdMs(HOLD_TOOL_MS, ms);")
+                && candS.contains("static final int HOLD_WORD_MS = 600, HOLD_TOOL_MS = 450;"), "CandidateView bosib turish — TapFilter.holdMs");
+        expect(imeS.contains("candidates.setLongPress(view.longPressMs());") && imeS.contains("emojiView.setLongPress(view.longPressMs());"),
+                "AlifboIME: takliflar qatori va emoji paneliga uzoq bosish uzatiladi");
+        for (int ch : TapFilter.LONG_CHOICES) {
+            int lp = TapFilter.longPressMs(ch, 400);
+            expect(TapFilter.holdMs(600, lp) >= lp && TapFilter.holdMs(450, lp) >= lp, "tanlov " + ch + ": takliflar bosib turish uzoq bosishdan qisqa emas");
+        }
+        expect(TapFilter.holdMs(600, TapFilter.longPressMs(TapFilter.LONG_AUTO, 500)) == 600
+                && TapFilter.holdMs(450, TapFilter.longPressMs(TapFilter.LONG_AUTO, 500)) == 450, "Avto (tizim standart) — takliflar 600 / 450 o'zgarmaydi");
+        expect(TapFilter.holdMs(600, 900) == 900 && TapFilter.holdMs(450, 900) == 900, "Uzun (0,9 s) — takliflar ham 900");
         // AlifboIME har maydon ochilganda o'qiydi (SetupActivity'dagi o'zgarish keyingi maydonda qo'llanadi)
         String start = squash(body(ime, "public void onStartInputView("));
         expect(start.contains("view.setLongPress(TapFilter.longPressMs(prefs.getInt(Settings.LONG_PRESS, TapFilter.LONG_AUTO), android.view.ViewConfiguration.getLongPressTimeout()));")
@@ -534,10 +601,16 @@ public class Release190Test {
         cr(hc.text, hc.keyPressed, 7, "EmojiView: bosilgan");
         cr(hc.hint, hc.bg, 4.5, "EmojiView: «Hali emoji yöq» / fon");
         cr(hc.accent, hc.bg, 3, "EmojiView: tanlangan tab chizig'i / fon");
-        if (!emojiV.contains("outline"))
-            note(String.format(Locale.ROOT, "EmojiView yuqori kontrastda tugma chegarasini chizmaydi: pastki ABC/böşliq/⌫ tugmalari fondan %.2f:1 "
-                    + "(< 3:1, WCAG 1.4.11), tablar ajratuvchisi %.2f:1. KeyboardView buni outline bilan hal qilgan — EmojiView.applyTheme "
-                    + "faqat ranglarni oladi, outline bayrog'i uzatilmaydi.", Theme.contrast(hc.key, hc.bg), Theme.contrast(hc.keySpecial, hc.bg)));
+        // EmojiView yuqori kontrastda: tugma to'ldirishi fondan < 3:1 (Theme izohi — matematik chegara), shuning uchun chegara chizig'i
+        String emSq = squash(emojiV);
+        expect(emSq.contains("outline = t != null && t.outline;") && emSq.contains("outlinePaint.setColor(divider);"), "EmojiView.applyTheme: outline bayrog'i va divider rangi");
+        expect(emSq.contains("if (outline) c.drawRoundRect(rect, 6 * dp, 6 * dp, outlinePaint);"), "EmojiView: pastki tugmalar chegarasi chiziladi");
+        expect(emSq.contains("if (outline) c.drawRoundRect(rect, 8 * dp, 8 * dp, outlinePaint);"), "EmojiView: bosilgan emoji katagi chegarasi");
+        expect(emSq.contains("fill.setColor(outline ? divider : keyBgSpecial);"), "EmojiView: tablar ajratuvchisi yuqori kontrastda divider rangida");
+        cr(hc.divider, hc.bg, 3, "EmojiView: tugma chegarasi va ajratuvchi / fon");
+        cr(hc.divider, hc.key, 3, "EmojiView: chegara / böşliq tugmasi");
+        cr(hc.divider, hc.keySpecial, 3, "EmojiView: chegara / ABC, ⌫");
+        cr(hc.divider, hc.keyPressed, 3, "EmojiView: chegara / bosilgan");
         // barcha mavzularda: belgi rangi matn rangidan farq qiladi (aks holda faqat chiziq qoladi)
         for (String[] th : Theme.ALL) for (boolean night : new boolean[]{false, true}) {
             Theme x = Theme.preset(th[0], night);

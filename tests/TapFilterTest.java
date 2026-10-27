@@ -81,6 +81,49 @@ public class TapFilterTest {
         f.up('a', 2150);
         expect(!f.drop('a', 2400, prior(al, 'a', 0.001f), al), "keyingi haqiqiy bosish (250 ms) — o'tadi");
 
+        // 3b. Joy bo'yicha (dekoderdan oldin): xom tugma yoki NEAR × tugma eni ichidagi nuqta — oldingi YOZILGAN harf takrori tekshiriladi
+        float W = 30f;
+        TapFilter g = new TapFilter();
+        g.setLang(Lang.UZ);
+        g.up('a', 'a', 15, 21, false, 1000);
+        expect(g.drop('a', 15, 21, W, 1060, prior(al, 'a', 0.001f), al), "o'sha nuqta, o'sha tugma — tashlanadi");
+        g.up('a', 'a', 15, 21, false, 1000);
+        expect(g.drop('s', 15 + 0.45f * W, 21, W, 1060, prior(al, 'a', 0.001f), al), "chetdan qo'shni s ga o'tgan sakrash (0.45 eni) — tashlanadi");
+        g.up('a', 'a', 15, 21, false, 1000);
+        expect(!g.drop('s', 15 + 0.9f * W, 21, W, 1060, prior(al, 'a', 0.001f), al), "uzoq nuqta (0.9 eni), boshqa tugma — o'tadi");
+        g.up('a', 'a', 15, 21, false, 1000);
+        expect(!g.drop('s', 15 + 0.45f * W, 21, W, 1060, prior(al, 'a', 0.3f), al), "yaqin, lekin a takrori ehtimoli yuqori — o'tadi");
+        g.up('a', 'a', 15, 21, false, 1000);
+        expect(!g.drop('s', 15 + 0.45f * W, 21, W, 1200, prior(al, 'a', 0.001f), al), "yaqin, lekin 200 ms — o'tadi");
+        // dekoder birinchi bosishni burgan: xom a, yozilgan s — sakrash a da (xom) ham, s da (yozilgan) ham taniladi; P — s bo'yicha
+        g.up('s', 'a', 15, 21, false, 1000);
+        expect(g.drop('a', Float.NaN, Float.NaN, 0, 1060, prior(al, 's', 0.001f), al), "xom tugma bir xil (a) — s takrori kam ehtimolli, tashlanadi");
+        g.up('s', 'a', 15, 21, false, 1000);
+        expect(g.drop('s', Float.NaN, Float.NaN, 0, 1060, prior(al, 's', 0.001f), al), "yozilgan harf (s) — tashlanadi");
+        g.up('s', 'a', 15, 21, false, 1000);
+        expect(!g.drop('a', 15, 21, W, 1060, prior(al, 's', 0.4f), al), "s qo'shaloq ehtimoli yuqori — o'tadi");
+        // tashlangan bosish oxirgi harf va nuqtani o'zgartirmaydi (dekoder uni qo'shniga burgan bo'lsa ham): ketma-ket sakrashlar
+        g.up('a', 'a', 15, 21, false, 2000);
+        expect(g.drop('s', 15 + 0.4f * W, 21, W, 2050, prior(al, 'a', 0.001f), al), "1-sakrash (s tomonda) — tashlanadi");
+        g.up('s', 's', 15 + 0.4f * W, 21, true, 2080);
+        expect(g.drop('a', 15, 21, W, 2120, prior(al, 'a', 0.001f), al), "2-sakrash — oxirgi harf hali a, tashlanadi");
+        g.up('a', 'a', 15, 21, true, 2150);
+        expect(!g.drop('a', 15, 21, W, 2400, prior(al, 'a', 0.001f), al), "250 ms — o'tadi");
+        // boshqa tugma (0) — nuqta unutiladi; sirpanishdan keyin nuqta noma'lum (NaN) — faqat harf bo'yicha
+        g.up('a', 'a', 15, 21, false, 3000);
+        g.up((char) 0, (char) 0, 15, 21, false, 3010);
+        expect(!g.drop('a', 15, 21, W, 3050, prior(al, 'a', 0.001f), al), "Shift/böşliq orada — o'tadi");
+        g.up('n', 'n', Float.NaN, Float.NaN, false, 4000);
+        expect(!g.drop('m', 1, 1, W, 4050, prior(al, 'n', 0.001f), al) && g.drop('n', 1, 1, W, 4050, prior(al, 'n', 0.001f), al),
+                "sirpanishdan keyin: nuqta yo'q — faqat o'sha harf");
+        g.up('a', 'a', 15, 21, false, 5000);
+        g.reset();
+        expect(!g.drop('a', 15, 21, W, 5050, prior(al, 'a', 0.001f), al), "reset — nuqta ham unutiladi");
+        expect(TapFilter.NEAR > 0.3f && TapFilter.NEAR < 1f, "NEAR qo'shni tugma markazidan kichik (yarim tugma atrofi)");
+        // holdMs: Avto — o'zgarishsiz, aks holda uzoq bosishdan qisqa emas
+        expect(TapFilter.holdMs(600, 350) == 600 && TapFilter.holdMs(450, 350) == 450, "holdMs Avto (350) — 600 / 450");
+        expect(TapFilter.holdMs(450, 600) == 600 && TapFilter.holdMs(600, 1500) == 1500, "holdMs — uzoq bosishdan qisqa emas");
+
         // 4. Uzoq bosish va ⌫ takrori
         expect(TapFilter.longPressMs(0, 400) == 350, "Avto, tizim 400 → 350");
         expect(TapFilter.longPressMs(0, 500) == 350, "Avto, tizim 500 (standart) → 350 (xatti-harakat o'zgarmaydi)");

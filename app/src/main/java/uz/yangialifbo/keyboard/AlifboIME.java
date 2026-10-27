@@ -430,6 +430,7 @@ public final class AlifboIME extends InputMethodService
         view.setHaptics(prefs.getBoolean(Settings.HAPTICS, true));
         // Oson yoziş (1.9.0 F2): uzoq bosish ("Avto" — tizim "Touch & hold delay"), sakrash filtri (parol/texnik maydonda yo'q), ovoz
         view.setLongPress(TapFilter.longPressMs(prefs.getInt(Settings.LONG_PRESS, TapFilter.LONG_AUTO), android.view.ViewConfiguration.getLongPressTimeout()));
+        candidates.setLongPress(view.longPressMs());
         view.setTapFilter(prefs.getBoolean(Settings.TAP_FILTER, false) && !sensitiveField && !isTechnicalField(ei));
         view.setSound(prefs.getBoolean(Settings.KEY_SOUND, false));
         view.setSpaceCursor(prefs.getBoolean(Settings.SPACE_CURSOR, true));
@@ -1725,6 +1726,7 @@ public final class AlifboIME extends InputMethodService
         int h = candidates.getHeight() + view.getHeight();
         if (h > 0) emojiView.setPanelHeight(h);
         emojiView.applyTheme(view);
+        emojiView.setLongPress(view.longPressMs());
         emojiView.setHaptics(prefs.getBoolean(Settings.HAPTICS, true));
         emojiView.setData(emojis, recentEmojis());
         view.cancelPress();

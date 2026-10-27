@@ -32,7 +32,9 @@ final class EmojiView extends View {
         void onDeleteRepeat();             // ⌫ bosib turilganda
     }
 
-    private static final int REPEAT_START_MS = 380, REPEAT_MS = 50;
+    // ⌫ takrori: klaviaturadagi kabi uzoq bosish sozlamasidan (TapFilter); Avto — 380 / 50
+    private int repeatStartMs = TapFilter.repeatStartMs(TapFilter.longPressMs(TapFilter.LONG_AUTO, 0)),
+            repeatMs = TapFilter.repeatMs(TapFilter.longPressMs(TapFilter.LONG_AUTO, 0));
     /** 🔍 — emoji qidiruvi (1.6.0 F3); Layouts kodlari bilan to'qnashmaydi. */
     static final int SEARCH = -100;
     private static final int BTN_ABC = 0, BTN_SEARCH = 1, BTN_SPACE = 2, BTN_DEL = 3, BTNS = 4;
@@ -72,7 +74,9 @@ final class EmojiView extends View {
     private float downY, lastY;
     private boolean dragging, repeatFired;
 
-    private int bg, keyBg, keyBgSpecial, keyBgPressed, accent, textColor, hintColor;
+    private int bg, keyBg, keyBgSpecial, keyBgPressed, accent, textColor, hintColor, divider;
+    private boolean outline;               // yuqori kontrast: tugma chegarasi va ajratuvchi divider rangida (WCAG 1.4.11 ≥ 3:1)
+    private final Paint outlinePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
 
     EmojiView(Context ctx, Listener l) {
         super(ctx);
@@ -85,14 +89,26 @@ final class EmojiView extends View {
         maxFling = vc.getScaledMaximumFlingVelocity();
         emojiPaint.setTextAlign(Paint.Align.CENTER);
         textPaint.setTextAlign(Paint.Align.CENTER);
+        outlinePaint.setStyle(Paint.Style.STROKE);
+        outlinePaint.setStrokeWidth(1.5f * dp);
     }
 
-    /** Ranglar klaviaturadan olinadi — tungi/kunduzgi rejim bir xil. */
+    /** Ranglar (va yuqori kontrastda chegara) klaviaturadan olinadi — tungi/kunduzgi rejim bir xil. */
     void applyTheme(KeyboardView kv) {
         bg = kv.backgroundColor(); keyBg = kv.keyColor(); keyBgSpecial = kv.specialKeyColor();
         keyBgPressed = kv.pressedKeyColor(); accent = kv.accentColor();
         textColor = kv.textColor(); hintColor = kv.hintColor();
+        Theme t = kv.getTheme();
+        outline = t != null && t.outline;
+        divider = t != null ? t.divider : keyBgSpecial;
+        outlinePaint.setColor(divider);
         invalidate();
+    }
+
+    /** Uzoq bosish (ms, KeyboardView.longPressMs) — ⌫ takrori klaviaturadagi bilan bir xil. */
+    void setLongPress(int ms) {
+        repeatStartMs = TapFilter.repeatStartMs(ms);
+        repeatMs = TapFilter.repeatMs(ms);
     }
 
     void setHaptics(boolean h) { haptics = h; }
@@ -184,6 +200,7 @@ final class EmojiView extends View {
                     fill.setColor(keyBgPressed);
                     rect.set(col * cellW + 2 * dp, top + 2 * dp, (col + 1) * cellW - 2 * dp, top + rowH - 2 * dp);
                     c.drawRoundRect(rect, 8 * dp, 8 * dp, fill);
+                    if (outline) c.drawRoundRect(rect, 8 * dp, 8 * dp, outlinePaint);
                 }
                 c.drawText(shown[i], col * cellW + cellW / 2, top + rowH / 2 + base, emojiPaint);
             }
@@ -209,8 +226,8 @@ final class EmojiView extends View {
         }
         emojiPaint.setAlpha(255);
         emojiPaint.setTextSize(Math.min(cellW, rowH) * 0.62f);
-        fill.setColor(keyBgSpecial);
-        c.drawRect(0, tabH - dp, w, tabH, fill);   // ajratuvchi chiziq
+        fill.setColor(outline ? divider : keyBgSpecial);
+        c.drawRect(0, tabH - dp, w, tabH, fill);   // ajratuvchi chiziq (yuqori kontrastda — chegara rangida)
         fill.setColor(accent);
         if (tab < n) c.drawRect(tab * tw + tw * 0.2f, tabH - 3 * dp, (tab + 1) * tw - tw * 0.2f, tabH, fill);
     }
@@ -235,6 +252,7 @@ final class EmojiView extends View {
             rect.set(x + pad, top + pad + 2 * dp, x + BTN_WIDTH[b] * unit - pad, top + barH - pad);
             fill.setColor(b == pressedBtn ? keyBgPressed : b == BTN_SPACE ? keyBg : keyBgSpecial);
             c.drawRoundRect(rect, 6 * dp, 6 * dp, fill);
+            if (outline) c.drawRoundRect(rect, 6 * dp, 6 * dp, outlinePaint);   // yuqori kontrast: tugma chegarasi (KeyboardView kabi)
             if (b == BTN_SEARCH) {
                 iconPaint.setColor(textColor);
                 Icons.draw(c, Icons.SEARCH, rect.centerX(), rect.centerY(), Math.min(rect.height() * 0.5f, 22 * dp), iconPaint);
@@ -275,7 +293,7 @@ final class EmojiView extends View {
             if (pressedBtn != BTN_DEL) return;
             repeatFired = true;
             listener.onDeleteRepeat();
-            handler.postDelayed(this, REPEAT_MS);
+            handler.postDelayed(this, repeatMs);
         }
     };
 
@@ -298,7 +316,7 @@ final class EmojiView extends View {
                     area = AREA_BAR;
                     pressedBtn = btnAt(x);
                     tap();
-                    if (pressedBtn == BTN_DEL) handler.postDelayed(repeat, REPEAT_START_MS);
+                    if (pressedBtn == BTN_DEL) handler.postDelayed(repeat, repeatStartMs);
                 } else {
                     area = AREA_GRID;
                     if (velocity == null) velocity = VelocityTracker.obtain(); else velocity.clear();

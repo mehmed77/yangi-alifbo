@@ -68,6 +68,33 @@ public class TapEval {
                 print(id, prof, TapFilter.WINDOW_MS, "prior yo'q", sum);
             }
         }
+        // Dekoder BILAN (aqlli tegish yoqiq — standart): bosish nuqtasi geometriyada, TouchDecoder hal qiladi.
+        // eski — filtr dekoder tanlagan harfni tekshiradi (1.9.0 F2 birinchi varianti); yangi — xom tugma/nuqta, dekoderdan oldin.
+        System.out.println();
+        System.out.println("DEKODER BILAN (WINDOW 150, P_MIN 0.05; bosish σ = " + SIG + " tugma, sakrash nuqtasi σ = " + BSIG + " oldingi nuqtadan)");
+        System.out.println("til | profil | usul | sakrash tashlandi | sakrash → qo'shni harf | sakrash → o'sha harf | qo'shaloq yo'qoldi | boshqa harf tashlandi");
+        for (String id : ids) {
+            List<String> pool;
+            if ("uz".equals(id)) pool = uz;
+            else if ("uzc".equals(id)) pool = uzc;
+            else {
+                String fl = "ru".equals(id) ? (a.length > 2 ? a[2] : "-") : (a.length > 3 ? a[3] : "-");
+                if ("-".equals(fl) || !new File(fl).exists()) continue;
+                pool = tatoeba(fl);
+            }
+            Lang lang = Lang.byId(id);
+            LetterModel lm;
+            try (FileInputStream in = new FileInputStream(new File(assets, id + "_letters.txt"))) { lm = LetterModel.load(in); }
+            for (int prof = 0; prof < 2; prof++) for (int mode = 0; mode < 2; mode++) {
+                Geo sum = new Geo();
+                for (String sd : seeds) sum.add(geo(pool, want, Long.parseLong(sd), lang, lm, prof == 1, mode == 1));
+                System.out.printf(Locale.ROOT, "%s | %s | %s | %.2f%% | %.2f%% | %.2f%% | %.3f%% (%d/%d) | %.3f%% (%d/%d)%n", id,
+                        prof == 1 ? "tez" : "keksa", mode == 1 ? "yangi (xom joy)" : "eski (dekoder harfi)",
+                        pct(sum.dropped, sum.bounces), pct(sum.neighbor, sum.bounces), pct(sum.same, sum.bounces),
+                        pct(sum.lost, sum.doubles), sum.lost, sum.doubles, pct(sum.falseDrop, sum.taps), sum.falseDrop, sum.taps);
+            }
+        }
+
         // Tezlik: drop() — bitta taqqoslash va massiv o'qish
         TapFilter f = new TapFilter();
         f.setLang(Lang.UZ);
@@ -154,6 +181,104 @@ public class TapEval {
             }
         }
         return r;
+    }
+
+    static final float SIG = 0.22f, BSIG = 0.12f, KW = 30f, KH = 42f;
+
+    static final class Geo {
+        long bounces, dropped, neighbor, same, doubles, lost, taps, falseDrop;
+        void add(Geo g) {
+            bounces += g.bounces; dropped += g.dropped; neighbor += g.neighbor; same += g.same;
+            doubles += g.doubles; lost += g.lost; taps += g.taps; falseDrop += g.falseDrop;
+        }
+    }
+
+    static double pct(long x, long n) { return 100.0 * x / Math.max(1, n); }
+
+    /**
+     * Dekoder bilan: har harf bosilishi tugma markazi + N(0, SIG) (tugma o'lchamida), xom tugma = eng yaqin, yozilgani = TouchDecoder
+     * (prior — yozilgan so'z boshidan). Sakrash — oldingi bosish nuqtasi + N(0, BSIG). raw=true — yangi usul (KeyboardView kabi).
+     * "boshqa harf tashlandi" — ataylab bosilgan, oldingisidan farqli harf (tez profilda qo'shni harf 150 ms ichida) yo'qolgani.
+     */
+    static Geo geo(List<String> pool, int want, long seed, Lang lang, LetterModel lm, boolean fast, boolean raw) {
+        Random rnd = new Random(seed);
+        Geo r = new Geo();
+        TapFilter f = new TapFilter();
+        f.setLang(lang);
+        TouchDecoder d = TouchDecoder.grid(lang, KW, KH);
+        String alpha = lang.alphabet;
+        float[] buf = null;
+        long now = 0;
+        for (int si = 0; si < want && !pool.isEmpty(); si++) {
+            String s = pool.get(rnd.nextInt(pool.size())).toLowerCase(Locale.ROOT);
+            f.reset();
+            StringBuilder word = new StringBuilder();
+            char prev = 0;
+            for (int i = 0; i < s.length(); i++) {
+                char c = s.charAt(i);
+                if (c == 'ё') c = 'е';
+                int kc = key(d, c);
+                if (alpha.indexOf(c) < 0 || kc < 0) {
+                    now += interval(rnd, fast, false);
+                    f.up((char) 0, now + hold(rnd));
+                    now += 60;
+                    word.setLength(0);
+                    prev = 0;
+                    continue;
+                }
+                boolean dbl = c == prev;
+                long down = now + interval(rnd, fast, dbl);
+                float x = (float) (cx(lang, c) + rnd.nextGaussian() * SIG * KW), y = (float) (cy(lang, c) + rnd.nextGaussian() * SIG * KH);
+                buf = lm.next(word, alpha, buf);
+                int rw = d.nearest(x, y);
+                d.setPrior(buf, alpha);
+                int dec = d.resolve(x, y, rw);
+                boolean dropped = raw ? f.drop(d.charAt(rw), x, y, KW, down, buf, alpha) : f.drop(d.charAt(dec), down, buf, alpha);
+                if (dbl) { r.doubles++; if (dropped) r.lost++; }
+                else { r.taps++; if (dropped) r.falseDrop++; }
+                long up = down + hold(rnd);
+                if (raw) f.up(d.charAt(dec), d.charAt(rw), x, y, dropped, up);
+                else f.up(d.charAt(dec), up);
+                now = up;
+                if (!dropped) word.append(d.charAt(dec));
+                prev = c;
+                if (rnd.nextDouble() < 0.03) {
+                    long bd = now + 20 + rnd.nextInt(101);
+                    float bx = (float) (x + rnd.nextGaussian() * BSIG * KW), by = (float) (y + rnd.nextGaussian() * BSIG * KH);
+                    buf = lm.next(word, alpha, buf);
+                    int brw = d.nearest(bx, by);
+                    d.setPrior(buf, alpha);
+                    int bdec = d.resolve(bx, by, brw);
+                    r.bounces++;
+                    boolean bdrop = raw ? f.drop(d.charAt(brw), bx, by, KW, bd, buf, alpha) : f.drop(d.charAt(bdec), bd, buf, alpha);
+                    if (bdrop) r.dropped++;
+                    else {
+                        if (bdec == dec) r.same++; else r.neighbor++;
+                        word.append(d.charAt(bdec));
+                    }
+                    long bu = bd + 30 + rnd.nextInt(31);
+                    if (raw) f.up(d.charAt(bdec), d.charAt(brw), bx, by, bdrop, bu);
+                    else f.up(d.charAt(bdec), bu);
+                    now = bu;
+                }
+            }
+        }
+        return r;
+    }
+
+    static int key(TouchDecoder d, char c) {
+        for (int q = 0; q < d.size(); q++) if (d.charAt(q) == c) return q;
+        return -1;
+    }
+
+    static float cx(Lang l, char c) {
+        for (int r = 0; r < l.rows.length; r++) { int j = l.rows[r].indexOf(c); if (j >= 0) return (l.rowShift[r] + j + 0.5f) * KW; }
+        return 0;
+    }
+
+    static float cy(Lang l, char c) {
+        for (int r = 0; r < l.rows.length; r++) if (l.rows[r].indexOf(c) >= 0) return (r + 0.5f) * KH;
+        return 0;
     }
 
     /** Qo'yib yuborishdan keyingi bosishgacha: bosishlar orasi − bosib turish (≥ 10 ms). */

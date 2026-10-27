@@ -391,8 +391,8 @@ onPause / onStop / oyna yopilishi → closeLearned(): oynalar dismiss, ro'yxatla
 | Boshqa til rejimidagi o'zbekcha so'z | ≥ 3 harf, ≤ 32 variant, ≤ 3 o'zgarish, uz o'zak+qo'shimcha — ≥ 5 harf va ≤ 1 o'zgarish; 3 harfli — daraja ≤ 2 | `CrossLang` (CrossEval bilan tekshirilgan) |
 | Qo'shimchali shakllar | kalit ≥ 4 harf, o'zak ≥ 3 harf (fe'l — `SHORT_VERB`) va f ≥ 3, ≤ 3 o'zak, natija ≤ 24 harf; jadval: o'zak f ≥ 20, sanoq ≥ 3; to'g'ri shaklga ham tuzatish — nomzod f ≥ 100 | `Suffixes`, `Predictor.SUFFIX_KEEP_FREQ` (SuffixEval bilan sozlangan) |
 | Oxirgi emojilar | 32 | `EmojiRecents.MAX` |
-| Uzoq bosish / ⌫ takrori | 350 ms (Avto: tizim > 500 ms bo'lsa — tizim qiymati ≤ 1500; yoki 350/600/900) / boshlanishi max(380, uzoq bosish + 30), tezligi 50 ms (uzoq bosish ≥ 600 — 100 ms); taklifni yashirish 600 ms | `TapFilter`, `KeyboardView`, `CandidateView` |
-| Sakrovchi tegish filtri | oyna 150 ms, P_MIN = 0.05 (TapEval bilan tanlangan); prior yo'q — `DOUBLE_*` ro'yxatlari (lug'atdagi so'zlarning ≥ 0.1% ida qo'shaloq) | `TapFilter` |
+| Uzoq bosish / ⌫ takrori | 350 ms (Avto: tizim > 500 ms bo'lsa — tizim qiymati ≤ 1500; yoki 350/600/900) / boshlanishi max(380, uzoq bosish + 30), tezligi 50 ms (uzoq bosish ≥ 600 — 100 ms); taklifni yashirish 600 ms, asbob 450 ms (`holdMs`: uzoq bosishdan qisqa emas; emoji ⌫ takrori — klaviaturadagi bilan bir xil) | `TapFilter`, `KeyboardView`, `CandidateView` |
+| Sakrovchi tegish filtri | oyna 150 ms, P_MIN = 0.05 (TapEval bilan tanlangan); "o'sha joy" — dekoderdan oldin xom tugma yoki nuqta ≤ NEAR = 0.5 tugma eni; prior yo'q — `DOUBLE_*` ro'yxatlari (lug'atdagi so'zlarning ≥ 0.1% ida qo'shaloq) | `TapFilter` |
 | Aqlli tegish | langar 70%, σ = 0.40, λ = 0.25, qo'shnilar ≤ 1.5 tugma; siljish n ≤ 800 (+50), nolga tortish 20, kutish ≤ 24 bosish | `TouchDecoder` (TouchEval bilan sozlangan) |
 
 ## Lug'atlar qanday yaratiladi
