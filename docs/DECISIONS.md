@@ -641,3 +641,10 @@ Har yozuv: **sana**, **nima**, **nega**, **rad etilgan variantlar**. Yangi qaror
   o'rganayotganlar va o'quvchilar (2027-04-22 dan). Yangi o'qish/saqlash yo'q; parolda takliflar yo'q.
 - **O'lchov (DiffEval):** apostrofsiz va opechatka holatlarida belgilar 100% to'g'ri o'rinda, toza prefiksda yolg'on belgi 0%.
 - **Rad etilgan:** tanlashdan keyin "x → h" izohi (keyingi so'z bashoratini yashiradi); mashq ekrani (D-031).
+
+## D-057 · Foydalanuvchi qarorlari (2026-10-27): ochiq kod, lug'at eksporti, "Aa" imlo tekshiruvi
+- **Ochiq kod / F-Droid:** hozircha YO'Q — repo private qoladi (keyinroq qaytiladi).
+- **Shaxsiy lug'at eksport/import (parol bilan):** YO'Q — D-006 o'zgarmaydi, eslab qolinganlar faqat shu telefonda.
+- **"Aa" → butun matnni imlo bo'yicha tekshirish:** HA (ruxsat berildi). Shart: faqat foydalanuvchi bosganda, D-023 doirasidagi
+  o'qish (belgilangan yoki butun maydon, faqat xotirada), hech narsa saqlanmaydi/o'rganilmaydi; D-023 maqsadi shu bilan kengayadi.
+  Keyingi bosqichda product-ideas spetsifikatsiya qiladi.
