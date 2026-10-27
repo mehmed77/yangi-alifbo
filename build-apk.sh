@@ -5,8 +5,8 @@ set -e
 cd "$(dirname "$0")"
 
 PKG=uz.yangialifbo.keyboard
-VERSION_CODE=17
-VERSION_NAME=1.7.0
+VERSION_CODE=18
+VERSION_NAME=1.8.0
 MIN_SDK=21
 TARGET_SDK=36
 ANDROID_JAR=${ANDROID_JAR:-/usr/lib/android-sdk/platforms/android-23/android.jar}

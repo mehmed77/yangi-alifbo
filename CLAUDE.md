@@ -22,6 +22,7 @@ bo'lgan oddiy foydalanuvchilar — maxfiylik birinchi o'rinda (internetsiz, hech
 | `TypingLogic` | Harf yozish, almashtirish, tutuq ʼ, ⌫ bilan bekor qilish, maslahat matni, ⌫ dan surish uzunligi (Android'siz) | `Engine` |
 | `Engine` | `sh→ş ch→ç o'→ö g'→ğ` sof funksiya (= Windows `engine.c`) | `TypingLogic`, `Blocklist`, `Transliterator` |
 | `Transliterator` | Alifbo o'girish qoidalari (bitta joy): "Aa" konvertor (Тошкент → Toşkent, eski lotin ham; teskari: → Ўзбекча, → eski lotin), Ўзбекча → lotin yozish rejimi (`typed`), aralash yozuvli so'z (`fixMixed`) | `Engine`, → `AlifboIME`, `Predictor` |
+| `Suffixes` | Qo'shimchali shakllar (1.6.0, D-044): lug'atda yo'q o'zak + qo'shimcha zanjiri (`uz_suffixes.txt`) — to'ldirish va to'g'ri shaklni tuzatmaslik; qoidalar `UzMorph` bilan bitta manba (Android'siz) | `UzMorph`, → `Predictor` |
 | `SpaceSplit` | 1.7.0 F2: tushib qolgan bo'sh joy — "o'lik" so'zni ikki ma'lum so'zga bo'lish (`salomqalaysan`, `salombqalaysan` → `salom qalaysan`): lug'at chastotasi (million so'zga) + umumiy bigram, böşliq qo'shni harflari; faqat taklif, o'rganilmaydi (Android'siz) | → `Predictor` (adapter, `splittable`, `display`) |
 | `LayoutSwap` | Noto'g'ri joylashuvda yozilgan so'z (`ghbdtn → привет`, `ыфдщь → salom`): tugma joyi bo'yicha moslash (`Layouts` dan), boshqa til `swap_<til>.txt` xeshlari — faqat taklif (Android'siz) | `Layouts`, `Lang`, `UzMorph`, → `AlifboIME` |
 | `CrossLang` | 1.8.0: boshqa til rejimida yozilgan o'zbekcha so'z (en `yaxshimisiz → yaxşimisiz`, ru `кандай → қандай`/`qanday`): noaniq harflar variantlari (o→ö g→ğ h↔x; у→ў к→қ г→ғ х→ҳ), `swap_uz/uzc.txt` — faqat taklif, `pickSwap` (Android'siz) | `LayoutSwap` (Words, Known), `Transliterator`, `UzMorph`, → `AlifboIME` |
@@ -44,11 +45,11 @@ bo'lgan oddiy foydalanuvchilar — maxfiylik birinchi o'rinda (internetsiz, hech
 | `EmojiData` / `EmojiRecents` | `emoji.txt` yuklash va toifalar / oxirgi 32 emoji (SharedPreferences) | `AlifboIME`, `EmojiView` |
 | `UzSpellCheckerService` | Tizim imlo tekshiruvi (boshqa ilovalarda ham): Session → `SpellLogic` + `PackStore`; matn saqlanmaydi (D-032) | `SpellLogic`, `PackStore`, `PersonalWords` (faqat o'qish) |
 | `SpellLogic` | Imlo qaror qoidalari (konservativ: lug'atda yo'q **va** 1-masofa chastotali nomzod), til so'z yozuvi bo'yicha (`route`, `checkAll`), `tokens()` (Android'siz) | `LanguagePack`, `Corrector`, `UzMorph` |
-| `UzMorph` | Oddiy morfologiya: o'zak + qo'shimchalar zanjiri, tartibi (`follows`: ravishdosh/-moqda dan keyin faqat shaxs, sifatdosh + li yo'q; `verbTail`: lug'atdagi olib, borayotgan), yolg'iz qo'shimchalar, h/x ş/s "skelet" juftlari (Android'siz) | `SpellLogic` |
+| `UzMorph` | Oddiy morfologiya (o'zgarmas so'zlar `INVARIANT` — lekin, faqat… qo'shimcha olmaydi): o'zak + qo'shimchalar zanjiri, tartibi (`follows`: ravishdosh/-moqda dan keyin faqat shaxs, sifatdosh + li yo'q; `verbTail`: lug'atdagi olib, borayotgan), yolg'iz qo'shimchalar, h/x ş/s "skelet" juftlari (Android'siz) | `SpellLogic` |
 | `PackStore` | Klaviatura va imlo tekshiruvi uchun umumiy paketlar ombori: `full` + `light` (n-gramsiz, 2 daq.) (Android'siz, D-033) | `LanguagePack` |
 | `TextRestorer` | 1.7.0 F1: "Aa" butun matnni tiklash — apostrofsiz/belgisiz so'zlar gap bo'yicha Viterbi (bigram + o'ng kontekst, `KEEP_BONUS`); atoqli ot/KATTA/URL/shaxsiy so'z tegilmaydi; `Result.map` — kursor joyi (Android'siz) | `SkeletonIndex`, `Suggester`, → `AlifboIME.restoreText` |
 | `NumberWords` | Summa/son so'z bilan: kursordan oldingi raqam (karta/telefon/sana rad) → uz/uzc/ru/en so'zlari, `(…) söm` (Android'siz) | `Transliterator`, → `AlifboIME`, `CandidateView` |
-| `PunctHints` | Tinish va imlo maslahati (1.8.0 F2): `bordim lekin` → `, lekin`, `kelasanmi.` → `?`; tartib son defisi (`2026-yil`) — o'chiq; ro'yxatlar `PunctEval` o'lchovidan, faqat taklif (Android'siz) | `Predictor.context`, `Suggester`, `Lang` → `AlifboIME` |
+| `PunctHints` | Tinish va imlo maslahati (1.8.0 F2): `bordim lekin` → `, lekin`, `kelasanmi.` → `?`; tartib son defisi (`2026-yil`, oylar, sinf, kurs, asr, modda, band); ro'yxatlar `PunctEval` o'lchovidan, faqat taklif (Android'siz) | `Predictor.context`, `Suggester`, `Lang` → `AlifboIME` |
 | `EmojiKeywords` | O'zbekcha emoji taklifi: `emoji_kw_<til>.txt` (CLDR + qo'lda) bo'yicha kalit → emoji; `Predictor.emojiFor` (Android'siz) | `LanguagePack`, `Predictor` |
 | `WordAtCursor` | Söz ustida tuzatiş (1.7.0 F3): kursor so'z ichida — chap/o'ng bo'lak, keyingi belgi, `contextText` (butun so'z bo'yicha takliflar), `skipAfter` (Android'siz) | `Suggester` → `AlifboIME.updateSuggestions/pickRecorrect` |
 | `LearnedList` | "Klaviatura nimani biladi" (1.8.0 F3): eslab qolingan so'zlar (soni ↓), iboralar (≤ 1000), yashirilganlar — ro'yxat, qidiruv (`canonical`, ichida), yozuvlar (`▸` — gap boshi) (Android'siz) | `PersonalWords.items/hiddenList/remove/unhide`, `PersonalPhrases.items/remove`, `Lang` → `SetupActivity` |
@@ -92,7 +93,7 @@ Boshqa joylar: `app/src/main/assets/` (lug'at, n-gram, blocklist, emoji), `tests
 
 ## Buyruqlar
 ```sh
-sh tools/run_tests.sh                 # barcha testlar (faqat JDK; Windows'da Git Bash) — 34 ta to'plam
+sh tools/run_tests.sh                 # barcha testlar (faqat JDK; Windows'da Git Bash) — 38 ta to'plam
 ./build-apk.sh                        # Linux: testlar + APK + imzo + ruxsat tekshiruvi → ../dist/YangiAlifbo-Android-<ver>.apk
 gradle assembleDebug                  # Android SDK kerak (local.properties: sdk.dir=...). gradlew repoda yo'q
 tools/build_all.sh <manbalar>         # lug'at + n-gram + blocklist qayta yaratish (manbalar: README'da)
