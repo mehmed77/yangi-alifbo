@@ -32,6 +32,7 @@ Kontrast `UiTest.checkTheme` da tekshiriladi (matn/tugma va hint/tugma).
 | Enter, Caps Lock, "Belgilaş" yoqiq | `accent` (yozuvi `onAccent`) |
 | **O'chiq tugma** (parol maydonida Nusxa/Kesiş) | yozuv `hint` 40% shaffoflikda; bosilmaydi |
 | Maslahat va "◀ ▶" (takliflar qatori) | `hint` |
+| Taklifdagi o'zgargan harf (1.9.0 F3) | `DiffMarks.color` — `accent`, fon ustida ≥ 4.5:1 (`DiffMarksTest`) + 2dp chiziq |
 | "Aa" yo'nalishlari tanlovi | `keySpecial` fonli 3 tugma |
 
 Yangi mavzu qo'shilsa ham o'chiq holat alohida rang talab qilmaydi — `hint` dan hosil qilinadi.
@@ -70,6 +71,11 @@ Boşqalar: ?123 , . [   böşliq 🌐   ] extra ⏎
 4. Takliflar: [2] [1 — qalin] [3]. Noto'g'ri joylashuv taklifi (1.6.0) — o'rtada. Undan keyin **tinish maslahati** (1.8.0 F2,
    oddiy taklif ko'rinishida): `, lekin` / `, чтобы` / `?` — o'rtada (shu so'zning oddiy taklifi tashlanadi); qisqa (`, но`, `, а`)
    yoki to'ldirish (`bordim lek|` → `, lekin`) — o'ngda (emoji bo'lsa — chapda). Bosib turish — shu tur sessiya oxirigacha yo'q.
+   **O'zgargan harflar** (1.9.0 F3, `DiffMarks`): taklif yozilgan so'zdan harf bilan farq qilsa, o'zgargan/qo'shilgan harflar
+   `DiffMarks.color(theme)` rangida (urg'u rangi; takliflar foni ustida < 4.5:1 bo'lsa matn rangi tomon aralashtiriladi) va ostida
+   **2dp** chiziq (tayanch chiziqdan `descent/2 + 1dp` pastda; shrift qisqarsa ham qalinligi o'zgarmaydi). So'z markazlangan holda
+   segmentlarga bo'linib chiziladi. O'chirilgan harf ko'rsatilmaydi. Belgisiz: sof davom, katta-kichik harf, boshqa yozuv, keyingi
+   so'z bashorati, emoji, tinish maslahati. `togri` → t<u>ö</u><u>ğ</u>ri, `rahmt` → rahm<u>a</u>t.
 5. Asboblar: Emoji · Tahrirlaş · Aa · Bir qöl · Sozlamalar · Yaşiriş.
 
 ## Emoji qidiruvi (1.6.0 F3, `EmojiSearch`)
@@ -133,7 +139,8 @@ elementlari va sarlavhalar — matnning o'zi.
 | bo'sh joy, Enter, emoji | Böşliq, Enter, Emoji | | ⇄ / ⤢ | Boşqa tomonga ötkaziş, Töliq klaviatura |
 
 Asboblar qatori: Emoji · Tahrirlaş paneli · Aa — alifboga ögiriş · Bir qöl rejimi · Sozlamalar · Klaviaturani yaşiriş
-(`Layouts.TOOL_NAMES`); takliflar — so'zning o'zi; maslahat — qator nomi sifatida.
+(`Layouts.TOOL_NAMES`); takliflar — so'zning o'zi (o'zgargan harflar bo'lsa — "töğri, özgariş: ö, ğ", 1.9.0 F3; parol maydonida
+takliflar yo'q — aytilmaydi); maslahat — qator nomi sifatida.
 Emoji qidiruvi va emoji panelining pastki qatori — yuqoridagi "Emoji qidiruvi" bo'limi (`EmojiView.BTN_NAMES`).
 Nomlar `Layouts.describe` da (sof funksiya) — `UiTest` har joylashuvdagi har tugmaning nomi borligini va maxsus tugmalar
 nomlari takrorlanmasligini tekshiradi.

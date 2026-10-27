@@ -69,6 +69,8 @@ final class CandidateView extends View {
     private final Typeface regular = Typeface.create("sans-serif", Typeface.NORMAL);
     private final Typeface medium = Typeface.create("sans-serif-medium", Typeface.NORMAL);
     private String[] words = new String[0];
+    private int[][] marks;          // takliflardagi o'zgargan harflar (DiffMarks); null — belgisiz
+    private final Paint markPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private int pressedSlot = -1;
     private Theme theme;
     private boolean haptics = true;
@@ -84,6 +86,7 @@ final class CandidateView extends View {
     private String searchQuery;
     private String[] searchEmojis = new String[0];
     private static final int SEARCH_MAX_CELLS = 6;
+    static final String MARK_SPOKEN = "özgariş";     // TalkBack: o'zgargan harflar oldidan
     static final String SEARCH_PLACEHOLDER = "Emoji qidiriş", SEARCH_EMPTY = "Topilmadi", SEARCH_CLOSE = "Yopiş";
 
     CandidateView(Context c, Listener l) {
@@ -103,8 +106,12 @@ final class CandidateView extends View {
         invalidate();
     }
 
-    void setSuggestions(String[] w) {
+    void setSuggestions(String[] w) { setSuggestions(w, null); }
+
+    /** marks[i] — w[i] dagi o'zgargan harflar (DiffMarks, 1.9.0 F3); null yoki NONE — belgisiz. */
+    void setSuggestions(String[] w, int[][] m) {
         words = w == null ? new String[0] : w;
+        marks = m;
         a11yChanged();
         pressedSlot = -1;
         invalidate();
@@ -233,13 +240,49 @@ final class CandidateView extends View {
             text.setTextSize(size);
             while (text.measureText(word) > w - 12 * dp && size > 10 * dp) { size -= dp; text.setTextSize(size); }
             float cy = h / 2 - (text.descent() + text.ascent()) / 2;
-            c.drawText(word, s * w + w / 2, cy, text);
+            int[] m = marksAt(s);
+            if (m == null) c.drawText(word, s * w + w / 2, cy, text);
+            else drawMarked(c, word, m, s * w + w / 2, cy);
         }
         line.setColor(theme.divider);
         line.setStrokeWidth(dp);
         for (int s = 1; s < SLOTS; s++) {
             if (wordAt(s - 1) != null || wordAt(s) != null) c.drawLine(s * w, h * 0.3f, s * w, h * 0.7f, line);
         }
+    }
+
+    /** Slotdagi taklifning belgilari (bo'sh — null). */
+    private int[] marksAt(int slot) {
+        int idx = ORDER[slot];
+        int[][] m = marks;
+        return m != null && idx < m.length && m[idx] != null && m[idx].length > 0 && idx < words.length && words[idx] != null ? m[idx] : null;
+    }
+
+    /**
+     * Belgili so'z (1.9.0 F3): markazlangan holda segmentlarga bo'linadi — o'zgargan harflar belgi rangida va ostida 2dp chiziq
+     * (faqat rang emas — WCAG 1.4.1). text paint'ning shrift va o'lchami (qisqartirilgan ham) saqlanadi.
+     */
+    private void drawMarked(Canvas c, String word, int[] m, float cx, float cy) {
+        int n = word.length();
+        float x = cx - text.measureText(word) / 2;
+        int markColor = DiffMarks.color(theme), base = text.getColor();
+        markPaint.setColor(markColor);
+        markPaint.setStrokeWidth(2 * dp);
+        text.setTextAlign(Paint.Align.LEFT);
+        float uy = cy + text.descent() * 0.5f + dp;    // chiziq — tayanch chiziqdan biroz pastda, qo'shni qator ichida
+        for (int i = 0; i < n; ) {
+            boolean on = java.util.Arrays.binarySearch(m, i) >= 0;     // m — o'sib boruvchi
+            int j = i + 1;
+            while (j < n && (java.util.Arrays.binarySearch(m, j) >= 0) == on) j++;
+            float sw = text.measureText(word, i, j);
+            text.setColor(on ? markColor : base);
+            c.drawText(word, i, j, x, cy, text);
+            if (on) c.drawLine(x, uy, x + sw, uy, markPaint);
+            x += sw;
+            i = j;
+        }
+        text.setColor(base);
+        text.setTextAlign(Paint.Align.CENTER);
     }
 
     private void drawSearch(Canvas c, float h) {
@@ -394,6 +437,14 @@ final class CandidateView extends View {
         return slot < SLOTS ? wordAt(slot) : null;
     }
 
+    /** TalkBack matni: taklif so'zi + o'zgargan harflar ("töğri, özgariş: ö, ğ" — 1.9.0 F3); boshqa bo'laklar — nomi. */
+    private String slotSpeech(int slot, String name) {
+        if (searchShown() || choices != null || hint != null || numberShown() || toolsShown() || slot < 0 || slot >= SLOTS) return name;
+        int[] m = marksAt(slot);
+        String sp = m == null ? null : DiffMarks.spoken(name, m);
+        return sp == null ? name : name + ", " + MARK_SPOKEN + ": " + sp;
+    }
+
     private android.graphics.Rect slotRect(int slot) {
         if (searchShown()) {
             int cells = searchCells(), qw = (int) searchQueryW(), right = getWidth() - (int) searchCloseW();
@@ -425,7 +476,7 @@ final class CandidateView extends View {
             n.setPackageName(getContext().getPackageName());
             n.setClassName("android.widget.Button");
             n.setParent(CandidateView.this);
-            n.setContentDescription(name);
+            n.setContentDescription(slotSpeech(id, name));
             android.graphics.Rect r = slotRect(id);
             n.setBoundsInParent(r);
             int[] loc = new int[2];
@@ -495,7 +546,7 @@ final class CandidateView extends View {
         AccessibilityEvent ev = AccessibilityEvent.obtain(type);
         ev.setPackageName(getContext().getPackageName());
         ev.setClassName("android.widget.Button");
-        ev.setContentDescription(name);
+        ev.setContentDescription(slotSpeech(slot, name));
         ev.setSource(this, slot);
         parent.requestSendAccessibilityEvent(this, ev);
     }
