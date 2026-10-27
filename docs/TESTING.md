@@ -1055,6 +1055,17 @@ Telegram, Gmail, Chrome (sahifadagi matn maydoni):
       ro'yxat oynasi ochiq turganda burilsa — oyna yopiladi, qayta ochiladi.
 - [ ] "Klaviatura nimani biladi" da so'z o'chirilgandan keyin boshqa ilovada imlo tekshiruvi (qizil chiziq) shu so'zni endi tanimaydi.
 
+### 1.8.0 yakuniy qayta test (tester, 2026-10-27; avtomatik qismi — `Release180Test`)
+- [ ] `bordim lekin` → `, lekin` o'rtada; yon slotlarda `lekinni/lekinga/lekinda` bo'lmasligi kerak (Suffixes tuzatilgach; hozir bor).
+      Xuddi shunday `çunki`, `yoki`, `biroq`, `balki` (faqat `balkim` kabi lug'atdagi so'zlar).
+- [ ] Köriş tugmasini bosing va darhol bildirishnoma pardasini torting (onPause, onStop emas) → pardani yoping: til tanlash oynasi
+      chiqsa — qayd qiling (fon oqimi `learnedSeq` ni tekshirmaydi; kutilgan: oyna chiqmaydi yoki qulamasdan yopiladi).
+- [ ] Kursordan keyin `'` bilan boshlanadigan uzun yopishgan matn (`bordim lekin|'abc…` 32+ belgi) — vergul maslahati chiqsa qayd qiling
+      (ASCII apostrof harf emas — afterOk true bo'ladi; kam uchraydi).
+- [ ] English: `qalaysan`, `bilmadim`, `jonim` → **o'ngda** o'zgarishsiz (emoji bo'lsa — chapda); `korishguncha` → o'rtada `körişgunça`,
+      `inshaalloh` → `inşaalloh`, `xop` → `xöp`; `Toshkent` (atoqli ot) — taklif yo'q.
+- [ ] Gap o'rtasida `korx` → `korxona` (kichik harf), `hayit` → kichik; `Toşk` → `Toşkent`.
+
 ### Pastki qator va bo'sh joyni bosib turish (1.5.1, D-042)
 - [ ] Özbekça: 3-qator `⇧ z x c v b n m ç ⌫` (⇧ va ⌫ keng), pastki qator `?123 , . [bo'sh joy] ' ş ⏎`; 🌐 tugmasi yo'q.
       Raqamlar qatori bilan/usiz, landshaft, bir qo'l (chap/o'ng), Kiçik/Juda katta o'lchamda — tugmalar kesilmagan, ş va ' tor emas.
