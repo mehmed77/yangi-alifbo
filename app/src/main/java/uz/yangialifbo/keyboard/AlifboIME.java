@@ -1018,20 +1018,32 @@ public final class AlifboIME extends InputMethodService
         rec = null;
         InputConnection ic = getCurrentInputConnection();
         if (ic == null || selStart != selEnd || !learnField || sensitiveField) return false;
+        boolean ok = false, ss = false;
         ic.beginBatchEdit();
-        WordAtCursor now = WordAtCursor.find(ic.getTextBeforeCursor(64, 0), ic.getTextAfterCursor(WordAtCursor.AFTER_WINDOW, 0));
-        boolean ok = r.same(now);
-        if (ok) {
-            ic.deleteSurroundingText(r.left.length(), r.right.length());
-            // newCursorPosition 2 — kursor so'zdan keyingi bo'sh joydan keyin (selStart kechikishiga bog'liq emas)
-            ic.commitText(word, 1 + r.skipAfter());
+        try {
+            CharSequence before = ic.getTextBeforeCursor(64, 0);
+            WordAtCursor now = WordAtCursor.find(before, ic.getTextAfterCursor(WordAtCursor.AFTER_WINDOW, 0));
+            ok = r.same(now);
+            if (ok) {
+                ss = sentenceStart(before, r.left.length());
+                ic.deleteSurroundingText(r.left.length(), r.right.length());
+                // newCursorPosition 2 — kursor so'zdan keyingi bo'sh joydan keyin (selStart kechikishiga bog'liq emas)
+                ic.commitText(word, 1 + r.skipAfter());
+            }
+        } finally {
+            ic.endBatchEdit();
         }
-        ic.endBatchEdit();
         if (!ok) return false;
-        // O'rganilmaydi (personal.learn chaqirilmaydi)
+        // Matn o'rtasida foydalanuvchi o'zi yozayotgan so'z (kursor so'z oxirida, keyin matn bor) — onPick dagi kabi o'rganiladi;
+        // kursor so'z ichida (eski so'zni tuzatish) yoki ikki so'zli taklif — o'rganilmaydi
+        boolean mine = !r.inside() && !tainted && typedByUser(ownStart, r.left.length()) && word.indexOf(' ') < 0;
+        if (mine && canLearn() && !neverLearn(word)) {
+            personal.learn(word, ss);
+            personal.saveIfDirty(20);
+            learnPhrase(PersonalWords.key(word), ss);
+        } else endChain(false);
         convOrig = null;
         candidates.setHint(null);
-        endChain(false);
         logic.reset();
         ownStart = -1;
         tainted = false;
