@@ -91,11 +91,12 @@ alifboni o'rganadi — bizning eng katta imkoniyatimiz. Manbalar: [kun.uz](https
 Belgilar: **★ NOYOB** — tekshirilgan raqobatchilarda (Gboard, SwiftKey, HeliBoard, FUTO, FlorisBoard, Yandex) yo'q yoki o'zbek tili uchun noyob.
 Har g'oyada QAT'IY QOIDALAR: ruxsat yo'q, internet yo'q, tashqi kutubxona yo'q — boshqacha bo'lsa alohida yozilgan.
 
-**Eng yaxshi 3 — 1.6.0 uchun tanlangan (2026-10-26):** (1) ★ Qo'shimchali shakllar: to'ldirish va yolg'on tuzatishni
-to'xtatish (`Suffixes`) · (2) ★ Noto'g'ri joylashuvda yozilgan so'z: `ghbdtn → привет`, `ыфдщь → salom` (`LayoutSwap`) ·
-(3) ★ Emoji qidiruvi o'zbekcha, yangi/eski alifboda (`EmojiSearch`). To'liq spetsifikatsiya — bo'lim oxirida "2026-10-26 (1.6.0
-rejasi)". 1.5.0 uchligi (`SkeletonIndex`, `TouchDecoder`, `ContextRanker` — oxirgisi o'chiq, D-041) — ✅ 1.5.0; 1.4.0 uchligi
-(`NumberWords`, `EmojiKeywords`, `KeySize`) — ✅ 1.4.0; avvalgi top-5 — ✅ 1.2.0.
+**Eng yaxshi 3 — 1.7.0 uchun tanlangan (2026-10-27, ilmiy asosli 2-partiya):** (1) ★ Butun matnni tiklash — "Aa"
+apostrofsiz/belgisiz matnni gap konteksti bilan to'g'rilaydi (`TextRestorer`, Viterbi + bigram) · (2) Tushib qolgan bo'sh joy:
+`salomqalaysan → salom qalaysan` (`SpaceSplit`) · (3) Söz ustida tuzatiş — kursor so'z ichida bo'lsa takliflar butun so'z uchun
+(`WordAtCursor`). To'liq spetsifikatsiya — fayl oxirida "2026-10-27 (1.7.0 rejasi)". 1.6.0 uchligi (`Suffixes`, `LayoutSwap`,
+`EmojiSearch`) — ✅ 1.6.0; 1.5.0 uchligi (`SkeletonIndex`, `TouchDecoder`, `ContextRanker` — oxirgisi o'chiq, D-041) — ✅ 1.5.0;
+1.4.0 uchligi (`NumberWords`, `EmojiKeywords`, `KeySize`) — ✅ 1.4.0; avvalgi top-5 — ✅ 1.2.0.
 
 - 2026-10-26 · **[TOP-1] ★ NOYOB · Yangi alifbo o'rgatuvchi maslahatlar** ✅ bajarildi (2026-10-26, mashq ekranisiz — D-031) — almashtirish bo'lganda dastlabki ~20 marta takliflar qatorida qisqa izoh: `sh → ş · ⌫ — bekor`; sozlashda 1 ekranlik "Yangi alifbo" jadvali va mashq maydoni (oʻ→ö, maʼno — tutuq) — foyda 4/5, murakkablik 1/5 — kim uchun: islohotdan keyin yangi alifboni o'rganayotgan har kim, keksalar; qonun ~2027 aprelda kuchga kiradi — raqobatchi: Gboard/SwiftKey/Yandex: yo'q (yangi alifbo umuman yo'q) — qoidalar: faqat ko'rsatilgan maslahatlar soni (bitta int, SharedPreferences) saqlanadi, matn emas — fayllar: `CandidateView`, `AlifboIME`, `SetupActivity`, `Settings` — APK: +0
 - 2026-10-26 · **[TOP-2] Telefon/raqam maydonlari uchun raqam paneli** ✅ bajarildi (2026-10-26) — `TYPE_CLASS_PHONE/NUMBER/DATETIME` maydonida katta 3×4 raqam paneli (+ * # , . −), harfli klaviatura emas; misol: Click/Payme'da karta yoki +998 raqam — foyda 4/5, murakkablik 1/5 — kim uchun: hamma (to'lov ilovalari, SMS kodlar), ayniqsa keksalar va kichik ekranlar — raqobatchi: Gboard: bor, SwiftKey: bor, HeliBoard: bor; bizda yo'q (`Layouts` da phone/numpad sahifasi yo'q) — qoidalar: mos — fayllar: `Layouts`, `Fields`, `AlifboIME` — APK: +0
@@ -107,7 +108,7 @@ rejasi)". 1.5.0 uchligi (`SkeletonIndex`, `TouchDecoder`, `ContextRanker` — ox
 - 2026-10-26 · **Matn kengaytgich + tayyor rasmiy iboralar** — foydalanuvchi qisqartma beradi (`hrm` → `Hurmatli`, `aa` → `Assalomu alaykum`), yozganda yon taklif sifatida chiqadi; + o'rnatilgan "rasmiy xat" iboralari (APK ichida, saqlanmaydi): `Sizga şuni ma'lum qilamanki…`, `Hurmat bilan,` — foyda 4/5, murakkablik 2/5 — kim uchun: rasmiy xat, ish yozishmalari, keksalar — raqobatchi: Gboard: bor (shaxsiy lug'atda qisqartma), SwiftKey: bor (clipboard pin orqali), HeliBoard: bor — qoidalar: **yangi saqlash turi** (foydalanuvchi o'zi kiritgan qisqartma) — QAT'IY QOIDA 4 dagi ro'yxatga kirmaydi → DECISIONS yozuvi + `SecureFile`/`KeystoreCodec` bilan shifrlash, Keystore yo'q bo'lsa saqlanmaydi; privacy-guard tekshiruvi — fayllar: yangi `Shortcuts`, `Predictor`, `SetupActivity` — APK: +2 KB
 - 2026-10-26 · **★ NOYOB · Summa so'z bilan (uz/ru)** → **1.4.0 rejasi F1** (uz/uzc/ru/en; o'zbekcha onlayn vosita ham topilmadi — faqat ruscha "сумма прописью" xizmatlari, masalan [tochka.com](https://tochka.com/accounting/services/summa-propisyu-online/)) — raqam yozilgach takliflarda: `1250000` → `bir million ikki yuz ellik ming`; ru: `один миллион двести пятьдесят тысяч`; `so'm/tiyin` bilan variant — foyda 3/5, murakkablik 2/5 — kim uchun: buxgalter, ishonchnoma/tilxat/to'lov topshiriqnomasi yozuvchilar (summa so'z bilan majburiy), talabalar — raqobatchi: Gboard/SwiftKey/HeliBoard: yo'q — qoidalar: mos, sof funksiya + test — fayllar: yangi `NumberWords`, `Predictor`, testlar — APK: +3 KB
 - 2026-10-26 · **★ NOYOB · O'zbekcha emoji qidiruvi** → **1.4.0 rejasi F2** (birinchi qism — takliflar qatorida emoji; panel ichidagi qidiruv — keyingi navbat; CLDR `uz.xml` qayta tekshirildi: ~1000 izohli emoji, apostroflar aralash ʻ/‘/' — generator birxillashtiradi) — `yurak` yozilsa yon taklifda ❤️; emoji panelida qidiruv maydoni (`kulgi` → 😂) — foyda 3/5, murakkablik 2/5 — kim uchun: Telegram foydalanuvchilari, yoshlar — asos: Unicode CLDR `annotations/uz.xml` (Unicode License v3 — erkin, atributsiya bilan; ~1000+ yozuv, eski lotinda — generatorda yangi alifboga o'giriladi), https://github.com/unicode-org/cldr/blob/main/common/annotations/uz.xml; ru/en — CLDR `ru.xml`/`en.xml` — raqobatchi: Gboard: emoji qidiruv bor (o'zbekcha kalit so'zlar — tekshirilmadi), SwiftKey: bor (beta 7.9.6.7); yangi alifboda hech kimda yo'q — qoidalar: mos — fayllar: `tools/build_emoji.py`, `EmojiData`, `EmojiView`, `Predictor` — APK: +60–100 KB (har til)
-- 2026-10-26 · **★ NOYOB · Tinish belgisi maslahati (rasmiy imlo)** — `lekin/ammo/biroq/çunki/ya'ni` oldida vergul yo'q bo'lsa yon taklif `, lekin`; `kerakmas` → `kerak emas`, `-mi` so'roq oxirida `?`; faqat taklif — foyda 3/5, murakkablik 2/5 — kim uchun: rasmiy xat, maktab o'quvchilari — asos: o'zbek tili punktuatsiya qoidalari (kichik qo'lda tuzilgan qoidalar ro'yxati; ochiq o'zbekcha punktuatsiya korpusi topilmadi) — raqobatchi: Gboard: proofread bor, lekin Gemini Nano (faqat flagman telefonlar, o'zbek tili yo'q — https://www.androidauthority.com/gboard-writing-tools-upgrade-3668502/); SwiftKey/HeliBoard: yo'q — qoidalar: mos (oflayn qoidalar, AI server emas) — fayllar: yangi `PunctHints` + test, `Predictor` — APK: +2 KB
+- 2026-10-26 · **★ NOYOB · Tinish belgisi maslahati (rasmiy imlo)** — `lekin/ammo/biroq/çunki/ya'ni` oldida vergul yo'q bo'lsa yon taklif `, lekin`; `kerakmas` → `kerak emas`, `-mi` so'roq oxirida `?`; faqat taklif — foyda 3/5, murakkablik 2/5 — kim uchun: rasmiy xat, maktab o'quvchilari — asos: o'zbek tili punktuatsiya qoidalari (kichik qo'lda tuzilgan qoidalar ro'yxati; ochiq o'zbekcha punktuatsiya korpusi topilmadi) — raqobatchi: Gboard: proofread bor, lekin Gemini Nano (faqat flagman telefonlar, o'zbek tili yo'q — https://www.androidauthority.com/gboard-writing-tools-upgrade-3668502/); SwiftKey/HeliBoard: yo'q — qoidalar: mos (oflayn qoidalar, AI server emas) — fayllar: yangi `PunctHints` + test, `Predictor` — APK: +2 KB — **2026-10-27 qayta tekshiruv:** o'zbekcha avtomatik punktuatsiya ishlari hamon topilmadi; Xabibullayeva (JUSR, 2026-06) — messenjerlar o'zbek tinish belgilarini soddalashtiryapti (motivatsiya kuchaydi); 1.7.0 ga kirmadi — `Predictor` da F2 bilan to'qnashadi, keyingi partiya
 - 2026-10-26 · **★ NOYOB · Qo'shimcha (affiks) takliflari** → **1.6.0 rejasi F1** (kengaytirildi: lug'atdan tashqari to'g'ri shaklga yolg'on tuzatish ham to'xtatiladi; `UzMorph` tayyor — murakkablik 2; UI — oddiy to'liq shakllar, `+ni` chiplari emas) — so'z tugagach yoki o'zak yozilganda yon joyda keng tarqalgan qo'shimchalar: `kitob` → `+ni · +lar · +imiz`; lug'atda yo'q, lekin to'g'ri shakl (`Toşkentdagilarga`) tuzatilmaydi — foyda 4/5, murakkablik 3/5 — kim uchun: barcha o'zbek foydalanuvchilar (uz n-gram siyrak — linguist 2026-10-24) — asos: UzMorphAnalyser qo'shimcha jadvallari (MIT, https://github.com/UlugbekSalaev/UzMorphAnalyser, arXiv 2405.14179 — 91% aniqlik), Silfverberg va b. 2012 (fin/turk, morf zanjiri), Tantuğ 2010 (turk, +33%), Google: Kabel va b. 2022 (arXiv 2201.06469) — **D-010 bilan farqi:** D-010 n-gramni o'zak+qo'shimcha modeliga almashtirishni rad etgan; bu — n-gram o'zgarmaydi, faqat qo'shimcha UI qatlami; yangi dalil — 2024 da MIT litsenziyali tayyor qo'shimcha jadvallari paydo bo'ldi (morfologik tahlilchi o'zimiz yozmaymiz, faqat ~200 qo'shimcha + unli uyg'unligi qoidalari) — raqobatchi: Gboard/SwiftKey: yo'q (to'liq shakl lug'ati); FUTO/HeliBoard: yo'q — qoidalar: mos — fayllar: yangi `Suffixes` + test, `Predictor`, `CandidateView`, `Corrector` (lug'atdan tashqari to'g'ri shakl) — APK: +10–20 KB
 - 2026-10-26 · **Shaxsiy tegish modeli (barmoq siljishini moslash)** → **1.5.0 rejasi F2** (birinchi qism: til modeli bilan ko'rinmas chegara + faqat xotiradagi sessiya siljishi; diskka saqlash — keyingi navbat, alohida DECISIONS bilan) — har tugma uchun foydalanuvchi bosgan nuqtalarining o'rtacha siljishi (dx, dy) o'rganiladi (⌫ qilinmagan bosishlar); tugma chegarasi va `Corrector` qo'shnilik bahosi shunga moslanadi — foyda 3/5, murakkablik 3/5 — kim uchun: kichik ekranli eski telefonlar, bir qo'lda yozuvchilar, keksalar — asos: Sivek & Riley 2022 "Spatial model personalization in Gboard" (https://arxiv.org/abs/2209.11311 — kichik, lekin statistik ahamiyatli yaxshilanish), Weir va b. UIST 2012 (~200 bosish yetarli; https://www.dcs.gla.ac.uk/~rod/publications/WeiRogMur12.pdf) — raqobatchi: Gboard: bor; SwiftKey: noma'lum; ochiq kodlilarda: yo'q — qoidalar: **yangi saqlash turi** (≈35 tugma × 2 o'rtacha son, matn/tartib yo'q) → DECISIONS yozuvi, faqat yig'indi (ketma-ketlik saqlanmaydi), parol maydonida o'rganilmaydi, shifrlangan — fayllar: `KeyboardView`, yangi `TouchModel` (Android'siz) + test, `Corrector` — APK: +0
 - 2026-10-26 · **Swipe (gesture) yozish — o'z SHARK2 implementatsiyamiz** — barmoqni harflar ustidan sudrab so'z yozish; shakl + joylashuv kanali, n-gram bilan qayta tartiblash, har til uchun top ~20k so'z shabloni ishga tushganda hisoblanadi — foyda 4/5, murakkablik 5/5 — kim uchun: tez yozuvchilar; keksalar ham (Lin va b. ASSETS 2018: 65–81 yoshlilarda gesture tegishdan tezroq, so'z xatosi 6.79% vs 9.32%) — asos: Kristensson & Zhai UIST 2004 (https://pokristensson.com/pubs/KristenssonUIST2004.pdf); IBM patenti US7453439 (2004) muddati o'tganini **yuridik tekshirish kerak** — raqobatchi: Gboard/SwiftKey: bor; HeliBoard: faqat yopiq `libjni_latinimegoogle.so` bilan (ochiq muqobili NLnet grant bilan hali tayyor emas, https://nlnet.nl/project/GestureTyping/); FlorisBoard: faqat ingliz; FUTO: alfa — **o'zbek yangi alifbosida ochiq, kutubxonasiz swipe — noyob** — qoidalar: mos (kutubxona yo'q — o'zimiz yozamiz; narxi: ~1500–2500 qator Java, eski telefonda tezlik xavfi, avtomatik test qiyin) — fayllar: `KeyboardView`, yangi `GestureDecoder` + test, `Predictor` — APK: +0 (shablonlar runtime)
@@ -115,6 +116,15 @@ rejasi)". 1.5.0 uchligi (`SkeletonIndex`, `TouchDecoder`, `ContextRanker` — ox
 - 2026-10-26 · **★ NOYOB · Sinonim taklifi (UzWordNet)** — so'zni bosib turish / asboblar panelidagi tugma: kursordan oldingi so'z uchun 3–5 sinonim (`chiroyli` → `go'zal, ko'rkam`) — foyda 2/5, murakkablik 2/5 — kim uchun: rasmiy xat, talaba, jurnalist — asos: UzWordNet (GWC 2021, 28 140 sinset, 75.98% aniqlik, OMW mos ochiq litsenziya — aniq litsenziyani **tekshirish kerak**; https://aclanthology.org/2021.gwc-1.2) va UzWordNet-GoldCore 2026 (11 178 yozuv, litsenziya ko'rsatilmagan; https://data.mendeley.com/datasets/v7m7v3jdn5/1) — raqobatchi: Gboard/SwiftKey: yo'q — qoidalar: mos; past aniqlik → faqat GoldCore yoki qo'lda tekshirilgan qism — fayllar: yangi `Synonyms`, assets, `CandidateView` — APK: +0.3–0.8 MB
 - 2026-10-26 · **★ NOYOB · Maqol va ibora to'ldirish** — `Ish ishtaha` → `oçar` kabi mashhur maqollar n-gramga yuqori og'irlik bilan — foyda 2/5, murakkablik 2/5 — kim uchun: tabriknoma, nutq yozuvchilar — asos: ochiq litsenziyali o'zbek maqollar dataseti **topilmadi** (2026-10-26); maqollar folklor (jamoat mulki), lekin to'plamlar mualliflik huquqida — qo'lda 200–300 ta tuzish (`seed_phrases.txt` kabi) — raqobatchi: hech kimda yo'q — qoidalar: mos — fayllar: `tools/` seed, `uz_ngrams.txt` — APK: +10 KB
 - 2026-10-26 · Teri rangi tanlash (emoji bosib turilganda) — foyda 2/5, murakkablik 3/5 — D-017 da keyinga qoldirilgan; raqobatchi: Gboard/SwiftKey/HeliBoard: bor — APK: emoji.txt ~+30 KB (modifikatorlar runtime qo'shilsa +0)
+- 2026-10-27 · **[1.7.0 F1] ★ NOYOB · Butun matnni tiklash ("Aa" + gap konteksti)** — "Aa" bosilganda apostrofsiz/belgisiz so'zlar ham to'g'rilanadi: `ozbekiston togri yol` → `Özbekiston töğri yöl`, `xayotimda` → `hayotimda`; Ўзбекча faol bo'lsa `кандай ахвол` → `қандай аҳвол` (keyin lotinga); har so'zga 1–3 skelet varianti, Viterbi (stupid backoff bigram, chap **va** o'ng kontekst) — foyda 4/5, murakkablik 2/5 — kim uchun: chatda apostrofsiz yozadigan ko'pchilik, eski xabarni rasmiy matnga aylantiruvchi; hozir bunday matnda "Aa" hech narsa qilmaydi (CONV_SAME) — asos: Náplava va b. LREC 2018 (lug'at + kontekst bazasi kuchli), Mark-38M (2026, HF, o'zbek ham; 41.77 MB ONNX — biz uchun rad, vazifa dolzarbligining dalili) — raqobatchi: Gboard/SwiftKey/Yandex/HeliBoard: yo'q (o'zbek yangi alifbosi yo'q); onlayn demo bor, klaviaturada topilmadi — qoidalar: mos (D-023 o'qish istisnosi, yangi o'qish/saqlash yo'q) — mezon: ta'sirlangan so'z ≥ 94%, yolg'on o'zgarish ≤ 0.4% — APK: +0
+- 2026-10-27 · **[1.7.0 F2] Tushib qolgan bo'sh joy (`SpaceSplit`)** — o'lik so'z ikki ma'lum so'zga bo'linsa taklif: `salomqalaysan` → `salom qalaysan`, böşliq o'rniga qo'shni harf `salombqalaysan` → `salom qalaysan`, ru `приветкак`, en `thankyou`; qo'shma so'z va to'g'ri qo'shimchali shakl bo'linmaydi — foyda 4/5, murakkablik 2/5 — kim uchun: tez yozuvchilar, kichik ekran (böşliq c v b n m ga tegib ketadi) — asos: Bast, Hertel, Walter ACL 2023 demo (bo'sh joy tuzatish F1 87.5–99%, neyron — biz lug'at + bigram), Bast va b. CoNLL 2021, Vertanen va b. CHI 2015 VelociTap (dekoder bo'sh joyni o'zi qo'yadi, xato kamayadi) — raqobatchi: Gboard: avtotuzatishda bor deb kutiladi (tasdiqlanmadi), HeliBoard/SwiftKey: tasdiqlanmadi; o'zbekcha — hech kimda — qoidalar: mos, faqat taklif — mezon: R@3 ≥ 75%, yolg'on ≤ 0.3% so'z — APK: +0
+- 2026-10-27 · **[1.7.0 F3] Söz ustida tuzatiş (kursor so'z ichida)** — kursor qo'yilgan so'z uchun takliflar butun so'z bo'yicha (tuzatish, tiklash, bo'linish), tanlansa butun so'z almashadi; hozirgi xato tuzatiladi (so'z ichida tanlash `kitob obni` qilardi, so'z oxirida keyin matn bo'lsa ikki bo'sh joy) — foyda 4/5, murakkablik 2/5 — kim uchun: hamma (yuborishdan oldin xatoni tuzatish, imlo tekshiruvi qizil chizig'i ustiga bosish) — asos: Dehnen, MacKenzie, An — TapFix, Sensors 2025 (so'zga bosib tuzatish kursorli usullardan 43–44% tez), Cui va b. JustCorrect UIST 2020 (−12.8% vaqt), Tap&Say CHI 2025 (tegish joyi + LLM; biz — tegish joyi + n-gram) — raqobatchi: Gboard: bor (2025-10 dan avtotuzatilgan so'zga bosib asl shaklni qaytarish), SwiftKey/HeliBoard: tasdiqlanmadi — qoidalar: **yangi o'qish** — kursordan keyin ≤ 32 belgi (DECISIONS + privacy-guard) — mezon: top-3 ≥ 85% (opechatka), matn butunligi 100% — APK: +0
+- 2026-10-27 · **★ NOYOB · Bosh harflar bilan ibora (oflayn SpeakFaster)** — `aa` → `Assalomu alaykum`, `ktr` → `Katta rahmat`, ru `спс бб`…: so'z bosh harflari ketma-ketligi ≥ 2 harf, o'lik so'z bo'lsa — ibora ro'yxati (APK ichida ~300 ta/til, `seed_phrases` dan) + shaxsiy 2–3 so'zli iboralar bosh harflari bo'yicha — foyda 3/5, murakkablik 3/5 — kim uchun: keksalar, harakat qiyinchiligi bo'lganlar, tez chat — asos: Cai va b. Nature Communications 2024 (https://doi.org/10.1038/s41467-024-53873-3) — bosh harflardan kengaytirish simulyatsiyada odatiy bashoratdan 57% ko'p harakat tejaydi (LLM bilan; biz — ro'yxat + n-gram, aniqlik pastroq) — raqobatchi: Gboard/SwiftKey: faqat qo'lda qisqartma; avtomatik — hech kimda — qoidalar: mos (shaxsiy iboralar allaqachon saqlanadi, yangi saqlash yo'q) — xavf: LayoutSwap/SpaceSplit bilan "o'lik so'z" tetigi to'qnashadi, o'rganish qiyinligi — APK: +10–20 KB
+- 2026-10-27 · **★ NOYOB · Ortiqcha bo'sh joy: yolg'iz qo'shimchani birlashtirish** — `kitob ni ` → `kitobni`, `Toşkent da` → `Toşkentda`, `400 dan` (raqam) — tegilmaydi; faqat oldingi so'z + yolg'iz qo'shimcha (`UzMorph` ro'yxati) to'g'ri shakl bo'lsa, bo'sh joydan keyin taklif — foyda 3/5, murakkablik 2/5 — kim uchun: maktab o'quvchilari, rasmiy matn — asos: linguist 2026-10-26 (imlo tekshiruvida belgilanganlarning 7% i yolg'iz qo'shimcha), Bast va b. 2021 (ortiqcha bo'sh joy — tokenizatsiya ta'mirining yarmi) — raqobatchi: hech kimda (o'zbek morfologiyasi) — qoidalar: mos — `SpaceSplit` ning 2-bosqichi (1.7.x), AlifboIME'da oldingi so'zni almashtirish kerak (`pickSwap` kabi) — APK: +0
+- 2026-10-27 · **Tegish sakrashi filtri (keksalar, qo'l titrashi)** — bir tugmaga < 70–120 ms ichida ikkinchi tegish — sakrash deb tashlanadi, agar harf modeli bo'yicha qo'shaloq harf kam ehtimolli bo'lsa (`katta`, `ikki` saqlanadi); sozlama "Titraşdan himoya" — foyda 2/5, murakkablik 1/5 — kim uchun: keksalar, Parkinson/titrash — asos: Nicolau & Jorge ASSETS 2012 (keksalarda qo'shimcha harf xatolari sakrovchi tegishdan; titrash xato bilan korrelyatsiya), Dunlop & MacKenzie, Sensors 2026 (titrash ≥ 65 yoshda ~5.8%, tuzatish usullari) — raqobatchi: Gboard/SwiftKey: yo'q (ba'zi telefonlarda tizim sozlamasi — tasdiqlanmadi) — qoidalar: mos (faqat xotirada oxirgi bosish vaqti) — fayllar: `KeyboardView`, yangi `TapFilter` + test — APK: +0
+- 2026-10-27 · **Tejamkor takliflar (bosish tejash bo'yicha)** — yon o'rinlarda yozilgan prefiksdan ≤ 1 harf uzun so'z ko'rsatilmaydi, teng ehtimolda uzunroq so'z birinchi; o'rtadagi slot o'zgarmaydi — foyda 3/5, murakkablik 2/5 — kim uchun: sekin yozuvchilar (taklifdan eng ko'p foydalanadiganlar) — asos: Lehmann va b. PACM HCI (MobileHCI) 2023 — 15 162 foydalanuvchi: sekin yozuvchilar taklifdan ko'p foydalanadi, lekin sekinlashadi; tanlovni so'z uzunligi va chastotasi bashorat qiladi; Alharbi va b. 2020 — bashorat ibora boshiga 3.43 harf tejaydi, lekin so'zga ~2 s qo'shadi — raqobatchi: noma'lum — qoidalar: mos — mezon: PredictEval'da vaqt modeli (KSR − ko'rish narxi) ≥ +1 pp, KSR regressiyasiz — fayllar: `Predictor` (oxirgi tartib) — APK: +0
+- 2026-10-27 · **★ NOYOB · Hurmat shakli: sen → siz ("Aa" menyusida)** — `qalaysan` → `qalaysiz`, `kelding` → `keldingiz`, `sen` → `siz`, `seni` → `sizni` (UzMorph shaxs qo'shimchalari jadvali) — foyda 2/5, murakkablik 3/5 — kim uchun: ishga/kattaga yoziladigan xabar — asos: Rao & Tetreault NAACL 2018 (rasmiylik uslubini o'girish vazifasi, GYAFC; https://aclanthology.org/N18-1012) — neyron emas, qoida — raqobatchi: hech kimda — qoidalar: mos (D-023 istisnosi) — xavf: grammatik xato (`sening` → `sizning` ✓, `sendan` → `sizdan` ✓, lekin ko'p ma'noli shakllar) — APK: +0
+- 2026-10-27 · **"Yozib, keyin tuzat" (JustCorrect uslubi)** — xato so'z oldinroqda qolgan bo'lsa, foydalanuvchi to'g'ri so'zni oxirida yozadi va maxsus taklif "↖ almaştir" — gapdagi eng yaqin 1-tahrir uzoqlikdagi so'z almashadi — foyda 2/5, murakkablik 3/5 — kim uchun: kursor qo'yish qiyin bo'lganlar (kichik ekran, keksalar) — asos: Zhang va b. 2019 "Type, Then Correct" (MagicKey kursorli usuldan 32.5% tez), Cui va b. UIST 2020 JustCorrect (−9.7% TTC'dan) — raqobatchi: hech kimda (tadqiqot prototiplari) — qoidalar: mos (100 belgi oynasi ichida) — F3 dan keyin, uning yordamchilari bilan
 
 **Rad etilgan (2026-10-26):**
 - Ovozli yozish (Vosk o'zbek modeli oflayn bor, FUTO ham oflayn) — `RECORD_AUDIO` ruxsati kerak (D-001), model ~50 MB. Muqobil: yo'q
@@ -1026,3 +1036,351 @@ lifecycle testlari); böşliqni bosib turish (til) qidiruv paytida; avtomatik Sh
 glifsiz emoji — `filter`.
 **Fayllar:** `EmojiSearch.java` (yangi), `EmojiKeywords.java`, `EmojiView.java`, `Icons.java`, `CandidateView.java`, `AlifboIME.java`,
 `tests/EmojiSearchTest.java`, `tests/EmojiSearchEval.java`, `tests/data/emoji_queries.txt`, `tools/run_tests.sh`, docs (UI-SPEC, TESTING).
+
+### 2026-10-27 (1.7.0 rejasi)
+
+Foydalanuvchi so'rovi: raqobatchilardan (Gboard, SwiftKey, HeliBoard, FUTO, FlorisBoard, Yandex, Samsung) ustun bo'lish, asosan so'nggi
+HCI/NLP tadqiqotlarini moslashtirish. Mezon: ilmiy asos va **o'lchanadigan** natija × har kungi foyda × o'zbek/yangi alifbo uchun
+noyoblik × murakkablik ≤ 3 × mantiq Android'siz sof klassda × uchala funksiya turli fayllarda (parallel kod agentlari), `AlifboIME`/
+`Predictor` ulanishi kichik. Hammasi oflayn, ruxsatsiz, kutubxonasiz, minSdk 21, lambda'siz; **yangi assets yo'q** (APK +0), yangi
+saqlash yo'q. Bitta yangi o'qish (F3: kursordan keyin ≤ 32 belgi) — DECISIONS + privacy-guard. Ovozli yozish — D-043, taklif qilinmaydi.
+
+**Ilmiy tadqiqot (WebSearch 2026-10-27; raqamlar — annotatsiya yoki tasdiqlangan ikkilamchi manbadan):**
+
+| # | Manba | Asosiy natija | Bizga moslash |
+|---|---|---|---|
+| 1 | Dehnen, MacKenzie, An — *TapFix*, Sensors 25(5):1421, 2025 ([sahifa](https://www.yorku.ca/mack/sensors2025.html)) | so'zga bosib tuzatish: vazifa 1.85 s vs 3.24–3.30 s (iOS kursor usullari), **43–44% tez**; kursor qo'yish 0.95 s vs 1.75–2.05 s | F3: kursor so'z ichida — takliflar butun so'z uchun |
+| 2 | Cui va b. — *JustCorrect*, UIST 2020 ([Stony Brook](https://researchconnect.stonybrook.edu/en/publications/justcorrect-intelligent-post-hoc-text-correction-techniques-on-sm/)); Zhang va b. 2019 *Type, Then Correct* ([bob, Wobbrock](https://faculty.uw.edu/wobbrock/pubs/springer-21.pdf)) | keyin tuzatish: Android klaviaturasidan **−12.8%**, TTC'dan −9.7% vaqt; MagicKey kursorli usuldan 32.5% tez | F3; "Yozib, keyin tuzat" g'oyasi (keyingi) |
+| 3 | *Tap&Say*, CHI 2025 ([dblp](https://dblp.dagstuhl.de/pid/z/ShuminZhai.html); annotatsiya o'qilmadi) | tegish joyi + LLM bilan tuzatish | F3 — tegish joyi + n-gram (LLM — rad) |
+| 4 | Bast, Hertel, Walter — *Fast Whitespace Correction with Encoder-Only Transformers*, ACL 2023 demo ([ACL](https://aclanthology.org/2023.acl-demo.37)); Bast, Hertel, Mohamed — *Tokenization Repair…*, CoNLL 2021 ([ACL](https://aclanthology.org/2021.conll-1.22)) | tushib qolgan/ortiqcha bo'sh joy — alohida vazifa; neyron model F1 **87.5–99%** | F2: lug'at + bigram bilan bo'linish (neyron — rad) |
+| 5 | Vertanen va b. — *VelociTap*, CHI 2015 ([DOI](https://doi.org/10.1145/2702123.2702135)) | dekoder bo'sh joyni o'zi qo'ya oladi; Google klaviaturasidan kam xato; böşliq tugmasi baribir eng aniq | F2: böşliq asosiy, bo'linish faqat taklif |
+| 6 | Náplava va b. — LREC 2018 ([ACL L18-1247](https://aclanthology.org/L18-1247)); *Mark-38M* (2026, [HF](https://huggingface.co/Mythologic/mark)) | lug'at + kontekst bazasi kuchli; Mark-38M — 37 til (o'zbek ham), 38.7M parametr, 41.77 MB INT8 ONNX, makro 93.69% | F1: gap bo'yicha Viterbi (bigram) — neyronsiz; ONNX — rad |
+| 7 | Lehmann va b. — *Typing Behavior is About More than Speed*, PACM HCI (MobileHCI) 2023 ([ETH](https://www.research-collection.ethz.ch/items/6220cefa-e3cf-4f3e-be2f-190cccb089a7)) | 15 162 foydalanuvchi: sekin yozuvchilar taklifdan ko'p foydalanadi, lekin sekinlashadi; tanlovni so'z uzunligi/chastotasi bashorat qiladi | uchalasi: noto'g'ri tetik arzon emas → qat'iy FP chegaralari |
+| 8 | Alharbi va b. — PACM HCI (ISS) 2020 ([SFU](https://vvise.iat.sfu.ca/pubs/alharbi2020frustration)) | bashorat ibora boshiga 3.43 harf tejaydi, so'zga ~2 s qo'shadi; noto'g'ri avtotuzatishni tuzatish ~5.5 s | D-013 (faqat taklif) to'g'ri; "Tejamkor takliflar" g'oyasi |
+| 9 | Cai va b. — Nature Communications 2024 ([DOI](https://doi.org/10.1038/s41467-024-53873-3)) | bosh harflardan ibora: odatiy bashoratdan 57% ko'p harakat tejash (LLM) | "Bosh harflar bilan ibora" g'oyasi (keyingi) |
+| 10 | Nicolau & Jorge ASSETS 2012 ([DOI](https://doi.org/10.1145/2384916.2384939)); Dunlop & MacKenzie, Sensors 2026 ([PDF](https://strathprints.strath.ac.uk/97298/7/Dunlop-MacKenzie-Sensors-2026-Modelling-and-correcting-the-effects-of-tremor-on-touchscreen.pdf)) | keksalarda sakrovchi tegish → qo'shimcha harf; titrash ≥ 65 yoshda ~5.8% | "Tegish sakrashi filtri" g'oyasi |
+
+O'zbek tili bo'yicha 2023–2026: avtomatik punktuatsiya, bo'sh joy tuzatish yoki gap darajasidagi diakritika tiklash ishlari
+**topilmadi** (faqat lingvistik maqolalar, masalan Xabibullayeva 2026 — messenjerlar punktuatsiyani soddalashtiryapti). Ya'ni F1 va F2
+ning o'zbekcha versiyasi — ochiq maydon.
+
+**Raqobatchilar (WebSearch 2026-10-27):**
+- Gboard — 2025-10 dan avtomatik o'zgartirilgan so'z ajratib ko'rsatiladi, bosilsa asl shakl taklif qilinadi ([Android Authority](https://www.androidauthority.com/gboard-tap-to-undo-auto-corrections-3604970));
+  2026-07 teardown — taklifdan keyingi avtomatik bo'sh joyni o'chirish sozlamasi sinovda ([Android Authority](https://androidauthority.com/gboard-spaces-after-autocorrect-suggestions-apk-teardown-3689011)).
+  Ya'ni so'zga bosib tuzatish — Gboard'da bor (F3 bizda — tenglashish + mavjud xatoni tuzatish). Bo'sh joy tushib qolganini bo'lish — tasdiqlanmadi.
+- HeliBoard — imlo tekshiruvi oynasini o'chirish, avtotuzatish ishonchi slayderi ([F-Droid](https://f-droid.org/packages/helium314.keyboard)); bo'linish/qayta taklif — tasdiqlanmadi.
+- Samsung One UI 8.5 — klaviaturada yangi yozish funksiyasi yo'q (asboblar paneli qisqardi, "Now Nudge" AI) ([SamMobile](https://www.sammobile.com/news/you-can-still-resize-samsung-keyboard-one-ui-8-5-just-not-as-quickly/)); One UI 9 klaviaturasi haqida — topilmadi.
+- Yandex Klaviatura — YandexGPT bilan matnni tuzatish/sinonim (server) ([Habr](https://habr.com/ru/articles/826574)); o'zbek yangi alifbosi yo'q.
+- Apostrofsiz o'zbek matnini butunlay tiklash — hech qaysi klaviaturada topilmadi (faqat neyron model demo — Mark-38M).
+
+**Rad etilgan (1.7.0 tahlili):** neyron diakritika (Mark-38M — ONNX runtime = tashqi kutubxona, D-002; 42 MB; litsenziya tasdiqlanmadi);
+LLM bilan tuzatish (Tap&Say, Yandex GPT, Gboard Writing Tools — server yoki 1+ GB model); VelociTap uslubida butun gapni dekodlash
+(murakkablik 5, yozish odatini o'zgartiradi); titrashni tashqi sensor bilan tuzatish (Dunlop 2026 — uzuk sensori); bo'sh joyni avtomatik
+qo'yish (D-013); ovozli yozish (D-043). Kechiktirilgan: "Bosh harflar bilan ibora" (murakkablik 3, "o'lik so'z" tetigi F2 bilan
+to'qnashadi — F2 o'lchovidan keyin), "Ortiqcha bo'sh joy" (F2 ning 2-bosqichi, 1.7.x), PunctHints (`Predictor` da F2 bilan to'qnashadi).
+
+**Tanlov:**
+
+| # | Funksiya | Foyda | Murakk. | Noyob | Sof klass | O'lchanadigan maqsad |
+|---|---|---|---|---|---|---|
+| F1 | ★ Butun matnni tiklash ("Aa") | 4 | 2 | ★ | `TextRestorer` | ta'sirlangan so'z ≥ 94%, yolg'on o'zgarish ≤ 0.4%, so'z xatosi −85% |
+| F2 | Tushib qolgan bo'sh joy | 4 | 2 | ★ (o'zbekcha) | `SpaceSplit` | R@3 ≥ 75% (uzc ≥ 65%), qo'shni harf R@3 ≥ 60%, yolg'on ≤ 0.3% so'z |
+| F3 | Söz ustida tuzatiş | 4 | 2 | — (Gboard: bor) | `WordAtCursor` | so'z ichida opechatka top-3 ≥ 85%, tiklash top-3 ≥ 93%, matn butunligi 100% |
+
+F2 va F3 — har kungi yozish sifati/tezligi; F1 — ★ o'zbek yangi alifbosi uchun noyob.
+
+**Fayllar xaritasi — parallel yozish:**
+
+| Fayl | F1 | F2 | F3 | Izoh |
+|---|---|---|---|---|
+| yangi sof klass + test | `TextRestorer`, `TextRestorerTest` | `SpaceSplit`, `SpaceSplitTest` | `WordAtCursor`, `WordAtCursorTest` | to'qnashuv yo'q |
+| baholash (`tests/`, `run_tests.sh` ga KIRMAYDI) | `TextRestoreEval` | `SpaceEval` | `RecorrectEval` | korpus — D-041 bo'linmasi |
+| `Predictor` | — | ✔ `predict()` (tuzatishlardan keyin 1 blok), `display()`, bayroq + adapter | — | faqat F2 |
+| `AlifboIME` | `convertField` (2 qator) + yangi `restoreText` | `onPick`: `mine` shartiga 1 qism | `updateSuggestions` (kontekstdan oldin 6–8 qator, emoji/swap shartiga `rec`), `onPick` boshi 1 qator + yangi `pickRecorrect`, `onUpdateSelection` else-tarmog'i 1 qator, `onFinishInputView` 1 qator | turli metodlar; `onPick` — F2 → F3 tartibida birlashtirish |
+| `SkeletonIndex`, `NgramModel`, `Suggester`, `LanguagePack`, `Suffixes` | faqat o'qish | faqat o'qish | — | hech kim o'zgartirmaydi |
+| `CandidateView`, `KeyboardView`, `Layouts`, `Settings`, `SetupActivity`, assets, `tools/*.py` | — | — | — | hech kim tegmaydi |
+| `tools/run_tests.sh` | +1 | +1 | +1 | faqat qo'shish |
+| `docs/` | ✔ | ✔ | ✔ (+ D-049 maxfiylik, CLAUDE.md QAT'IY QOIDA 4 qatori — koordinator) | har agent o'z bandi |
+
+Versiya 1.7.0, `versionCode 17` (`app/build.gradle.kts` va `build-apk.sh` birga), DECISIONS D-047…D-049 — **koordinator**. Har biridan
+keyin `tester` + `privacy-guard`; F1 va F2 — `linguist` ham (FP misollari, ko'p ma'noli juftlar).
+
+---
+
+#### F1 · ★ Butun matnni tiklash — "Aa" apostrofsiz matnni gap konteksti bilan to'g'rilaydi (`TextRestorer`)
+
+**Nima qiladi.** "Aa" (yoki uning tanlovlari) bosilganda matn o'girilgach, apostrofsiz/belgisiz yozilgan so'zlar ham gap konteksti
+bo'yicha tiklanadi. Hozir apostrofsiz lotin matnda "Aa" `CONV_SAME` qaytaradi va faqat yo'nalishlar tanlovini ochadi.
+1. Özbekça faol: `ozbekiston togri yol tanladi` → `Özbekiston töğri yöl tanladi`; `xayotimda birinchi marta` → `hayotimda birinchi marta`.
+2. Aralash eski lotin: `Men o'zbekman, ogli ham` → `Men özbekman, öğli ham` (`o'` — `Transliterator`, `ogli` — tiklash).
+3. Kontekst: `Gap yoq` → `Gap yöq` (D-039 bigram qoidasi); `bir oz kuting` → `oz` qoladi (`bir oz` bigrami); ma'nosi ikki xil so'zlar
+   (`qoşiq/qöşiq`, `sahar/şahar`) — faqat kontekst ≥ 5× kuchli bo'lsa.
+4. Ўзбекча faol: kirill matn avval kirillda tiklanadi, keyin o'giriladi: `Кандай ахволдасиз` → Aa → `Qanday ahvoldasiz`;
+   "Aa" bosib turib → `Ўзбекча` → `Қандай аҳволдасиз` (o'girishsiz faqat tiklash — hozir `CONV_SAME`).
+5. "Eski: oʻ sh" tanlovi (Özbekça faol, lotin matn): `ozbek` → avval `özbek` → `oʻzbek`.
+6. O'zgarmaydi: gap o'rtasidagi bosh harfli so'z (`Roza`, `Boris`) — faqat lug'atda bosh harfli variant bo'lsa; BUTUNLAY KATTA so'z;
+   raqam aralash, `@`, `#`, `http`, `www` bilan boshlangan yoki `/` `.` bilan yopishgan token (URL/email); foydalanuvchi ≥ 2 marta
+   yozgan so'z; matn > 10 000 belgi (faqat o'girish, avvalgidek). Ru/en faol — tiklash yo'q (D-026: o'zbek paketi xotirada emas).
+7. Natija ko'rsatiladi: maslahat `"N söz tiklandi · ⌫ — qaytariş"` (N = 0 bo'lsa mavjud matn); darhol ⌫ — asl matn (mavjud D-023 mexanizmi).
+
+**Asos:** Náplava va b. LREC 2018 — lug'at + kontekst bazasi diakritika tiklashda kuchli; bizda so'z darajasida (`Predictor.restorations`,
+faqat chap kontekst) top-1 93.7% (D-039). Butun matnda o'ng kontekst ham bor → Viterbi. Neyron variant (Mark-38M, 2026, o'zbek ham)
+vazifaning dolzarbligini ko'rsatadi, lekin 42 MB ONNX — rad. Raqobatchilarda yo'q.
+
+**Sof klass** (Android'siz, lambda'siz):
+```java
+final class TextRestorer {
+    static final int MAX_CHARS = 10000, MAX_VARIANTS = 3, MIN_LETTERS = 2;
+    static final double ALPHA = 0.4;                                   // stupid backoff (Brants 2007)
+    static final double KEEP_BONUS = Math.log(Predictor.RESTORE_RATIO); // yozilgan shakl ustunligi (ln 5) — D-039 bilan bir xil
+    interface Model {
+        int freq(String key);                 // Suggester.freq (yo'q — −1); key = PersonalWords.key
+        int count(String prev, String w);     // NgramModel.count(lang.canonical(prev), lang.canonical(w)); prev "<s>" bo'lishi mumkin
+        int total(String prev);               // NgramModel.total
+        long totalFreq();                     // Suggester.totalFreq
+        boolean keep(String key);             // shaxsiy ≥ 2 marta yozilgan yoki yashirilgan → o'zgartirilmaydi
+        boolean rude(String key);             // Blocklist → bu variant olinmaydi
+        boolean properForm(String key);       // lug'atdagi ko'rinishi bosh harfli (Suggester.form)
+        String form(String key);              // ko'rinish (Suggester.form, yo'q — key)
+    }
+    static final class Result {
+        final String text; final int changed;
+        int map(int inputOffset);             // kirish matnidagi joy → chiqishdagi joy (o'zgargan token ichida — token oxiri)
+    }
+    static Result restore(String text, Lang lang, SkeletonIndex skel, Model m, boolean tutuq);
+    static boolean mostlyScript(CharSequence text, boolean latin);    // harflarning ≥ 50% shu yozuvda (bo'sh — false)
+}
+```
+**Algoritm.**
+- Tokenlash: harf + so'z ichidagi `' ʼ ‘ ’ ʻ` → so'z; qolgani ajratgich, bayt-bayt saqlanadi. Gap chegarasi `. ! ? … \n` → keyingi so'z
+  konteksti `<s>`; vergul, `; : ( ) « » " —` — kontekst uziladi (unigram backoff; `Predictor.context` qoidasi bilan bir xil).
+- Har so'z: `key = PersonalWords.key(token)`; nomzodlar = `[key]` + `skel.exact(key, MAX_VARIANTS)` (faqat belgi QO'SHADI — `restores`,
+  f > 0). Yozilgan kalit lug'atda f = 0 bo'lsa — variant f ≥ `Predictor.RESTORE_MIN_KNOWN` (3). Gap o'rtasida bosh harfli → faqat
+  `properForm` variantlar. `keep(key)`, < `MIN_LETTERS`, KATTA, raqamli, URL/email token → faqat `[key]`. `rude(v)` → v olinmaydi.
+- Ball: `ln P(w|prev)`, `P = count/total` (count > 0) aks holda `ALPHA · (max(freq,0)+1) / totalFreq`; yozilgan kalitga `+KEEP_BONUS`.
+  Viterbi gap bo'yicha (≤ 4 holat/so'z) — o'ng kontekst keyingi so'z o'tishi orqali hisobga olinadi.
+- Chiqish: o'zgargan so'z `Suggester.matchCase(m.form(k), token)`; `tutuq && lang.oldLatin` → `'` → `ʼ` (D-030); `changed` — soni.
+
+**Android ulanish (`AlifboIME`, faqat `convertField` + yangi metod):** ikkala tarmoqdagi `Transliterator.convert(orig, mode, tutuq)` →
+`restoreText(orig, mode)`; kursor joyi (`newCur`) — `Result.map` orqali (pastda). Yangi `restoreText`:
+- `lp = activePack()`; `lp == null || lp.skel == null || lp.ngrams == null` → faqat `Transliterator.convert` (avvalgidek).
+- `lp.lang == Lang.UZ`, `mode ∈ {TO_NEW, TO_OLD}`, `mostlyScript(orig, true)` → `r = restore(convert(orig, TO_NEW), UZ, …)`;
+  `TO_OLD` bo'lsa natija yana `convert(r.text, TO_OLD)`.
+- `lp.lang == Lang.UZ_CYRL`, `mostlyScript(orig, false)`, `mode ∈ {TO_NEW, TO_CYRILLIC}` → `r = restore(orig, UZ_CYRL, …)`, keyin
+  `convert(r.text, mode)` (`TO_CYRILLIC` — identik).
+- Boshqa holat — faqat `convert`. `Model` adapteri: `lp.dict`, `lp.ngrams`, `lp.block` (`blockRude` bo'lsa), `personal` (faqat `LEARN`
+  yoqiq va `!incognito` bo'lsa; `count ≥ PersonalWords.MIN_COUNT` yoki `isHidden`).
+- Butun maydonda kursor: hozirgi `newCur = convert(orig.substring(0, cur)).length()` o'rniga — uz yo'li: `r.map(convert(orig.substring(0,
+  cur)).length())`; uzc yo'li: `convert(r.text.substring(0, r.map(cur))).length()`. Belgilangan matn tarmog'i — o'zgarishsiz (`commitText`).
+- Maslahat: `r.changed > 0` → `"r.changed söz tiklandi · ⌫ — qaytariş"`, aks holda mavjud matn. Sozlama yo'q (bosilgandagina ishlaydi,
+  ⌫ bilan qaytadi).
+
+**Maxfiylik:** yangi o'qish yo'q (D-023 dagi o'sha istisno — faqat bosilganda); hech narsa saqlanmaydi va **o'rganilmaydi** (`personal`
+faqat o'qiladi, `learn` chaqirilmaydi); parol/email/URL/raqam maydonlarida "Aa" o'chiq (mavjud `convertTool`); log yo'q.
+
+**Testlar** (`tests/TextRestorerTest.java`; `run_tests.sh`: `CORE` + `$K/TextRestorer.java`; kichik lug'at — `Suggester.load(text("…"))`,
+n-gram — `NgramModel.load`, indeks — `SkeletonIndex.build`, `SkeletonIndexTest` uslubida):
+1. `ozbekiston togri` → `özbekiston töğri` (bosh harf saqlanadi: `Ozbekiston` → `Özbekiston`); `changed == 2`.
+2. Bigram: `gap→yöq` ≫ `gap→yoq` → `Gap yoq` → `Gap yöq`; `bir→oz` bigram bor → `bir oz` o'zgarmaydi.
+3. O'ng kontekst: faqat `yöl tanladi` bigrami bor (chapda `<s>`) → `yol tanladi` → `yöl tanladi` (greedy chap-kontekst buni bilmaydi).
+4. `KEEP_BONUS`: yozilgan so'z f=10, variant f=40, kontekst yo'q → o'zgarmaydi; variant f=60 → o'zgaradi.
+5. Belgi olib tashlanmaydi: `şox` ↛ `sox…`; `maʼno` (tutuq bor) o'zgarmaydi; `mano` → `maʼno` (`tutuq=true`), `ma'no` (`false`).
+6. Atoqli ot: gap o'rtasida `Roza` (lug'atda faqat kichik harfli `röza`) → o'zgarmaydi; `Ozbekiston` gap o'rtasida → `Özbekiston` (lug'atda bosh harfli).
+7. Tegilmaydi: `VAZ`, `ali1990`, `@ozod`, `#togri`, `www.togri.uz`, `ozod@mail.uz`.
+8. `keep`/`rude`: shaxsiy ≥ 2 → o'zgarmaydi; qo'pol variant → olinmaydi.
+9. Ajratgichlar bayt-bayt: `"togri,  yoq!\n\nozbek"` — bo'sh joylar, qatorlar, tinish belgilari o'z joyida; vergul kontekstni uzadi.
+10. uzc: `кандай ахвол` → `қандай аҳвол`; `ъ`: `маълумот` yozilgan `малумот` → `маълумот`.
+11. `map`: o'zgarishsiz matnda `map(i) == i`; `mano tort` (`maʼno`, +1) → `map(5) == 6`; matn oxiri → chiqish uzunligi.
+12. `mostlyScript`: `"salom дўст"` lotin ≥ 50% → true; bo'sh → false; faqat raqam → false.
+13. `MAX_CHARS` dan uzun → `text` aynan o'sha, `changed == 0`.
+14. Tezlik (haqiqiy `uz` paketi, JDK): 1000 so'zli matn < 50 ms; qo'shimcha xotira (vaqtinchalik) < 1 MB.
+
+**Oflayn baholash** (`tests/TextRestoreEval.java`, `RestoreEval` uslubida): Leipzig `uzb_community_2017` (kirill → yangi lotin), **D-041
+ajratilgan qismi**, 3 urug' × 2000 gap. Ssenariylar: A — `ö→o, ğ→g`, `ʼ/'` o'chadi (`ş ç` qoladi — `sh/ch` dan aniq tiklanadi); B — A +
+so'zlarning 20% ida `x↔h`; C — uzc `ў→у қ→к ғ→г ҳ→х`, `ъ` o'chadi (faqat ma'lumot — uzc Leipzig o'qitishda ishlatilgan).
+Metrikalar: M1 ta'sirlangan so'zlar (asl shaklida belgi bor) to'g'ri tiklangan ulushi; M2 ta'sirlanmagan so'zlarga yolg'on o'zgarish;
+M3 so'z xatosi oldin/keyin (nisbiy kamayish); M4 Viterbi vs "greedy" (har so'zga `Predictor.restorations` top-1, chap kontekst); M5 tezlik.
+**Qabul:** A: M1 ≥ 94%, M2 ≤ 0.4%, M3 ≥ −85%; B: M1 ≥ 90%; M4 Viterbi ≥ greedy + 0.5 pp (bajarilmasa — greedy ishlatiladi, kod
+soddaroq; DECISIONS'da yoziladi); M5 ≤ 50 ms / 1000 so'z; APK +0. Qo'lda (TESTING.md): Telegram'da 2000 belgilik apostrofsiz xabar,
+Android 5 telefonda "Aa" ≤ 300 ms, ⌫ qaytaradi, kursor joyi to'g'ri.
+
+**Xavflar:** korpusdagi o'z imlo xatolari (`xoxlamas`) — linguist ko'rib chiqadi; ma'nosi ikki xil juftlar — `KEEP_BONUS`; uzun maydon
+asosiy oqimda — `MAX_CHARS` va tezlik testi; kursor xaritasi (tutuq +1 belgi) — 11-test; uzc/uz paketi faol emas — jim o'tkaziladi.
+**Rad etilgan variantlar:** yozish paytida avtomatik tiklash (D-013); ikki paketni yuklash (Özbekça faol, kirill matn uchun — D-026);
+2-tahrir tuzatishni ham qo'shish (D-014 — butun matnda yolg'on o'zgarishlar); neyron model (D-002, hajm).
+**Fayllar:** `TextRestorer.java` (yangi), `AlifboIME.java` (`convertField`, `restoreText`), `tests/TextRestorerTest.java`,
+`tests/TextRestoreEval.java`, `tools/run_tests.sh`, docs (ARCHITECTURE + CLAUDE.md xaritasi qatori, TESTING, CHANGELOG).
+
+---
+
+#### F2 · Tushib qolgan bo'sh joy (`SpaceSplit`)
+
+**Nima qiladi.** Yozilayotgan so'z "o'lik" (lug'atda yo'q, korpusda uchragan davomi yo'q, shaxsiy emas, uz'da to'g'ri qo'shimchali shakl
+emas), lekin ikki ma'lum so'zga bo'linsa — **taklif** `chap o'ng` (faqat taklif, D-013; tanlansa `chap o'ng ` yoziladi).
+1. `salomqalaysan` → o'rtada `salom qalaysan`; `olibkeldim` → `olib keldim`; `rahmatkatta` → `rahmat katta`.
+2. Böşliq o'rniga qo'shni harf (böşliq ustidagi tugmalar): `salombqalaysan` → `salom qalaysan`; ru `приветмкак` → `привет как`; en `thankyou` → `thank you`.
+3. Tuzatish/tiklash bilan birga: tiklash va 1-tahrir tuzatish birinchi, bo'linish — keyingi bo'sh o'rin (yoki boshqa nomzod yo'q bo'lsa o'rtada).
+4. Bo'linmaydi: lug'atdagi qo'shma so'z (`kitobxon`, `bugun`); `Suffixes.wellFormed` (`universitetlarimizda`); gap o'rtasidagi bosh harfli
+   so'z (`Abdulaziz`); BUTUNLAY KATTA; raqamli; < 5 harf; shaxsiy ≥ 2 marta; bo'laklardan biri qo'pol yoki yashirilgan.
+5. Böşliq bosilgach taklif yo'qoladi (avtomatik almashtirish yo'q); ⌫ bilan so'z oxiriga qaytilsa yoki F3 bilan so'z ustiga bosilsa — yana chiqadi.
+
+**Asos:** Bast va b. 2021/2023 — bo'sh joy xatolari alohida, keng tarqalgan xato turi (neyron yechim F1 87.5–99%); VelociTap (CHI 2015) —
+dekoder bo'sh joyni tiklay oladi. Bizda hozir `salomqalaysan` — hech qanday taklif yo'q (1-tahrir emas, davomi yo'q).
+
+**Sof klass:**
+```java
+final class SpaceSplit {
+    static final int MIN_LEN = 5, MIN_PART = 2, MAX_OUT = 2;
+    static int MIN_FREQ = 20;                         // SpaceEval bilan tanlanadi: {5, 10, 20, 50}
+    static final double BIGRAM_BONUS = Math.log(20), NEIGHBOR_PENALTY = Math.log(4);
+    interface Model { int freq(String key); int count(String a, String b); boolean wellFormed(String key); }
+    /** key — PersonalWords.key (kichik harf); natija — "chap o'ng" kalitlar, ball bo'yicha, ≤ n */
+    static List<String> splits(String key, Lang lang, Model m, int n);
+    /** böşliq ustidagi harflar: uz/en "cvbnm", ru "смитьб", uzc "смить" */
+    static String spaceNeighbors(Lang lang);
+}
+```
+Qoidalar: (a) tushib qolgan: `i ∈ [MIN_PART, len − MIN_PART]`, `l = key[0,i)`, `r = key[i,len)`; (b) qo'shni harf: `key[i] ∈ spaceNeighbors`,
+`l = key[0,i)`, `r = key[i+1,len)`, ikkalasi ≥ `MIN_PART`. `fl = freq(l) ≥ 1` (yoki `wellFormed(l)`), `fr = freq(r) ≥ 1` yoki
+`wellFormed(r)` (→ `fr = MIN_FREQ`); qabul: `count(l, r) > 0` **yoki** `fl ≥ MIN_FREQ && fr ≥ MIN_FREQ`. Ball = `ln(1+fl) + ln(1+fr)` +
+(`count > 0` ? `BIGRAM_BONUS + ln(1+count)` : 0) − ((b) ? `NEIGHBOR_PENALTY` : 0). Takrorsiz, ≤ n. `spaceNeighbors` — `Lang.rows[2]`
+ichida bo'lishi va `Layouts` dagi böşliq oralig'iga (± 0.5 tugma) tushishi testda tekshiriladi; farq bo'lsa geometriyaga moslanadi.
+
+**Android ulanish — faqat sof qatlam + 1 qator `AlifboIME`:**
+- `Predictor`: `public boolean spaceSplit = true;` + `SpaceSplit.Model` adapteri (`dict.freq`, `base.count(bkey(a), bkey(b))`,
+  `sfx != null && Suffixes.wellFormed(k, md)`). `predict()` da `corrections` siklidan **keyin**:
+  `if (spaceSplit && !c.prefix.isEmpty() && keys.size() < n && splittable(c, pref)) for (k : SpaceSplit.splits(pref, lang, sm, MAX_OUT)) …`
+  — `seen`, `rejected` har bo'lak uchun (`rejected(l) || rejected(r)` → o'tkaziladi). `splittable`: `pref.length() ≥ MIN_LEN`, `!dict.contains`,
+  `!dict.hasContinuation(pref, 1)`, shaxsiy `count < MIN_COUNT`, `!(sfx != null && Suffixes.wellFormed)`, KATTA/raqam yo'q, gap o'rtasida
+  bosh harf emas (`!(isUpperCase(prefix[0]) && !c.sentenceStart())`). `contextRank = true` da ham ishlaydi (o'sha joyda).
+- `display()`: kalitda bo'sh joy bo'lsa — har bo'lak alohida (`form`, tutuq), birinchisi `matchCase(…, c.prefix)`, ikkinchisi lug'at ko'rinishida.
+- `AlifboIME.onPick`: `boolean mine = …` ga `&& word.indexOf(' ') < 0` — ikki so'zli taklif **o'rganilmaydi** (shaxsiy lug'atga bo'sh
+  joyli "so'z" tushmasin). Boshqa o'zgarish yo'q (`commitText(word + " ")` ikki so'zni to'g'ri yozadi).
+
+**Maxfiylik:** yangi o'qish yo'q (o'sha 100 belgilik `Context`), saqlash yo'q, o'rganilmaydi; parol/texnik maydonlarda takliflar o'chiq.
+
+**Testlar** (`tests/SpaceSplitTest.java`; `run_tests.sh`: `CORE` + `$K/SpaceSplit.java`):
+1. `salomqalaysan` (salom:500, qalaysan:80, bigram 30) → [`salom qalaysan`].
+2. Qo'shni harf: `salombqalaysan`, `salomnqalaysan` → `salom qalaysan`; `salomaqalaysan` (a — qo'shni emas) → bo'sh.
+3. Bigram ustunligi: `bugunkeldi` — `bugun keldi` (bigram bor) va `bu gunkeldi` (yo'q) → faqat/birinchi `bugun keldi`; ikki
+   to'g'ri bo'linishdan bigramlisi birinchi.
+4. `MIN_FREQ`: bigramsiz va bo'lak f < `MIN_FREQ` → bo'sh; bigram bilan f ≥ 1 yetarli.
+5. `MIN_PART`: `asalom` → `a salom` emas.
+6. `wellFormed(r)`: `kitobkitoblarimizda` → `kitob kitoblarimizda`.
+7. `spaceNeighbors(l)` ⊂ `l.rows[2]` (4 til) va `Layouts` böşliq oralig'ida.
+8. `Predictor.predict`: lug'atdagi `kitobxon`, davomi bor `salomla…`, `wellFormed` shakl, gap o'rtasida `Abdulaziz`, `PDF`, `ali1990` → bo'linish yo'q.
+9. `predict` tartibi: tuzatish bor bo'lsa birinchi u, bo'linish keyin; hech narsa bo'lmasa bo'linish o'rtada.
+10. Qo'pol bo'lak → yo'q; shaxsiy ≥ 2 → yo'q; yashirilgan bo'lak → yo'q.
+11. `display`: `Salomqalaysan` → `Salom qalaysan` (birinchi bo'lak bosh harf, ikkinchisi lug'at ko'rinishida); `ma'noyöq` → `maʼno yöq`
+    (`tutuq = true`, bo'laklar lug'atda); bo'linish o'zi tiklash qilmaydi (`manoyoq` → bo'laklar lug'atda bo'lmasa — bo'sh).
+12. `spaceSplit = false` → mavjud `PredictorTest`, `Integration150Test`, `SuffixesTest` o'zgarishsiz; `true` da ham o'tadi.
+13. Tezlik: `splits` o'rtacha < 0.1 ms, maksimum < 1 ms (24 harf, haqiqiy uz paketi).
+
+**Oflayn baholash** (`tests/SpaceEval.java`): `PredictEval` bilan bir xil korpus va D-041 bo'linmasi (uz/uzc — Leipzig, ru/en — Tatoeba),
+har til 3 urug' × 2000 gap. Har gapda tasodifiy qo'shni juft (ikkalasi ≥ 2 harf, faqat harf) (i) bo'sh joysiz qo'shiladi, (ii) bo'sh joy
+o'rniga tasodifiy `spaceNeighbors` harfi; so'z oxirida (bo'sh joydan oldin), oldingi so'zlar to'g'ri. **R1** — o'rtada, **R3** — top-3.
+Yolg'on: toza gaplarning har so'zida (so'z oxirida) bo'linish top-3 da (**FP3**) va o'rtada (**FP1**); yozish davomida (prefiks ≥ 5) (**FPp**).
+**Qabul:** (i) R3 ≥ 75% uz/ru/en, ≥ 65% uzc; R1 ≥ 60%; (ii) R3 ≥ 60%; FP3 ≤ 0.3%, FP1 ≤ 0.1%, FPp ≤ 0.3%; `PredictEval` KSR va 2 harfdan
+top-3 regressiyasi ≤ 0.1 pp; `predict` p95 +≤ 0.3 ms; APK +0. `MIN_FREQ` — avval FP chegarasi, keyin eng yuqori R3. Mezon
+bajarilmasa — `spaceSplit = false` (D-041 kabi), natija DECISIONS'da.
+
+**Xavflar:** agglyutinativ so'zning tasodifiy bo'linishi (`kelajak` → `kel ajak`? — lug'atda bor, tetiklanmaydi; lug'atda yo'q noyob
+shakllar — FP o'lchovi); ismlar (gap boshidagi `Abdulaziz` — bosh harf qoidasi faqat gap o'rtasida; gap boshida FP o'lchanadi);
+`Predictor` da F1 (1.6.0) kodi yonida — mavjud testlar to'liq o'tsin.
+**Rad etilgan variantlar:** böşliqda avtomatik bo'lish (D-013); 3 va undan ko'p bo'lak (nomzodlar portlaydi, foydasi kam); bo'sh joy
+qo'yilgandan keyin oldingi so'zni almashtirish (AlifboIME'da `pickSwap` kabi yo'l kerak — "Ortiqcha bo'sh joy" bilan 1.7.x da);
+neyron segmentatsiya (D-002).
+**Fayllar:** `SpaceSplit.java` (yangi), `Predictor.java`, `AlifboIME.java` (`onPick` 1 shart), `tests/SpaceSplitTest.java`, `tests/SpaceEval.java`,
+`tools/run_tests.sh`, docs (ARCHITECTURE + xarita, TESTING, CHANGELOG).
+
+---
+
+#### F3 · Söz ustida tuzatiş — kursor so'z ichida bo'lsa takliflar butun so'z uchun (`WordAtCursor`)
+
+**Nima qiladi.** Foydalanuvchi kursorni (barmoq, böşliqda surish yoki imlo tekshiruvi chizig'i ustiga bosib) so'z **ichiga** qo'ysa,
+takliflar butun so'z uchun hisoblanadi (tiklash, tuzatish, F2 bo'linish, davomlar) va tanlansa **butun so'z** almashadi, kursor yangi so'z
+oxirida, bo'sh joy qo'shilmaydi.
+1. `Bugun mak|tbga bordim` → takliflar: o'rtada `maktabga` → `Bugun maktabga| bordim`.
+2. Imlo tekshiruvi (D-032) `xayotimda` ni belgilagan — ustiga bosiladi → `hayotimda`; `to|gri` → `töğri`.
+3. So'z oxirida, keyin matn bor: `salom| dunyo` → taklif tanlansa ikkinchi bo'sh joy qo'shilmaydi (hozir `salom  dunyo`), kursor mavjud
+   bo'sh joydan keyin; `salom|, dunyo` — bo'sh joysiz, kursor so'z oxirida.
+4. Hozirgi xato tuzatiladi: kursor so'z ichida bo'lsa takliflar faqat chap bo'lak uchun edi va tanlansa `kitob obni` kabi buzilardi.
+5. Ishlamaydi (hozirgidek): parol/email/URL/raqam maydon (takliflar o'chiq), belgilangan matn, so'z > 32 belgi, kursor so'z boshida
+   (chap bo'lak bo'sh), ilova `getTextAfterCursor` da `null` qaytarsa; emoji qidiruvi va raqam paneli holatlari.
+
+**Asos:** TapFix (Sensors 2025) — so'zga bosib tuzatish kursorli usullardan 43–44% tez; JustCorrect (UIST 2020) — −12.8%; Gboard'da bor.
+Bizda imlo tekshiruvi xatoni ko'rsatadi, lekin klaviatura uni to'g'ri almashtira olmaydi — bu bo'shliq yopiladi.
+
+**Sof klass:**
+```java
+final class WordAtCursor {
+    static final int AFTER_WINDOW = 32, MAX_WORD = 32;
+    final String left, right;          // kursordan oldingi va keyingi so'z bo'laklari (left bo'sh emas)
+    final char next;                   // so'zdan keyingi belgi (0 — matn oxiri / noma'lum)
+    /** null — kursor so'zda emas, left bo'sh, so'z > MAX_WORD yoki after == null */
+    static WordAtCursor find(CharSequence before, CharSequence after);
+    String word();                     // left + right
+    boolean inside();                  // right bo'sh emas
+    /** Predictor.context uchun: before + right (so'z kursor oxirida turgandek) */
+    String contextText(CharSequence before);
+    /** tanlangan so'zdan keyin kursor qancha suriladi: next bo'sh joy bo'lsa +1, aks holda 0 */
+    int skipAfter();
+}
+```
+So'z belgisi — `Suggester.currentWord` bilan **bir xil** qoida (`Character.isLetter` yoki `Suggester.norm(c) == '\''`); `left` =
+`Suggester.currentWord(before)`; `right` — `after` boshidagi so'z belgilari, oxiridagi apostroflar kesiladi (`trimApostrophes`).
+`inside() == false` bo'lsa obyekt faqat `next` uchun qaytadi (`next` bo'sh joy yoki `.,!?;:)»"` bo'lsa), aks holda null.
+
+**Android ulanish (`AlifboIME`):**
+- Maydonlar: `private WordAtCursor rec;` `private boolean afterEmpty;` (matn oxirida yozilmoqda — qayta o'qilmaydi).
+- `onUpdateSelection` else-tarmog'i (kursor ko'chdi): `afterEmpty = false;`. `onFinishInputView`/`onStartInputView`: `rec = null; afterEmpty = false;`.
+- `updateSuggestions()`: takliflar shartlari tekshiruvidan **keyin**, `Predictor.context` dan oldin:
+  `CharSequence before = ic.getTextBeforeCursor(Predictor.WINDOW, 0); rec = null;`
+  `if (!afterEmpty) { CharSequence after = ic.getTextAfterCursor(WordAtCursor.AFTER_WINDOW, 0); if (after != null && after.length() == 0) afterEmpty = true; else rec = WordAtCursor.find(before, after); }`
+  `Predictor.Context c = Predictor.context(rec != null && rec.inside() ? rec.contextText(before) : before);`
+  Aqlli tegish (`touchFor`) — hamon chap bo'lak bo'yicha (`Predictor.context(before).prefix`). `rec.inside()` bo'lsa emoji taklifi va
+  `swapSuggestion` o'tkaziladi (ular so'z kursor oxirida deb hisoblaydi).
+- `onPick(word)` boshi (swap va emoji tekshiruvlaridan keyin): `if (rec != null && pickRecorrect(word, rec)) return;`
+- Yangi `pickRecorrect(word, r)`: `beginBatchEdit`; `before` (64) va `after` (`AFTER_WINDOW`) qayta o'qiladi, `WordAtCursor.find` natijasi
+  `r` bilan bir xil (`left`, `right`, `next`) bo'lmasa — `endBatchEdit`, `false` (oddiy yo'l). Aks holda `deleteSurroundingText(left.length(),
+  right.length())`, `commitText(word, 1)`; `skipAfter() == 1` → `setSelection(p + 1, p + 1)` (`p` = `selStart − left.length() + word.length()`).
+  **O'rganilmaydi**; holat: `endChain(false)`, `logic.reset()`, `ownStart = -1`, `tainted = false`, `autoSpace = false`, `expectJump = true`,
+  `lastKeyTime = now`, `rec = null`; `candidates.setSuggestions(NONE)`, `updateAutoShift()`.
+- Sozlama yo'q ("Takliflar"ga bog'liq). `CandidateView` o'zgarmaydi.
+
+**Maxfiylik (yangi o'qish — D-049):** kursordan **keyin ≤ 32 belgi**, faqat takliflar ruxsat etilgan maydonda (o'sha shartlar: `suggestOn`,
+`fieldSuggest`, `!sensitiveField`, paket tayyor), faqat kursor foydalanuvchi tomonidan ko'chirilgan yoki matn o'rtasida yozilayotganda (matn
+oxirida yozishda — `afterEmpty`, qayta o'qilmaydi); faqat xotirada, keyingi yangilanishgacha; saqlanmaydi, o'rganilmaydi, log yo'q.
+`ClipboardManager` yo'q. Koordinator: DECISIONS D-049 va CLAUDE.md QAT'IY QOIDA 4 dagi "kursordan oldin ko'pi bilan 100 belgi" qatoriga
+"kursordan keyin ko'pi bilan 32 belgi (so'z ustida tuzatiş)" qo'shimchasi — **privacy-guard tasdig'i va foydalanuvchi roziligi bilan**.
+
+**Testlar** (`tests/WordAtCursorTest.java`; `run_tests.sh`: `CORE` + `$K/WordAtCursor.java`):
+1. `find("Bugun mak", "tbga bordim")` → left `mak`, right `tbga`, next ' ', `word()` = `maktbga`, `inside()`.
+2. `find("salom", " dunyo")` → `!inside()`, `skipAfter() == 1`; `find("salom", ", dunyo")` → `skipAfter() == 0`; `find("salom", "")` → null.
+3. `find("Bugun ", "maktab")` → null (left bo'sh); `find("", "")` → null; `after == null` → null.
+4. Apostrof: `find("o'", "zbek")` → `o'zbek`; `find("maʼ", "no")` → `maʼno`; oxirgi apostrof kesiladi (`'salom'`).
+5. Raqam/belgi to'xtatadi: `find("abc", "12")` → `!inside()`; defis: `find("yam-ya", "şil")` → left `ya`.
+6. `> MAX_WORD` → null; kirill va lotin bir xil.
+7. `contextText("Bugun mak")` = `Bugun maktbga`; `Predictor.context(...)` → `prefix = maktbga`, `prev1 = Bugun`.
+8. Matn butunligi (Android'siz simulyatsiya): 2000 tasodifiy (matn, kursor) — `before − left + word + after − right` uzunligi va mazmuni
+   kutilganiga 100% teng; `skipAfter` bilan kursor joyi to'g'ri.
+9. `Suggester.currentWord` bilan moslik: har `before` uchun `find(before, " ").left.equals(Suggester.currentWord(before))` (bo'sh bo'lmasa).
+10. Tezlik: `find` < 0.01 ms.
+
+**Oflayn baholash** (`tests/RecorrectEval.java`): `PredictEval` korpuslari (uz, ru, en; D-041 bo'linmasi), 3 urug' × 1000 gap. Har gapda ≥ 4
+harfli so'z buziladi: (a) 1-tahrir opechatka (qo'shni tugma almashuvi, `Corrector` uslubi), (b) uz — apostrofsiz (`ö→o, ğ→g, ʼ` o'chadi),
+(c) F2 bilan — keyingi so'z bilan qo'shilgan; kursor so'z ichida tasodifiy joyda (oxirida emas). Baza — hozirgi xatti-harakat (chap bo'lak
+bo'yicha `predict` + eski `onPick` simulyatsiyasi: matn to'g'ri bo'lib qolgan ulush); yangi — `contextText` bilan `predict`, to'g'ri so'z
+top-1/top-3. Toza so'zlarda: o'rtadagi taklif so'zni o'zgartiradigan tuzatish bo'lgan ulush.
+**Qabul:** (a) top-3 ≥ 85%, (b) top-3 ≥ 93%, (c) top-3 ≥ 60% (F2 yoqilgan bo'lsa); baza (a) ≤ 10% (xato mavjudligini tasdiqlaydi); toza
+so'zlarda o'rtada yolg'on tuzatish ≤ 1%; matn butunligi (8-test) 100%; `updateSuggestions` matn oxirida yozishda qo'shimcha IPC **0**
+(`afterEmpty`, qo'lda tekshiruv — TESTING.md: Android 5/8/15, Telegram, Chrome, Gmail); APK +0.
+
+**Xavflar:** ilovalar `getTextAfterCursor` ni har xil qaytaradi (null, kesilgan) — null → hozirgi yo'l; `onUpdateSelection` kechikishi —
+`pickRecorrect` dagi qayta tekshiruv; matn o'rtasida yozishda har tugmada qo'shimcha IPC — faqat `afterEmpty == false` bo'lganda; LayoutSwap
+(`swapSuggestion`) va emoji — `inside()` da o'chiq; böşliqda surish (D-034) paytida har qadamda `updateSuggestions` — o'qish ≤ 32 belgi, arzon.
+**Rad etilgan variantlar:** so'zni `setComposingRegion` bilan belgilash (ilovalar har xil chizadi, Android 5 da xatolar; oddiy
+`deleteSurroundingText` yetarli); kursordan keyin 100 belgi (so'z uchun 32 yetarli — kamroq o'qish); kursor so'z boshida ham ishlash (o'ngdagi
+so'zni almashtirish kutilmagan); TapFix uslubida harflar oynasi (yangi UI, murakkablik 4).
+**Fayllar:** `WordAtCursor.java` (yangi), `AlifboIME.java`, `tests/WordAtCursorTest.java`, `tests/RecorrectEval.java`, `tools/run_tests.sh`,
+docs (ARCHITECTURE + xarita, TESTING qo'lda sinov, CHANGELOG; D-049 — koordinator).
