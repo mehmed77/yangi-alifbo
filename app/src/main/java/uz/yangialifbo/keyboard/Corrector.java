@@ -63,26 +63,33 @@ public final class Corrector {
      * @param key yozilgan so'z (PersonalWords.key ko'rinishida — kichik harf, ' apostrof)
      * @return eng yaxshi n ta tuzatish (kalit ko'rinishida), eng yaxshisi birinchi
      */
-    public List<String> candidates(String key, int n, Scorer scorer) {
+    public List<String> candidates(String key, int n, Scorer scorer) { return candidates(key, n, scorer, 0, Integer.MAX_VALUE); }
+
+    /**
+     * Faqat [from, to) pozitsiyalardagi tahrirlar (o'chirish, o'rin almashuvi va almashtirish — i-harf, qo'shish — i-harfdan oldin).
+     * MorphFix (1.9.0 F1) — qo'shimcha qismidagi xato uchun so'z boshini qayta yasamaydi. Birinchi farqli harfi [from, to) da bo'lgan
+     * har bir nomzod shu oraliqdagi tahrir bilan ham hosil bo'ladi (qo'shaloq harfdagi o'chirish/qo'shish — oxirgisi bilan teng).
+     */
+    public List<String> candidates(String key, int n, Scorer scorer, int from, int to) {
         final Map<String, Double> best = new HashMap<>();
         if (!canCorrect(key) || n <= 0) return new ArrayList<>();
-        int len = key.length();
+        int len = key.length(), lo = Math.max(0, from), hi = Math.min(len, to);
         char[] w = key.toCharArray();
         StringBuilder sb = new StringBuilder(len + 1);
         // o'chirish
-        for (int i = 0; i < len; i++) {
+        for (int i = lo; i < hi; i++) {
             sb.setLength(0); sb.append(w, 0, i).append(w, i + 1, len - i - 1);
             consider(sb.toString(), 0, key, scorer, best);
         }
         // qo'shni harflar o'rni almashuvi
-        for (int i = 0; i + 1 < len; i++) {
+        for (int i = lo; i + 1 < len && i < hi; i++) {
             if (w[i] == w[i + 1]) continue;
             sb.setLength(0); sb.append(w);
             sb.setCharAt(i, w[i + 1]); sb.setCharAt(i + 1, w[i]);
             consider(sb.toString(), 0, key, scorer, best);
         }
         // almashtirish
-        for (int i = 0; i < len; i++) {
+        for (int i = lo; i < hi; i++) {
             for (int a = 0; a < alphabet.length(); a++) {
                 char ch = alphabet.charAt(a);
                 if (ch == w[i]) continue;
@@ -92,7 +99,7 @@ public final class Corrector {
             }
         }
         // qo'shish
-        for (int i = 0; i <= len; i++) {
+        for (int i = lo, last = to > len ? len : hi - 1; i <= last; i++) {
             for (int a = 0; a < alphabet.length(); a++) {
                 sb.setLength(0); sb.append(w, 0, i).append(alphabet.charAt(a)).append(w, i, len - i);
                 consider(sb.toString(), 0, key, scorer, best);

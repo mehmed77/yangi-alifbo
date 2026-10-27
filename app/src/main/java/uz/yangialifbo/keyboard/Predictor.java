@@ -12,6 +12,7 @@ import java.util.Set;
  * Ustuvorlik tartibi (yuqoridagisi birinchi):
  *   0. Aralash yozuv tuzatishi (fixMixed), ingliz apostrofsiz qisqartma, xato so'z tuzatishi (Corrector; faqat taklif)
  *   0½. "O'lik" so'zni ikki so'zga bo'lish — tushib qolgan bo'sh joy (SpaceSplit, 1.7.0 F2; faqat taklif)
+ *   0¾. (faqat uz) lug'atda yo'q, lekin o'zak + qo'shimchalar zanjiri bo'lgan tuzatish — MorphFix (1.9.0 F1; faqat taklif)
  *   1. Shaxsiy trigram, shaxsiy bigram, umumiy trigram, umumiy bigram (prefiksga mos)
  *   2. Kontekst bo'yicha hech narsa yo'q (verguldan keyin) — gap boshi ro'yxati
  *   3. (so'z yozilayotgan bo'lsa) foydalanuvchi ko'p yozgan so'zlar, keyin umumiy lug'at
@@ -58,9 +59,38 @@ public final class Predictor {
      * salom qalaysan; faqat taklif, D-013). Tuzatishlardan keyin. Ikki so'zli taklif o'rganilmaydi (AlifboIME.onPick).
      */
     public boolean spaceSplit = true;
-    /** UzMorph/Suffixes uchun lug'at chastotasi (yo'q bo'lsa −1). */
-    private final UzMorph.Dict md = new UzMorph.Dict() {
+    /**
+     * Morfologik tuzatish (1.9.0 F1, faqat uz to'liq paketda): lug'atda yo'q, lekin o'zak + qo'shimchalar zanjiridan iborat
+     * so'zdagi opechatka (kitobimdq → kitobimda) — lug'at tuzatishlaridan keyin bo'sh qolgan o'rinlarga (MorphFix; faqat taklif).
+     */
+    public boolean morphFix = true;
+    /** Kalitning lug'atdagi (f ≥ 1) eng uzun bosh qismi (≥ 3 harf) atoqli ot (bosh harf bilan) — Özbekistonninv → Özbekiston. */
+    private boolean capStem(String key) {
+        Suggester d = dict;
+        for (int i = key.length() - 1; i >= 3; i--) {
+            String p = key.substring(0, i);
+            if (d.freq(p) < 1) continue;
+            String f = d.form(p);
+            return f != null && Character.isUpperCase(f.charAt(0));
+        }
+        return false;
+    }
+    /** dict ning f ≥ MorphFix.MIN_STEM_F qismi (LanguagePack.stems) — faqat MorphFix tezligi uchun; null — butun lug'atdan qidiriladi. */
+    Suggester stems;
+    /** UzMorph/Suffixes/MorphFix uchun lug'at chastotasi (yo'q bo'lsa −1) va bosh bo'yicha qidiruv (MorphFix tezligi uchun). */
+    private final MorphFix.Lex md = new MorphFix.Lex() {
         @Override public int freq(String key) { Suggester d = dict; return d == null ? -1 : d.freq(key); }
+        // f ≥ MIN_STEM_F so'rovlari — paketdagi kichik nusxadan (stems), aks holda butun lug'atdan (natija bir xil)
+        @Override public boolean prefixFreq(String prefix, int minFreq) {
+            Suggester s = stems, d = dict;
+            if (s != null && minFreq == MorphFix.MIN_STEM_F) return s.hasPrefixFreq(prefix, 0);
+            return d != null && d.hasPrefixFreq(prefix, minFreq);
+        }
+        @Override public String nextLetters(String prefix, int minFreq) {
+            Suggester s = stems, d = dict;
+            if (s != null && minFreq == MorphFix.MIN_STEM_F) return s.nextLetters(prefix, 0);
+            return d == null ? "" : d.nextLetters(prefix, minFreq);
+        }
     };
     /**
      * SpaceSplit uchun ma'lumot: lug'at chastotasi million so'zga (tillar lug'ati turli hajmdagi korpusdan — chegara bitta
@@ -128,6 +158,7 @@ public final class Predictor {
         corrector = p.corrector;
         skel = p.skel;
         sfx = p.suffixes;
+        stems = p.stems;
     }
 
     /** So'z yozilayotganda emoji uchun kalit kamida shuncha harf (qisqa kalitlar — it, oh, er — faqat so'z tugagach). */
@@ -254,7 +285,9 @@ public final class Predictor {
             }
 
         // Xato yozilgan so'z: eng yaxshi tuzatish birinchi (o'rtada, qalin), qolgan joylarga — keyingi nomzodlar yoki davomlar
-        for (String k : corrections(c.prefix, n)) {
+        boolean proper = !c.prefix.isEmpty() && Character.isUpperCase(c.prefix.charAt(0)) && !c.sentenceStart();
+        List<String> morph = new ArrayList<>();
+        for (String k : corrections(c.prefix, n, proper, morph)) {
             if (keys.size() >= n || seen.contains(k)) continue;
             seen.add(k);
             keys.add(k);
@@ -269,6 +302,12 @@ public final class Predictor {
                 seen.add(k);
                 keys.add(k);
             }
+        // Morfologik tuzatish (1.9.0 F1) — bo'linishdan keyin (SpaceEval: oldin qo'yilsa bo'linish top-3 dan chiqib qolardi)
+        for (String k : morph) {
+            if (keys.size() >= n || seen.contains(k)) continue;
+            seen.add(k);
+            keys.add(k);
+        }
 
         String bpref = c.prefix.isEmpty() ? "" : lang.canonical(c.prefix);
         if (contextRank) {
@@ -457,7 +496,13 @@ public final class Predictor {
      * lug'atidan olingan (chastota 0) — "kitbo" -> "kitboş" kabi kam uchraydigan davom tuzatishni to'smasin.
      * Bunday davom baribir yon joyda taklif qilinadi.
      */
-    List<String> corrections(String prefix, int n) {
+    List<String> corrections(String prefix, int n) { return corrections(prefix, n, false, null); }
+
+    /**
+     * proper — gap o'rtasida bosh harf bilan yozilgan so'z (atoqli ot bo'lishi mumkin): MorphFix ishlamaydi (lug'at tuzatishi qoladi).
+     * morph — MorphFix nomzodlari shu ro'yxatga (predict ularni bo'linish takliflaridan keyin qo'yadi); null — natija oxiriga.
+     */
+    List<String> corrections(String prefix, int n, boolean proper, List<String> morph) {
         List<String> none = new ArrayList<>();
         final Suggester d = dict;
         if (!correct || d == null || prefix.isEmpty()) return none;
@@ -485,6 +530,22 @@ public final class Predictor {
             for (String c : out)
                 if (sk.size() < n && (UzMorph.skeletonPair(key, c) || d.freq(c) >= SUFFIX_KEEP_FREQ)) sk.add(c);
             out = sk;
+        }
+        // Morfologik tuzatish (1.9.0 F1): bo'sh qolgan tuzatish o'rinlariga lug'atda yo'q, lekin to'g'ri tuzilgan shakl
+        // (kitobimdq → kitobimda). guard — yozilgan so'z o'zi to'g'ri shakl yoki tugallanadigan (D-044, D-015): yo'q;
+        // BUTUNLAY KATTA (qisqartma) va gap o'rtasida bosh harfli (ism: Duşanbeda ↛ Duşanbada; MorphFixEval: yolg'on 0.48 → 0.40%)
+        // — yo'q, agar o'zagi lug'atda atoqli ot bo'lmasa (Özbekistonninv → Özbekistonning qoladi: R-list +1.3 pp, yolg'on o'zgarmadi). Lug'atda davomi bor (imlo lug'atidagi f = 0 ham: hammaq → hammaqsad) — so'z hali yozilayotgan bo'lishi mumkin
+        // (D-015; oddiy tuzatish bunda ishlaydi, taxminiy shakl esa davomni siqib chiqarardi). uz da cont > 0 — yuqorida return
+        if (morphFix && lang == Lang.UZ && sfx != null && !guard && out.size() < n && !(proper && !capStem(key))
+                && !prefix.equals(prefix.toUpperCase(Locale.ROOT)) && !d.hasContinuation(key, 0)) {
+            int room = Math.min(n - out.size(), MorphFix.MAX_OUT);
+            List<String> to = morph != null ? morph : out;
+            for (String c : MorphFix.candidates(key, corrector, md, sfx, MorphFix.MAX_OUT + 2)) {
+                if (room == 0) break;
+                if (out.contains(c) || rejected(c) || rudeStem(c)) continue;     // qo'pol/yashirilgan so'z yoki o'zak
+                to.add(c);
+                room--;
+            }
         }
         if (cont > 0) {
             List<String> strong = new ArrayList<>();

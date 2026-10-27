@@ -5,7 +5,7 @@ Bog'liq: [[DECISIONS]] · [[CHANGELOG]] · [[TESTING]] · [[ROADMAP]]
 Klaviatura bitta jarayonda ishlaydi: `AlifboIME` (InputMethodService) va `SetupActivity`. Hech qanday XML layout yo'q —
 `KeyboardView`, `CandidateView`, `EmojiView` Canvas'da o'zi chiziladi. Android'ga bog'liq bo'lmagan mantiq
 (`Engine`, `TypingLogic`, `Suggester`, `Predictor`, `Corrector`, `PersonalWords`, `PersonalPhrases`, `NgramModel`,
-`Blocklist`, `SecureFile`, `EmojiData`, `EmojiRecents`, `Layouts`, `Theme`, `Transliterator`, `Fields`, `UzMorph`, `Suffixes`, `TapFilter`) oddiy JDK bilan
+`Blocklist`, `SecureFile`, `EmojiData`, `EmojiRecents`, `Layouts`, `Theme`, `Transliterator`, `Fields`, `UzMorph`, `Suffixes`, `MorphFix`, `TapFilter`) oddiy JDK bilan
 test qilinadi (`tests/`).
 
 ## Ko'rinish (oyna tuzilishi)
@@ -103,6 +103,7 @@ Lang (o'zgarmas tavsif)              LanguagePack (faol til ma'lumoti, xotirada 
   personalSuffix ("" | uzc | ru | en)  corrector Corrector(lang)
                                        skel    SkeletonIndex ← dict dan quriladi (faqat uz/uzc, yengil paketda yo'q)
                                        suffixes Suffixes   ← uz_suffixes.txt (1.6.0 F1; faqat uz, yengil paketda yo'q)
+                                       stems   Suggester  ← dict.subset(f ≥ 20) (1.9.0 F1, MorphFix tezligi; suffixes bor paketda)
   canonical(): kichik harf, ' , ё→е; uz — eski lotin → yangi (boshqa tillarda "she" o'zgarmaydi)
 ```
 - `AlifboIME.loadLanguage(lang)` — fon oqimi `til-<id>`: `PersonalWords/PersonalPhrases.get(dir, codec, suffix)` +
@@ -173,6 +174,9 @@ Predictor.predict(context, 3, shift):
       jamiyati, sudi) — nomzodlardan faqat skelet juftligi (xayotga → hayotga) va f ≥ SUFFIX_KEEP_FREQ (bizing → bizning) qoladi
    0½. SpaceSplit (1.7.0 F2, spaceSplit) — "o'lik" prefiks (≥ 5, lug'atda yo'q, davomi yo'q, qo'shimchali shakl emas) ikki
       so'zga: "salom qalaysan" (bo'sh o'ringa; boshqa nomzod yo'q — o'rtada); display — har bo'lak o'z ko'rinishida
+   0¾. MorphFix (1.9.0 F1, morphFix, faqat uz to'liq paket) — corrections() ichida hisoblanadi, bo'linishdan keyin qo'yiladi:
+      lug'atda yo'q, lekin f ≥ 20 o'zak + jadvaldagi zanjir bo'lgan 1-tahrir nomzodi (kitobimdq → kitobimda), ≤ 2 ta, bo'sh
+      o'rinlarga; guard, gap o'rtasida bosh harf, KATTA, lug'atda davomi bor (f = 0 ham) — yo'q
    1. PersonalPhrases trigram  2. bigram (usePersonal)  3. NgramModel trigram  4. bigram (16 tagacha davom, 1.5.0)
    5. PersonalWords.suggest(prefix)  6. Suggester.suggest(prefix)
    6½. suffixComplete (1.6.0 F1, faqat uz, contextRank=false): FAQAT bo'sh qolgan o'rinlarga Suffixes.complete —
@@ -249,6 +253,19 @@ CandidateView.setSuggestions(String[], int[][] marks) — 0-element o'rtada qali
   parol/ism/manzil/inkognito/texnik maydon, emoji qidiruvi, raqam paneli.
 
 Takliflar faqat: o'zbekcha klaviatura, `fieldSuggest`, sozlama yoqilgan, tanlov yo'q.
+
+### Morfologik tuzatish (1.9.0 F1, `MorphFix`)
+- `kitobimdq` → `kitobimda`, `kitoblarimgs` → `kitoblarimga`, `kitpbimda` → `kitobimda`, `yaxşiliq` → `yaxşilik`: lug'atda yo'q, lekin
+  to'g'ri tuzilgan shakldagi opechatka. Faqat taklif (D-013), faqat uz to'liq paketda; tanlash va o'rganish — oddiy tuzatish yo'li.
+- Nomzodlar — `Corrector` ning 1-tahrirlari (o'sha alifbo, qo'shni tugma bonusi); qabul: lug'atda yo'q, `UzMorph.stemAt` bo'yicha
+  f ≥ 20 o'zak + to'g'ri zanjir (yagona qoidalar manbai — imlo, `Suffixes` bilan bir xil) va zanjir `uz_suffixes.txt` jadvalida.
+  Ball (noisy-channel, Sirts 2012): ln(1 + o'zak f) + ln(1 + zanjir sanog'i) − 1 + qo'shni tugma / k↔q, g↔ğ, h↔x bonusi (0.7).
+- 1-bosqich — tahrir faqat eng qisqa f ≥ 20 o'zak oxiridan (`stemEnd` − 1) o'ngda; bo'sh bo'lsa va so'z ≤ 14 harf — 2-bosqich
+  (o'zak ichida). Tezlik: chapdagi o'zak nuqtalari kalit uchun bir marta, o'ngdagilari faqat `LanguagePack.stems` (lug'atning f ≥ 20
+  qismi, ~3.5 ming so'z) da shu bosh bilan so'z bo'lsa; natija tezlatmasiz hisob bilan bir xil (`MorphFixTest`). O'rtacha ~0.3 ms (JDK).
+- `Predictor.corrections` oxirida (`morphFix && uz && sfx && !guard`, gap o'rtasida bosh harf emas, KATTA emas, lug'atda davomi yo'q),
+  `predict` ularni `SpaceSplit` takliflaridan keyin qo'yadi. `Suggester.find` endi faqat `lowerBound` o'rnini tekshiradi (lug'at
+  norm tartibida — `MorphFixTest` 4 til faylini tekshiradi), `nextLetters`/`hasPrefixFreq`/`subset` — MorphFix uchun.
 
 ### Tushib qolgan bo'sh joy (1.7.0 F2, `SpaceSplit`)
 - `salomqalaysan` → `salom qalaysan`, böşliq o'rniga qo'shni harf ham (`salombqalaysan`; uz/en `cvbnm`, ru `смитьб`, uzc `смить` —
@@ -385,6 +402,7 @@ onPause / onStop / oyna yopilishi → closeLearned(): oynalar dismiss, ro'yxatla
 | Kontekst oynasi | kursordan oldin 100 belgi; keyin — 32 (faqat söz ustida tuzatiş, matn oxirida o'qilmaydi) | `Predictor.WINDOW`, `WordAtCursor.AFTER_WINDOW` |
 | Söz ustida tuzatiş | so'z ≤ 32 harf (`MAX_WORD`), chap bo'lak bo'sh emas | `WordAtCursor` |
 | Tuzatish | ≥3 harf, masofa 1, qo'shni harf bonusi 0.7, shaxsiy +100 | `Corrector`, `Predictor` |
+| Morfologik tuzatish | kalit ≥ 5 harf, o'zak f ≥ 20, zanjir jadvalda, ≤ 2 taklif, 2-bosqich ≤ 14 harf, k/q g/ğ h/x bonusi 0.7 | `MorphFix` (MorphFixEval bilan sozlangan) |
 | Apostrofsiz tiklash | ≥2 harf, variant ≥ 5× yozilgan shakldan (to'ldirishda lug'atdagi shakldan 20×), bigram ×5, ≤ 2 aniq variant | `Predictor.RESTORE_*`, `SkeletonIndex` |
 | Tushib qolgan bo'sh joy | so'z ≥ 5, bo'lak ≥ 2 (2 harfli — faqat bigram bilan), ≤ 2 taklif; bigramsiz bo'lak ≥ uz 5 / uzc 2 / ru 10 / en 2 (million so'zga) | `SpaceSplit` (SpaceEval bilan sozlangan) |
 | Noto'g'ri joylashuv | ≥ 3 harf (moslangan), ≤ 8 nomzod, top 15 000 so'z (uz 22 000), uz o'zak+qo'shimcha ≥ 5 harf | `LayoutSwap` |

@@ -7,6 +7,18 @@ Format: eng yangisi tepada. Har vazifa oxirida "Chiqarilmagan" bo'limiga yozing;
 
 ## Chiqarilmagan
 ### Qo'shildi
+- **Morfologik tuzatish (1.9.0 F1, `MorphFix`):** lug'atda yo'q, lekin o'zak + qo'shimchalar zanjiridan iborat so'zdagi opechatka endi
+  tuzatiladi — `kitobimdq` → `kitobimda`, `kitoblarimgs` → `kitoblarimga`, `kitpbimda` → `kitobimda`, `Özbekistonninv` → `Özbekistonning`
+  (faqat Özbekça, faqat taklif, lug'at tuzatishlaridan va bo'linish taklifidan keyingi bo'sh o'rinlarga, ≤ 2 ta). Noisy-channel
+  (Sirts 2012): `Corrector` ning 1-tahrir nomzodlari, qabul — `UzMorph` qoidalari bilan f ≥ 20 o'zak + `uz_suffixes.txt` dagi zanjir,
+  ball — o'zak va zanjir chastotasi + qo'shni tugma / k↔q, g↔ğ, h↔x. Tegilmaydi: to'g'ri shakl, yozilayotgan so'z (lug'atda davomi
+  yoki qo'shimcha bilan tugallanishi bor), KATTA, gap o'rtasidagi ism (o'zagi lug'atda atoqli ot bo'lmasa). Oflayn (`tests/MorphFixEval.java`,
+  D-041, 3 × 2000 gap): lug'atdagi o'zakli shakllar (R-list) top-3 2.2 → **73.5%**, barcha lug'atda yo'q so'zlar 0.9 → 16.5% (mezon 55% —
+  ma'lumot chegarasi: ularning faqat 55% i to'g'ri shakl), o'rtadagi tuzatish aniqligi 81%, yolg'on **0.195%** (+≤ 0.3 pp ✔), chat 0.16%;
+  RecorrectEval uz opechatka top-3 +2.3…+2.9 pp; PredictEval, SpellEval, SpaceEval, SuffixEval M2/M4/M5 — o'zgarmadi (M7 7.1 → 7.3%).
+  Tezlik: o'rtacha 0.3 ms; shu bilan `Suggester.find` tezlashdi (yo'q so'z uchun oraliq aylanmaydi), `LanguagePack.stems` (f ≥ 20 nusxa,
+  ~80 KB), `Corrector.candidates(…, from, to)`, `UzMorph.stem/stemAt`, `Suffixes.count`. Yangi ruxsat/o'qish/saqlash/assets yo'q.
+  Test: `tests/MorphFixTest.java` (49).
 - **Oson yoziş — keksalar va qo'li titraydiganlar uchun (1.9.0 F2, `TapFilter`):** Sozlamalar → Körinişi: "Uzoq bosiş — Avto"
   (tizim "Touch & hold delay" ga bo'ysunadi: ≤ 500 ms — 350 ms o'zgarmaydi, Long — ~1 s, ≤ 1,5 s; yoki 0,35 / 0,6 / 0,9 s; ⌫ takrori
   uzoq bosishdan keyin, ≥ 0,6 s da 100 ms), "Tugma ovozi" (`AudioManager.playSoundEffect` — **ruxsatsiz**, ovozsiz/tebranish rejimida

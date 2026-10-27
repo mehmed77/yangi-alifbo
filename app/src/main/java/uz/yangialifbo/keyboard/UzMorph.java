@@ -102,6 +102,29 @@ final class UzMorph {
         return false;
     }
 
+    /**
+     * analyzable bilan aynan bir xil sikl (o'ngdan chapga — eng uzun o'zak birinchi), lekin topilgan o'zakni qaytaradi: lug'atdagi
+     * ko'rinishida (yuragi → yurak), fe'l bo'lsa -moq siz (ketayotgan → ket); topilmasa null. stem(k, d) != null ⇔ analyzable(k, d)
+     * (MorphFixTest tekshiradi). MorphFix (1.9.0 F1) shu bilan nomzodning o'zagi chastotasini oladi; analyzable o'zgarmaydi.
+     */
+    static String stem(String key, Dict d) {
+        for (int i = key.length() - 1; i >= 2; i--) {
+            String s = stemAt(key, i, d);
+            if (s != null) return s;
+        }
+        return null;
+    }
+
+    /** Bitta bo'linish nuqtasi (2 ≤ i < key.length()): key[0..i) o'zak + key[i..] zanjir bo'lsa — o'zak (stem kabi), aks holda null. */
+    static String stemAt(String key, int i, Dict d) {
+        String p = key.substring(0, i), rest = key.substring(i);
+        if (stemOk(p, p, rest, d)) return p;
+        char last = p.charAt(i - 1);
+        if (last == 'g') { String q = p.substring(0, i - 1) + "k"; if (stemOk(q, p, rest, d)) return q; }
+        if (last == 'ğ') { String q = p.substring(0, i - 1) + "q"; if (stemOk(q, p, rest, d)) return q; }
+        return null;
+    }
+
     /** q — lug'atda qidiriladigan o'zak, p — so'zdagi ko'rinishi (unli/undosh mosligi shundan). */
     private static boolean stemOk(String q, String p, String rest, Dict d) {
         if (INVARIANT.contains(q)) return d.freq(q) >= 1 && particles(rest, p);     // lekinni — yo'q, faqatku — bor

@@ -46,6 +46,28 @@ public final class Suggester {
         return s;
     }
 
+    /** Faqat chastotasi ≥ minFreq so'zlar (tartib saqlanadi) — kichik nusxa: MorphFix o'zak boshlarini shundan tez qidiradi. */
+    Suggester subset(int minFreq) {
+        int n = 0, len = 0;
+        for (int i = 0; i < count; i++) if (freq[i] >= minFreq) { n++; len += start[i + 1] - start[i]; }
+        Suggester s = new Suggester();
+        s.data = new char[len];
+        s.start = new int[n + 1];
+        s.freq = new int[n];
+        int k = 0, pos = 0;
+        for (int i = 0; i < count; i++) {
+            if (freq[i] < minFreq) continue;
+            int l = start[i + 1] - start[i];
+            System.arraycopy(data, start[i], s.data, pos, l);
+            s.start[k] = pos;
+            s.freq[k++] = freq[i];
+            pos += l;
+        }
+        s.start[n] = pos;
+        s.count = n;
+        return s;
+    }
+
     private static int[] grow(int[] a) { int[] b = new int[a.length * 2]; System.arraycopy(a, 0, b, 0, a.length); return b; }
 
     public int size() { return count; }
@@ -65,7 +87,8 @@ public final class Suggester {
         int a = start[i], b = start[i + 1], len = b - a;
         for (int k = 0; k < p.length(); k++) {
             if (k >= len) return -1;
-            char x = norm(data[a + k]), y = p.charAt(k);
+            char x = data[a + k], y = p.charAt(k);
+            if (x < 'a' || x > 'z') x = norm(x);          // kichik lotin harfi norm() da o'zgarmaydi — tezroq yo'l
             if (x != y) return x < y ? -1 : 1;
         }
         return 0;
@@ -140,6 +163,30 @@ public final class Suggester {
         return false;
     }
 
+    /** Lug'atda shu so'z boshining o'zi yoki u bilan boshlanadigan, kamida minFreq chastotali so'z bormi (bitta qidiruv; MorphFix). */
+    public boolean hasPrefixFreq(String key, int minFreq) {
+        if (key == null || key.isEmpty() || count == 0) return false;
+        int lo = lowerBound(key), limit = Math.min(count, lo + 40000);
+        for (int i = lo; i < limit && comparePrefix(i, key) == 0; i++) if (freq[i] >= minFreq) return true;
+        return false;
+    }
+
+    /**
+     * key bilan boshlanadigan, undan uzunroq va kamida minFreq chastotali so'zlarning key dan keyingi harflari (takrorsiz; norm
+     * ko'rinishda). Bitta qidiruv + oraliqni aylanish — MorphFix bir bosh uchun 30 ta "key + harf" so'rovi o'rniga.
+     */
+    public String nextLetters(String key, int minFreq) {
+        StringBuilder sb = new StringBuilder();
+        if (key == null || count == 0) return "";
+        int n = key.length(), lo = key.isEmpty() ? 0 : lowerBound(key), limit = Math.min(count, lo + 40000);
+        for (int i = lo; i < limit && comparePrefix(i, key) == 0; i++) {
+            if (freq[i] < minFreq || start[i + 1] - start[i] <= n) continue;
+            char c = norm(data[start[i] + n]);
+            if (sb.indexOf(String.valueOf(c)) < 0) sb.append(c);
+        }
+        return sb.toString();
+    }
+
     private int lowerBound(String key) {
         int lo = 0, hi = count;
         while (lo < hi) {
@@ -149,11 +196,25 @@ public final class Suggester {
         return lo;
     }
 
+    /**
+     * Lug'at norm() tartibida (sorted() — MorphFixTest har til faylini tekshiradi): so'zning o'zi shu bosh bilan boshlanadigan
+     * so'zlarning birinchisi — faqat lowerBound o'rni tekshiriladi (1.9.0 F1: ilgari yo'q so'z uchun butun "kit…" oralig'i
+     * aylanardi — MorphFix yuzlab shunday so'rov beradi).
+     */
     private int find(String key) {
         if (key == null || key.isEmpty() || count == 0) return -1;
-        for (int i = lowerBound(key); i < count && comparePrefix(i, key) == 0; i++)
-            if (start[i + 1] - start[i] == key.length()) return i;
-        return -1;
+        int i = lowerBound(key);
+        return i < count && start[i + 1] - start[i] == key.length() && comparePrefix(i, key) == 0 ? i : -1;
+    }
+
+    /** Lug'at norm() ko'rinishi bo'yicha qat'iy o'sish tartibidami (find shunga tayanadi). */
+    boolean sorted() {
+        for (int i = 0; i + 1 < count; i++) {
+            int a = start[i], la = start[i + 1] - a, b = start[i + 1], lb = start[i + 2] - b, c = 0;
+            for (int k = 0; k < Math.min(la, lb) && c == 0; k++) c = Character.compare(norm(data[a + k]), norm(data[b + k]));
+            if (c > 0 || (c == 0 && la >= lb)) return false;
+        }
+        return true;
     }
 
     private boolean better(int a, int b) {
