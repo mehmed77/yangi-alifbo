@@ -1125,6 +1125,22 @@ o'rinda 100%; (iii) toza prefiks 266 571 taklif — yolg'on belgi 0, belgili 1.4
       `inshaalloh` → `inşaalloh`, `xop` → `xöp`; `Toshkent` (atoqli ot) — taklif yo'q.
 - [ ] Gap o'rtasida `korx` → `korxona` (kichik harf), `hayit` → kichik; `Toşk` → `Toşkent`.
 
+### 1.9.0 integratsiya: F2 + F3 (tester, 2026-10-27; avtomatik qismi — `Release190Test`)
+- [ ] **Sakrash tugma chetida** (Aqlli tegiş yoqiq — standart): "Keksalar uçun" → `a` ni tugmaning `s` tomonidagi chetiga bosing va
+      0,1 s ichida o'sha joyga yana tegining (`salo` + `o` o'ng chetda ham). Kutilgan: ikkinchi bosish tashlanadi. Hozir (Release190Test, oflayn)
+      12–22% hollarda qo'shni harf (`a→s`, `i→k`, `о→р`) yoziladi — filtr dekoder tanlagan harfni tekshiradi. Tuzatilgach qayta sinang.
+- [ ] Aqlli tegiş o'chiq holda xuddi shu — har doim tashlanadi (solishtirish uchun).
+- [ ] Shift ushlab turib harf (shift-chord): `salom` + darhol (0,15 s ichida) Shift ushlab `M` → `M` yozilishi kerak (kam uchraydi; tashlansa qayd qiling).
+- [ ] Yuqori kontrast + emoji paneli: pastki ABC / böşliq / ⌫ va tablar chegarasi ko'rinadimi (hozir tugmalar fondan 1.2:1, chegara chizilmaydi).
+      Bosilgan harf oynasi va variantlar oynasi — kulrang chegara bilan ajralib turadi.
+- [ ] Uzoq bosiş — Uzun (0,9 s): harf variantlari, bo'sh joyni bosib turib til almashtirish (D-042), ⌫ takrori (~0,93 s dan, sekin) — barchasi
+      0,9 s; emoji panelidagi ⌫ takrori va taklifni bosib turish (yashirish) — hozir eski vaqtda (0,38 s / 0,6 s), qayd qiling.
+- [ ] "Keksalar uçun" ni klaviatura sozlash ekranining sinov maydonida ochiq turganda bosing → `recreate()` dan keyin klaviatura yangi
+      o'lcham va mavzuda chiqadi (onStartInputView qayta o'qiydi); boshqa ilovaga o'tganda ham.
+- [ ] Parol maydonida "Keksalar uçun" yoqiq: `aa` tez — ikkalasi yoziladi; tugma ovozi hamma tugmada bir xil.
+- [ ] AMOLED: takliflar qatorida belgili taklifni bosib turing — bosilgan fonda belgi rangi (2.5:1) ko'rinadimi (chiziq bor).
+- [ ] DiffMarks: `kitobildim` → `kitob oldim` (faqat `o` belgilangan, bo'sh joy emas); Ўзбекча `кандай` → **қ**андай; CAPS `TOGRI` → `TÖĞRI` (ö, ğ).
+
 ### Pastki qator va bo'sh joyni bosib turish (1.5.1, D-042)
 - [ ] Özbekça: 3-qator `⇧ z x c v b n m ç ⌫` (⇧ va ⌫ keng), pastki qator `?123 , . [bo'sh joy] ' ş ⏎`; 🌐 tugmasi yo'q.
       Raqamlar qatori bilan/usiz, landshaft, bir qo'l (chap/o'ng), Kiçik/Juda katta o'lchamda — tugmalar kesilmagan, ş va ' tor emas.

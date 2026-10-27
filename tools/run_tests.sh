@@ -147,4 +147,10 @@ java -Dstdout.encoding=UTF-8 -cp "$OUT" uz.yangialifbo.keyboard.ThemeTest
 javac -encoding UTF-8 -d "$OUT" $CORE $K/Lang.java $K/Theme.java $K/DiffMarks.java tests/DiffMarksTest.java
 java -Dstdout.encoding=UTF-8 -cp "$OUT" uz.yangialifbo.keyboard.DiffMarksTest
 
+# 1.9.0 integratsiya: sakrash filtri KeyboardView oqimida (⌫/takror/surish, bo'sh joyda surish, variantlar, Shift, parol, belgilar sahifasi),
+# TapFilter + TouchDecoder (o'sha joydagi sakrash qo'shni harfga o'tmasin), uzoq bosish vaqtlari va sozlama turlari, Theme.CONTRAST barcha View'larda,
+# DiffMarks + AlifboIME yig'ishi (SpaceSplit, CrossLang/LayoutSwap, PunctHints, WordAtCursor, uzc), CandidateView belgilari hayoti
+javac -encoding UTF-8 -d "$OUT" $CORE $K/Layouts.java $K/TouchDecoder.java $K/TapFilter.java $K/Theme.java $K/DiffMarks.java $K/LayoutSwap.java $K/CrossLang.java $K/PunctHints.java $K/WordAtCursor.java tests/Release190Test.java
+java -Dstdout.encoding=UTF-8 -cp "$OUT" uz.yangialifbo.keyboard.Release190Test $A
+
 echo "OK: barcha testlar o'tdi"
