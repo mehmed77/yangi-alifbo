@@ -129,3 +129,327 @@ Uyga keldingizmi?
 Ovqatlandingizmi?
 Charchamang.
 Rahmat, siz ham charchamang.
+Assalomu alaykum yaxshimisiz?
+Assalomu alaykum qalaysiz?
+Assalomu alaykum, ishlaringiz yaxshimi?
+Salom, yaxshimisan?
+Salom yaxshimisan?
+Salom, nima gap?
+Qalaysan?
+Yaxshimisan?
+Qalaysan, yaxshimisan?
+Qalaysizlar?
+Yaxshimisizlar?
+Hammang yaxshimisizlar?
+Ishlaring qalay?
+Ishlaring joyidami?
+O'qishlaring qalay?
+Uydagilar tinchmi?
+Oilang yaxshimi?
+Ota-onang yaxshimi?
+Sog'liging yaxshimi?
+Nima gaplar?
+Nima yangiliklar?
+Nima qilyapsan?
+Nima qilyapsan hozir?
+Nima bilan bandsan?
+Qayerdasan?
+Qayerdasan hozir?
+Uydamisan?
+Ishdamisan?
+Bo'shmisan?
+Bandmisan?
+Uxlayapsanmi?
+Uyg'ondingmi?
+Yetib keldingmi?
+Uyga yetdingmi?
+Yaxshi yetib oldingmi?
+Rahmat, yaxshiman.
+Rahmat yaxshiman.
+Yaxshi, o'zing qalaysan?
+Yaxshi, o'zingiz qalaysiz?
+Rahmat, o'zingiz yaxshimisiz?
+Hammasi yaxshi, rahmat.
+Hammasi joyida, xavotir olma.
+Shukur, yaxshi.
+Alhamdulillah, yaxshi.
+Zo'r, o'zingchi?
+Yomon emas.
+Sekin-sekin.
+Sog'indim seni.
+Seni juda sog'indim.
+Sog'indingmi?
+Qachon ko'rishamiz?
+Uzoq vaqt ko'rinmading.
+Xayr ko'rishguncha.
+Ko'rishguncha, o'zingni ehtiyot qil.
+Yaxshi qol.
+Yaxshi qoling.
+Xayrli tun, shirin tushlar.
+Xayrli tong, qalaysan?
+Xayrli kun tilayman.
+Men yo'ldaman, o'n daqiqada yetaman.
+Yo'ldaman, hozir yetaman.
+Men yo'ldaman.
+Hozir chiqyapman.
+Hozir chiqaman.
+Uydan chiqdim.
+Hozir boryapman.
+Men borayapman.
+Men kelyapman.
+Men kelayapman.
+Ketayapman.
+Hozir kelaman, kutib tur.
+Kutib tur, hozir kelaman.
+Kechikyapman, kutib tur.
+Biroz kechikaman.
+Besh daqiqada yetib boraman.
+Yarim soatda yetib boraman.
+Qayerda kutay?
+Qayerda turibsan?
+Qayerga keldim?
+Qayerga boray?
+Qachon chiqasan?
+Qachon bo'shaysan?
+Soat nechada kelasan?
+Soat beshda uchrashamiz.
+Soat oltida kutaman.
+Ertaga ertalab uchrashamiz.
+Bugun kechqurun uchrashamizmi?
+Metro oldida kutaman.
+Bekatda kutib turaman.
+Uyning oldida turibman.
+Darvoza oldidaman.
+Tushib kel, pastdaman.
+Eshikni och.
+Taksida kelyapman.
+Taksi chaqirdim.
+Taksiga o'tirdim.
+Avtobusda ketyapman.
+Tirbandlikda qoldim.
+Yo'l tiqilib qolgan.
+Lokatsiyani tashlab yubor.
+Lokatsiyani yubordim.
+Manzilni yozib yubor.
+Necha so'm?
+Narxi necha so'm?
+Qancha bo'ldi?
+Qancha pul kerak?
+Yuz ming so'm.
+Ellik ming so'm.
+Ikki yuz ming so'm.
+Bir million so'm.
+Hammasi bo'lib uch yuz ming so'm.
+Ellik ming so'mga oldim.
+Qimmat ekan.
+Arzonroq qiling.
+Arzonroq bo'ladimi?
+Pulni kartaga tashlab ber.
+Kartaga tashlab ber.
+Kartamga tashlab yubor.
+Pulni tashladim.
+Pul tashladim, ko'rdingmi?
+Pul tushdimi?
+Karta raqamingni yubor.
+Karta raqamini tashla.
+Payme orqali to'layman.
+Click orqali to'ladim.
+Kartadan to'lasam bo'ladimi?
+Naqd pul yo'q.
+Qarzimni ertaga beraman.
+Pulni qaytarib beraman.
+Do'kondan non olib kel.
+Bozorga boryapman, nima olay?
+Nima olib kelay?
+Bir kilo go'sht olib kel.
+Yog' tugab qolibdi.
+Choy tugadi, olib kel.
+Uyga meva olib keldim.
+Buyurtma berdim, ertaga keladi.
+Yetkazib berish bepulmi?
+Mahsulot keldi, rahmat.
+Onam salom aytdi.
+Onamga salom ayt.
+Dadamga ayt.
+Dadamga aytib qo'y.
+Onang qalay?
+Dadang yaxshimi?
+Onajon, qalaysiz?
+Dadajon, yaxshimisiz?
+Oyijon, men keldim.
+Oyijon, ovqat bormi?
+Ukajon, uyga kel.
+Ukam maktabga ketdi.
+Akajon, qayerdasiz?
+Akajon, rahmat.
+Opajon, yordam bering.
+Opam keldi.
+Singlim kasal bo'lib qoldi.
+Bolalarni maktabdan olib kel.
+Bolalar uydami?
+Buvim seni so'radi.
+Buvamni ko'rgani boramiz.
+Mehmonlar kelishyapti.
+Bugun bizga mehmon keladi.
+Kechki ovqatga kel.
+Ovqat tayyor, kelaver.
+Ovqatlandingmi?
+Ovqat qildingmi?
+Uyda hamma yaxshi.
+Hamma senga salom aytdi.
+Kelinposhsha qalay?
+To'yga borasanmi?
+To'y qachon?
+Rahmat katta.
+Katta rahmat sizga.
+Rahmat senga.
+Rahmat, aka.
+Rahmat, opa.
+Rahmat, yordam berganing uchun.
+Yordaming uchun rahmat.
+Hammaga rahmat.
+Kechirasiz, bilmabman.
+Uzr, kech qoldim.
+Uzr, ko'rmay qolibman.
+Kechir meni.
+Xafa bo'lma.
+Arzimaydi, do'stim.
+Tug'ilgan kuning bilan!
+Tug'ilgan kuning bilan tabriklayman!
+Tug'ilgan kuningiz bilan tabriklaymiz!
+Bayraming bilan!
+Bayramingiz muborak bo'lsin!
+Yangi yil muborak!
+Hayitingiz muborak bo'lsin!
+Iftorga kelinglar.
+Iftorlikka taklif qilamiz.
+Saharlikka turdingmi?
+Ro'zangiz qabul bo'lsin.
+Alloh qabul qilsin.
+Omin.
+Inshaalloh.
+Inshaalloh, hammasi yaxshi bo'ladi.
+Mashaalloh, juda chiroyli.
+Joylari jannatda bo'lsin.
+Alloh rahmatiga olgan bo'lsin.
+Sabr bersin.
+Allohim sabr bersin.
+Baxtli bo'linglar!
+Omad tilayman, do'stim.
+Omad senga!
+Imtihoningga omad!
+Ishga ketyapman.
+Ishdaman, keyin gaplashamiz.
+Ishdan chiqdim.
+Ishdan kech qaytaman.
+Bugun ish ko'p.
+Bugun dam olish kuni.
+Ertaga ishga bormayman.
+Majlisdaman, keyin qo'ng'iroq qilaman.
+Majlis tugadi.
+Hisobotni yubordim.
+Faylni yuboring.
+Faylni ko'rib chiqdingizmi?
+Hujjatlarni tayyorladim.
+Darsdaman, keyin yozaman.
+Darsga kech qoldim.
+Bugun dars yo'q.
+Imtihonni topshirdim.
+Ustoz, darsga kelolmayman.
+Kasalman, ishga bora olmayman.
+Tishim og'riyapti.
+Shamollab qoldim.
+Isitmam bor.
+Shifokorga bordim.
+Dorixonaga borib kel.
+Tuzaldingmi?
+Tezroq tuzalib ket.
+Sog'ayib ketgin.
+O'zingni ehtiyot qil.
+Charchading, dam ol.
+Charchadim, uxlayman.
+Juda charchadim.
+Telefon qil.
+Menga qo'ng'iroq qil.
+Bo'shasang telefon qil.
+Qo'ng'iroq qildim, ko'tarmading.
+Nega telefonni olmayapsan?
+Telefonim o'chib qolibdi.
+Xabar yoz.
+Xabaringni ko'rdim.
+Telegramga yubor.
+Telegramdan yozaman.
+Rasmni yubor.
+Rasmni jo'natdim.
+Jo'natdim, ko'rdingmi?
+Hozir jo'nataman.
+Ovozli xabar yubordim.
+Videoni ko'rdingmi?
+Raqamingni yozib yubor.
+Raqamini tashlab ber.
+Internet yo'q edi.
+Ha mayli.
+Mayli kelishdik.
+Mayliga.
+Xo'p.
+Xo'p, hozir.
+Xo'p bo'ladi.
+Okey.
+Bilmadim.
+Bilmayman.
+Tushundim.
+Tushunmadim.
+Hozir.
+Albatta.
+To'g'ri.
+Kerak emas.
+Kerak bo'lsa ayt.
+Kelishdik.
+Bo'pti.
+Zo'r.
+Ajoyib.
+Yaxshi.
+Ha, keldim.
+Ha, ko'rdim.
+Yo'q, hali kelmadim.
+Hali yo'q.
+Keyinroq.
+Ertaga.
+Salom, ishlar qalay?
+Salom, uydamisan?
+Qalaysan, do'stim?
+Qalaysiz, aka?
+Yaxshimisiz, opa?
+Nima qilyapsan, bo'shmisan?
+Bugun nima qilasan?
+Ertaga nima qilasan?
+Kecha qayerda eding?
+Qayerga ketding?
+Ketdingmi?
+Keldingmi?
+Kelib qoldingmi?
+Hali kelmadingmi?
+Uyga qachon kelasan?
+Men seni kutyapman.
+Seni kutib turibman.
+Tezroq kel.
+Tezroq javob ber.
+Yozib qo'y, keyin o'qiyman.
+Keyin telefon qilaman.
+Hozir gaplasholmayman.
+Kechqurun qo'ng'iroq qilaman.
+Qanday narxda?
+Necha pul bo'ladi?
+Yuz ellik ming so'm turadi.
+Pulni Payme orqali tashlayman.
+Kartaga pul tashladim.
+Hisobga pul tushdi.
+Onam kasal bo'lib qoldi.
+Dadam ishdan keldi.
+Uyga mehmon keldi.
+Oilang bilan kel.
+Tabriklaymiz!
+Chin qalbimdan tabriklayman!
+Yaxshi bo'lsin.
+Xudo xohlasa, boraman.
+Sog'ligingni asra.

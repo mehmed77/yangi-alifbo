@@ -310,6 +310,9 @@ Codec:
 `tools/build_all.sh <manbalar>` → `build_dict.py` (korpus chastotalari + hunspell tekshiruvi + imlo lug'atidagi
 asoslar chastota 0 bilan, yangi alifboga o'tkazish; hunspell `.dic` dagi `ь`+`ю/я` xatosi `yy` → `y`; tuslangan shakllari
 ko'p fe'llarga `o'zak+moq` f ≥ 1 — `add_moq_verbs`; qo'lda `extra_words_uz.txt`. Hunspell'siz: `build_dict.py --fix <eski
-uz_words.txt> …` hunspell qarorini eski lug'atdan tiklaydi — tuzatishlarsiz `YA_NO_FIX=1` bilan bayt-bayt bir xil, D-047) → `build_ngrams.py` (gap/bo'lak chegaralari bilan bi/trigram,
-`seed_phrases.txt` ×30 og'irlik) → `build_blocklist.py` → `build_suffixes.py` (uz qo'shimchalar zanjiri — lug'atdan hosila,
-qo'shimcha ro'yxatlari va tartib to'plamlari `UzMorph.java` dan o'qiladi, `follows`/`verbTail` mantiqi Python'da takrorlangan — `SuffixesTest` har qatorni Java qoidalari bilan tekshiradi). Emoji: `build_emoji.py` (Unicode `emoji-test.txt`).
+uz_words.txt> …` hunspell qarorini eski lug'atdan tiklaydi — tuzatishlarsiz `YA_NO_FIX=1` bilan bayt-bayt bir xil, D-047;
+1.8.0, D-051: uzlib `.csv` dan faqat to'g'ri javob — `corpus_lines`, `STOP_NAMES` faqat bosh harfli/gap boshidagi — `stop_name`,
+bosh harf qoidasi `CaseRule` — hunspell o'zagi kichik + Leipzig `YA_LEIPZIG`) → `build_ngrams.py` (gap/bo'lak chegaralari bilan
+bi/trigram, har bo'lak `<s>` dan, vergul orqali bigram saqlanadi; `seed_phrases.txt` ×30 og'irlik) → `build_blocklist.py` →
+`build_suffixes.py` (uz qo'shimchalar zanjiri — lug'atdan hosila,
+qo'shimcha ro'yxatlari va tartib to'plamlari `UzMorph.java` dan o'qiladi, `follows`/`verbTail`/`afterCase`/`label` mantiqi Python'da takrorlangan — `SuffixesTest` har qatorni Java qoidalari bilan tekshiradi). Emoji: `build_emoji.py` (Unicode `emoji-test.txt`).

@@ -31,7 +31,7 @@ sh tools/run_tests.sh      # 25 ta to'plam, faqat JDK kerak
 | `KeySizeTest` | 1.4.0 `KeySize`: koeffitsientlar, Örta = 258dp aynan, ≤ 50% ekran, landshaft ≤ Örta, pastki chegara, monotonlik, nomlar, yorliqlar sig'ishi (S/XL), bir qo'l doiralari |
 | `KeySizeLayoutTest` | 1.4.0: har joylashuv (uz/uzc/ru/en ± raqamlar qatori, sym, sym2, 3 xil raqamlar paneli, tahrirlash) × 4 daraja × portret/landshaft ekranlar × 6 zichlik — qator ≥ 44dp, raqamlar qatori ≥ 35dp (onMeasure/positionKeys formulasi pikselda); panel/tahrirlash 4 teng qator; emoji paneli to'ri ≥ 2 qator; landshaft ≤ Örta; manba tekshiruvi: surish chegaralari 14/9/24dp va 0.84 o'zgarmagan, `setKeySize` → requestLayout/popup/TalkBack, `setNumberRow` → `setKeySize` tartibi |
 | `ContextRankerTest` | 1.5.0 F3: `backoff` (tri/T3, 0.4·bi/T2, 0.16·uni/U, 0); soxta manba — top-8 dan tashqaridagi bigram/trigram davomi lug'at chastotasidan oldin, exclude, prefiks; `NgramModel` `=N` (total, eski formatda yig'indi, buzilgan `=x`, N < yig'indi) va 4 til fayli yangi formatda; yaqinlik (bir xil son — yaqinda yozilgani oldin; "Dil" → bugungi 3 marta > oy oldingi 10 marta), inkognito = shaxsiy ma'lumotsiz natija; shaxsiy ibora 1 marta — ta'sirsiz, 2 marta — birinchi; tartib `fixMixed` → `im → I'm` → tuzatish → ranker, takrorsiz; gap boshi ro'yxati; soxta blocklist, yashirilgan va qo'pol so'z; haqiqiy paketlar (`Купи мо` → молока, `Can you sp` → speak, `Bolalar maktabga kel` → kelmadi — 9–16-o'rindagi davomlar; ROADMAP misollari ma'lumotda bo'lsagina); bosh harf, KATTA harf, atoqli ot; deterministik, teng ballda qisqasi/alifbo; tezlik (4 til, o'rtacha < 0.5 ms, eng sekin kirish < 3 ms) |
-| `SuffixesTest` | 1.6.0 F1 qo'shimchali shakllar: `uz_suffixes.txt` (sarlavhadagi sha256 = hozirgi `uz_words.txt`, `TABLE_STEM_FREQ`, 4 maydon, N\|V, sanoq > 0, qat'iy tartib, ≤ 3000 qator, ≤ 40 KB), har zanjir `UzMorph` qoidalarida (Python ↔ Java), buzuq qator/tartibsiz kirish; `complete`: `universitetlarimizd`, `olmas → olmasi` (`olmai` yo'q), `kitobi` (`kitobsi` yo'q), k→g/q→ğ (`qişloğimizd`, `yurag → yuragi`, `qişloqimiz`/`qişloğlar` yo'q, `huquqi` qoladi), fe'l (`yaratayotg → yaratayotgan`, `ol(moq) + ib`), 2 harfli o'zak (`tomnidan`), `MIN_STEM_FREQ` chegarasi, kalit < 4, ≤ 24 harf, n/exclude/takrorsiz/prefiks, null; qo'shimchali uzun o'zak (`telefonimgi` yo'q); `wellFormed` (`jamiyati/sudi/saylovi` ✔, `builan/ularniing/majvud` ✘); qo'shimchalar tartibi (2026-10-27): `follows` (ravishdosh/`-moqda` dan keyin faqat shaxs, sifatdosh + `li` yo'q), `verbTail` (`-moq` lug'atda bor/yo'q — natija bir xil; `ajoyib` f ≥ `GERUND_FREQ`; `talab`/`kitob`/`organ` — ot qoladi), linguist misollari `olibn/bilib/kelib/körib/borayotganl/yaşayotganl` — yomon shakl yo'q, `bilibman/kelibdi/olibdi/köribdi/borayotganlar/borayotganini` bor, `analyzable` ham; jadval qatorlari `follows` bo'yicha ham tekshiriladi; `corrections` (`sudi` — yo'q, `xayotga → hayotga`, `builan → bilan`, `bizing → bizning`, `suffixGuard=false` — 1.5.2); `predict` — 2000 prefiksda 1.5.2 natijasi o'zgarmaydi (faqat bo'sh o'rinlar), `contextRank` — o'zgarmaydi, bosh harf, `qizilli`; uzc/ru/en/yengil paket/fayl yo'q — `suffixes = null`; soxta blocklist (qo'pol o'zak + qo'shimcha); tezlik (`load` < 30 ms, `complete` o'rtacha < 0.2 ms, maksimum < 3 ms), xotira < 300 KB |
+| `SuffixesTest` | 1.6.0 F1 qo'shimchali shakllar: `uz_suffixes.txt` (sarlavhadagi sha256 = hozirgi `uz_words.txt`, `TABLE_STEM_FREQ`, 4 maydon, N\|V, sanoq > 0, qat'iy tartib, ≤ 3000 qator, ≤ 40 KB), har zanjir `UzMorph` qoidalarida (Python ↔ Java), buzuq qator/tartibsiz kirish; `complete`: `universitetlarimizd`, `olmas → olmasi` (`olmai` yo'q), `kitobi` (`kitobsi` yo'q), k→g/q→ğ (`qişloğimizd`, `yurag → yuragi`, `qişloqimiz`/`qişloğlar` yo'q, `huquqi` qoladi), fe'l (`yaratayotg → yaratayotgan`, `ol(moq) + ib`), 2 harfli o'zak (`tomnidan`), `MIN_STEM_FREQ` chegarasi, kalit < 4, ≤ 24 harf, n/exclude/takrorsiz/prefiks, null; qo'shimchali uzun o'zak (`telefonimgi` yo'q); `wellFormed` (`jamiyati/sudi/saylovi` ✔, `builan/ularniing/majvud` ✘); qo'shimchalar tartibi (2026-10-27): `follows` (ravishdosh/`-moqda` dan keyin faqat shaxs, sifatdosh + `li` yo'q), `verbTail` (`-moq` lug'atda bor/yo'q — natija bir xil; `ajoyib` f ≥ `GERUND_FREQ`; `talab`/`kitob`/`organ` — ot qoladi), linguist misollari `olibn/bilib/kelib/körib/borayotganl/yaşayotganl` — yomon shakl yo'q, `bilibman/kelibdi/olibdi/köribdi/borayotganlar/borayotganini` bor, `analyzable` ham; jadval qatorlari `follows` bo'yicha ham tekshiriladi; `corrections` (`sudi` — yo'q, `xayotga → hayotga`, `builan → bilan`, `bizing → bizning`, `suffixGuard=false` — 1.5.2); `predict` — 2000 prefiksda 1.5.2 natijasi o'zgarmaydi (faqat bo'sh o'rinlar), `contextRank` — o'zgarmaydi, bosh harf, `qizilli`; uzc/ru/en/yengil paket/fayl yo'q — `suffixes = null`; soxta blocklist (qo'pol o'zak + qo'shimcha); kelishik oxiri va buyruq (1.8.0: `taksigani`, `yuboringni` yo'q, jadvalda `ga+lar` yo'q); tezlik (`load` < 30 ms, `complete` o'rtacha < 0.2 ms, maksimum < 3 ms), xotira < 300 KB |
 | `SpaceSplitTest` | 1.7.0 F2 tushib qolgan bo'sh joy: `salomqalaysan` (sintetik), qo'shni harf (`b`, `n` ✔, `a` ✘), bigramli bo'linish birinchi, MIN_FREQ/f=0, MIN_PART/MIN_LEN, chetida apostrof, `wellFormed` o'ng bo'lak; `spaceNeighbors` ⊂ `Lang.rows[2]` va `Layouts` böşliq oralig'ida (4 til); haqiqiy uz paketi (`olibkeldim` o'rtada, `olibnkeldim`, gap boshi `Olibkeldim`); bo'linmaydi (`kitobxon`, `salomla`, `universitetlarimizda`, gap o'rtasida `Abdulaziz`, `PDF`, `ali1990`, KATTA); tartib tuzatish → bo'linish; qo'pol/yashirilgan bo'lak, shaxsiy ≥ 2; `display` (bosh harf, tutuq ʼ, atoqli ot, tiklash qilmaydi); `spaceSplit=false`; tezlik (o'rtacha < 0.1 ms, p99.9 < 1 ms) |
 | `UiTest` | 1.3.0: har joylashuvdagi har tugmaning TalkBack nomi, parolda harf aytilmasligi, maxsus nomlar takrorlanmasligi, parolda Nusxa/Kesiş o'chiq; har kod uchun `describe`/`disabled` (noma'lum kod → null), bir qo'l tugmalari, uzc/ru harflari, `TOOL_NAMES` ↔ `CandidateView.TOOL_*` tartibi (manbadan); joylashuvlar (uz/ru/en ± raqamlar qatori, sym, sym2, edit): qatorlar, kengliklar, `alt == more[0]`, variantlar; mavzular kontrasti va id'lari |
 | `LetterModelTest` | 1.5.0 F2 harf modeli: `*_letters.txt` formati (4 til: sarlavha, har kontekst bir marta, faqat alifbo harflari, sonlar > 0, ≤ 80 KB); yig'indi 1 ± 1e-4 (1000 tasodifiy kontekst, alifbodan tashqari belgi); raqam/defis — so'z boshi; ko'rilmagan kontekst → quyi daraja (kichik model bilan aniq qiymat); `^` so'z boshi; katta harf, `ʼ`; `kito → b`, `assal → o`, `s → h ≫ g` (sh odati), uzc `кито → б`, ru `сегодн → я`, `спасиб → о`, en `th → e`; `LanguagePack` (load — bor, loadLight — yo'q, fayl yo'q — qolgani ishlaydi); buzuq fayl; yuklash < 30 ms, `next` < 0.02 ms, xotira < 300 KB |
@@ -601,6 +601,56 @@ Bu qatorlar `SuggesterTest` va `SuffixesTest` da tekshiriladi (`kompyuter` f > 0
 | M5 / M5b top-3 | 98.2% / 94.0% | 98.2% / 94.2% |
 | Lug'atda yo'q tokenlar (ajratilgan qism, 69 345) wellFormed | 47.94% | 47.89% |
 | `adaşd` / `öpib` / `yuvyapm` | […, adaşdin] / [ötib, öqib, öpiş] / [] | [adaşdi, adaşdik, adaşdim] / [öpibdi, öpibsiz, öpibman] / [yuvyapman, …] |
+### O'zbek lug'ati va chat to'plami: oflayn o'lchov (1.8.0, linguist T1–T5, D-051, 2026-10-27)
+**Chat to'plami** `tests/data/chat_uz.txt` — 200 kundalik chat gapi (yangi alifbo, tinish belgisiz), seed'ni ko'rmagan agent
+yozgan; `tools/seed_phrases.txt` bilan to'liq gap va 4 so'zli bo'lak bo'yicha **kesishmaydi** (seed o'zgarsa qayta tekshiring —
+yangi alifboga o'girib, so'zlar ketma-ketligi bo'yicha). `chat_uzc.txt` — xuddi shu gaplar `Transliterator.toCyrillic` bilan.
+**Leipzig tuzog'i:** `PredictEval uz/uzc` ga ajratilgan qismning (raqam `% 25 == 0`) **faqat kirill** gaplari beriladi (lotin
+yarmi uzc'da hech qachon topilmaydi): kirill harflari lotindan 5 baravar ko'p bo'lgan qatorlar, 12 765 gap.
+
+```sh
+# kirill holdout: python — raqam%25==0, kirill > 5 × lotin harf → lz_cyr_hold.txt (faqat gap matni)
+java -cp <CORE> uz.yangialifbo.keyboard.PredictEval app/src/main/assets uz lz_cyr_hold.txt 2000 1
+java -cp <CORE> uz.yangialifbo.keyboard.PredictEval app/src/main/assets uz tests/data/chat_uz.txt 200 1
+java -cp <CORE> uz.yangialifbo.keyboard.PredictEval app/src/main/assets uzc tests/data/chat_uzc.txt 200 1
+# lug'at (hunspell'siz): YA_LEIPZIG — bosh harf qoidasi (T1), berilmasa qo'llanmaydi
+YA_LEIPZIG=E:/lz/uzb_community_2017/uzb_community_2017-sentences.txt python tools/build_dict.py --fix app/src/main/assets/uz_words.txt \
+  tools/.cache/uz_uz_UZ.dic app/src/main/assets/uz_words.txt tools/.cache/uz_uzbek_corpus.txt tools/.cache/uz_UZ_positive.txt \
+  tools/.cache/uz_UZ_negative.txt tools/.cache/uz_processed.csv 'tools/seed_phrases.txt*30'
+python tools/build_ngrams.py app/src/main/assets/uz_words.txt app/src/main/assets/uz_ngrams.txt <xuddi shu korpuslar>
+python tools/build_suffixes.py app/src/main/assets/uz_words.txt app/src/main/assets/uz_suffixes.txt
+python tools/build_lang.py uzc; python tools/build_letter_lm.py uz; python tools/build_letter_lm.py uzc
+python tools/build_swap_words.py app/src/main/assets/; python tools/build_emoji_kw.py tools/.cache/cldr app/src/main/assets/emoji.txt app/src/main/assets/
+python tools/build_emoji_search.py tools/.cache/cldr app/src/main/assets/emoji.txt app/src/main/assets/
+```
+`--fix` yangi `uz_words.txt` bilan qayta ishga tushirilsa — bayt-bayt bir xil (tekshirildi). `build_blocklist.py` ni qayta
+ishga tushirmang — `blocklist.txt` har safar boshqa xesh beradi (qoidalar o'zgarmagan).
+
+Oldin (1.7.0 fayllari) → keyin, urug' 1:
+
+| Metrika | Oldin | Keyin |
+|---|---|---|
+| uz chat_uz.txt (637 so'z): keyingi / 1 / 2 / 3 harf / KSR | 9.4 / 22.3 / 35.7 / 52.7 / 38.2% | **15.5 / 28.3 / 43.2 / 60.8 / 43.8%** |
+| uzc chat_uzc.txt | 10.4 / 22.0 / 33.5 / 51.2 / 35.0% | **14.8 / 26.5 / 39.0 / 56.3 / 39.0%** |
+| uz linguist 20 gap (78 so'z; seed'ga yaqin — faqat ma'lumot) | 23.1 / 50.0 / 65.8 / 81.5 / 56.8% | 35.9 / 61.5 / 71.1 / 86.2 / 63.1% |
+| uz Leipzig kirill→lotin (2000 gap) | 5.8 / 16.6 / 24.1 / 39.3 / 30.2% | 5.8 / 16.5 / 23.8 / 39.3 / 30.1% |
+| uzc Leipzig kirill (2000 gap) | 16.8 / 32.7 / 42.7 / 56.2 / 44.2% | 16.8 / 32.7 / 42.7 / 56.2 / 44.2% |
+| `SpellEval` yolg'on qizil chiziq | 0.56% (166) | 0.57% (168) |
+| `SuffixEval` M2 +1/+2 harf · M3 KSR · M4 · M7 | 43.6/46.5% · 30.70% · 1.7% · 7.0% | 42.2/45.8% · 30.56% · 1.9% · 7.0% |
+| M5 / M5b (1.7.0 dagi so'zlar ro'yxati bilan, `-Dm5list`) | 98.2 / 94.2% | 98.2 / 94.7% |
+| M5 / M5b (yangi lug'atning top so'zlari — boshqa so'zlar) | 98.2 / 94.2% | 96.2 / 92.6% |
+| yaratilgan takliflarning korpusda uchrashi | 51.3% (14 723) | 50.6% (14 426) |
+| `SpaceEval` uz R3 / FP3 · uzc R3 / FP3 | 54.8 / 0.09% · 70.5 / 0.17% | 54.9 / 0.10% · 70.5 / 0.17% |
+| `uz_suffixes.txt` zanjirlar | 943 | 922 |
+
+M2 pasayishi — viktorina chastotasi bilan `MIN_STEM_FREQ = 3` dan o'tgan o'zaklar (`masjid 3 → 2`, `amaldorlar` yo'qoldi).
+Probe'lar (`Predictor.predict(context(s), 3)`, `_` = bo'sh joy): `bu korxo` → [korxonada, korxona, korxonaga], `men bilmad` →
+[bilmadim…], `qa` → [qanday, qaçon, qayerda], `100 ming_` → [söm, sömga, dollar], `Qalaysan_` → [yaxşimisan, döstim, men],
+`Assalomu alaykum_` → [yaxşimisiz, qalaysiz, işlaringiz], `Mayli_` → [kelişdik, tuşundim, ketaylik], `taksiga` → [taksigaça],
+`yuboring` → [yuboringlar, yuboringiz, yuboringan], `salomqalaysan` → [salom qalaysan], `jon` → [jonim, joniga, jonli];
+`okey` → [okeyni, okeyga, okeyda] (ochiq). Testlar: `SuggesterTest` (bosh harf, `qay`, chat so'zlari), `SuffixesTest`
+(kelishik/buyruq zanjirlari), `LayoutSwapTest` (`йфдфныфт` → qalaysan), `EmojiKeywordsTest` chegaralari 6% / 7% (D-051).
+
 ### Tushib qolgan bo'sh joy: oflayn baholash (1.7.0 F2, 2026-10-27)
 `tests/SpaceEval.java` (`run_tests.sh` ga kirmaydi — korpus repoda yo'q). D-041 bo'linmasi: uz/uzc — Leipzig `% 25 == 0`
 (uz — kirill → yangi lotin), ru/en — Tatoeba `% 50 == 0`; har til 3 urug' × 2000 gap.

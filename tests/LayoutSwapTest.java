@@ -91,6 +91,9 @@ public class LayoutSwapTest {
         expect("привет".equals(LayoutSwap.decide("ghbdtn", EN, RU, wRu, kEn)), "ghbdtn EN → " + LayoutSwap.decide("ghbdtn", EN, RU, wRu, kEn));
         expect("Toşkent".equals(LayoutSwap.decide("ещырлуте", RU, UZ, wUz, kRu)), "ещырлуте → " + LayoutSwap.decide("ещырлуте", RU, UZ, wUz, kRu));
         expect("salom".equals(LayoutSwap.decide("ыфдщь", RU, UZ, wUz, kRu)), "ыфдщь → " + LayoutSwap.decide("ыфдщь", RU, UZ, wUz, kRu));
+        // 1.8.0 (linguist T3): chat so'zlari swap_uz da (lug'atda f ≥ 80)
+        expect("qalaysan".equals(LayoutSwap.decide("йфдфныфт", RU, UZ, wUz, kRu)), "йфдфныфт → " + LayoutSwap.decide("йфдфныфт", RU, UZ, wUz, kRu));
+        expect("qayerdasan".equals(LayoutSwap.decide("йфнуквфыфт", RU, UZ, wUz, kRu)), "йфнуквфыфт → " + LayoutSwap.decide("йфнуквфыфт", RU, UZ, wUz, kRu));
 
         // 4. Kengaytma (klaviatura almashtirgan harflar)
         expect(cand("çjr", UZ, RU).contains("срок"), "çjr ∋ срок: " + cand("çjr", UZ, RU));

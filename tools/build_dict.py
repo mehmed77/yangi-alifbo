@@ -21,6 +21,13 @@ Tuzatishlar (2026-10-27, ikkala rejimda bir xil):
   - tuslangan shakllari (-gan, -di, -ib …) lug'atda ko'p, lekin o'zi yo'q fe'llarning `-moq` shakli qo'shiladi
     (add_moq_verbs) — UzMorph/Suffixes fe'l zanjirlari "o'zak+moq lug'atda (f ≥ 1)" talab qiladi.
   - qo'lda ro'yxat (tools/extra_words_uz.txt): korpusda kam yoki hunspell tashlagan keng tarqalgan so'zlar.
+1.8.0 (linguist T1/T2, D-051):
+  - uzlib processed.csv — faqat to'g'ri javob (corpus_lines): "Qay biri to'g'ri?" shabloni va ataylab xato variantlar sanalmaydi;
+    STOP_NAMES (Tom, Meri…) faqat gap boshida yoki bosh harf bilan tashlanadi — gap o'rtasidagi jon, tom (tomi) sanaladi.
+  - bosh harf (CaseRule): gap o'rtasida ≤ 2 marta bosh harf bilan uchragan, hunspell o'zagi kichik harfli va Leipzig'da atoqli
+    ot bo'lmagan so'z kichik harfda (Korxona → korxona; Toşkent qoladi). YA_LEIPZIG=<uzb_community_2017-sentences.txt> kerak —
+    berilmasa qoida qo'llanmaydi. YA_CASE_LOG=<fayl> — kichik harfga o'tganlar ro'yxati.
+  - --fix eski chastotalarni saqlamaydi (faqat YA_NO_FIX=1 tekshiruvida): korpusdan qayta sanaladi.
 
 --fix rejimi hunspell dasturisiz (Windows) ishlaydi: hunspell qarori eski uz_words.txt dan tiklanadi (lug'atdagi kalit — to'g'ri,
 chastotasi 0 — korpus shakllari rad etilgan, bosh harfli shakl — kichik harflisi rad etilgan) va tuzatilgan "yy" o'zaklari
@@ -67,9 +74,44 @@ def fix_yy(w: str) -> str:
 
 TOKEN = re.compile(r"[A-Za-zʻʼ]+")
 
-# Korpus (Tatoeba tarjimalari) da haddan tashqari ko'p uchraydigan xorijiy ismlar — takliflarni buzmasligi uchun
+# Korpus (Tatoeba tarjimalari) da haddan tashqari ko'p uchraydigan xorijiy ismlar — takliflarni buzmasligi uchun.
+# 1.8.0 (T2): faqat bosh harfli yoki gap boshidagi shakli tashlanadi; gap o'rtasida kichik harf bilan — oddiy so'z
+# (jon — "jonim", tom — "uyning tomi", bob — "kitob bobi"), sanaladi. Yagona tekshiruv — stop_name().
 STOP_NAMES = {"tom", "meri", "jon", "elis", "jek", "toms", "bob", "bill", "mayk", "tomda", "meriyam", "tomning", "meriga", "merini", "meridan",
               "tomga", "tomni", "tomdan", "merining", "jonning", "jonga", "jonni"}
+
+
+def stop_name(t, i):
+    """t — korpusdagi asl token, i — gapdagi o'rni: ism sifatida tashlanadimi."""
+    return t.lower() in STOP_NAMES and (NO_FIX or i == 0 or t != t.lower())
+
+
+# uzlib viktorinasi (data/processed.csv): "Qay biri to'g'ri?" shabloni va ataylab xato yozilgan variantlar sanalmaydi
+QUIZ_TEMPLATE = re.compile(r"Qay biri to[" + APOS + r"]g[" + APOS + r"]ri\?")
+QUIZ_BU = re.compile(r"\s*—\s*bu\.\.\.\s*$", re.M)        # "chagʻir — bu..." (ma'no savoli)
+QUIZ_KEEP_OPTION = ("Ikkovi ham",)                       # "Ikkovi ham to'g'ri/xato" — so'z emas, javob
+
+
+def corpus_lines(path):
+    """Korpus faylining matn qatorlari. .csv (uzlib) — faqat to'g'ri javob: correct_word turida javob varianti, boshqa
+    turlarda savol matni (shablonsiz, <mask> o'rniga javob) + javob varianti (1.8.0, T2)."""
+    if NO_FIX or not path.lower().endswith(".csv"):
+        with open(path, encoding="utf-8", errors="ignore") as f:
+            for line in f:
+                yield line
+        return
+    import csv
+    with open(path, encoding="utf-8", errors="ignore", newline="") as f:
+        for r in csv.DictReader(f):
+            ans = (r.get("option_" + (r.get("answer") or "").strip()) or "").strip()
+            if ans.startswith(QUIZ_KEEP_OPTION):
+                ans = ""
+            if r.get("type") != "correct_word":
+                q = QUIZ_BU.sub("", QUIZ_TEMPLATE.sub("", r.get("question") or ""))
+                q = q.replace("<mask>", ans) if "<mask>" in q else q
+                yield q + "\n"
+            if ans:
+                yield ans + "\n"
 
 
 def parse_corpus_arg(arg):
@@ -86,18 +128,17 @@ def count_corpora(corpora):
     trusted = set()
     for arg in corpora:
         corpus, weight, trust = parse_corpus_arg(arg)
-        with open(corpus, encoding="utf-8", errors="ignore") as f:
-            for line in f:
-                for sent in re.split(r"[.!?…\n\"]+", line):
-                    for i, t in enumerate(TOKEN.findall(normalize(sent))):
-                        t = t.strip("ʼ")
-                        if len(t) >= 2:
-                            counts[t] += weight
-                            if trust:
-                                trusted.add(t)
-                                trusted.add(t.lower())
-                            if i > 0:
-                                mid[t] += weight
+        for line in corpus_lines(corpus):
+            for sent in re.split(r"[.!?…\n\"]+", line):
+                for i, t in enumerate(TOKEN.findall(normalize(sent))):
+                    t = t.strip("ʼ")
+                    if len(t) >= 2 and not stop_name(t, i):
+                        counts[t] += weight
+                        if trust:
+                            trusted.add(t)
+                            trusted.add(t.lower())
+                        if i > 0:
+                            mid[t] += weight
     return counts, mid, trusted
 
 
@@ -135,7 +176,75 @@ def key_of(t):
     return to_new_alphabet(t.lower()).lower()
 
 
-def existing_bad(old_words, dic, counts, trusted):
+# ---- Bosh harf (1.8.0, T1) -----------------------------------------------------------------------------------------
+LEIPZIG = os.environ.get("YA_LEIPZIG")           # uzb_community_2017-sentences.txt — atoqli otni ajratish uchun (ixtiyoriy)
+LEIPZIG_HOLDOUT = 25                             # D-041: baholash gaplari (raqam % 25 == 0) ishlatilmaydi
+CASE_MIN_PREFIX = 3
+
+
+class CaseRule:
+    """Faqat bosh harf bilan yozilgan oddiy so'zni (Korxona, Bilmadim, Axir) kichik harfga qaytarish qoidasi.
+
+    common_lower(k): hunspell .dic dagi kichik harfli o'zaklar ichida k ning ≥ 3 harfli eng uzun prefiksi ls bor, bosh harfli
+    o'zaklar ichidagi eng uzun prefiks cs yo'q yoki len(cs) < len(ls) − 1 (Hindiston, Moskva, Anna — bosh harfli o'zak).
+    proper(k): Leipzig'ning lotin gaplarida, gap o'rtasida bosh harf bilan ≥ 3 marta va kichik harfdan 2 baravar ko'p
+    (Respublikasida, Sibir, Registon). Leipzig berilmasa qoida qo'llanmaydi — aks holda haqiqiy atoqli otlar kichik bo'lib qoladi.
+    """
+
+    def __init__(self, dic, leipzig):
+        self.on = bool(leipzig) and not NO_FIX
+        self.lower, self.cap = set(), set()
+        self.lz_cap, self.lz_low = collections.Counter(), collections.Counter()
+        if not self.on:
+            if not NO_FIX:
+                print("ogohlantirish: YA_LEIPZIG berilmagan — bosh harf qoidasi (T1) qo'llanmadi")
+            return
+        for w, _ in dic_words(dic):
+            w = normalize(w)
+            if not w or not TOKEN.fullmatch(w):
+                continue
+            (self.cap if w[0].isupper() else self.lower).add(key_of(w))
+        with open(leipzig, encoding="utf-8", errors="ignore") as f:
+            for line in f:
+                num, _, text = line.rstrip("\n").partition("\t")
+                if num.isdigit() and int(num) % LEIPZIG_HOLDOUT == 0:
+                    continue
+                if re.search("[Ѐ-ӿ]", text):
+                    continue                     # kirill gaplar — bosh harf ma'lumoti lotin yozuvdan
+                for sent in re.split(r"[.!?…\n\"«»“”„:;—–-]+", text):
+                    for i, t in enumerate(TOKEN.findall(normalize(sent))):
+                        t = t.strip("ʼ")
+                        if i == 0 or len(t) < 2:
+                            continue
+                        if t[0].isupper() and not t.isupper():
+                            self.lz_cap[key_of(t)] += 1
+                        elif t == t.lower():
+                            self.lz_low[key_of(t)] += 1
+
+    @staticmethod
+    def _longest(k, stems):
+        for n in range(len(k), CASE_MIN_PREFIX - 1, -1):
+            if k[:n] in stems:
+                return n
+        return 0
+
+    def common_lower(self, k):
+        ls = self._longest(k, self.lower)
+        if not ls:
+            return False
+        cs = self._longest(k, self.cap)
+        return cs == 0 or cs < ls - 1
+
+    def proper(self, k):
+        c = self.lz_cap.get(k, 0)
+        return c >= 3 and c > 2 * self.lz_low.get(k, 0)
+
+    def to_lower(self, k):
+        """k (yangi alifbo kaliti) — oddiy so'z, bosh harf bilan saqlanmasin."""
+        return self.on and self.common_lower(k) and not self.proper(k)
+
+
+def existing_bad(old_words, dic, counts, trusted, case=None):
     """--fix: hunspell qarorini eski lug'atdan tiklash (hunspell dasturisiz)."""
     form, freq = {}, {}
     with open(old_words, encoding="utf-8") as f:
@@ -163,14 +272,14 @@ def existing_bad(old_words, dic, counts, trusted):
         if w is None:
             if not any(k.startswith(s) for s in fixed):
                 bad.add(t)
-        elif freq[k] == 0:
-            bad.add(t)                    # korpusda bor, lug'atda 0 — hunspell rad etgan
-        elif w != w.lower() and t == t.lower():
-            bad.add(t)                    # lug'atda bosh harf bilan — kichik harflisi rad etilgan
+        elif freq[k] == 0 and k not in STOP_NAMES:
+            bad.add(t)                    # korpusda bor, lug'atda 0 — hunspell rad etgan (STOP_NAMES — ism filtri nolga tushirgan)
+        elif w != w.lower() and t == t.lower() and not (case and case.to_lower(k)):
+            bad.add(t)                    # lug'atda bosh harf bilan — kichik harflisi rad etilgan (T1: oddiy so'z — rad emas)
     return bad
 
 
-def assemble(counts, mid, bad, dic):
+def assemble(counts, mid, bad, dic, case=None, log=None):
     # Kichik harfli kalit bo'yicha jamlash; ko'proq bosh harf bilan yozilgan bo'lsa (ism, shahar) — shunday saqlanadi
     by_key = {}
     for t, c in counts.items():
@@ -183,14 +292,16 @@ def assemble(counts, mid, bad, dic):
 
     words = {}
     for k, e in by_key.items():
-        if k in STOP_NAMES:
-            continue
         cap = k[0].upper() + k[1:]
         lower_mid, cap_mid = e["mid"].get(k, 0), e["mid"].get(cap, 0)
         if lower_mid or cap_mid:
             form = cap if cap_mid > 2 * lower_mid else k   # gap o'rtasida ham bosh harf bilan — atoqli ot
         else:
             form = k if k not in bad else cap            # faqat gap boshida uchragan: imlo lug'ati hal qiladi
+        if form == cap and cap != k and cap_mid <= 2 and case and case.to_lower(key_of(k)):
+            form = k                                     # T1: gap o'rtasida ≤ 2 marta bosh harf, o'zagi kichik — oddiy so'z
+            if log is not None:
+                log.append(to_new_alphabet(cap))
         words[form] = e["n"]
 
     # Imlo lug'atidagi asos so'zlar (korpusda uchramaganlari ham) — kam chastota bilan
@@ -335,8 +446,15 @@ def write(out, final):
 
 def main(dic, out, *corpora, old_words=None):
     counts, mid, trusted = count_corpora(corpora)
-    bad = existing_bad(old_words, dic, counts, trusted) if old_words else hunspell_bad(dic, counts, trusted)
-    final = assemble(counts, mid, bad, dic)
+    case = CaseRule(dic, LEIPZIG)
+    bad = existing_bad(old_words, dic, counts, trusted, case) if old_words else hunspell_bad(dic, counts, trusted)
+    lowered = []
+    final = assemble(counts, mid, bad, dic, case, lowered)
+    if case.on:
+        print(f"bosh harf → kichik (T1): {len(lowered)} so'z")
+        if os.environ.get("YA_CASE_LOG"):
+            with open(os.environ["YA_CASE_LOG"], "w", encoding="utf-8", newline="\n") as f:
+                f.write("\n".join(sorted(lowered)) + "\n")
     if old_words:
         # tiklangan hunspell qarori katta harfli variantlarda (AFRIKA) ±1–2 farq qilishi mumkin — eski kalitlar eski
         # chastotasini saqlaydi; yangi kalitlar (kompyuter…) korpusdan sanaladi
@@ -345,7 +463,7 @@ def main(dic, out, *corpora, old_words=None):
             for line in f:
                 w, n = line.rstrip("\n").split("\t")
                 prev[w] = int(n)
-        final = [(w, prev.get(w, n)) for w, n in final]
+        final = [(w, prev.get(w, n) if NO_FIX else n) for w, n in final]
     final = yy_case(final, dic)
     final = add_extra(final)
     final, _ = add_moq_verbs(final)

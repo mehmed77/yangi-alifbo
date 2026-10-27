@@ -57,6 +57,7 @@ arvoh	👻
 arxitektor	🧑‍💼 👨‍💼 👩‍💼
 arça	🎄 🌲
 asab	💗
+asabiy	🫦
 asal	🍯 🐻 🐝
 asalari	🐝
 asboblar	🥢
@@ -74,6 +75,7 @@ atletik	🚵 🤾 🤾‍♀️
 atletika	🎽 👟 🤾
 atletikaçi	🏋️ 🏋️‍♂️ 🏋️‍♀️
 atm	🏧
+atom	⚛️
 aviatsiya	🪽
 avokado	🥑
 avstraliya	🌏 🐨 🦘
@@ -171,6 +173,7 @@ beysbolka	🧢
 bezak	📔
 bezgak	🥵 🦟
 bikini	👙
+bilim	🤹 📖 📚
 bilimdon	🤓
 billiard	🎱
 bilmadim	🤷 🤔
@@ -207,6 +210,7 @@ bosma	📌 📍 🐾
 botva	🥬
 bouling	🎳
 boy	💰
+boylik	🪬
 boyquş	🦉
 boçka	🍯 🛢️
 boğ	🌳
@@ -282,7 +286,6 @@ daraja	🎚️
 daraxt	🌳
 dars	📚 ✏️
 dart	🎯
-darvoza	🥅 🚪
 darça	🕳️ 🪟
 dasturçi	🧑‍💻 👨‍💻 👩‍💻
 davolaş	❤️‍🩹
@@ -374,6 +377,7 @@ eşkak	🚣‍♂️ 🚣‍♀️ 🚣
 fabrika	👨‍🏭 👩‍🏭
 faks	📠
 falafel	🧆 🥙
+fan	🧪 🦠 🔭
 fanta	🥤
 fantaziya	😇 😈 👿
 faol	🤸 🤸‍♂️ 🤸‍♀️
@@ -509,6 +513,7 @@ ifodasiz	😑
 iftor	🌙 🍽️
 igna	🪡 💉 🧷
 ignali	🦔
+ijro	▶️ ⏯️
 ikkilaniş	🫤 🤷 🤷‍♂️
 ildiriş	🧷
 ildiz	🫚
@@ -643,6 +648,7 @@ kekiriş	🫧
 keks	🧁
 kelayotgan	🚍 🚔
 kelin	👰 💍
+keliş	🫴
 kelişdik	🤝 👌
 kelişuv	🤝
 kema	🚢 ⛵ ⚓
@@ -651,7 +657,6 @@ kepka	🧢
 kesilgan	🥩 🍉
 kesiş	✂️ 🪚 💈
 kesişgan	🤞 🫰 ⚔️
-keçir	🙇
 keçirasiz	🙏 😔
 kimono	👘
 kimyo	⚗️ 🧪
@@ -945,6 +950,7 @@ nasroniylik	⛪ ✝️ ☦️
 navröz	🌷 🌸 🎉
 nay	🪈 📯
 nayça	🧃
+neft	🛢️
 ng	🆖
 nikoh	💍 💒
 nina	🪡
@@ -983,7 +989,7 @@ ohu	🦌
 oila	👨‍👩‍👧‍👦 ❤️ 👪
 ok	👌 🙆 🆗
 okean	🏄 🐳 🐋
-okey	👌 👍 😉
+okey	👌 👍
 olam	🌏 🌐 🗺️
 olaçipor	🦒
 olijanob	🫅
@@ -1029,6 +1035,7 @@ oymomo	🌚
 oyna	🪞 🪩 🪟
 oyoqlar	🧦 🤸‍♀️
 oziqlantirayotgan	👨‍🍼 🧑‍🍼
+ozodlik	🗽
 oçiliş	🪟
 oğirlik	⚖️
 oğiroyoq	🤰
@@ -1038,6 +1045,7 @@ oş	🍛 🍚
 oşiq	🥰
 oşpaz	🧑‍🍳 👨‍🍳 👩‍🍳
 oşqovoq	🎃
+oşxona	🌮 🌯 🥄
 paelya	🥘
 paletra	🎨
 palitra	🎨 🧑‍🎨 👨‍🎨
@@ -1155,6 +1163,7 @@ qahramon	🦸‍♂️ 🦸 🦸‍♀️
 qalam	✏️ 🖍️ 📝
 qalampir	🌶️ 🫑
 qalaysan	👋
+qalaysiz	👋
 qalpoq	🥳 👲 🎓
 qalqon	🛡️
 qaltiragan	🫨
@@ -1165,12 +1174,14 @@ qanot	🪽 🧚 🧚‍♂️
 qanotlar	🧚 💸
 qarağay	🎍
 qaraş	👀
+qari	🧓 👵
 qariya	🧓 👴 👵
 qarmoq	🎣
 qaroqçi	🦜 🏴‍☠️
 qarsak	👏
 qarta	♦️
 qarğa	♠️ 🐦‍⬛
+qarşilik	🪧 🥹
 qasr	🏰 🏯
 qavariq	🌔 🌖
 qayd	📝 ®️ 📓
@@ -1288,11 +1299,12 @@ qörqqan	😨 🫣
 qörquv	🫢 😨 😱
 qörğoşin	🪐
 qötos	🐃
-qöy	♈ 🐏 🐑
 qöziqorin	🍄
 qöziçoq	🐑
 qöçqor	🐏 🐑
+qöğirçoq	🎎 🪆
 qöşiqçi	🧑‍🎤 👨‍🎤 👩‍🎤
+qöşiş	🧮 ➕
 qöşuv	➕
 radio	📻 🔘
 radioaktiv	☢️
@@ -1340,6 +1352,7 @@ ruçka	🖊️ 🖋️ 🔏
 ryukzak	🎒
 römol	🧕 👰
 röza	🌙 🤲
+sabzavot	🍅 🍆 🥔
 sabzi	🥕 👨‍🌾
 sahar	🌄 🌅
 sahifa	📃 📄
@@ -1418,6 +1431,7 @@ sinagog	🕍
 siniş	💔
 siqiş	🤝 🪗
 sirk	🎪 🤹‍♀️
+sirli	👤
 sirpaniş	🛝
 sirğaniş	🛝
 sitrus	🍋
@@ -1628,6 +1642,7 @@ toliqiş	🙀
 toliqqan	😰
 tomir	🫚 🫀
 tomçi	💧 ☔
+tor	🚈 🪕
 tornado	🌪️
 tort	🎂 🍰 🍥
 tortgiç	🪠
@@ -1639,6 +1654,7 @@ tovus	🦚
 tovuş	👂 🔇 🔈
 tovuşqon	🐇
 toy	🐴
+tozalaş	🧹 🪥 🧽
 tozalik	🚿
 toğ	⛰️ 🚵 🏔️
 toğda	🚵‍♂️ 🚵‍♀️
@@ -1686,6 +1702,7 @@ tuynuk	🕳️
 tuyoqli	🦙
 tuyğular	🥹
 tuzaling	🙏 💪
+tuzatiş	❤️‍🩹 👷
 tuzdon	🧂
 tuzlama	🥒
 tuzluq	🧂
@@ -1729,6 +1746,7 @@ ulaniş	🛜
 ulaş	🔌
 uloq	🐐
 uloqtiriş	🤾‍♀️ 🤾
+umidsiz	🫤
 ummon	🌊
 umra	🕋
 umurtqasiz	🪼
@@ -1754,7 +1772,7 @@ uyaldim	🙈
 uyali	📱 📵 📳
 uyaliş	🫠 🫣 🙈
 uyat	🙈 😳
-uyqu	😴 💤
+uyqu	😴 💤 🛌
 uyğotkiç	⏰
 uzma	🥟
 uzr	🙏 😔
@@ -1847,6 +1865,7 @@ xonqizi	🐞
 xorğin	😩 🥱
 xotin	👩
 xotira	🎗️ 💾
+xotirjam	😌 ☺️
 xotirjamlik	🪷
 xoç	✝️ ☦️ ⛪
 xristian	⛪
@@ -1856,7 +1875,7 @@ xursandman	😊 😄
 xursandçilik	🥳 😹 🎊
 xuşxabar	🫢
 xömrayiş	🙍‍♂️ 🙍‍♀️
-xöp	👌 👍 🫡
+xöp	👌 👍
 xörak	🪤
 xöroz	🐓
 xötik	🫏
@@ -1875,10 +1894,12 @@ yaxlit	🩱 🩲
 yaxta	⛵
 yaşa	💪 🔥
 yaşin	🌩️
+yaşirin	🥸 🥷
 yaşiriş	🫥
 yegulik	🥔 🥜 🫘
 yelpiğiç	🪭 🦚
 yen	💴 💹
+yengil	🪶 😥 🤾
 yenot	🦝
 yeryonğoq	🥜
 yetiş	🫱 🫲
@@ -2038,6 +2059,7 @@ zörsan	🔥 👍 💪
 ökiniş	🙄
 ölçov	⚖️
 ömbaloq	🤸‍♂️ 🤸‍♀️ 🤸
+öngga	🫸 👉 🤜
 öpaman	😘 💋
 öpdim	😘 💋
 öpiç	😗 👄 🫦
@@ -2076,6 +2098,7 @@ zörsan	🔥 👍 💪
 ğiybat	💁
 ğişt	♦️ 🧱
 ğiştin	🧱 ♦️
+ğolib	🏅
 ğoya	💡
 ğoz	🪿
 ğöla	🪵
@@ -2095,6 +2118,7 @@ zörsan	🔥 👍 💪
 şarlar	🎳
 şarq	➡️ ↗️ ↘️
 şaurma	🥙
+şaxmat	♟️
 şayba	🏒
 şayton	👿 😈
 şağam	🕯️
@@ -2107,6 +2131,7 @@ zörsan	🔥 👍 💪
 şifokor	🧑‍⚕️
 şifoxona	🏥
 şilliqqurt	🐌
+şim	👖
 şimiş	🧽
 şimol	⬆️
 şina	🛞
