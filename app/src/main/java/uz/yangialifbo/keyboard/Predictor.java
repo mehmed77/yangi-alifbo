@@ -432,15 +432,26 @@ public final class Predictor {
 
     /**
      * Yaratilgan shaklning o'zagi qo'pol so'zmi: blocklist'da faqat aniq shakl ("e") bo'lsa ham o'zak + qo'shimcha o'tmasin.
-     * Lug'atdagi har bir bosh qism (≥ 2 harf) tekshiriladi — xesh faqat lug'at so'zlari uchun hisoblanadi.
+     * Lug'atdagi har bir bosh qism (≥ 2 harf) tekshiriladi — xesh faqat lug'at so'zlari uchun hisoblanadi. Fe'l blocklist'da
+     * faqat "-moq" shakli bilan bo'lishi mumkin; o'zak oxiridagi g/ğ — k/q almashinuvi (kerag-i ← kerak) ham tekshiriladi (tester).
      */
     private boolean rudeStem(String k) {
         if (!blockRude || block == null) return false;
         for (int i = 2; i < k.length(); i++) {
             String p = k.substring(0, i);
-            if ((dict.freq(p) >= 0 || dict.freq(p + "moq") >= 0) && block.isBlocked(p)) return true;
+            if (rudeBase(p)) return true;
+            char last = p.charAt(i - 1);
+            if (last == 'g' && rudeBase(p.substring(0, i - 1) + "k")) return true;
+            if (last == '\u011f' && rudeBase(p.substring(0, i - 1) + "q")) return true;
         }
         return false;
+    }
+
+    /** Lug'atdagi o'zak (yoki o'zak + moq) qo'pol so'zmi — o'zi yoki "-moq" shakli blocklist'da. */
+    private boolean rudeBase(String p) {
+        boolean known = dict.freq(p) >= 0, verb = dict.freq(p + "moq") >= 0;
+        if (!known && !verb) return false;
+        return block.isBlocked(p) || block.isBlocked(p + "moq");
     }
 
     /**
