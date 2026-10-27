@@ -21,7 +21,8 @@ import java.util.Random;
  * M1 lug'atda yo'q va wellFormed so'zlar ulushi; M2 shu so'zlarda o'zak + 1 / 2 qo'shimcha harfidan keyin to'g'ri shakl top-3 da;
  * M3 KSR (Trnka & McCoy 2008, PredictEval usuli) va 2 harfdan to'ldirish top-3 — barcha so'zlarda; M4 shu so'zlarda (to'liq
  * yozilgan) tuzatish taklifi chiqishi (o'rtadagi yolg'on tuzatish); M5 sintetik 1-tahrir xatolari (600 eng chastotali so'z)
- * to'g'ri so'z top-3 da; M6 predict vaqti (o'rtacha, p95).
+ * to'g'ri so'z top-3 da; M6 predict vaqti (o'rtacha, p95); M7 wellFormed so'z oxirigacha 1–3 harf qolganda 1-o'rindagi taklif
+ * prefiks bilan boshlanmaydigan (qisqartiruvchi tuzatish) prefikslar ulushi.
  */
 public class SuffixEval {
     static final int V = 4;
@@ -214,6 +215,17 @@ public class SuffixEval {
                     FC_FREQ.add(mx);
                 }
             }
+            // M7: yozish davomida (oxirigacha 1–3 harf, prefiks ≥ 4) 1-o'rindagi taklif prefiks bilan boshlanmaydi — qisqartiruvchi
+            // tuzatish (oilamizd → oilamiz; linguist o'lchovi, D-044)
+            for (int t = 1; t <= 3; t++) {
+                if (len - t < 4) continue;
+                String pre = w.substring(0, len - t);
+                st.shortN++;
+                for (int v = 0; v < V; v++) {
+                    String[] r = p[v].predict(Predictor.context(before + pre), 3);
+                    if (r.length > 0 && !Lang.UZ.canonical(r[0]).startsWith(Lang.UZ.canonical(pre))) st.shortC[v]++;
+                }
+            }
             // M2: o'zak + 1 / 2 harf
             int sl = stemLen(key, md);
             if (sl < 0) continue;
@@ -295,8 +307,8 @@ public class SuffixEval {
     }
 
     static final class Stats {
-        long words, oov, wf, twoN, ksBase;
-        long[] ks = new long[V], two = new long[V], fc = new long[V];
+        long words, oov, wf, twoN, ksBase, shortN;
+        long[] ks = new long[V], two = new long[V], fc = new long[V], shortC = new long[V];
         long[] m2n = new long[3];
         long[][] m2 = new long[V][3];
         List<String> fcEx = new ArrayList<>(), fcLeft = new ArrayList<>(), m2Miss = new ArrayList<>();
@@ -304,9 +316,9 @@ public class SuffixEval {
         void ex(List<String> l, String s) { if (l.size() < show) l.add(s); }
 
         void add(Stats o) {
-            words += o.words; oov += o.oov; wf += o.wf; twoN += o.twoN; ksBase += o.ksBase;
+            words += o.words; oov += o.oov; wf += o.wf; twoN += o.twoN; ksBase += o.ksBase; shortN += o.shortN;
             for (int v = 0; v < V; v++) {
-                ks[v] += o.ks[v]; two[v] += o.two[v]; fc[v] += o.fc[v];
+                ks[v] += o.ks[v]; two[v] += o.two[v]; fc[v] += o.fc[v]; shortC[v] += o.shortC[v];
                 for (int k = 0; k < 3; k++) m2[v][k] += o.m2[v][k];
             }
             for (int k = 0; k < 3; k++) m2n[k] += o.m2n[k];
@@ -324,6 +336,9 @@ public class SuffixEval {
                 System.out.printf("  [%-14s] M2 top-3: +1 harf %.1f%%, +2 harf %.1f%% (birga %.1f%%; n=%d/%d) | M3 KSR %.2f%%, 2 harf %.2f%% | M4 tuzatish %d (%.1f%%)%n",
                         NAMES[v], pc(m2[v][1], m2n[1]), pc(m2[v][2], m2n[2]), pc(m2[v][1] + m2[v][2], m2n[1] + m2n[2]), m2n[1], m2n[2],
                         100 - pc(ks[v], ksBase), pc(two[v], twoN), fc[v], pc(fc[v], wf));
+            for (int v = 0; v < V; v++)
+                System.out.printf("  [%-14s] M7 yozish davomida 1-o'rinda qisqartiruvchi tuzatish: %d / %d (%.1f%%)%n",
+                        NAMES[v], shortC[v], shortN, pc(shortC[v], shortN));
             if (!examples) return;
             System.out.println("  M4 baza misollari: " + fcEx);
             System.out.println("  M4 qolgan (ikkalasi): " + fcLeft);

@@ -118,8 +118,11 @@ public class SuffixesTest {
             String[] parts = sx.partsAt(i).split("\\+");
             Set<String> set = sx.verbAt(i) ? UzMorph.VERB : UzMorph.NOUN;
             boolean ok = parts.length <= 5;
+            String label = "";      // UzMorph.chain belgisi: yopuvchi qo'shimchadan (ib, b, moqda) keyingisi "+x"
             for (int k = 0; k < parts.length && ok; k++) {
-                ok = set.contains(parts[k]) && parts[k].length() <= 7 && (k == 0 || UzMorph.attaches(parts[k - 1], parts[k]));
+                ok = set.contains(parts[k]) && parts[k].length() <= 7
+                        && (k == 0 || (UzMorph.attaches(parts[k - 1], parts[k]) && UzMorph.follows(label, parts[k])));
+                label = UzMorph.closing(label) ? "+" + parts[k] : parts[k];
             }
             if (!ok) { badChain++; if (badEx.length() < 200) badEx += " " + sx.partsAt(i); }
         }
@@ -270,6 +273,62 @@ public class SuffixesTest {
         expect(pred(pb, "kitobl").contains("kitoblar"), "boshqa o'zak — bor");
         pb.blockRude = false;
         expect(pred(pb, "xyzabl").contains("xyzablar"), "blockRude=false — bor");
+
+        // 15. Qo'shimchalar tartibi (linguist, ROADMAP): ravishdoshga ot qo'shimchalari, sifatdoshga -li, -moqda ga kelishik yo'q
+        expect(!UzMorph.follows("ib", "ni") && !UzMorph.follows("b", "ga") && !UzMorph.follows("ib", "ir")
+                && UzMorph.follows("ib", "man") && UzMorph.follows("ib", "di") && UzMorph.follows("b", "mi"), "follows: ravishdosh");
+        expect(!UzMorph.follows("+di", "m") && UzMorph.follows("+di", "lar") && UzMorph.follows("+mi", "siz")
+                && !UzMorph.follows("+dir", "di"), "follows: ravishdosh + shaxs");
+        expect(!UzMorph.follows("gan", "li") && !UzMorph.follows("yotgan", "li") && UzMorph.follows("yotgan", "lar")
+                && UzMorph.follows("gan", "ni") && UzMorph.follows("gan", "lik"), "follows: sifatdosh");
+        expect(!UzMorph.follows("moqda", "ni") && UzMorph.follows("moqda", "lar") && UzMorph.follows("kitob", "ni"), "follows: -moqda");
+        // -moq lug'atda yo'q (fe'l dalili -di/-gan dan) va bor — natija bir xil
+        for (String spec : new String[]{"olib:50 oldi:5 olgan:5", "olib:50 olmoq:10", "olib:50 olmoq:10 oldi:5"}) {
+            r = comp(sx, spec, "olib", 3000);
+            expect(!r.contains("olibni") && !r.contains("olibga") && !r.contains("olibi") && !r.contains("oliblar")
+                    && !r.contains("olibir"), "olib + ot qo'shimchasi yo'q [" + spec + "]: " + r);
+            expect(comp(sx, spec, "olibd", 10).contains("olibdi"), "olibd → olibdi [" + spec + "]: " + comp(sx, spec, "olibd", 10));
+            expect(!comp(sx, spec, "olibn", 10).contains("olibni"), "olibn ↛ olibni [" + spec + "]");
+            expect(comp(sx, spec, "olibm", 10).contains("olibman"), "olibm → olibman [" + spec + "]: " + comp(sx, spec, "olibm", 10));
+        }
+        // Fe'l dalilisiz: -ib f ≥ GERUND_FREQ va ot shakllari yo'q — ravishdosh; haqiqiy ot (lug'atda ot shakllari) — o'zgarmaydi
+        expect(!comp(sx, "ajoyib:" + UzMorph.GERUND_FREQ, "ajoyib", 3000).contains("ajoyibni"), "ajoyib (f ≥ GERUND_FREQ) + ni yo'q");
+        expect(comp(sx, "ajoyib:" + (UzMorph.GERUND_FREQ - 1), "ajoyib", 3000).contains("ajoyibni"), "dalilsiz, f < GERUND_FREQ — o'zgarmaydi");
+        expect(comp(sx, "talab:200 taladi:5 talabni:9", "talab", 3000).contains("talabni"), "talab (talabni lug'atda) — ot qoladi");
+        expect(comp(sx, "kitob:40", "kitob", 3000).contains("kitobni"), "kitob — ot qoladi");
+        expect(comp(sx, "qarab:50 qaradi:5", "qarab", 3000).contains("qarabdi") && !comp(sx, "qarab:50 qaradi:5", "qarab", 3000).contains("qarabni"),
+                "-b ravishdosh (unlidan keyin): qarabdi bor, qarabni yo'q");
+        // Sifatdosh + li yo'q, to'g'ri davomlar qoladi; -gan fe'l dalilisiz (organ) — o'zgarmaydi
+        r = comp(sx, "borayotgan:9 bordi:5", "borayotganl", 3000);
+        expect(!r.contains("borayotganli") && r.contains("borayotganlar"), "borayotganl → " + r);
+        r = comp(sx, "borayotgan:9 bordi:5", "borayotgan", 3000);
+        expect(r.contains("borayotganini") && r.contains("borayotganni") && r.contains("borayotganga") && r.contains("borayotganda")
+                && r.contains("borayotgandan") && r.contains("borayotganim") && !r.contains("borayotganlab"), "borayotgan + to'g'ri davomlar");
+        expect(!comp(sx, "kelgan:20 keldi:20", "kelganl", 100).contains("kelganli"), "kelgan + li yo'q");
+        expect(comp(sx, "organ:20", "organl", 100).contains("organli"), "organ — fe'l dalili yo'q, -li qoladi");
+        r = comp(sx, "kelmoqda:9 kelmoq:1", "kelmoqda", 3000);
+        expect(!r.contains("kelmoqdani") && !r.contains("kelmoqdaning") && r.contains("kelmoqdalar") && !r.contains("kelmoqdalarni"),
+                "kelmoqda + kelishik yo'q: " + r);
+        // analyzable (imlo tekshiruvi, suffixGuard) — o'sha qoidalar
+        UzMorph.Dict tiny = md(dict("olib:50 oldi:5 borayotgan:9 bordi:5 kitob:40"));
+        expect(!UzMorph.analyzable("olibni", tiny) && UzMorph.analyzable("olibdi", tiny) && UzMorph.analyzable("olibman", tiny)
+                && !UzMorph.analyzable("olibir", tiny), "analyzable: olibni ✘, olibdi/olibman ✔");
+        expect(!UzMorph.analyzable("borayotganli", tiny) && UzMorph.analyzable("borayotganlar", tiny)
+                && UzMorph.analyzable("borayotganini", tiny) && UzMorph.analyzable("kitobni", tiny), "analyzable: sifatdosh");
+        // Haqiqiy lug'at: linguist misollari (ROADMAP 2026-10-26)
+        String[][] badForms = {{"olibn", "olibni"}, {"olib", "olibni"}, {"bilib", "bilibni"}, {"bilib", "bilibga"}, {"bilib", "bilibi"},
+                {"kelib", "kelibir"}, {"körib", "köribir"}, {"borayotganl", "borayotganli"}, {"yaşayotganl", "yaşayotganli"}};
+        for (String[] b : badForms) {
+            expect(!sx.complete(b[0], 3000, real, null).contains(b[1]), b[0] + " ↛ " + b[1] + " (complete)");
+            expect(!pred(p, b[0]).contains(b[1]), b[0] + " ↛ " + b[1] + " (predict): " + pred(p, b[0]));
+        }
+        String[][] good = {{"bilibm", "bilibman"}, {"kelibd", "kelibdi"}, {"olibd", "olibdi"}, {"köribd", "köribdi"},
+                {"borayotganl", "borayotganlar"}, {"borayotgani", "borayotganini"}};
+        for (String[] g : good) {      // lug'atda bosh harfli yozuv bo'lishi mumkin (Kelibdi) — kichik harfda solishtiriladi
+            boolean has = false;
+            for (String x : pred(p, g[0])) if (x.toLowerCase().equals(g[1])) has = true;
+            expect(has, g[0] + " → " + g[1] + ": " + pred(p, g[0]));
+        }
 
         // 14. Tezlik va xotira (haqiqiy fayllar)
         System.out.printf("load: %.1f ms (5 dan eng tezi), xotira ~%d KB, %d zanjir%n", best / 1e6, sx.memoryBytes() / 1024, sx.size());

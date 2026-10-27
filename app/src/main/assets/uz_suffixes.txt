@@ -1,7 +1,6 @@
 # manba: uz_words.txt sha256=67a730a52bb435c115894f5d35dd8ab4e06283a64c72e5cb52afe78221ff5fb5 (tools/build_suffixes.py; TABLE_STEM_FREQ=20, sanoq>=3, top 3000)
 a	a	3992	V
 ab	a+b	36	V
-aban	a+b+a+n	6	V
 adi	a+di	4035	V
 adigan	a+digan	428	V
 adilar	a+di+lar	22	V
@@ -97,7 +96,7 @@ dansiz	dan+siz	5	N
 dasiz	da+siz	6	N
 day	day	6	N
 dek	dek	225	N
-di	di	8646	V
+di	di	8733	V
 dik	dik	548	V
 dilar	di+lar	18	V
 dim	dim	205	V
@@ -181,7 +180,7 @@ gansiz	gan+siz	10	V
 gazma	gaz+ma	8	V
 gaç	gaç	37	V
 gaça	ga+ça	262	N
-gi	gi	1962	N
+gi	gi	1961	N
 gida	gi+da	37	N
 gidan	gi+dan	54	N
 gidek	gi+dek	98	N
@@ -196,9 +195,12 @@ gunça	gunça	44	V
 i	i	12728	N
 i	i	73	V
 ib	ib	3218	V
-ibdi	ib+di	30	V
-ibir	ib+ir	40	V
-ibman	ib+man	30	V
+ibdi	ib+di	87	V
+ibdir	ib+dir	3	V
+ibman	ib+man	35	V
+ibsan	ib+san	3	V
+ibsiz	ib+siz	39	V
+ibsizlar	ib+siz+lar	7	V
 ida	i+da	2137	N
 ida	i+da	169	V
 idagi	i+dagi	35	N
@@ -496,7 +498,7 @@ laringizga	lar+ingiz+ga	8	N
 laringizni	lar+ingiz+ni	76	N
 laringizning	lar+ingiz+ning	4	N
 laringni	lar+ing+ni	4	N
-larini	lar+i+ni	471	N
+larini	lar+i+ni	470	N
 larini	lar+in+i	4	V
 larining	lar+i+ning	26	N
 lariça	lar+i+ça	67	N
@@ -579,6 +581,7 @@ maganman	ma+gan+man	175	V
 maganmisiz	ma+gan+mi+siz	3	V
 magansiz	ma+gan+siz	10	V
 magunça	ma+gunça	22	V
+man	man	36	V
 mang	ma+ng	528	V
 mas	mas	34	V
 masa	mas+a	133	V
@@ -748,6 +751,7 @@ sa	sa	831	V
 sak	sa+k	91	V
 saki	sa+k+i	6	V
 sam	sa+m	191	V
+san	san	4	V
 sang	sa+ng	8	V
 sangiz	sa+ngiz	173	V
 sar	sa+r	10	V
@@ -807,14 +811,7 @@ tganda	t+gan+da	3	V
 tganman	t+gan+man	5	V
 ti	ti	56	V
 tib	ti+b	264	V
-tibda	ti+b+da	9	V
-tibga	ti+b+ga	25	V
-tibi	ti+b+i	5	V
-tibida	ti+b+i+da	5	V
-tibini	ti+b+in+i	4	V
-tibni	ti+b+ni	3	V
 tibsiz	ti+b+siz	14	V
-tibsizlik	ti+b+siz+lik	7	V
 tiladi	ti+l+a+di	25	V
 tiladigan	ti+l+a+digan	7	V
 tilgan	ti+l+gan	19	V

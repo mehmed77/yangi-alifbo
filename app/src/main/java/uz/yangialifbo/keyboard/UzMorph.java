@@ -9,7 +9,8 @@ import java.util.Set;
  * So'z = lug'atdagi o'zak + qo'shimchalar zanjiri (ko'pi bilan 5) bo'lsa — "tuzilishi to'g'ri" deb hisoblanadi:
  *   sudi = sud + i, saylovi = saylov + i, yaratib = yarat(moq) + ib, kitoblarimizdagi = kitob + lar + imiz + dagi.
  * To'liq tahlilchi emas — yopiq qo'shimchalar ro'yxati va unli/undosh mosligi (-i/-im undoshdan, -si/-m unlidan keyin),
- * o'zak oxiridagi k→g, q→ğ. Qoidalar linguist o'lchovidan (2026-10-26, Leipzig): yolg'on chiziq 1.05% → 0.32% (4 qoida bilan).
+ * o'zak oxiridagi k→g, q→ğ, qo'shimchalar tartibi (follows: ravishdosh/-moqda dan keyin faqat shaxs, sifatdoshga -li yo'q;
+ * lug'atda ot bo'lib turgan fe'l shakli — verbTail: olib, borayotgan). Qoidalar linguist o'lchovidan (2026-10-26, Leipzig): yolg'on chiziq 1.05% → 0.32% (4 qoida bilan).
  * Android'siz, holatsiz — test qilinadi.
  */
 final class UzMorph {
@@ -32,6 +33,25 @@ final class UzMorph {
     static final Set<String> SHORT_VERB = set("ol de ye et ur ot ek iç ut ay oş uç in");
     static final String VOWELS = "aeiouö";
 
+    /** Qo'shimchalar tartibi (morfotaktika, linguist 2026-10-26): ravishdoshdan (-ib/-b) keyin faqat shaxs/bog'lama — kelibman,
+     *  kelibdi, olibdir, bilibmi; ot kelishigi va nisbat yo'q (olibni, bilibga, kelibir — xato). */
+    static final Set<String> AFTER_GERUND = set("man san miz siz di ti dir mi ku");
+    /** Ravishdosh (yoki -moqda) + shaxs/bog'lamadan keyin: -mi dan keyin shaxs (kelibmisiz), boshqalaridan keyin -lar/-mi/-ku
+     *  (kelibdilar, olibdirmi, kelmoqdalarmi); kelibdim, olibtib, olibdirdi, kelmoqdalarni — yo'q. */
+    static final Set<String> AFTER_GERUND_MI = set("man san miz siz");
+    static final Set<String> AFTER_GERUND_END = set("lar mi ku");
+    /** -moqda dan keyin faqat shaxs/bog'lama (kelmoqdalar, kelmoqdami); kelmoqdani, kelmoqdaning — xato. */
+    static final Set<String> AFTER_MOQDA = set("man san miz siz dir mi lar ku");
+    /** Sifatdosh (-gan, -yotgan, -digan): -li, -lab qo'shilmaydi (borayotganli — xato); -lar, -ni, -lik, -i… qoladi. */
+    static final Set<String> PARTICIPLE = set("gan kan qan yotgan digan");
+    private static final Set<String> NOT_AFTER_PARTICIPLE = set("li lab");
+    /** Ravishdosh lug'atda ot bo'lib turmasligi: so'z + shu qo'shimchalar lug'atda bo'lsa — haqiqiy ot (kitob, talab, maktab). */
+    private static final Set<String> NOUN_EVIDENCE = set("ni ga lar i si da dan ning im");
+    /** Fe'l o'zagi dalili (o'zak + shu qo'shimcha lug'atda, f ≥ 1): -moq lug'atda bo'lmasa ham (bil-di, bor-gan). */
+    private static final Set<String> VERB_EVIDENCE = set("di gan sa ma may mas dim adi ydi yap");
+    /** -ib bilan tugagan, lug'atda ot shakllari yo'q va kamida shuncha chastotali so'z — fe'l dalilisiz ham ravishdosh (ajoyib). */
+    static final int GERUND_FREQ = 100;
+
     /** Yolg'iz yozilgan qo'shimcha ("Maşʼal" ning, 400 dan, OAV larda) — xato emas. */
     static final Set<String> DETACHED = set("ning ni ga da dan ta tasi tasida tasini tadan nçi inçi dagi gi lar larda larni"
             + " larga larning lari larini si sida ku mi çi yu");
@@ -53,16 +73,89 @@ final class UzMorph {
 
     /** q — lug'atda qidiriladigan o'zak, p — so'zdagi ko'rinishi (unli/undosh mosligi shundan). */
     private static boolean stemOk(String q, String p, String rest, Dict d) {
-        if (q.length() >= 3 && d.freq(q) >= 1 && chain(rest, p, 0, NOUN)) return true;
+        if (q.length() >= 3 && d.freq(q) >= 1) {
+            String tail = verbTail(q, d);     // lug'atdagi fe'l shakli (olib, borayotgan) — qo'shimchalar shu shakldan keyin
+            if (tail == null ? chain(rest, p, 0, NOUN)
+                    : (chainAfter(rest, tail, false) || (gerund(tail) && chainAfter(rest, tail, true)))) return true;
+        }
         return (q.length() >= 3 || SHORT_VERB.contains(q)) && d.freq(q + "moq") >= 1 && chain(rest, p, 0, VERB);
     }
+
+    /**
+     * Zanjir s fe'l shakli tail (verbTail) dan keyin to'g'rimi: ot (verb=false) yoki fe'l qo'shimchalari bilan, follows tartibida.
+     * Suffixes.complete ham shundan foydalanadi (bitta manba).
+     */
+    static boolean chainAfter(String s, String tail, boolean verb) {
+        return !s.isEmpty() && chain(s, tail, 0, verb ? VERB : NOUN);
+    }
+
+    static boolean gerund(String tail) { return "ib".equals(tail) || "b".equals(tail); }
+
+    /** Fe'l shaklini yopuvchi qo'shimcha (ravishdosh, -moqda): undan keyin shaxs/bog'lama, keyin faqat AFTER_GERUND_* . */
+    static boolean closing(String s) { return gerund(s) || "moqda".equals(s); }
+
+    /**
+     * Qo'shimcha suf qo'shimcha prev dan keyin kela oladimi (tartib; unli/undosh mosligi — attaches). prev "+di" ko'rinishida
+     * bo'lsa — yopuvchi qo'shimchadan (closing) keyingisi (chain shunday belgilaydi: "di" ravishdoshdan keyin boshqa, keldi dagidan farqli).
+     */
+    static boolean follows(String prev, String suf) {
+        if (prev.startsWith("+")) return (prev.equals("+mi") ? AFTER_GERUND_MI : AFTER_GERUND_END).contains(suf);
+        if (gerund(prev)) return AFTER_GERUND.contains(suf);
+        if ("moqda".equals(prev)) return AFTER_MOQDA.contains(suf);
+        if (PARTICIPLE.contains(prev)) return !NOT_AFTER_PARTICIPLE.contains(suf);
+        return true;
+    }
+
+    /**
+     * Lug'atda ot sifatida turgan fe'l shakli (olib, borayotgan, kelmoqda): oxiridagi fe'l qo'shimchasi, aks holda null.
+     * Ravishdosh -ib/-b: lug'atda ot shakllari (NOUN_EVIDENCE) yo'q va fe'l dalili bor — o'zak+moq, o'zak+di/gan… (VERB_EVIDENCE;
+     * -moq lug'atda bo'lmasa ham) yoki -ib so'zi f ≥ GERUND_FREQ. Sifatdosh: -yotgan/-digan doim; -gan/-kan/-qan — fe'l dalili bilan
+     * (organ — yo'q). -moqda — doim.
+     */
+    static String verbTail(String w, Dict d) {
+        int n = w.length();
+        if (n < 4) return null;
+        char last = w.charAt(n - 1);
+        if (last == 'b') {
+            boolean ib = w.charAt(n - 2) == 'i' && !vowelAt(w, n - 3);
+            if (!ib && !vowelAt(w, n - 2)) return null;
+            for (String s : NOUN_EVIDENCE) if (d.freq(w + s) >= 1) return null;
+            if ((ib && verbRoot(w.substring(0, n - 2), d)) || verbRoot(w.substring(0, n - 1), d)
+                    || (ib && d.freq(w) >= GERUND_FREQ)) return ib ? "ib" : "b";
+            return null;
+        }
+        if (last == 'n') {
+            if (w.endsWith("yotgan")) return "yotgan";
+            if (w.endsWith("digan")) return "digan";
+            if (n >= 6 && (w.endsWith("gan") || w.endsWith("kan") || w.endsWith("qan")) && verbRoot(w.substring(0, n - 3), d))
+                return w.substring(n - 3);
+            return null;
+        }
+        if (n >= 7 && w.endsWith("moqda")) return "moqda";
+        return null;
+    }
+
+    /** r — fe'l o'zagimi: r+moq lug'atda yoki r + VERB_EVIDENCE dan biri (f ≥ 1). */
+    private static boolean verbRoot(String r, Dict d) {
+        if (r.length() < 2 || (r.length() == 2 && !SHORT_VERB.contains(r))) return false;
+        if (d.freq(r + "moq") >= 0) return true;
+        boolean v = VOWELS.indexOf(r.charAt(r.length() - 1)) >= 0;
+        for (String s : VERB_EVIDENCE) {
+            if (v ? s.equals("adi") : s.equals("ydi")) continue;     // -adi undoshdan, -ydi unlidan keyin
+            if (d.freq(r + s) >= 1) return true;
+        }
+        return false;
+    }
+
+    private static boolean vowelAt(String w, int i) { return i >= 0 && VOWELS.indexOf(w.charAt(i)) >= 0; }
 
     private static boolean chain(String s, String prev, int depth, Set<String> suffixes) {
         if (s.isEmpty()) return depth > 0;
         if (depth >= 5) return false;
         for (int l = 1; l <= Math.min(7, s.length()); l++) {
             String x = s.substring(0, l);
-            if (suffixes.contains(x) && attaches(prev, x) && chain(s.substring(l), x, depth + 1, suffixes)) return true;
+            if (suffixes.contains(x) && attaches(prev, x) && follows(prev, x)
+                    && chain(s.substring(l), closing(prev) ? "+" + x : x, depth + 1, suffixes)) return true;
         }
         return false;
     }

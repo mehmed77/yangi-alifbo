@@ -6,6 +6,14 @@ Format: eng yangisi tepada. Har vazifa oxirida "Chiqarilmagan" bo'limiga yozing;
 (`app/build.gradle.kts` va `build-apk.sh` dagi versiya bilan bir xil).
 
 ## Chiqarilmagan
+### Tuzatildi (linguist topilmalari, D-044)
+- **Qo'shimchalar tartibi:** ravishdoshga ot qo'shimchalari taklif qilinmaydi (`olibn` ↛ olibni, `bilib` ↛ bilibni/bilibga,
+  `kelib` ↛ kelibir), faqat shaxs/bog'lama (`bilibman`, `kelibdi`, `olibdir`) — `-moq` lug'atda bo'lsa ham, bo'lmasa ham;
+  sifatdoshga `-li` yo'q (`borayotganl` ↛ borayotganli; `borayotganlar`, `borayotganini` qoladi); `-moqda` ga kelishik yo'q
+  (`kelmoqdani`). Qoidalar bitta joyda (`UzMorph.follows/verbTail`) — to'ldirish, jadval generatori va imlo tekshiruvi uchun.
+  Leipzig: to'ldirish 44.6 → 44.5%, yolg'on tuzatish 1.2% (o'zgarmadi), yozish davomida qisqartirish 7.2% (o'zgarmadi),
+  imlo yolg'on chizig'i 0.67/0.59/0.62 → 0.66/0.58/0.61%.
+
 
 ## 1.6.0 — 2026-10-26 (versionCode 16)
 Funksiyalarni `product-ideas` tanladi, uchta kod agenti parallel yozdi, `tester`, `privacy-guard`, `linguist` tekshirdi.

@@ -5,7 +5,9 @@ to'ldirish uchun ("universitetlarimizd" → "universitetlarimizda"). Jadvalda so
 
 Bitta manba: qo'shimcha ro'yxatlari (NOUN, VERB, AFTER_CONS, AFTER_VOWEL, SHORT_VERB, VOWELS) UzMorph.java dan, o'zak
 chegaralari (TABLE_STEM_FREQ, MIN_STEM_LEN) Suffixes.java dan regex bilan o'qiladi — Python'da takrorlanmaydi
-(SuffixesTest har zanjirni Java qoidalari bilan qayta tekshiradi).
+(SuffixesTest har zanjirni Java qoidalari bilan qayta tekshiradi). Qo'shimchalar tartibi (2026-10-27): tartib to'plamlari
+(AFTER_GERUND, AFTER_MOQDA, PARTICIPLE…) ham UzMorph.java dan; follows/verb_tail — UzMorph.follows/verbTail ning aynan nusxasi
+(ravishdoshga ot qo'shimchasi, sifatdoshga -li, -moqda ga kelishik yo'q; lug'atda ot bo'lib turgan olib/borayotgan).
 
 Usul: lug'atdagi har so'z (chastota ≥ 1) uchun eng uzun o'zak — ot: o'zak lug'atda chastota ≥ TABLE_STEM_FREQ (oxiri g/ğ bo'lsa
 k/q varianti ham); fe'l: o'zak+moq lug'atda (2 harfli — faqat SHORT_VERB) — va qolgan qism UzMorph.chain qoidalari bilan
@@ -50,6 +52,10 @@ def main():
     m = java_sets(os.path.join(KDIR, "UzMorph.java"))
     NOUN, VERB, AFTER_CONS, AFTER_VOWEL, SHORT_VERB, VOWELS = (m["NOUN"], m["VERB"], m["AFTER_CONS"], m["AFTER_VOWEL"],
                                                                m["SHORT_VERB"], m["VOWELS"])
+    AFTER_GERUND, AFTER_MOQDA, PARTICIPLE, NOT_AFTER_PARTICIPLE, NOUN_EVIDENCE = (
+        m["AFTER_GERUND"], m["AFTER_MOQDA"], m["PARTICIPLE"], m["NOT_AFTER_PARTICIPLE"], m["NOUN_EVIDENCE"])
+    VERB_EVIDENCE, AFTER_GERUND_MI, AFTER_GERUND_END = m["VERB_EVIDENCE"], m["AFTER_GERUND_MI"], m["AFTER_GERUND_END"]
+    GERUND_FREQ = java_int(os.path.join(KDIR, "UzMorph.java"), "GERUND_FREQ")
     sfx = os.environ.get("YA_SUFFIXES_JAVA") or os.path.join(KDIR, "Suffixes.java")   # tajriba uchun boshqa nusxa (SuffixEval)
     TABLE_STEM_FREQ = java_int(sfx, "TABLE_STEM_FREQ")    # jadval uchun o'zak chegarasi (to'ldirishniki — MIN_STEM_FREQ)
     MIN_STEM_LEN = java_int(sfx, "MIN_STEM_LEN")
@@ -72,6 +78,58 @@ def main():
             return False
         return vowel or suf not in AFTER_VOWEL
 
+    def follows(prev, suf):
+        """UzMorph.follows: ravishdosh (-ib/-b), -moqda, sifatdoshdan keyingi qo'shimchalar tartibi."""
+        if prev.startswith("+"):                # ravishdosh/-moqda dan keyingi qo'shimchadan keyin (chain belgilaydi)
+            return suf in (AFTER_GERUND_MI if prev == "+mi" else AFTER_GERUND_END)
+        if prev in ("ib", "b"):
+            return suf in AFTER_GERUND
+        if prev == "moqda":
+            return suf in AFTER_MOQDA
+        if prev in PARTICIPLE:
+            return suf not in NOT_AFTER_PARTICIPLE
+        return True
+
+    def verb_root(r):
+        """UzMorph.verbRoot."""
+        if len(r) < 2 or (len(r) == 2 and r not in SHORT_VERB):
+            return False
+        if freq.get(r + "moq", -1) >= 0:
+            return True
+        v = r[-1] in VOWELS
+        for s in VERB_EVIDENCE:
+            if (s == "adi") if v else (s == "ydi"):
+                continue
+            if freq.get(r + s, -1) >= 1:
+                return True
+        return False
+
+    def verb_tail(w):
+        """UzMorph.verbTail: lug'atda ot sifatida turgan fe'l shakli (olib, borayotgan, kelmoqda) — oxirgi qo'shimcha yoki None."""
+        n = len(w)
+        if n < 4:
+            return None
+        if w[-1] == "b":
+            ib = w[-2] == "i" and w[-3] not in VOWELS
+            if not ib and w[-2] not in VOWELS:
+                return None
+            if any(freq.get(w + s, -1) >= 1 for s in NOUN_EVIDENCE):
+                return None
+            if (ib and verb_root(w[:-2])) or verb_root(w[:-1]) or (ib and freq.get(w, -1) >= GERUND_FREQ):
+                return "ib" if ib else "b"
+            return None
+        if w[-1] == "n":
+            if w.endswith("yotgan"):
+                return "yotgan"
+            if w.endswith("digan"):
+                return "digan"
+            if n >= 6 and w[-3:] in ("gan", "kan", "qan") and verb_root(w[:-3]):
+                return w[-3:]
+            return None
+        if n >= 7 and w.endswith("moqda"):
+            return "moqda"
+        return None
+
     def chain(s, prev, depth, sufs):
         """UzMorph.chain bilan bir xil qoidalar; qismlar ro'yxati yoki None. Uzun qism birinchi (ning, gan, mi — ni+ng,
         ga+n, m+i emas): Suffixes.complete birinchi qismni o'zakka UzMorph.attaches bilan tekshiradi (kitobmi ✔, m+i ✘)."""
@@ -81,8 +139,8 @@ def main():
             return None
         for l in range(min(7, len(s)), 0, -1):
             x = s[:l]
-            if x in sufs and attaches(prev, x):
-                r = chain(s[l:], x, depth + 1, sufs)
+            if x in sufs and attaches(prev, x) and follows(prev, x):
+                r = chain(s[l:], "+" + x if prev in ("ib", "b", "moqda") else x, depth + 1, sufs)
                 if r is not None:
                     return [x] + r
         return None
@@ -101,6 +159,7 @@ def main():
         for i in range(len(w) - 1, 1, -1):          # eng uzun o'zak birinchi
             p, rest = w[:i], w[i:]
             found = None
+            via = None                                  # ravishdosh o'zak (olib) orqali topildi — "ib"/"b"
             qs = [p]
             if p[-1] == "g":
                 qs.append(p[:-1] + "k")
@@ -108,10 +167,18 @@ def main():
                 qs.append(p[:-1] + "q")
             for qi, q in enumerate(qs):
                 if noun_stem(q):
-                    c = chain(rest, p, 0, NOUN)
+                    tail = verb_tail(q)           # olib, borayotgan: qo'shimchalar fe'l shaklidan keyin (UzMorph.stemOk)
+                    c = chain(rest, tail or p, 0, NOUN)
                     if c:
                         found = (c, "N")
+                        via = tail if tail in ("ib", "b") and qi == 0 else None
                         break
+                    if tail in ("ib", "b"):
+                        c = chain(rest, tail, 0, VERB)
+                        if c:
+                            found = (c, "V")
+                            via = tail if qi == 0 else None
+                            break
                 if qi == 0 and verb_stem(q):           # fe'l o'zagida k→g almashuvi yo'q (Suffixes.complete bilan bir xil)
                     c = chain(rest, p, 0, VERB)
                     if c:
@@ -121,6 +188,11 @@ def main():
                 key = (rest, found[1])
                 counts[key] += f
                 parts_of.setdefault(key, "+".join(found[0]))
+                if via:
+                    # ravishdosh o'zakdan (kelib + di) — fe'l o'zagi uchun ham (kel + ibdi): -moq lug'atdagi fe'llar to'ldiriladi
+                    key = (via + rest, "V")
+                    counts[key] += f
+                    parts_of.setdefault(key, "+".join([via] + found[0]))
                 break
 
     rows = [(k, c) for k, c in counts.items() if c >= MIN_COUNT]

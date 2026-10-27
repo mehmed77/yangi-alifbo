@@ -267,4 +267,4 @@ Codec:
 `tools/build_all.sh <manbalar>` → `build_dict.py` (korpus chastotalari + hunspell tekshiruvi + imlo lug'atidagi
 asoslar chastota 0 bilan, yangi alifboga o'tkazish) → `build_ngrams.py` (gap/bo'lak chegaralari bilan bi/trigram,
 `seed_phrases.txt` ×30 og'irlik) → `build_blocklist.py` → `build_suffixes.py` (uz qo'shimchalar zanjiri — lug'atdan hosila,
-qo'shimcha ro'yxatlari `UzMorph.java` dan o'qiladi). Emoji: `build_emoji.py` (Unicode `emoji-test.txt`).
+qo'shimcha ro'yxatlari va tartib to'plamlari `UzMorph.java` dan o'qiladi, `follows`/`verbTail` mantiqi Python'da takrorlangan — `SuffixesTest` har qatorni Java qoidalari bilan tekshiradi). Emoji: `build_emoji.py` (Unicode `emoji-test.txt`).
