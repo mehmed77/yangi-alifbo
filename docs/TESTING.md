@@ -806,6 +806,26 @@ Android 5 / 8 / 15 emulyatorida va Telegram, Chrome (manzil emas — sahifadagi 
 - [ ] Taklif ko'rsatilgandan keyin ilova matnni o'zgartirsa (masalan, Telegram'da xabar yuborilib maydon tozalansa) va eski
       taklif bosilsa — matn buzilmaydi, takliflar yangilanadi (`pickRecorrect` → `updateSuggestions`).
 
+### Klaviatura nimani biladi (1.8.0 F3, `LearnedList`)
+Android 5 / 8 / 15 emulyatorida (4 til yoqilgan, har birida bir nechta so'z yozilgan):
+- [ ] Sozlamalar → Eslab qoliş → **Köriş** → tillar sonlari bilan (`Özbekça · N söz · M ibora`); hech narsa o'rganilmagan
+      toza o'rnatishda "Köriş" o'chiq.
+- [ ] Til tanlansa oyna ≤ 1.5 s da ochiladi (Android 5, 3000 so'z + 20 000 ibora bo'lsa ham), asosiy oqim qotmaydi (ANR yo'q);
+      qidiruvda tez yozish silliq (150 ms debounce).
+- [ ] Bo'limlar: `Sözlar · N` (soni ↓), `Iboralar · N` (`katta → rahmat · 9`, gap boshi `▸ …`), `Yaşirilgan · N`.
+- [ ] Qidiruv: `o'zbek` → `özbek…` topiladi; Ўзбекча ro'yxatida kirill qidiruv; natijasiz — "Topilmadi".
+- [ ] So'zni bosish → "Öçiriş" → Toast "Öçirildi", ro'yxatdan va u qatnashgan iboralardan yo'qoladi; **klaviaturani ochib**
+      prefiksini yozing — takliflarda darhol yo'q (ilovani qayta ishga tushirmasdan). Telefonni qayta yoqqandan keyin ham yo'q.
+- [ ] Klaviatura bilan yozib turib (boshqa ilovada) sozlamaga qaytib o'chirish — keyin klaviatura o'chirilgan so'zni qayta
+      yozib yubormaydi (yana yozilmaguncha).
+- [ ] Yashirilgan so'z → "Qaytariş" → yana taklif qilinadi.
+- [ ] Skrinshot (tugmalar/Assistant) — qora yoki "himoyalangan" xabari; "oxirgi ilovalar" ekranida oyna rasmi ko'rinmaydi.
+- [ ] Oyna ochiq turganda Home / oxirgi ilovalar → qaytganda oyna yopilgan (ro'yxat qayta ochilishi kerak).
+- [ ] Element matnini uzoq bosish — tanlash/nusxa menyusi chiqmaydi; qidiruv so'zi klaviaturaning shaxsiy lug'atiga tushmaydi.
+- [ ] TalkBack: "Köriş" tugmasi nomi, ro'yxat elementlari o'qiladi, sarlavhalar bosilmaydi.
+- [ ] Android 8/15, Keystore ishlamaydigan holat (imkon bo'lsa: ilova ma'lumotini saqlab kalitni o'chirish) — oynada
+      "Fayl öqilmadi — öçiriş mumkin emas", element bosilganda o'zgarish yo'q, fayl ustidan yozilmaydi.
+
 ### Pastki qator va bo'sh joyni bosib turish (1.5.1, D-042)
 - [ ] Özbekça: 3-qator `⇧ z x c v b n m ç ⌫` (⇧ va ⌫ keng), pastki qator `?123 , . [bo'sh joy] ' ş ⏎`; 🌐 tugmasi yo'q.
       Raqamlar qatori bilan/usiz, landshaft, bir qo'l (chap/o'ng), Kiçik/Juda katta o'lchamda — tugmalar kesilmagan, ş va ' tor emas.

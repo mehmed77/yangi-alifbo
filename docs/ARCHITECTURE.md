@@ -271,6 +271,26 @@ Codec:
 - 1.0.3 dagi shifrlanmagan `shaxsiy_sozlar.txt` birinchi ishga tushishda shifrlab ko'chiriladi va o'chiriladi.
 - `SetupActivity` `KeystoreCodec.status()` ni ko'rsatadi: 0 — shifrlangan, 1 — Android 5, 2 — Keystore ishlamayapti.
 
+### Klaviatura nimani biladi (1.8.0 F3, `LearnedList`)
+```
+SetupActivity "Eslab qoliş" → Köriş → chooseView (fon "sozlash-köriş": har til sonlari) → showLearned(lang)
+   └─ fon oqimi: PersonalWords.get(dir, codec, suffix).items()/hiddenList()/loadFailed(), PersonalPhrases.get(…).items(20000)
+      └─ runOnUiThread: AlertDialog (FLAG_SECURE show() dan oldin) — EditText "Qidiriş" + ListView (bo'lim sarlavhalari)
+         └─ TextWatcher → 150 ms → LearnedList.build(words, phrases, hidden, filter, lang)  (asosiy oqim, 23 000 yozuv JDK ≤ 300 ms)
+element → tasdiq (FLAG_SECURE) → applyLearned:
+   söz      → PersonalWords.remove(key) → save(); PersonalPhrases.forget(key) → save()  (ibora fayli o'qilmagan bo'lsa — tegilmaydi)
+   ibora    → PersonalPhrases.remove(ctx, word) → save()
+   yaşirin  → PersonalWords.unhide(key) → save()
+   → showLearned qayta (fon), refresh()
+onPause / onStop / oyna yopilishi → closeLearned(): oynalar dismiss, ro'yxatlar null, learnedSeq++ (kech kelgan fon natijasi tashlanadi)
+```
+- Yangi o'qish yoki saqlash yo'q: klaviatura bilan **bitta nusxa** (`get()` — bir jarayon, `instances` xaritasi). Shuning uchun
+  o'chirish klaviatura takliflarida darhol ko'rinadi va IME eski nusxani qayta yozib yubormaydi (tozalash tugmasi bilan bir xil usul).
+- `remove`/`unhide` — `loadFailed` holatida `false` (hech narsa o'zgarmaydi), oynada "Fayl öqilmadi — öçiriş mumkin emas".
+  Saqlash — mavjud `save()` (atomar, `KeystoreCodec`; Keystore ishlamasa yozilmaydi).
+- Qidiruv maydoni: `TYPE_TEXT_VARIATION_FILTER | NO_SUGGESTIONS` + `IME_FLAG_NO_PERSONALIZED_LEARNING` — qidiruv so'zi o'rganilmaydi.
+- Log, eksport, ulashish, nusxa (`ClipboardManager`) yo'q; ro'yxat elementlarining matni tanlanmaydi.
+
 ## Fayl formatlari
 | Fayl | Joyi | Format |
 |---|---|---|

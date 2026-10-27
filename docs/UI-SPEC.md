@@ -100,6 +100,23 @@ Emoji panelining pastki qatori: `[ABC 1.5] [🔍 1.3] [  böşliq 3.7  ] [⌫ 1.
 Sozlamalar → Tizim → Til va kiritiş → Imlo tekşiruvi; Samsung'da yashirin bo'lishi mumkinligi) + "Imlo tekşiruvini yoqiş"
 havolasi (AOSP imlo ekrani → til va kiritish → sozlamalar). Tizimda qizil chiziq va takliflar oynasini ilovaning o'zi chizadi.
 
+## Sozlash ekrani — klaviatura nimani biladi (1.8.0 F3, `LearnedList`)
+"Eslab qoliş" kartasining amallar qatorida birinchi havola **"Köriş"** ("Sözlarni öçiriş", "Emojilarni tozalaş" yonida;
+eslab qolingan narsa yo'q bo'lsa o'chiq, o'qilmagan fayl bo'lsa — yoqiq). Bosilsa — til tanlash: `Özbekça · 412 söz · 980 ibora ·
+3 yaşirilgan` (o'qilmagan fayl — `· ⚠`). Til tanlansa — oyna "Klaviatura nimani biladi — Özbekça":
+- yuqorida "Fayl öqilmadi — öçiriş mumkin emas" (faqat `loadFailed`, ogohlantirish rangi), "Qidiriş" maydoni (eski alifbo,
+  katta harf, istalgan apostrof bilan ham topadi; so'z ichida — `lom` → `salom`, `▸ Assalomu → alaykum`);
+- ro'yxat (ekran balandligining 50%): bo'lim sarlavhalari (qalin, aksent rangi, bosilmaydi) `Sözlar · N`, `Iboralar · N`,
+  `Yaşirilgan · N`; elementlar `salom · 37`, `Ziyoda · 4` (atoqli ot), `katta → rahmat · 9`, `▸ Assalomu → alaykum · 5` (`▸` — gap
+  boshi), `▸ Salom · 4`, yashirilgan — so'zning o'zi. Iboralar soni bo'yicha ko'pi bilan 1000 tasi (qidiruv barcha 20 000 dan);
+- bo'sh: "Hali heç narsa eslab qolinmagan"; qidiruv natijasiz: "Topilmadi"; tugma "Yopiş".
+Element bosilsa — tasdiq oynasi (sarlavha — elementning o'zi): söz — "Söz va u qatnaşgan iboralar öçiriladi. Yana yozsangiz, qayta
+örganiladi.", ibora — "Bu ibora öçiriladi." → "Öçiriş" / "Bekor qiliş", Toast "Öçirildi"; yashirilgan — "Bu söz yana taklif
+qilinadi." → "Qaytariş", Toast "Qaytarildi". O'qilmagan faylda — Toast "Fayl öqilmadi — öçiriş mumkin emas", o'zgarish yo'q.
+Ikkala oyna `FLAG_SECURE` (skrinshot va "oxirgi ilovalar" rasmi — qora); ilova fonga o'tsa (`onPause`/`onStop`) oyna yopiladi;
+matn tanlanmaydi, nusxa/ulashish tugmasi yo'q. TalkBack: "Köriş" — "Klaviatura eslab qolgan sözlarni köriş", ro'yxat
+elementlari va sarlavhalar — matnning o'zi.
+
 ## Kirish imkoniyatlari (TalkBack)
 `KeyboardView` va `CandidateView` — `AccessibilityNodeProvider` (android.jar, API 16; AndroidX emas): har tugma virtual tugun,
 "teginib o'rganish" rejimida barmoq ostidagi tugma aytiladi, ikki marta bosish — tugma bosiladi.
