@@ -33,6 +33,28 @@ Format: eng yangisi tepada. Har vazifa oxirida "Chiqarilmagan" bo'limiga yozing;
   ≤ 0.01% so'z; savol belgisi uz 96.2%, uzc 96.5%. Tashlandi: `balki`, `yaʼni`, `что`, `где`, `когда`, en `but`/`which` (< 90%),
   `holbuki`/`vaholanki`/`zero`/`однако`/`зато` (tayanch yo'q). Tartib son defisi (`2026 yil` → `2026-yil`) — yozildi, lekin
   **o'chiq**: korpusda defisli shakl atigi 2–11% (`yil`), hech bir so'z mezonga (85%) yetmadi — linguist qarorigacha.
+### O'zgartirildi — o'zbek lug'ati va qo'shimchalar (1.8.0, linguist auditi T1–T5, D-051)
+- **Viktorina axlati olib tashlandi (T2):** uzlib `processed.csv` dan faqat to'g'ri javob o'qiladi (`build_dict.corpus_lines`;
+  "Qay biri to'g'ri?" shabloni va ataylab xato variantlar sanalmaydi): `qay` 1504 → 2, `biri` 1791 → 290, `töğri` 2339 → 447,
+  `xatoliklar` 729 → 4; `qa` → [qanday, qaçon, qayerda] (oldin `qay` birinchi), gap boshi ro'yxatidan `qay` chiqdi.
+  `jon`, `tom`, `bob` gap o'rtasida kichik harf bilan sanaladi (`jon` 0 → 8, `tom` 0 → 13; `Tom`, `Meri` — yo'q).
+- **Bosh harf (T1):** gap o'rtasida ≤ 2 marta bosh harf bilan uchragan va hunspell o'zagi kichik harfli so'z kichik harfda
+  saqlanadi (Leipzig lotin gaplarida atoqli ot bo'lsa — yo'q): `Bilmadim, Korxona, Axir, Aytgança, Mabodo, Imtiyoz, Xöp,
+  Onajon` → kichik; `Toşkent, Moskva, Hindiston, Respublikasida` — bosh harf bilan. f > 0 bosh harfli so'zlar 1715 → 885.
+  `--fix` rejimida ham ishlaydi (eski bosh harfli qaror o'zini abadiylashtirmaydi; ikkinchi ishga tushirish — o'zgarishsiz).
+- **Chat leksikasi (T3):** `tools/extra_words_uz.txt` ga 47 so'z (`söm, qalaysan, qayerdasan, yaxşimisan, inşaalloh, kelayapman,
+  jönatdim, körişguncha, akajon, okey, Payme…`) va asosiy joy nomlari; `seed_phrases.txt` 131 → 455 gap ("sen" shakli, joylaşuv,
+  pul, oila, tabrik/diniy, ish, sog'liq, telefon). `100 ming ` → [söm, sömga, dollar], `Qalaysan ` → [yaxşimisan, döstim, men],
+  `salomqalaysan` → `salom qalaysan`, `йфдфныфт` → qalaysan (LayoutSwap).
+- **Vergul bigramni uzmaydi (T4, `build_ngrams.py`):** har bo'lak `<s>` bilan, oldingi bo'lakning oxirgi so'zi → keyingisining
+  birinchisi: `Assalomu alaykum ` → [yaxşimisiz, qalaysiz, işlaringiz], `Mayli ` → [kelişdik, tuşundim, ketaylik].
+- **Kelishikdan keyin qo'shimcha yo'q (T5, `UzMorph.afterCase`, `Suffixes.complete`):** `taksiga` → [taksigaça] (oldin
+  taksigani, taksigalar, taksiganing), `dökonga`, `mayliga` xuddi shunday; buyruqdan keyin ot qo'shimchasi yo'q (`yuboring` ↛
+  yuboringni, yuboringda); `uz_suffixes.txt` 943 → 922 zanjir.
+- **Yangi baholash to'plami:** `tests/data/chat_uz.txt` (200 chat gapi, mustaqil yozilgan, seed bilan kesishmaydi) va
+  `chat_uzc.txt` (kirill). O'lchov (docs/TESTING.md): chat keyingi so'z 9.4 → 15.5%, 2 harf 35.7 → 43.2%, KSR 38.2 → 43.8%;
+  Leipzig 2 harf 24.1 → 23.8% (−0.3 pp), SpellEval 0.56 → 0.57%. Qayta qurildi: `uz_words, uz_ngrams, uz_suffixes, uz_letters,
+  uzc_words, uzc_ngrams, uzc_letters, swap_uz, swap_uzc, emoji_kw_uz, emoji_search_uz`. APK ≈ +3.4 KB (siqilgan).
 
 ## 1.7.0 — 2026-10-27 (versionCode 17)
 Funksiyalarni `product-ideas` tanladi (ilmiy asos: Bast va b. ACL 2023, Náplava LREC 2018, TapFix 2025), kod agentlari

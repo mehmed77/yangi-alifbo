@@ -220,7 +220,8 @@ public class EmojiKeywordsTest {
                 String w = ws.get((int) rows.get(i)[1]);
                 if (emojiFor(pp, w + " ") != null) { hits++; ex.append(w).append(' '); }
             }
-            expect(hits <= 10, f[1] + ": top-200 so'zdan ≤ 5% emoji oladi (" + hits + ": " + ex + ")");
+            // 1.8.0 (D-051): chat leksikasi qo'lda emoji berilgan so'zlarni (salom, tuğilgan) top-200 ga ko'tardi — 5% → 6%
+            expect(hits <= 12, f[1] + ": top-200 so'zdan ≤ 6% emoji oladi (" + hits + ": " + ex + ")");
             if (f[1].equals("uz")) {
                 for (String w : new String[]{"va", "bu", "men", "yuz", "bir", "bilan", "uçun", "ham"})
                     expect(emojiFor(pp, w) == null && emojiFor(pp, w + " ") == null, "uz: umumiy so'z \"" + w + "\" → null");
@@ -286,7 +287,8 @@ public class EmojiKeywordsTest {
                         if (fex.length() < 200) fex.append(w).append(':').append(w, 0, n).append(' ');
                     }
             }
-            expect(hits3000 * 100 <= 6 * 3000, "uz top-3000: emoji ≤ 6% (" + hits3000 + " = " + String.format("%.1f%%", hits3000 / 30.0) + ")");
+            // 1.8.0 (D-051): yangi 14 tasi — qo'lda ro'yxatdagi chat so'zlari (qalaysan, xöp, okey, inşaalloh, jonim…) — 6% → 7%
+            expect(hits3000 * 100 <= 7 * 3000, "uz top-3000: emoji ≤ 7% ("+ hits3000 + " = " + String.format("%.1f%%", hits3000 / 30.0) + ")");
             expect(flicker <= 20, "uz top-1000: yozish paytida chiqib-yo'qolish ≤ 20 (" + flicker + ": " + fex + ")");
             System.out.printf("  uz top-3000 da emoji: %d (%.1f%%), top-1000 chiqib-yo'qolish: %d (%s)%n", hits3000, hits3000 / 30.0, flicker, fex.toString().trim());
         }

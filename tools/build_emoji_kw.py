@@ -46,7 +46,7 @@ COMMON_SOFT = 3000    # keyingi chastotali so'zlar — CLDR emojisi faqat so'z e
 WORDS = {"uz": "uz_words.txt", "ru": "ru_words.txt", "en": "en_words.txt"}
 
 # Taklif qilinmaydigan emojilar (nomaqbul ishora)
-EXCLUDE = {"🖕"}
+EXCLUDE = {"🖕", "🫦"}   # 🫦 — CLDR uni asabiy/taşvişli ga ham beradi (noo'rin)
 
 # Umumiy so'zlar: emoji taklifi ularga chiqmasin (yozuvni bezovta qiladi). Yangi alifboda / kanonik ko'rinishda.
 STOP = {

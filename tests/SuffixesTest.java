@@ -121,8 +121,9 @@ public class SuffixesTest {
             String label = "";      // UzMorph.chain belgisi: yopuvchi qo'shimchadan (ib, b, moqda) keyingisi "+x"
             for (int k = 0; k < parts.length && ok; k++) {
                 ok = set.contains(parts[k]) && parts[k].length() <= 7
-                        && (k == 0 || (UzMorph.attaches(parts[k - 1], parts[k]) && UzMorph.follows(label, parts[k])));
-                label = UzMorph.closing(label) ? "+" + parts[k] : parts[k];
+                        && (k == 0 || (UzMorph.attaches(parts[k - 1], parts[k]) && UzMorph.follows(label, parts[k])
+                            && (sx.verbAt(i) || UzMorph.afterCase(parts[k - 1], parts[k]))));
+                label = UzMorph.label(label, parts[k], sx.verbAt(i));
             }
             if (!ok) { badChain++; if (badEx.length() < 200) badEx += " " + sx.partsAt(i); }
         }
@@ -347,6 +348,37 @@ public class SuffixesTest {
             for (String x : pred(p, g[0])) if (x.toLowerCase().equals(g[1])) has = true;
             expect(has, g[0] + " → " + g[1] + ": " + pred(p, g[0]));
         }
+
+        // 1.8.0 (linguist T5): kelishikdan keyin ko'plik/kelishik/egalik yo'q (ot zanjirida), buyruq + ot qo'shimchasi yo'q
+        int caseRows = 0;
+        for (int i = 0; i < sx.size(); i++) {
+            if (sx.verbAt(i)) continue;
+            String[] parts = sx.partsAt(i).split("\\+");
+            for (int k = 1; k < parts.length; k++) if (!UzMorph.afterCase(parts[k - 1], parts[k])) caseRows++;
+        }
+        expect(caseRows == 0, "jadvalda kelishik + qo'shimcha N zanjiri yo'q (ga+lar, ga+ni, ni+ni): " + caseRows);
+        for (String c : new String[]{"galar", "gani", "ganing", "nini", "nilik", "nidek"})
+            for (int i = 0; i < sx.size(); i++) expect(!(sx.chainAt(i).equals(c) && !sx.verbAt(i)), "N zanjiri yo'q: " + c);
+        String[][] caseBad = {{"taksiga", "taksigani"}, {"taksiga", "taksigalar"}, {"taksiga", "taksiganing"},
+                {"dökonga", "dökongani"}, {"dökonga", "dökongalar"}, {"mayliga", "mayligani"}, {"mayliga", "mayliganini"},
+                {"nimaga", "nimagani"}, {"yuboring", "yuboringni"}, {"yuboring", "yuboringda"}, {"yuboring", "yuboringga"}};
+        for (String[] b : caseBad) {
+            expect(!sx.complete(b[0], 3000, real, null).contains(b[1]), b[0] + " ↛ " + b[1] + " (complete)");
+            expect(!pred(p, b[0]).contains(b[1]), b[0] + " ↛ " + b[1] + " (predict): " + pred(p, b[0]));
+        }
+        expect(sx.complete("taksiga", 3000, real, null).contains("taksigaça"), "taksiga → taksigaça qoladi");
+        r = sx.complete("kitobing", 3000, real, null);
+        expect(r.contains("kitobingni") || r.contains("kitobingiz"), "kitobing — ot (egalik), zanjirlar qoladi: " + r);
+        r = sx.complete("dengiz", 3000, real, null);
+        expect(r.contains("dengizda") || r.contains("dengizga") || pred(p, "dengiz").contains("dengizda"),
+                "dengiz (de+ngiz emas) — ot qoladi: " + r);
+        expect(sx.complete("nimadir", 3000, real, null).size() > 0, "nimadir + dir istisnosi — takliflar bor");
+        UzMorph.Dict imp = md(dict("yubormoq:4 yuboring:276 yuboringlar:1 kitob:40 kitobni:9 kitobga:5 kitobing:3 demoq:5 dengiz:30 dengizda:9 dengizga:4"));
+        expect(UzMorph.imperative("yuboring", imp) && UzMorph.imperative("yuboringiz", imp), "imperative: yuboring, yuboringiz");
+        expect(!UzMorph.imperative("kitobing", imp) && !UzMorph.imperative("dengiz", imp), "imperative: kitobing, dengiz — ot");
+        expect(!UzMorph.analyzable("taksigani", md(dict("taksi:20"))) && UzMorph.analyzable("taksigaça", md(dict("taksi:20")))
+                && UzMorph.analyzable("maktabdagilar", md(dict("maktab:50"))) && UzMorph.analyzable("akamniki", md(dict("aka:50"))),
+                "analyzable: taksigani ✘, taksigaça/maktabdagilar/akamniki ✔");
 
         // 14. Tezlik va xotira (haqiqiy fayllar)
         System.out.printf("load: %.1f ms (5 dan eng tezi), xotira ~%d KB, %d zanjir%n", best / 1e6, sx.memoryBytes() / 1024, sx.size());

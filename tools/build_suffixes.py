@@ -8,7 +8,8 @@ chegaralari (TABLE_STEM_FREQ, MIN_STEM_LEN) Suffixes.java dan regex bilan o'qila
 (SuffixesTest har zanjirni Java qoidalari bilan qayta tekshiradi). Qo'shimchalar tartibi (2026-10-27): tartib to'plamlari
 (AFTER_GERUND, AFTER_MOQDA, PARTICIPLE…) ham UzMorph.java dan; follows/verb_tail — UzMorph.follows/verbTail ning aynan nusxasi
 (ravishdoshga ot qo'shimchasi, sifatdoshga -li, -moqda ga kelishik yo'q; lug'atda ot bo'lib turgan olib/borayotgan;
--a/-di/-ti/-i dan keyin nisbat va -k yo'q, -k faqat di/ti/sa/mi dan keyin — linguist 2026-10-27).
+-a/-di/-ti/-i dan keyin nisbat va -k yo'q, -k faqat di/ti/sa/mi dan keyin — linguist 2026-10-27; ot zanjirida kelishik
+(CASE_END) dan keyin faqat yuklama/bog'lama — UzMorph.afterCase, 1.8.0 T5: ga+lar, ga+ni, ni+ni yo'q).
 
 Usul: lug'atdagi har so'z (chastota ≥ 1) uchun eng uzun o'zak — ot: o'zak lug'atda chastota ≥ TABLE_STEM_FREQ (oxiri g/ğ bo'lsa
 k/q varianti ham); fe'l: o'zak+moq lug'atda (2 harfli — faqat SHORT_VERB) — va qolgan qism UzMorph.chain qoidalari bilan
@@ -57,6 +58,11 @@ def main():
         m["AFTER_GERUND"], m["AFTER_MOQDA"], m["PARTICIPLE"], m["NOT_AFTER_PARTICIPLE"], m["NOUN_EVIDENCE"])
     VERB_EVIDENCE, AFTER_GERUND_MI, AFTER_GERUND_END = m["VERB_EVIDENCE"], m["AFTER_GERUND_MI"], m["AFTER_GERUND_END"]
     AFTER_A_DI_I, NOT_AFTER_A_DI_I, BEFORE_K, AFTER_KI = m["AFTER_A_DI_I"], m["NOT_AFTER_A_DI_I"], m["BEFORE_K"], m["AFTER_KI"]
+    CASE_END = m["CASE_END"]
+    IMPERATIVE_SUF, NOMINAL, AFTER_IMPERATIVE = m["IMPERATIVE_SUF"], m["NOMINAL"], m["AFTER_IMPERATIVE"]
+    AFTER_CASE = {"ga": m["AFTER_CASE_GA"], "ka": m["AFTER_CASE_GA"], "qa": m["AFTER_CASE_GA"], "ni": m["AFTER_CASE_NI"],
+                  "ning": m["AFTER_CASE_NING"], "dan": m["AFTER_CASE_DAN"], "tan": m["AFTER_CASE_DAN"], "da": m["AFTER_CASE_DA"]}
+    assert set(AFTER_CASE) == CASE_END, "UzMorph.CASE_END va afterCase mos emas"
     GERUND_FREQ = java_int(os.path.join(KDIR, "UzMorph.java"), "GERUND_FREQ")
     sfx = os.environ.get("YA_SUFFIXES_JAVA") or os.path.join(KDIR, "Suffixes.java")   # tajriba uchun boshqa nusxa (SuffixEval)
     TABLE_STEM_FREQ = java_int(sfx, "TABLE_STEM_FREQ")    # jadval uchun o'zak chegarasi (to'ldirishniki — MIN_STEM_FREQ)
@@ -84,6 +90,8 @@ def main():
         """UzMorph.follows: ravishdosh (-ib/-b), -moqda, sifatdoshdan keyingi qo'shimchalar tartibi."""
         if prev.startswith("+"):                # ravishdosh/-moqda dan keyingi qo'shimchadan keyin (chain belgilaydi)
             return suf in (AFTER_GERUND_MI if prev == "+mi" else AFTER_GERUND_END)
+        if prev.startswith("!"):                # buyruq -ing/-ingiz dan keyin faqat -lar (1.8.0 T5)
+            return suf in AFTER_IMPERATIVE
         if prev in ("ib", "b"):
             return suf in AFTER_GERUND
         if prev == "moqda":
@@ -97,6 +105,16 @@ def main():
         if suf == "ki" and prev in ("di", "ti"):   # keldiki, kettiki
             return True
         return not (prev in AFTER_A_DI_I and suf in NOT_AFTER_A_DI_I)   # bil+a+n, ol+di+n — yo'q
+
+    def label(prev, x, verb):
+        """UzMorph.label: yopuvchidan keyingisi "+x", fe'l zanjirida o'zakdan keyingi buyruq "!x", aks holda x."""
+        if prev in ("ib", "b", "moqda"):
+            return "+" + x
+        return "!" + x if verb and x in IMPERATIVE_SUF and prev not in NOMINAL and not prev.startswith("+") else x
+
+    def after_case(prev, suf):
+        """UzMorph.afterCase: ot zanjirida kelishikdan keyin faqat yuklama/bog'lama (taksigani, ni+ni — yo'q)."""
+        return prev not in CASE_END or suf in AFTER_CASE[prev]
 
     def verb_root(r):
         """UzMorph.verbRoot."""
@@ -147,8 +165,8 @@ def main():
             return None
         for l in range(min(7, len(s)), 0, -1):
             x = s[:l]
-            if x in sufs and attaches(prev, x) and follows(prev, x):
-                r = chain(s[l:], "+" + x if prev in ("ib", "b", "moqda") else x, depth + 1, sufs)
+            if x in sufs and attaches(prev, x) and follows(prev, x) and (sufs is not NOUN or after_case(prev, x)):
+                r = chain(s[l:], label(prev, x, sufs is VERB), depth + 1, sufs)
                 if r is not None:
                     return [x] + r
         return None

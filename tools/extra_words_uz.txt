@@ -7,3 +7,98 @@ Instagram	5
 yuvmoq	1
 # Xuddi shunday: öçdi 22, öçib 9 — öçgan yo'q
 öçmoq	1
+
+# ---- 1.8.0 (T3) chat leksikasi — linguist mezoni (D-051) ----------------------------------------------------------------
+# Mezon: (1) yangi alifbo imlosi bo'yicha to'g'ri (adabiy yoki keng tarqalgan so'zlashuv shakli; kevotman, qale, nma — yo'q);
+# (2) uzc lug'atida kirill shakli f ≥ 50 yoki sharhlar korpusida ≥ 2 yoki top-300 fe'lning sen/siz shakli;
+# (3) chastota rang bo'yicha: asosiy chat so'zi ~top-600 (f ≈ 100), qolgani top-3000 (f ≈ 20–40); men/bu/siz dan yuqori emas.
+söm	120
+qalaysan	120
+qayerdasan	80
+yaxşimisan	80
+jonim	80
+inşaalloh	80
+kelyapman	60
+körişguncha	60
+xöp	60
+qalaysizlar	40
+yaxşimisizlar	40
+boryapman	40
+borayapman	40
+ketayapman	40
+kelayapman	40
+jönatdim	40
+jönataman	40
+jönatmoq	40
+keldingmi	40
+ketdingmi	40
+soğindingmi	40
+tabriklaymiz	40
+akajon	20
+opajon	20
+ukajon	20
+oyijon	20
+dadajon	20
+mayliga	20
+iftor	20
+saharlik	20
+röza	20
+alhamdulillah	20
+maşaalloh	20
+yetdingmi	20
+çarçading	20
+uxladingmi	20
+uxlayapman	20
+keçikyapman	20
+ovqatlandingmi	20
+sömga	20
+sömdan	20
+lokatsiya	20
+okey	20
+Payme	10
+Uzcard	10
+Humo	10
+Click	10
+
+# ---- 1.8.0 (T2) uzlib viktorinasi tozalangach yo'qolgan haqiqiy fe'llar ----------------------------------------------------
+# Faqat noto'g'ri javob variantlarida uchragan (chastota asossiz edi); UzMorph fe'l zanjiri uchun o'zak+moq f ≥ 1 kerak.
+# Ataylab xato yozilganlari (yoşarmoq, sovqotmoq, yetkizmoq, uhlamoq, tuyilmoq …) qo'shilmadi.
+uyalmoq	1
+yutmoq	1
+yutqazmoq	1
+qutilmoq	1
+kesmoq	1
+tarqatmoq	1
+taratmoq	1
+tegizmoq	1
+qotmoq	1
+quyilmoq	1
+tuyulmoq	1
+eskirmoq	1
+yötalmoq	1
+kavlamoq	1
+bekinmoq	1
+aksirmoq	1
+qumsamoq	1
+jarohatlamoq	1
+şubhalanmoq	1
+çözmoq	1
+ölçamoq	1
+ösmoq	1
+suruştirmoq	1
+aylantirmoq	1
+kömaklaşmoq	1
+qöllanilmoq	1
+janjallaşmoq	1
+xiralaşmoq	1
+
+# ---- 1.8.0: viktorina tozalangach kamaygan asosiy joy nomlari (uzc lug'atida kirill shakli f ≥ 50; imlo tekshiruvi —
+# gap o'rtasidagi bosh harfli nomzod SpellLogic.MIN_FREQ = 10 dan kam bo'lmasin: Toşkenr → Toşkent)
+Özbekiston	60
+Toşkent	40
+Samarqand	20
+Buxoro	20
+Andijon	20
+Farğona	20
+Namangan	20
+Xorazm	10

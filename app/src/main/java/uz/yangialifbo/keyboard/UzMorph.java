@@ -53,6 +53,20 @@ final class UzMorph {
     static final Set<String> BEFORE_K = set("di ti sa mi");
     /** -ki dan keyin faqat kelishik/ko'plik, -day/-ku (menikida, senikilar, xudonikiku); bog'lama -ki (keldiki, olibdiki) — oxirgi: kiy, ki+ti+b — yo'q. */
     static final Set<String> AFTER_KI = set("da dan dir lar ga ni ning mi day dek ku");
+    /** Kelishik — ot zanjirining oxiri (linguist 2026-10-27, T5): undan keyin ko'plik/egalik/kelishik yo'q (taksigani, dökongalar,
+     *  ni+ni, telegramdansiz — xato), faqat yuklama/bog'lama: menga+ça, uyda+man, uydagi, akamniki, uydan+mi. -ta (sanoq ham) kirmaydi.
+     *  Faqat ot zanjirlarida (chain(…, NOUN)) — fe'l zanjiridagi ni/ga (ni+b, ni+ş) tegilmaydi. */
+    static final Set<String> CASE_END = set("ga ka qa ni ning dan tan da");
+    /** Fe'l zanjirida o'zakdan (yoki nisbatdan) keyingi -ing/-ingiz/-ng/-ngiz — buyruq: undan keyin faqat -lar (yuboringlar;
+     *  yuboringni, yuboringizda — xato). Otlashgan shakldan keyin esa egalik: borgan+ing+ni, öqiş+ing+ni (NOMINAL). */
+    static final Set<String> IMPERATIVE_SUF = set("ing ingiz ng ngiz");
+    static final Set<String> NOMINAL = set("gan kan qan yotgan digan iş ş moq");
+    static final Set<String> AFTER_IMPERATIVE = set("lar");
+    static final Set<String> AFTER_CASE_GA = set("ça mi ku dir gina yu u");
+    static final Set<String> AFTER_CASE_NI = set("mi ku yu u gina ki");
+    static final Set<String> AFTER_CASE_NING = set("mi ku yu u ki gina");
+    static final Set<String> AFTER_CASE_DAN = set("mi ku yu u dir gina man san miz siz");
+    static final Set<String> AFTER_CASE_DA = set("gi mi ku yu u dir gina man san miz siz lar ki");
     /** Ravishdosh lug'atda ot bo'lib turmasligi: so'z + shu qo'shimchalar lug'atda bo'lsa — haqiqiy ot (kitob, talab, maktab). */
     private static final Set<String> NOUN_EVIDENCE = set("ni ga lar i si da dan ning im");
     /** Fe'l o'zagi dalili (o'zak + shu qo'shimcha lug'atda, f ≥ 1): -moq lug'atda bo'lmasa ham (bil-di, bor-gan). */
@@ -108,6 +122,7 @@ final class UzMorph {
      */
     static boolean follows(String prev, String suf) {
         if (prev.startsWith("+")) return (prev.equals("+mi") ? AFTER_GERUND_MI : AFTER_GERUND_END).contains(suf);
+        if (prev.startsWith("!")) return AFTER_IMPERATIVE.contains(suf);
         if (gerund(prev)) return AFTER_GERUND.contains(suf);
         if ("moqda".equals(prev)) return AFTER_MOQDA.contains(suf);
         if (PARTICIPLE.contains(prev)) return !NOT_AFTER_PARTICIPLE.contains(suf);
@@ -160,13 +175,62 @@ final class UzMorph {
 
     private static boolean vowelAt(String w, int i) { return i >= 0 && VOWELS.indexOf(w.charAt(i)) >= 0; }
 
+    /**
+     * Zanjirdagi x qo'shimchasining follows uchun belgisi: yopuvchidan (ib, b, moqda) keyingisi "+x", fe'l zanjirida buyruq
+     * (IMPERATIVE_SUF, oldingisi NOMINAL emas) "!x", aks holda x. tools/build_suffixes.py va SuffixesTest ham shu qoidada.
+     */
+    static String label(String prev, String x, boolean verb) {
+        if (closing(prev)) return "+" + x;
+        return verb && IMPERATIVE_SUF.contains(x) && !NOMINAL.contains(prev) && !prev.startsWith("+") ? "!" + x : x;
+    }
+
+    /** Ot zanjirida kelishikdan (CASE_END) keyin suf kela oladimi; prev kelishik bo'lmasa — true. */
+    static boolean afterCase(String prev, String suf) {
+        if (!CASE_END.contains(prev)) return true;
+        switch (prev) {
+            case "ga": case "ka": case "qa": return AFTER_CASE_GA.contains(suf);
+            case "ni": return AFTER_CASE_NI.contains(suf);
+            case "ning": return AFTER_CASE_NING.contains(suf);
+            case "dan": case "tan": return AFTER_CASE_DAN.contains(suf);
+            default: return AFTER_CASE_DA.contains(suf);
+        }
+    }
+
+    /**
+     * p — buyruq shakli (yuboring, yuboringiz, öqing): p = r + -ingiz/-ngiz/-ing/-ng, r+moq lug'atda, r ham p ham ot shakllariga ega emas
+     * (NOUN_EVIDENCE: dengiz+da, kitob+ni bor — ot qoladi; p+lar — buyruq ko'pligi ham: yuboringlar, shuning uchun dalil emas).
+     * Suffixes.complete bunday o'zakka ot zanjirlarini qo'shmaydi (yuboringni — xato; kitobingni — to'g'ri).
+     */
+    static boolean imperative(String p, Dict d) {
+        for (String suf : new String[]{"ingiz", "ngiz", "ing", "ng"}) {
+            if (!p.endsWith(suf)) continue;
+            String r = p.substring(0, p.length() - suf.length());
+            if (!attaches(r, suf) || !bareVerb(r, d) || nounForms(p, d, true)) continue;
+            return true;
+        }
+        return false;
+    }
+
+    /** r — faqat fe'l o'zagi (yubor, kel): r+moq lug'atda, ot shakllari (NOUN_EVIDENCE, kamida ikkitasi) yo'q.
+     *  Suffixes.complete bunday o'zakka buyruq qo'shimchasidan boshlanuvchi ot zanjirini qo'shmaydi: yubor + ing+ni — yo'q. */
+    static boolean bareVerb(String r, Dict d) {
+        return (r.length() >= 3 || SHORT_VERB.contains(r)) && d.freq(r + "moq") >= 0 && !nounForms(r, d, false);
+    }
+
+    /** Kamida ikki xil ot shakli lug'atda (f ≥ 1) — bitta tasodifiy yozuv (öqiga:1) dalil emas. */
+    private static boolean nounForms(String w, Dict d, boolean skipLar) {
+        int n = 0;
+        for (String s : NOUN_EVIDENCE) if (!(skipLar && "lar".equals(s)) && d.freq(w + s) >= 1 && ++n >= 2) return true;
+        return false;
+    }
+
     private static boolean chain(String s, String prev, int depth, Set<String> suffixes) {
         if (s.isEmpty()) return depth > 0;
         if (depth >= 5) return false;
         for (int l = 1; l <= Math.min(7, s.length()); l++) {
             String x = s.substring(0, l);
-            if (suffixes.contains(x) && attaches(prev, x) && follows(prev, x)
-                    && chain(s.substring(l), closing(prev) ? "+" + x : x, depth + 1, suffixes)) return true;
+            if (suffixes.contains(x) && attaches(prev, x) && follows(prev, x) && (suffixes != NOUN || afterCase(prev, x))
+                    && chain(s.substring(l), label(prev, x, suffixes == VERB), depth + 1, suffixes)) return true;
         }
         return false;
     }

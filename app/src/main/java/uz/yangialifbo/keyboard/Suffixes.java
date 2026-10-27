@@ -144,7 +144,7 @@ final class Suffixes {
             String p = key.substring(0, i);
             char last = p.charAt(i - 1);
             int k = 0;
-            if (i >= MIN_STEM_LEN && dict.freq(p) >= MIN_STEM_FREQ) k |= 1;
+            if (i >= MIN_STEM_LEN && dict.freq(p) >= MIN_STEM_FREQ && !UzMorph.imperative(p, dict)) k |= 1;   // yuboring + ni — yo'q
             else if (i >= MIN_STEM_LEN && (last == 'g' || last == 'ğ')
                     && dict.freq(p.substring(0, i - 1) + (last == 'g' ? 'k' : 'q')) >= MIN_STEM_FREQ) k |= 2;
             if ((i >= MIN_STEM_LEN || UzMorph.SHORT_VERB.contains(p)) && dict.freq(p + "moq") >= 0) k |= 4;
@@ -164,9 +164,12 @@ final class Suffixes {
             // tartibida (olibni, kelibir, borayotganli — yo'q); ravishdoshga fe'l zanjirlari ham (bilib + man, -moq lug'atda yo'q bo'lsa ham)
             String tail = (k & 1) != 0 ? UzMorph.verbTail(p, dict) : null;
             boolean viaTail = tail != null && (k & 4) == 0 && UzMorph.gerund(tail);
+            // Faqat fe'l o'zagi (yubor): ot zanjiri buyruq qo'shimchasidan boshlanmasin — yuboringni, yuboringda yo'q (linguist T5)
+            boolean bare = (k & 1) != 0 && (k & 4) != 0 && UzMorph.bareVerb(p, dict);
             for (int j = lo[t]; j < chain.length && chain[j].startsWith(rest); j++) {
                 if (chain[j].length() == rest.length()) continue;    // so'zning o'zi
                 if (verb[j] ? (k & 4) == 0 && !viaTail : (k & 3) == 0) continue;
+                if (bare && !verb[j] && UzMorph.IMPERATIVE_SUF.contains(first[j])) continue;
                 if (i + chain[j].length() > MAX_LEN) continue;
                 if (out.size() == n && count[j] < sc.get(n - 1)) continue;   // baribir kirmaydi
                 if (!UzMorph.attaches(p, first[j])) continue;
@@ -183,16 +186,24 @@ final class Suffixes {
                 // Uzun o'zak o'zi qo'shimchali (telefonim, uyimiz): shakl qisqa o'zakdan qaraganda ham butun zanjir bo'lsin —
                 // telefonim + gi yo'q (imgi jadvalda yo'q), uyimiz + ga bor (uyi + mizga). Ravishdosh/-moqda o'zak (kelib + di) —
                 // tartib yuqorida chainAfter bilan tekshirilgan, qisqa o'zakdan (kel + ibdi) jadvalda bo'lishi shart emas
+                // Qoldiq turi bilan (linguist T5): N qatori bo'lsa — o'tadi; faqat V qatori — eng chapdagi o'zak fe'l bo'lsagina
+                // (taksi+gani = gan+i V, taksi fe'l emas — taksigani yo'q); -dir (nimadir + i/da) — ot zanjiri bo'lsa o'tadi
                 if (i != s0 && (tail == null || !UzMorph.closing(tail))) {
                     String rem = w.substring(s0);
-                    int e = lowerBound(rem);
-                    if (e >= chain.length || !chain[e].equals(rem)) continue;
+                    if (!remainderOk(rem, (kind[ns - 1] & 4) != 0)
+                            && !(rem.startsWith("dir") && UzMorph.chainAfter(rem, key.substring(0, s0), false))) continue;
                 }
                 if (exclude != null && exclude.contains(w)) continue;
                 offer(w, count[j], out, sc, n);
             }
         }
         return out;
+    }
+
+    /** rem jadvalda N qatori sifatida bormi, yoki (verbOk bo'lsa) V qatori sifatida (jadval zanjir, keyin tur bo'yicha tartiblangan). */
+    private boolean remainderOk(String rem, boolean verbOk) {
+        for (int e = lowerBound(rem); e < chain.length && chain[e].equals(rem); e++) if (!verb[e] || verbOk) return true;
+        return false;
     }
 
     /** Eng yaxshi n ta ro'yxatiga qo'shish (takror — kattaroq ball qoladi). */

@@ -534,3 +534,37 @@ Har yozuv: **sana**, **nima**, **nega**, **rad etilgan variantlar**. Yangi qaror
 - **Qaror:** `Predictor.spaceSplit = true` — yolg'on bo'linish juda past, uz/ru dagi yetishmovchilik ma'lumot cheklovi
   (lug'atning 63% so'zi f=0, chat so'zlari kam: `qalaysan` f=1). Spetsifikatsiyadagi "o'chirish" qoidasi ongli ravishda bekor qilindi.
 - **Rad etilgan:** f=0 bo'lakni qabul qilish (uz R3 ≤ 71%, lekin FP3 0.65%); avtomatik bo'sh joy qo'yish (D-013).
+
+## D-051 · O'zbek lug'ati: viktorina va bosh harf tozalash, qo'lda chat leksikasi, kelishik oxiri qoidasi
+- **Sana:** 2026-10-27 (1.8.0, linguist auditi T1–T5)
+- **Nima:** (1) uzlib `processed.csv` dan faqat to'g'ri javob (correct_word — javob varianti; boshqa turlar — savol matni
+  shablonsiz + javob) — `build_dict.corpus_lines`, `build_ngrams` ham shundan; `STOP_NAMES` faqat gap boshidagi yoki bosh harfli
+  shaklni tashlaydi (`stop_name`). (2) Bosh harf: gap o'rtasida ≤ 2 marta bosh harf, hunspell `.dic` dagi eng uzun o'zagi kichik
+  harfli (`CaseRule.common_lower`) va Leipzig lotin gaplarida atoqli ot emas (bosh harf ≥ 3 va > 2 × kichik) — kichik harf;
+  `YA_LEIPZIG` berilmasa qoida qo'llanmaydi (ogohlantirish), D-041 ajratilgan gaplari ishlatilmaydi; `--fix` da shu kalitlar
+  uchun "kichik harflisi rad etilgan" tiklanmaydi. `--fix` endi eski chastotani saqlamaydi (faqat `YA_NO_FIX=1` tekshiruvida) —
+  aks holda viktorina chastotalari abadiy qolardi; yangi fayl bilan qayta ishga tushirish — bayt-bayt bir xil. (3) Chat
+  leksikasi qo'lda (`extra_words_uz.txt`, linguist mezoni: yangi alifbo imlosi, uzc f ≥ 50 / sharhlarda ≥ 2 / top-300 fe'lning
+  sen/siz shakli, chastota rang bo'yicha, men/bu/siz dan past) + `seed_phrases.txt` 455 gap. (4) Vergul bigramni uzmaydi:
+  bo'lak boshi `<s>`, oldingi bo'lak oxiri → keyingi bo'lak boshi bigrami (trigramsiz). (5) `UzMorph.afterCase`: ot zanjirida
+  kelishikdan (`ga ka qa ni ning dan tan da`) keyin faqat yuklama/bog'lama; fe'l zanjirida o'zakdan keyingi `-ing/-ingiz/-ng/-ngiz`
+  (buyruq) dan keyin faqat `-lar` (`UzMorph.label`, `"!x"` belgisi); `Suffixes.complete` — uzun o'zak qoldig'i jadvalda turi
+  bilan (N; V — faqat eng chapdagi o'zak fe'l bo'lsa; `-dir` istisnosi), faqat fe'l o'zagiga (`yubor`) buyruqdan boshlanuvchi
+  ot zanjiri yo'q. Python nusxasi (`build_suffixes.py`) — bir xil, `SuffixesTest` har qatorni tekshiradi.
+- **Nega:** viktorina `qay/biri/töğri` ga sun'iy chastota va ataylab xato so'zlarni bergan (`qa` → qay); 774 oddiy so'z gap
+  o'rtasida bosh harf bilan taklif qilinardi; chat so'zlari lug'atda yo'q yoki f ≤ 3 (`söm:9`, `qalaysan:1`); `taksigani`,
+  `yuboringni` kabi grammatik xato takliflar.
+- **O'lchov (docs/TESTING.md):** mustaqil chat to'plami (`tests/data/chat_uz.txt`, 200 gap, seed bilan so'zma-so'z va 4-so'zli
+  bo'lak bo'yicha ham kesishmaydi): keyingi so'z 9.4 → 15.5%, 2 harf 35.7 → 43.2%, KSR 38.2 → 43.8%; uzc chat 10.4 → 14.8 /
+  33.5 → 39.0 / 35.0 → 39.0%; Leipzig uz 5.8/24.1/39.3/30.2 → 5.8/23.8/39.3/30.1, uzc o'zgarmadi; SpellEval 0.56 → 0.57%
+  (166 → 168 so'z); SuffixEval M2 43.6/46.5 → 42.2/45.8% (viktorina chastotasi bilan o'tgan o'zaklar f < 3 ga tushdi —
+  `masjid 3 → 2`), M4 1.7 → 1.9%, M7 7.0%, M5/M5b (o'sha so'zlar ro'yxati) 98.2/94.2 → 98.2/94.7%; SpaceEval uz R3 54.8 → 54.9%,
+  FP3 0.09 → 0.10%. APK ≈ +3.4 KB.
+- **Rad etilgan:** Leipzig chastotasini lug'atga qo'shish (T10 — chat −4 pp, SpellEval 0.80%); uzlib `meaning` turidagi noto'g'ri
+  variantlarni ham sanash (ularning bir qismi ham ataylab xato — `Kobul/Qobul/Qabul`); yo'qolgan 28 haqiqiy fe'l `-moq` shakli
+  qo'lda f = 1 bilan qaytarildi (`uyalmoq, yutmoq, kesmoq…` — UzMorph fe'l zanjiri uchun), ataylab xatolari (`yoşarmoq, sovqotmoq,
+  yetkizmoq`) — yo'q; seed'ni chat to'plamiga moslash (to'plam mustaqil yozildi, ustma-ust gaplar seed'dan olib tashlandi);
+  `EmojiKeywordsTest` chegaralari: top-200 5 → 6%, top-3000 6 → 7% (yangi tushganlar — qo'lda emoji berilgan chat so'zlari
+  `qalaysan, xöp, okey, salom`; CLDR so'zlari ko'paymadi) — qabul qilindi, linguist ko'rib chiqishi kerak.
+- **Ochiq:** `yuboring` → `yuboringiz` (lug'atda yo'q, to'g'ri), lekin `okey` → okeyni/okeyga (f=20 o'zak, ot zanjirlari);
+  `nimaga` → `nimagadir, nimagaki` (lug'atdagi so'zlar); Leipzig 2 harf −0.3 pp (chegarada).

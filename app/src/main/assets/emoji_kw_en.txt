@@ -219,8 +219,7 @@ birthday	🎂 🎉 🎁
 bisexual	🏳️‍🌈
 bison	🦬
 bisque	🦞
-bite	🫦 🦟
-biting	🫦
+bite	🦟
 blades	🛼
 blank	😐 😶
 bleed	🩸
@@ -840,7 +839,6 @@ flick	💁 💁‍♂️ 💁‍♀️
 flip	💁 💁‍♂️ 💁‍♀️
 flipper	🐬
 flirt	😉 😘 😗
-flirting	🫦
 float	🛟
 floating	🫧
 flock	🪿
@@ -1290,9 +1288,8 @@ lilac	🪻
 limb	🦵
 link	🔗 🖇️
 lion	🦁 🦭 ♌
-lip	🫦
 lips	💋 👄
-lipstick	💄 👄 🫦
+lipstick	💄 👄
 liquid	🫗 🫠
 liquor	🥃
 lit	🔥
@@ -2414,7 +2411,6 @@ umrah	🕋
 unamused	😒 😐
 unbelievable	😮
 unbounded	♾️
-uncomfortable	🫦
 undead	🧛 🧛‍♂️ 🧛‍♀️
 underage	🔞
 underarm	🥎

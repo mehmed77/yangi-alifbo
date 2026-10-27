@@ -16,13 +16,16 @@ Chiqish formati (har qator — bitta kontekst):
   Eski ilova ":" siz tokenni o'tkazib yuboradi — format orqaga mos.
 Eng ko'p uchraydigan DENSE_CONTEXTS kontekstda 16 tagacha davom (qolganlarida 8).
 YA_NGRAM_OLD=1 — 1.4.0 formati (8 davom, =N siz) — faqat oflayn baholash uchun (tests/PredictEval).
+1.8.0 (linguist T4): har gap bo'lagi (vergul, nuqtali vergul…) "<s>" bilan boshlanadi va oldingi bo'lakning oxirgi so'zi →
+keyingi bo'lakning birinchi so'zi bigrami sanaladi (trigramsiz): "Assalomu alaykum, qalaysiz?" → alaykum → qalaysiz.
+uzlib .csv — build_dict.corpus_lines (faqat to'g'ri javob, shablonsiz); STOP_NAMES — build_dict.stop_name (T2).
 """
 import collections
 import re
 import sys
 
 sys.path.insert(0, __import__("os").path.dirname(__file__))
-from build_dict import normalize, to_new_alphabet, STOP_NAMES, parse_corpus_arg  # noqa: E402
+from build_dict import normalize, to_new_alphabet, stop_name, parse_corpus_arg, corpus_lines  # noqa: E402
 
 OLD = __import__("os").environ.get("YA_NGRAM_OLD") == "1"
 TOP_NEXT = 8          # har kontekst uchun eng ko'p uchraydigan 8 ta keyingi so'z
@@ -39,7 +42,6 @@ def main(words_path, out, *corpora):
     valid = set()
     for line in open(words_path, encoding="utf-8"):
         valid.add(line.split("\t")[0].lower())
-    stop = {to_new_alphabet(w) for w in STOP_NAMES}
 
     uni = collections.Counter()
     bi = collections.defaultdict(collections.Counter)
@@ -47,19 +49,28 @@ def main(words_path, out, *corpora):
 
     for arg in corpora:
         path, weight, trust = parse_corpus_arg(arg)
-        for line in open(path, encoding="utf-8", errors="ignore"):
+        for line in corpus_lines(path):
             for sent in SENT_SPLIT.split(line):
                 first_clause = True
+                last = None             # oldingi bo'lakning oxirgi so'zi (1.8.0, T4)
+                pos = 0                 # so'zning gapdagi o'rni (STOP_NAMES: gap o'rtasida kichik harf bilan — oddiy so'z)
                 for clause in CLAUSE_SPLIT.split(sent):
                     toks = []
                     for t in TOKEN.findall(normalize(clause)):
-                        w = to_new_alphabet(t.strip("ʼ'")).lower()
-                        toks.append(w if ((trust or w in valid) and w not in stop) else None)
+                        t = t.strip("ʼ'")
+                        w = to_new_alphabet(t).lower()
+                        toks.append(w if ((trust or w in valid) and not stop_name(t, pos)) else None)
+                        pos += 1
                     if not toks:
                         continue
-                    # Faqat gapning birinchi bo'lagi "<s>" bilan boshlanadi
-                    seq = (["<s>"] if first_clause else [None]) + toks
+                    # Har bo'lak "<s>" bilan boshlanadi (uzc/ru/en bilan bir xil; ilova verguldan keyin gap boshi
+                    # ro'yxatini beradi). Gapning ichida vergul bigramni uzmaydi: oldingi bo'lakning oxirgi so'zi →
+                    # shu bo'lakning birinchi so'zi (trigramsiz) — "Assalomu alaykum, qalaysiz?" → alaykum → qalaysiz (T4)
+                    if not OLD and last is not None and toks[0] is not None:
+                        bi[last][toks[0]] += weight
+                    seq = (["<s>"] if first_clause or not OLD else [None]) + toks
                     first_clause = False
+                    last = toks[-1]
                     for i in range(1, len(seq)):
                         w = seq[i]
                         if w is None:
