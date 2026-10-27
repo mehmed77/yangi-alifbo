@@ -144,6 +144,8 @@ public class PredictEval {
         // -Df3=1 — ContextRanker yoqiladi (1.4.0 Predictor bilan kompilyatsiyada bu maydon yo'q — refleksiya)
         if (Boolean.getBoolean("f3")) Predictor.class.getField("contextRank").setBoolean(p, true);
         p.use(pack);
+        // -Dsplit=0 — tushib qolgan bo'sh joy taklifi o'chiq (1.7.0 F2 regressiya o'lchovi; 1.6.0 Predictor'da maydon yo'q)
+        if ("0".equals(System.getProperty("split"))) Predictor.class.getField("spaceSplit").setBoolean(p, false);
         p.words = PersonalWords.inMemory();
         p.phrases = PersonalPhrases.inMemory();
 

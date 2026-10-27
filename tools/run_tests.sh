@@ -14,7 +14,7 @@ rm -rf "$OUT" && mkdir -p "$OUT"
 CORE="$K/Engine.java $K/Suggester.java $K/Blocklist.java $K/PersonalWords.java $K/PersonalPhrases.java \
       $K/NgramModel.java $K/SecureFile.java $K/Predictor.java $K/Corrector.java $K/Lang.java $K/LanguagePack.java \
       $K/Transliterator.java $K/EmojiKeywords.java $K/EmojiData.java $K/LetterModel.java $K/SkeletonIndex.java $K/ContextRanker.java \
-      $K/UzMorph.java $K/Suffixes.java"
+      $K/UzMorph.java $K/Suffixes.java $K/SpaceSplit.java"
 
 javac -encoding UTF-8 -d "$OUT" $K/Engine.java $K/TypingLogic.java tests/TypingLogicTest.java
 java -cp "$OUT" TypingLogicTest
@@ -111,5 +111,9 @@ java -Dstdout.encoding=UTF-8 -cp "$OUT" uz.yangialifbo.keyboard.EmojiSearchTest 
 # chekka holatlar: n=0/katta n, bo'sh jadval, apostrofli/bo'sh joyli so'rovlar, uzun so'rov, uzc aralash, holatsizlik
 javac -encoding UTF-8 -d "$OUT" $CORE $K/EmojiSearch.java tests/EmojiSearchEdgeTest.java
 java -Dstdout.encoding=UTF-8 -cp "$OUT" uz.yangialifbo.keyboard.EmojiSearchEdgeTest $A
+
+# 1.7.0 F2: tushib qolgan bo'sh joy (salomqalaysan → salom qalaysan) — böşliq qo'shnilari Layouts dan, faqat taklif, o'rganilmaydi
+javac -encoding UTF-8 -d "$OUT" $CORE $K/Layouts.java tests/SpaceSplitTest.java
+java -Dstdout.encoding=UTF-8 -cp "$OUT" uz.yangialifbo.keyboard.SpaceSplitTest $A
 
 echo "OK: barcha testlar o'tdi"

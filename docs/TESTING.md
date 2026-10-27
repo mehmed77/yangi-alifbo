@@ -32,6 +32,7 @@ sh tools/run_tests.sh      # 25 ta to'plam, faqat JDK kerak
 | `KeySizeLayoutTest` | 1.4.0: har joylashuv (uz/uzc/ru/en ± raqamlar qatori, sym, sym2, 3 xil raqamlar paneli, tahrirlash) × 4 daraja × portret/landshaft ekranlar × 6 zichlik — qator ≥ 44dp, raqamlar qatori ≥ 35dp (onMeasure/positionKeys formulasi pikselda); panel/tahrirlash 4 teng qator; emoji paneli to'ri ≥ 2 qator; landshaft ≤ Örta; manba tekshiruvi: surish chegaralari 14/9/24dp va 0.84 o'zgarmagan, `setKeySize` → requestLayout/popup/TalkBack, `setNumberRow` → `setKeySize` tartibi |
 | `ContextRankerTest` | 1.5.0 F3: `backoff` (tri/T3, 0.4·bi/T2, 0.16·uni/U, 0); soxta manba — top-8 dan tashqaridagi bigram/trigram davomi lug'at chastotasidan oldin, exclude, prefiks; `NgramModel` `=N` (total, eski formatda yig'indi, buzilgan `=x`, N < yig'indi) va 4 til fayli yangi formatda; yaqinlik (bir xil son — yaqinda yozilgani oldin; "Dil" → bugungi 3 marta > oy oldingi 10 marta), inkognito = shaxsiy ma'lumotsiz natija; shaxsiy ibora 1 marta — ta'sirsiz, 2 marta — birinchi; tartib `fixMixed` → `im → I'm` → tuzatish → ranker, takrorsiz; gap boshi ro'yxati; soxta blocklist, yashirilgan va qo'pol so'z; haqiqiy paketlar (`Купи мо` → молока, `Can you sp` → speak, `Bolalar maktabga kel` → kelmadi — 9–16-o'rindagi davomlar; ROADMAP misollari ma'lumotda bo'lsagina); bosh harf, KATTA harf, atoqli ot; deterministik, teng ballda qisqasi/alifbo; tezlik (4 til, o'rtacha < 0.5 ms, eng sekin kirish < 3 ms) |
 | `SuffixesTest` | 1.6.0 F1 qo'shimchali shakllar: `uz_suffixes.txt` (sarlavhadagi sha256 = hozirgi `uz_words.txt`, `TABLE_STEM_FREQ`, 4 maydon, N\|V, sanoq > 0, qat'iy tartib, ≤ 3000 qator, ≤ 40 KB), har zanjir `UzMorph` qoidalarida (Python ↔ Java), buzuq qator/tartibsiz kirish; `complete`: `universitetlarimizd`, `olmas → olmasi` (`olmai` yo'q), `kitobi` (`kitobsi` yo'q), k→g/q→ğ (`qişloğimizd`, `yurag → yuragi`, `qişloqimiz`/`qişloğlar` yo'q, `huquqi` qoladi), fe'l (`yaratayotg → yaratayotgan`, `ol(moq) + ib`), 2 harfli o'zak (`tomnidan`), `MIN_STEM_FREQ` chegarasi, kalit < 4, ≤ 24 harf, n/exclude/takrorsiz/prefiks, null; qo'shimchali uzun o'zak (`telefonimgi` yo'q); `wellFormed` (`jamiyati/sudi/saylovi` ✔, `builan/ularniing/majvud` ✘); `corrections` (`sudi` — yo'q, `xayotga → hayotga`, `builan → bilan`, `bizing → bizning`, `suffixGuard=false` — 1.5.2); `predict` — 2000 prefiksda 1.5.2 natijasi o'zgarmaydi (faqat bo'sh o'rinlar), `contextRank` — o'zgarmaydi, bosh harf, `qizilli`; uzc/ru/en/yengil paket/fayl yo'q — `suffixes = null`; soxta blocklist (qo'pol o'zak + qo'shimcha); tezlik (`load` < 30 ms, `complete` o'rtacha < 0.2 ms, maksimum < 3 ms), xotira < 300 KB |
+| `SpaceSplitTest` | 1.7.0 F2 tushib qolgan bo'sh joy: `salomqalaysan` (sintetik), qo'shni harf (`b`, `n` ✔, `a` ✘), bigramli bo'linish birinchi, MIN_FREQ/f=0, MIN_PART/MIN_LEN, chetida apostrof, `wellFormed` o'ng bo'lak; `spaceNeighbors` ⊂ `Lang.rows[2]` va `Layouts` böşliq oralig'ida (4 til); haqiqiy uz paketi (`olibkeldim` o'rtada, `olibnkeldim`, gap boshi `Olibkeldim`); bo'linmaydi (`kitobxon`, `salomla`, `universitetlarimizda`, gap o'rtasida `Abdulaziz`, `PDF`, `ali1990`, KATTA); tartib tuzatish → bo'linish; qo'pol/yashirilgan bo'lak, shaxsiy ≥ 2; `display` (bosh harf, tutuq ʼ, atoqli ot, tiklash qilmaydi); `spaceSplit=false`; tezlik (o'rtacha < 0.1 ms, p99.9 < 1 ms) |
 | `UiTest` | 1.3.0: har joylashuvdagi har tugmaning TalkBack nomi, parolda harf aytilmasligi, maxsus nomlar takrorlanmasligi, parolda Nusxa/Kesiş o'chiq; har kod uchun `describe`/`disabled` (noma'lum kod → null), bir qo'l tugmalari, uzc/ru harflari, `TOOL_NAMES` ↔ `CandidateView.TOOL_*` tartibi (manbadan); joylashuvlar (uz/ru/en ± raqamlar qatori, sym, sym2, edit): qatorlar, kengliklar, `alt == more[0]`, variantlar; mavzular kontrasti va id'lari |
 | `LetterModelTest` | 1.5.0 F2 harf modeli: `*_letters.txt` formati (4 til: sarlavha, har kontekst bir marta, faqat alifbo harflari, sonlar > 0, ≤ 80 KB); yig'indi 1 ± 1e-4 (1000 tasodifiy kontekst, alifbodan tashqari belgi); raqam/defis — so'z boshi; ko'rilmagan kontekst → quyi daraja (kichik model bilan aniq qiymat); `^` so'z boshi; katta harf, `ʼ`; `kito → b`, `assal → o`, `s → h ≫ g` (sh odati), uzc `кито → б`, ru `сегодн → я`, `спасиб → о`, en `th → e`; `LanguagePack` (load — bor, loadLight — yo'q, fayl yo'q — qolgani ishlaydi); buzuq fayl; yuklash < 30 ms, `next` < 0.02 ms, xotira < 300 KB |
 | `LayoutSwapTest` | 1.6.0 F2 noto'g'ri joylashuv: joylashuv `Layouts` dan = `Lang.rows`, pastki qator (`' ş` ↔ `ъ`), ö↔х ğ↔ж ç↔б '↔ъ, yetmaydigan tugmalar; `ghbdtn` (EN/UZ→RU) = [привет], `ыфдщь` (RU→UZ/EN) = [salom], `ещырлуте` → `Toşkent`, `Ghbdtn` → `Привет`; kengaytma `çjr` ∋ срок (decide — eng ko'p ishlatiladigani), `cş` ∋ сыр; `öjhjij` → хорошо, `ğtkfnm` → желать; `sfylfq` → қандай; uz o'zak+qo'shimcha (`kitoblarimizdagi`), en'da — yo'q; raqam/belgi/`э` → bo'sh, ≤ 8 nomzod; `crossScript`; null holatlar (lug'at so'zi, davomi bor, < 3 harf, KATTA, raqam, shaxsiy); 4 fayl: xesh to'qnashuvi yo'q, hajm, qo'pol so'z yo'q (o'z `Blocklist` i), qaytma (8 juft), o'z tilidagi top-2000 so'z hech qachon almashmaydi; `load` < 50 ms, `decide` < 0.05 ms, xotira < 200 KB |
@@ -531,6 +532,45 @@ Ma'lum cheklovlar: o'zagi lug'atda f < 3 bo'lgan so'zlar (`zamin`, `namoyon` ema
 (`olib` → `olibni` — `olib` lug'atda ot sifatida, `olmoq` lug'atda yo'q); lug'atda faqat 1 100 ta `-moq` shakl bor (`olmoq`, `yozmoq`,
 `bormoq` yo'q) — fe'l zanjirlari faqat shu o'zaklarda; jadvalda faqat sanog'i ≥ 3 zanjirlar (`toşkentdagilarga` — `dagilarga` yo'q).
 
+### Tushib qolgan bo'sh joy: oflayn baholash (1.7.0 F2, 2026-10-27)
+`tests/SpaceEval.java` (`run_tests.sh` ga kirmaydi — korpus repoda yo'q). D-041 bo'linmasi: uz/uzc — Leipzig `% 25 == 0`
+(uz — kirill → yangi lotin), ru/en — Tatoeba `% 50 == 0`; har til 3 urug' × 2000 gap.
+```
+javac -encoding UTF-8 -d /tmp/ev <CORE> tests/PredictEval.java tests/SpaceEval.java
+java -cp /tmp/ev uz.yangialifbo.keyboard.SpaceEval app/src/main/assets E:/lz/uzb_community_2017/uzb_community_2017-sentences.txt ru_hold.txt en_hold.txt 2000 1,2,3 0
+```
+(i) — gapdagi tasodifiy qo'shni juft bo'sh joysiz, (ii) — bo'sh joy o'rniga tasodifiy `spaceNeighbors` harfi; o'lchov so'z oxirida.
+R1 — o'rtada, R3 — top-3. FP3/FP1 — toza gaplarning har so'zi oxirida bo'linish top-3/o'rtada; FPp — ≥ 6 harfli so'zni yozish
+davomida (prefiks ≥ 5) kamida bir marta top-3 da. Yakuniy sozlama (3 urug' oralig'i):
+
+| Til | minFreq | (i) R1 | (i) **R3** | (ii) R3 | FP3 | FP1 | FPp | Mezon |
+|---|---|---|---|---|---|---|---|---|
+| uz | 5 | 51.7–53.7 | **53.0–55.0** | 54.3–56.2 | 0.07–0.10 | 0.05–0.07 | 0.22–0.28 | FP ✔, R ✘ (75 / 60) |
+| uzc | 2 | 65.8–67.1 | **69.4–70.6** | 69.6–70.7 | 0.13–0.17 | 0.07–0.08 | 0.20–0.28 | ✔ hammasi (R3 ≥ 65) |
+| ru | 10 | 53.8–55.5 | **60.9–61.7** | 62.7–63.7 | 0.03–0.04 | 0.01–0.04 | 0.19–0.27 | FP ✔, R ✘ (75 / 60) |
+| en | 2 | 64.9–68.4 | **75.4–77.8** | 80.3–82.7 | 0.01–0.05 | 0.01–0.05 | 0.17–0.21 | ✔ hammasi |
+
+Sozlash yo'li (seed 1, 1000 gap; avval FP chegarasi, keyin eng yuqori R3):
+- Rejadagi qoidalar (xom chastota, MIN_FREQ 20): uz R3 31.8%, ru 86.2% / FP3 1.26%, FPp 3.25% (`болгар ка`, `пере убеждать`,
+  `ма Жора`); uz FPp 1.7–2.5% (`kuraşnin` → `kuraş nin`). MIN_FREQ ru/en'da ta'sirsiz edi — lug'at chastotalari turli o'lchovda
+  (median: uz 2, uzc 3, ru 1738, en 537) → **million so'zga** o'tkazildi va til jadvali (`SpaceSplit.minFreq`).
+- **Yasama so'z chegarasi** (`GLUE = 2`: chap + o'ngning 2 harfi lug'atdagi so'z boshi — imlo lug'ati ham): uz FP1 0.22 → 0.11,
+  FPp 0.76 → 0.40 (`sovrin|dorlar`, `boş|qarmasi`, `пере|прыгнул`, `не|пригоден`); GLUE = 1 en R3'ni 75.8 → 57.9 tushirdi.
+- **2 harfli bo'lak** faqat bigram bilan yoki f ≥ 1000/mln (`SHORT_FREQ`: va, bu, is, to, на): faqat bigram — ru FP3 0.52 → 0.27;
+  1000 qo'shilgach R3 +2…+7 pp (en 68.7 → 75.7), yolg'on o'zgarmadi; 300 — uz FPp 0.37%.
+- Yozilayotgan qo'shimchali shakl (`sfx.complete`, `kuraşnin`) va imlo lug'atidagi davom (`teriqanotli` → `teriqanotlilar`,
+  `hasContinuation(…, 0)`) — bo'linmaydi (SuffixesTest "1.5.2 natijasi o'zgarmaydi" sharti ham).
+- Rad etildi: oldingi so'z → chap bo'lak bigrami qo'shimcha dalil sifatida (+0.5…+2 pp, interfeys murakkablashadi); imlo lug'atidagi
+  f=0 bo'lakni qabul qilish (uz R3 76%, lekin FP3 1.1%); so'z oxiri skeleti (`INFL`) — GLUE bilan farqi ~0.
+- **uz cheklovi — ma'lumot:** lug'atning 63% so'zi f=0 (javobgarlik, iqtidor, tinglandi), Leipzig — yangilik uslubi; MIN 1,
+  qoidasiz ham R3 ≤ 71% (FP3 0.65%). ru — Tatoeba'dagi noyob shakllar 80 ming so'zli lug'atda yo'q.
+- Qolgan yolg'on misollar: qo'shma so'zlar (`Yevro Osiyo`, `video yozuvdan`, `coffee shop`, `высоко социальный`) — ma'nosi yaqin.
+
+Tezlik: `splits` o'rtacha 0.04–0.07 ms, p99.9 < 0.3 ms (SpaceSplitTest, 24 harf, haqiqiy uz paketi). `predict` (SpaceEval, 4 JVM
+parallel): o'rtacha +0.0…+0.2 ms, p95 +0.2…+0.4 ms (o'lik so'z oxirida — boshqa holatda bo'linish chaqirilmaydi).
+`PredictEval` (seed 1, 2000 gap, `-Dsplit=1` / `-Dsplit=0`): KSR, keyingi so'z, 1/2/3 harf top-3 — 4 tilda **aynan bir xil**
+(uz KSR 30.1, uzc 44.5, ru 41.7, en 48.5); o'rtacha vaqt farqi ≤ 0.01 ms. APK: +0 (yangi assets yo'q).
+
 ### Imlo tekshiruvi — telefonda (1.3.0)
 - [ ] Sozlash ekrani → "Imlo tekşiruvini yoqiş" → tizim ekrani ochiladi (yoki til va kiritish); "Yangi Alifbo" tanlanadi;
       qaytganda holat "✓ Yoqilgan".
@@ -638,6 +678,13 @@ Ma'lum cheklovlar: o'zagi lug'atda f < 3 bo'lgan so'zlar (`zamin`, `namoyon` ema
 - [ ] Haqiqiy xato baribir: `xayotga` → `hayotga`, `builan` → `bilan`, `bizing` → `bizning`, `majvud` → `mavjud`.
 - [ ] Ўзбекча/Русский/English — o'zgarishsiz (qo'shimcha takliflari yo'q); "tuzatish" sozlamasi o'chiq bo'lsa ham to'ldirish ishlaydi.
 - [ ] Qo'pol o'zak + qo'shimcha (masalan, ro'yxatdagi so'z + `lar`) taklif qilinmaydi.
+
+### Tushib qolgan bo'sh joy (1.7.0 F2)
+- [ ] Özbekça: `olibkeldim` → o'rtada `olib keldim`; bosilsa `olib keldim ` yoziladi; `olibnkeldim` (böşliq o'rniga n) ham.
+- [ ] `Olibkeldim` (gap boshi) → `Olib keldim`; gap o'rtasida `Abdulaziz`, `PDF`, `kitobxon`, `universitetlarimizda` — bo'linmaydi.
+- [ ] Tanlangan `olib keldim` keyin shaxsiy so'z sifatida chiqmaydi (Sozlamalar → eslab qolingan so'zlar ro'yxatida yo'q).
+- [ ] Ўзбекча `олибкелдим`, Русский `приветмкак` → `привет как`, English `thankyou` → `thank you`.
+- [ ] Böşliq bosilgach taklif yo'qoladi, so'z o'zi almashmaydi; parol/inkognito maydonida takliflar yo'q.
 
 ### Pastki qator va bo'sh joyni bosib turish (1.5.1, D-042)
 - [ ] Özbekça: 3-qator `⇧ z x c v b n m ç ⌫` (⇧ va ⌫ keng), pastki qator `?123 , . [bo'sh joy] ' ş ⏎`; 🌐 tugmasi yo'q.

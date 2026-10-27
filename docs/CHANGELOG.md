@@ -6,6 +6,14 @@ Format: eng yangisi tepada. Har vazifa oxirida "Chiqarilmagan" bo'limiga yozing;
 (`app/build.gradle.kts` va `build-apk.sh` dagi versiya bilan bir xil).
 
 ## Chiqarilmagan
+### Qo'shildi (1.7.0 F2)
+- **Tushib qolgan bo'sh joy (`SpaceSplit`):** `olibkeldim` → takliflarda `olib keldim`, böşliq o'rniga qo'shni harf bosilgan
+  bo'lsa ham (`olibnkeldim`, ru `приветмкак` → `привет как`, en `thankyou` → `thank you`). Faqat taklif (D-013), tanlansa ikki so'z
+  yoziladi; ikki so'zli taklif shaxsiy lug'atga **o'rganilmaydi**; yangi o'qish/saqlash/assets yo'q. Lug'atdagi so'z, davomi bor
+  so'z, qo'shimchali shakl, gap o'rtasidagi ism, KATTA harf, raqam, shaxsiy so'z, qo'pol/yashirilgan bo'lak — bo'linmaydi.
+  O'lchov (`tests/SpaceEval.java`, docs/TESTING.md): yolg'on bo'linish barcha tillarda ≤ 0.3% (FP3 ≤ 0.17%) — tiklash (top-3)
+  uz 53–55%, uzc 69–71%, ru 61–62%, en 75–78%. Rejadagi R3 ≥ 75% mezoni uz va ru'da bajarilmadi (lug'at chastotalari yetishmaydi) —
+  yoqiq qoldirish/o'chirish koordinator qarori (`Predictor.spaceSplit`).
 
 ## 1.6.0 — 2026-10-26 (versionCode 16)
 Funksiyalarni `product-ideas` tanladi, uchta kod agenti parallel yozdi, `tester`, `privacy-guard`, `linguist` tekshirdi.
