@@ -120,6 +120,73 @@ foydalanmaydi — uz korpusi jami **546 307 token** (Tatoeba tarjimalari 537k, s
 
 **1.8.0 da bajarish uchun: T1, T2, T3 (+T4), T5** — hammasi generator/qoida darajasida, kod agenti savolsiz bajara oladi; tartib: T2 → T1 → T3+T4 → T5 (jadval oxirida, lug'at tayyor bo'lgach qayta quriladi), har bosqichdan keyin `build_suffixes/build_swap_words/build_letter_lm/build_lang.py uzc` va `run_tests.sh`. Windows'da hunspell yo'q — `build_dict.py --fix <eski uz_words.txt>` rejimi (T1 dagi `existing_bad` o'zgarishi shu rejim uchun ham).
 
+**2026-10-27 · 1.8.0 F1 `CrossLang` va F2 `PunctHints` — til sifati.** Haqiqiy klasslar, masterdagi assets; korpus: Leipzig
+`uzb_community_2017` (to'liq, lotin + kirill), `tools/.cache` (Tatoeba lotin tarjimalari, ilova sharhlari). Qo'lda probe: CrossLang 470 so'z
+(en/ru slang, ismlar, joylar, translit), PunctHints 80 kontekst + korpusdagi barcha `-mi.` holatlari (128 ta "." bilan tugagani qo'lda ko'rildi).
+Xulosa: **vergul — qabul (+1 kichik ro'yxat); savol — qabul, recall'ni kengaytirish kerak; defis — qisqa ro'yxat bilan yoqilsin;
+CrossLang — slang/inglizcha/ruscha so'zlarda qabul, atoqli otlarda tuzatish kerak.**
+
+- 2026-10-27 · **P1 [PunctHints vergul] QABUL; olmosh + `lekin` (so'zlashuvdagi yuklama) — vergul kerak emas** — rasmiy qoidaga mos: zidlov bog'lovchisi
+  (`lekin/ammo/biroq`) va `çunki` oldida vergul, uyushiq bo'laklarda ham (`Uy kichik, lekin chiroyli` — to'g'ri, maslahat chiqadi). Istisnolar ishlaydi:
+  gap boshi `Lekin` / `Lekin men` → yo'q, `Ammo-lekin` → yo'q, `va lekin`, `ham lekin`, `lekin ammo`, `bordim, lekin` → yo'q; ru `в котором`,
+  `для того чтобы`, `Ну а`, `потому что` → yo'q, `Не только он но` → `, но` (to'g'ri). Yolg'on holat: `Sen lekin`, `Bu lekin`, `Siz lekin`, `Bu ammo`
+  → `, lekin` (so'zlashuvda "lekin" kuchaytiruvchi yuklama: `Sen lekin zörsan`, Leipzig `Бу лекин қиз болаларга эмас`, `Мен лекин блогни…`) —
+  korpusda olmoshdan keyin vergulsiz 7, vergul bilan 6 (jami bog'lovchi oldida vergul 9 780, vergulsiz 947 — asosan tushib qolgan vergul:
+  sharhlar `Yaxşi sayt lekin kamçiligi bor`; gap oxiridagi `…yaxşi odam edi lekin.` 52 — maslahat yozish vaqtida chiqadi, buni bilib bo'lmaydi) — taklif:
+  `NO_COMMA_UZ += men sen siz u biz ular bu şu öşa sizlar`, `NO_COMMA_UZC += мен сен сиз у биз улар бу шу ўша сизлар` (gap kesim bilan tugaydi —
+  olmoshdan keyingi `lekin` deyarli doim yuklama). Qo'shimcha (ixtiyoriy): `balki` faqat `nafaqat` oynada yoki oldingi 3 so'zda `emas` bo'lsa —
+  korpusda 2 946 vergulli / 377 vergulsiz (≥ 88.7%; vergulsizlarning bir qismi Leipzig'dagi `¸` vergul) — `nafaqat yoşlar uçun, balki kattalar` —
+  foyda 2/5, murakkablik 1/5
+- 2026-10-27 · **P2 [PunctHints savol] QABUL (yolg'on yo'q), lekin eng ko'p ishlatiladigan so'roq shakllari tushib qoladi** — korpusdagi `-mi` + `.`/`?`
+  bilan tugagan so'zlar: maslahat 4 815 ta `?` li holatda chiqadi, 5 140 tasida chiqmaydi. Yolg'on: "." bilan tugagan va maslahat chiqqan 128 holatdan
+  ~120 tasi haqiqiy (ritorik) savol (`Faqat yomonlaş bilan iş bitadimi.`, `Озодлик ёрдам берадими.`), ~8 tasi bahsli: bog'langan savol
+  (`Muammo şundaki, reja amalga oşadimi.`, `Bilmayman u keladimi.`) va to'ldiruvchi `…, bilasizmi.`; ot + egalik (`xodimi`, `hokimi`, `qadimi`,
+  `Ҳокими`) — chiqmaydi (to'g'ri). Tushib qolganlar (korpusda `?` soni): `bormi:516, emasmi:357, борми:340, йўқми:176, mumkinmi:112, kerakmi:119,
+  maylimi:105, тўғрими:78, rostmi:58`; qo'lda: `Yaxşimisiz.`, `Tayyormisan.`, `Körganmisiz.`, `Eşitdingmi.`, `Uxlayapsanmi.`, `Kelaymi.` → yo'q — taklif
+  (o'lchangan `?` ulushi, "." ga nisbatan): (a) yopiq ro'yxat `bormi 98.4% (871), emasmi 95.5% (531), kerakmi 93.2%, mumkinmi 99.6%, maylimi 100%,
+  töğrimi 96.9%, rostmi 100%, şundaymi 98.1%, şunaqami 100%, yaxşimi 97.9%, köpmi 100%` (+ kirill shakllari), jami 96.5% / 2 672; `yöqmi` (90.3%) faqat
+  oldingi so'z `-mi` bilan tugamasa va oynada `yoki` bo'lmasa (`keladimi yoki yöqmi.` — bog'langan savol); `ekanmi` (83%), `şartmi` (84%) — yo'q;
+  (b) `PERSON_UZ += gan` (`-ganmi` 98.4% / 306); (c) `-misiz/-misan/-misizlar` oxiri, `-mi` dan oldingi o'zak lug'atda (97.4% / 809; 93.5% / 31);
+  (d) ixtiyoriy: `-aymi/-aylikmi` (96.1% / 102 — `Улайми` ismi kabi yolg'on bor, o'zak tekshiruvi bilan). PunctEval'da uz/uzc alohida qayta o'lchansin
+  (mezon P ≥ 90%) — foyda 3/5, murakkablik 2/5
+- 2026-10-27 · **P3 [PunctHints defis] YOQILSIN — faqat sanoq son bo'la olmaydigan so'zlar bilan** — 1995 yilgi amaldagi imlo qoidalarida arab raqamli
+  tartib son defis bilan yoziladi (`2026-yil`, `5-sinf`, `1-sentabr`); korpusdagi 2–18% — kirill davri gazeta odati, qoida emas; maslahat faqat
+  taklif (D-013). Lekin jadvaldagi so'zlarning yarmi sanoq son bilan ham keladi va u yerda defis XATO — misol (Leipzig + Tatoeba, bo'sh joyli
+  holatda keyingi so'z): `daraja` — `40 daraja sovuq/issiq` (defisli 0.8% / 118), `örin` — `100 öringa möljallangan`, `guruh` — `3 guruhga
+  bölinadi` (25/140), `bosqiç`/`bob`/`qavat` — `5 bobdan iborat`, `16 qavatdan iborat`, `maktab` — `45 maktab quriladi`; hozirgi kod bularning
+  hammasiga defis taklif qiladi: `40 daraja` → `40-daraja`, `100 örin` → `100-örin`, `3 guruhga` → `3-guruhga` — taklif: `HYPHEN_ON = true`,
+  `HYPHEN_UZ/UZC` faqat: `yil:1000:2100` (4 xonali; `yil davomida/mobaynida` ham deyarli doim tartib: `2004 yil davomida`; 1000–1799 da sanoq
+  belgisi 24/541), 12 oy (`yanvar…dekabr`, `sentyabr/oktyabr` ham, kirill `январь/январ…`) `:1:31` — keyingi so'z `kuni` (757/1 842), hech qachon
+  sanoq emas; `sinf:1:11`, `kurs:1:6`, `asr:1:21` (lotin korpusda 82.8% allaqachon defisli), `modda:1:999`, `band:1:999` (73% / 81% defisli,
+  huquqiy havola). Olib tashlansin: `daraja, örin, guruh, bosqiç, bob, qavat, maktab`. Hint ko'rinishi: yil/oy — o'rtada (hozirgidek), qolgani — o'ngda.
+  Rasmiy yangi qoidalar (~2026-12, ROADMAP "Rasmiy imlo qoidalari kuzatuvi") chiqqach qayta tekshirilsin — foyda 3/5, murakkablik 1/5
+- 2026-10-27 · **C1 [CrossLang] slang/inglizcha/ruscha so'zlarda QABUL; o'zbek ism va joy nomlarida yolg'on taklif + klaviatura almashinuvi** —
+  yolg'on yo'q: en slang/qisqartma 0/49 (`bor, man, kim, sen, ok, lol, idk, gonna, bruh, selfie, tiktok`…), en rus translit 0/23 (`privet, kak,
+  dela, spasibo, davay, normalno, seychas`), en typos 0/10, ru slang 0/53 uzc rejimida (`норм, спс, щас, чё, ок, пж, кек, лол, хз, мб, споки,
+  кста, кринж, сорян, капец, канеш`); faqat uzc yoqilmagan (ru → uz) holatda `кек` → `kek`, `курага` → `quraga` (UzMorph `qura+ga`). Muammo —
+  atoqli otlar: ru rejimida 49/99 o'zbek ism/joy nomiga taklif (`Наманган → Наманган`, `Отабек → Отабек`, `Акмал`, `Бобур`, `Мадина`, `Нукус`,
+  `Ангрен` — 33 tasi yozilganining AYNAN o'zi, faqat ta'siri klaviaturani Ўзбекча ga almashtirish; harf o'zgargani — ruscha matnda ruscha shakl
+  to'g'ri: `Тохир → Тоҳир`, `Улугбек → Улуғбек`, `Чирчик → Чирчиқ`, `Кибрай → Қибрай`, `Жахонгир → Жаҳонгир`), en rejimida 15/103 (`Jasur, Oybek,
+  Umid, Rustam, Nodir, Yulduz, Bahodir` — o'zi; `Ulugbek → Uluğbek`); O'zbekistondagi ruscha matn so'zlari ham: `хоким → ҳоким`, `хокимият →
+  ҳокимият`, `махалла → маҳалла` (ru lug'atida yo'q) — taklif: (1) bosh harf bilan yozilgan so'zda (gap boshidan tashqari) yoki natija
+  `toWords.capitalized(best)` bo'lsa — taklif yo'q; (2) natija yozilgan so'zning o'zi bo'lsa (0 o'zgarish, `equalsIgnoreCase`) — o'rtaga emas,
+  ko'pi bilan o'ng slotga (yoki umuman yo'q): o'rtadagi bir xil so'z ingliz/rus to'ldirishini siqib chiqaradi, bosilsa kutilmagan til almashadi
+  (`bugun → bugun`, `rahmat → rahmat`, `яхши → яхши`); (3) ru lug'atiga (yoki CrossLang istisnosiga) O'zbekiston ruschasi: `хоким хокима хокимом
+  хокимият хокимията хокимиятом махалла махалли махалля сум`; (4) bir xil daraja (tier) bo'lsa kam o'zgarishli emas, tez-tez ishlatiladigani:
+  ru → uz `йук → yuk` (f=80; `yöq` f=2177, ikkalasi tier 0) — swap ro'yxatida tier 0 juda keng; daraja ichida chastota tartibi yoki nozikroq
+  darajalar (16+) kerak — foyda 3/5, murakkablik 2/5
+- 2026-10-27 · **C2 [CrossLang] tutuqli so'zlar (`malumot → maʼlumot`) — o'rtacha muhim** — tutuqli so'zlar uz korpusi tokenlarining 0.68%
+  (`baʼzi:263, isteʼmol:203, maʼlumot:176, eʼtibor:146, maʼqul:133, vaʼda:123`), Leipzig kirill qismida 1.48% (`маълум:744, эълон:718, яъни:447,
+  эътибор, таълим, таъминлаш, санъат`); top-3000 da ham yo'q, lekin rasmiy/ish yozishmasida tez-tez. Hozir: en `malumot, maqul, taminlash` →
+  yo'q; ru rejimida `ъ` bor (рус klaviaturasida), shuning uchun faqat `ъ`siz yozganlar yo'qotadi. CrossEval E2 (apostrofsiz) R1 81.0% — tutuqli
+  so'zlar tushib qolganlar orasida — taklif: variantlarga bitta `ʼ` qo'shish: unli + {l m n s t z r q d b y v} oldida (birinchi 2 joy), MAX_FLIPS
+  hisobiga kiradi (yoki SkeletonIndex dan foydalanish — u apostrofsiz skeletni allaqachon biladi); E2 va FPc qayta o'lchansin — foyda 2/5,
+  murakkablik 2/5
+- 2026-10-27 · **C3 [CrossLang/lug'at] chat so'zlari swap ro'yxatida yo'q (T3 bilan bir xil sabab)** — en rejimida `qalaysan, qalesan, qale,
+  qalesiz, qayerdasan, kelyapsanmi, shoşma, aleykum` → yo'q (`uz_words`: qalaysan f=1); en lug'atida o'zbekcha so'zlar bor: `nima:209, nma:155,
+  kop:372, zur:1413` — shuning uchun `nima`, `kop` → taklif yo'q — taklif: T3 bajarilgach `build_swap_words` qayta qurilsin; en lug'atidan `nima, nma`
+  (subtitr qoldig'i) chiqarilsin — foyda 2/5, murakkablik 1/5
+
 ## Mahsulot g'oyalari (product-ideas)
 <!-- product-ideas agenti shu yerga yozadi: sana, g'oya, raqobatchilar bilan solishtirish, foyda/murakkablik -->
 
