@@ -200,6 +200,9 @@ public class PunctHintsTest {
         expect(PunctHints.find("bordim lekin", null, uz, 0) == null, "til null");
         expect(PunctHints.find("bordim lek", Lang.UZ, null, 0) == null, "lug'at null — to'ldirish yo'q");
 
+        // 11–12. Integratsiya (tester, 1.8.0): F2 + 1.7.0 F3 (WordAtCursor), takliflar qatoridagi o'rni (SpaceSplit/Suffixes bilan)
+        integration(assets);
+
         // 10. Tezlik: find o'rtacha < 0.05 ms, maksimum < 1 ms (isitishdan keyin; eng yaxshi uch o'tish)
         String[] in = {"Men bugun ertalab işga bordim lekin", "bordim lek", "Kelasanmi.", "Bu juda yaxşi kitob ekan",
             "Men 2026 yilda", "bordim, lekin", "Я пришёл домой но", "хочу чтобы", ""};
@@ -225,5 +228,120 @@ public class PunctHintsTest {
 
         System.out.println("PunctHintsTest: " + (total - fails) + "/" + total);
         if (fails > 0) System.exit(1);
+    }
+
+    /** AlifboIME.updateSuggestions/punctSuggestion shartlari: kursordan keyin matn bo'lsa rec (WordAtCursor) — maslahat yo'q. */
+    static PunctHints.Hint ime(String before, String after, Lang l) {
+        WordAtCursor rec = after == null || after.isEmpty() ? null : WordAtCursor.find(before, after);
+        if (rec != null) return null;
+        return PunctHints.find(before, l, of(l), 0);
+    }
+
+    /** AlifboIME.pickPunct simulyatsiyasi: natija matni, kursor joyida "|". */
+    static String pick(String before, String after, PunctHints.Hint h) {
+        if (h == null || !before.endsWith(h.typed)) return null;
+        return before.substring(0, before.length() - h.typed.length()) + h.insert + "|" + after;
+    }
+
+    /** AlifboIME.punctSuggestion dagi joylash nusxasi (o'rtada — oddiy taklif tashlanadi; o'ngda; emoji 3-o'rinda qoladi). */
+    static String[] slots(String[] s, PunctHints.Hint h, boolean emoji) {
+        String[] out = new String[3];
+        if (h.middle) {
+            String plain = h.shown.startsWith(", ") ? h.shown.substring(2) : h.shown;
+            out[0] = h.shown;
+            int k = 1;
+            for (int j = 0; j < s.length && k < (emoji ? 2 : 3); j++) {
+                if (s[j] == null || (emoji && j == 2) || s[j].trim().equalsIgnoreCase(plain)) continue;
+                out[k++] = s[j];
+            }
+            if (emoji && s.length > 2) out[2] = s[2];
+        } else {
+            for (int j = 0; j < s.length && j < 3; j++) out[j] = s[j];
+            out[emoji ? 1 : 2] = h.shown;
+        }
+        return out;
+    }
+
+    static void integration(final File assets) throws IOException {
+        // 11. F2 + WordAtCursor: kursordan keyin matn — maslahat yo'q (qo'yiladigan ", lekin " keyingi matnga yopishmasin)
+        expect(ime("bordim lekin", "", Lang.UZ) != null, "matn oxiri — maslahat bor");
+        String[] afters = {" dunyo", ", dunyo", "\ndunyo", " dunyo", ".", "»", "in dunyo", "dir"};
+        for (String af : afters)
+            expect(ime("bordim lekin", af, Lang.UZ) == null, "«bordim lekin|" + af.replace("\n", "\\n") + "» — maslahat yo'q (rec)");
+        expect(ime("bordim lek", "in", Lang.UZ) == null, "lek|in — kursor so'z ichida: to'ldirish maslahati yo'q");
+        // savol: kursor nuqtadan keyin, keyin matn bor — rec yo'q (chap so'z bo'sh), lekin almashtirish matnni yopishtirmaydi
+        PunctHints.Hint h = ime("Kelasanmi.", " Men", Lang.UZ);
+        expect("Kelasanmi?| Men".equals(pick("Kelasanmi.", " Men", h)), "Kelasanmi.| Men → " + pick("Kelasanmi.", " Men", h));
+        h = ime("Kelasanmi. ", "Men", Lang.UZ);
+        expect("Kelasanmi? |Men".equals(pick("Kelasanmi. ", "Men", h)), "Kelasanmi. |Men → " + pick("Kelasanmi. ", "Men", h));
+        h = ime("Kelasanmi.", "Men", Lang.UZ);
+        expect("Kelasanmi?|Men".equals(pick("Kelasanmi.", "Men", h)), "Kelasanmi.|Men (bo'sh joysiz) → " + pick("Kelasanmi.", "Men", h));
+        // pickPunct tekshiruvi: matn o'zgargan bo'lsa (typed oxirida emas) — almashtirilmaydi
+        h = f("bordim lekin", Lang.UZ);
+        expect(h != null && pick("bordim lekinx", "", h) == null, "matn o'zgardi — pickPunct false");
+
+        // 12. Takliflar qatori: haqiqiy paketlar + Predictor (SpaceSplit, Suffixes, tuzatish) — joylash invariantlari
+        LanguagePack.Opener op = new LanguagePack.Opener() {
+            @Override public InputStream open(String name) throws IOException { return new FileInputStream(new File(assets, name)); }
+        };
+        java.util.Map<Lang, Predictor> ps = new java.util.HashMap<>();
+        Lang[] pl = {Lang.UZ, Lang.UZ_CYRL, Lang.RU};
+        for (Lang l : pl) {
+            Predictor p = new Predictor();
+            p.use(LanguagePack.load(l, op));
+            p.words = PersonalWords.inMemory();
+            p.phrases = PersonalPhrases.inMemory();
+            ps.put(l, p);
+        }
+        Object[][] cases = {
+            {"Men bugun bordim lekin", Lang.UZ}, {"U keldi ammo", Lang.UZ}, {"Biz kutdik çunki", Lang.UZ}, {"Men bordim biroq", Lang.UZ},
+            {"Men bordim lek", Lang.UZ}, {"Men bordim çun", Lang.UZ}, {"Kitob öqidim Lekin", Lang.UZ}, {"olibkeldim lekin", Lang.UZ},
+            {"Kelasanmi.", Lang.UZ}, {"Bugun kelasizmi. ", Lang.UZ}, {"Мен бордим лекин", Lang.UZ_CYRL}, {"Келасанми.", Lang.UZ_CYRL},
+            {"Я пришёл домой но", Lang.RU}, {"Я знаю который", Lang.RU}, {"хочу чтобы", Lang.RU},
+        };
+        String emo = new String(Character.toChars(0x1F600));
+        int shownN = 0;
+        for (Object[] c : cases) {
+            String before = (String) c[0];
+            Lang l = (Lang) c[1];
+            PunctHints.Hint hh = f(before, l);
+            if (hh == null) { System.out.println("  maslahat yo'q: " + l + " «" + before + "»"); continue; }
+            shownN++;
+            String[] s = ps.get(l).predict(Predictor.context(before), 3, false);
+            for (int em = 0; em < 2; em++) {
+                boolean emoji = em == 1;
+                String[] in = s;
+                if (emoji) { in = java.util.Arrays.copyOf(s, 3); in[2] = emo; }
+                String[] out = slots(in, hh, emoji);
+                String tag = l + " «" + before + "»" + (emoji ? " +emoji" : "") + " " + java.util.Arrays.toString(in) + " → "
+                        + java.util.Arrays.toString(out);
+                int at = hh.middle ? 0 : emoji ? 1 : 2;
+                expect(out.length == 3 && hh.shown.equals(out[at]), "maslahat o'z joyida (" + at + "): " + tag);
+                if (emoji) expect(emo.equals(out[2]), "emoji 3-o'rinda qoldi: " + tag);
+                // takror yo'q; o'rtada bo'lsa — xuddi shu so'zning oddiy shakli yonida turmaydi
+                java.util.Set<String> seen = new java.util.HashSet<>();
+                boolean dup = false;
+                String plain = hh.shown.startsWith(", ") ? hh.shown.substring(2) : hh.shown;
+                for (int j = 0; j < 3; j++) {
+                    String o = out[j];
+                    if (o == null) continue;
+                    if (!seen.add(o.trim().toLowerCase(java.util.Locale.ROOT))) dup = true;
+                    if (hh.middle && j > 0 && o.trim().equalsIgnoreCase(plain)) dup = true;
+                }
+                expect(!dup, "takror yo'q: " + tag);
+                // asl takliflardan faqat kutilganlari tushib qoladi: oddiy shakl (o'rtada), maslahatga berilgan o'rin, siqib chiqarilgan oxirgisi
+                int lost = 0;
+                for (int j = 0; j < in.length; j++) {
+                    String x = in[j];
+                    if (x == null || java.util.Arrays.asList(out).contains(x)) continue;
+                    if (hh.middle && x.trim().equalsIgnoreCase(plain)) continue;
+                    if (!hh.middle && j == at) continue;
+                    if (hh.middle && j >= (emoji ? 1 : 2)) continue;
+                    lost++;
+                }
+                expect(lost == 0, "o'rtadagi/chapdagi taklif yo'qolmadi: " + tag);
+            }
+        }
+        expect(shownN >= 12, "integratsiya holatlarida maslahat chiqdi: " + shownN + "/" + cases.length);
     }
 }

@@ -199,6 +199,9 @@ public class LearnedListTest {
         expect(LearnedList.label(pr.get(1)).equals("men bugun → keldim · 2"), "label trigram: " + LearnedList.label(pr.get(1)));
         expect(LearnedList.label(LearnedList.build(null, null, hs, "", Lang.UZ).get(0)).equals("abc"), "label yashirilgan");
 
+        // --- 9–12. Integratsiya (tester, 1.8.0): IME bilan umumiy nusxa, qatordan o'chirish, ibora konteksti, loadFailed, oqimlar
+        integration();
+
         // --- 8. tezlik: 3000 so'z + 20 000 ibora + 200 yashirilgan ≤ 300 ms (JDK)
         PersonalWords bw = PersonalWords.inMemory();
         java.util.Random rnd = new java.util.Random(7);
@@ -237,5 +240,167 @@ public class LearnedListTest {
 
         System.out.println("LearnedListTest: " + (total - fails) + "/" + total);
         if (fails > 0) System.exit(1);
+    }
+
+    static File tempDir() throws Exception {
+        File d = File.createTempFile("lldir", "");
+        d.delete();
+        d.mkdirs();
+        return d;
+    }
+
+    static void rm(File d) {
+        File[] fs = d.listFiles();
+        if (fs != null) for (File f : fs) f.delete();
+        d.delete();
+    }
+
+    /** SetupActivity.applyLearned simulyatsiyasi (shifrlash — PLAIN, Keystore o'rniga). */
+    static boolean apply(PersonalWords pw, PersonalPhrases pp, LearnedList.Row row) {
+        boolean ok;
+        if (row.kind == LearnedList.WORD) {
+            ok = pw.remove(row.word);
+            if (ok) { pw.save(); if (!pp.loadFailed()) { pp.forget(row.word); pp.save(); } }
+        } else if (row.kind == LearnedList.PHRASE) {
+            ok = pp.remove(row.ctx, row.word);
+            if (ok) pp.save();
+        } else {
+            ok = pw.unhide(row.word);
+            if (ok) pw.save();
+        }
+        return ok;
+    }
+
+    /** Raqamsiz sinov so'zi: soz + ikki harf. */
+    static String w(int i) { return "soz" + (char) ('a' + i % 26) + (char) ('a' + i / 26 % 26); }
+
+    static void integration() throws Exception {
+        // 9. IME va sozlash ekrani bitta nusxani ko'radi (PersonalWords.get — kalit: suffix): o'chirish klaviaturada darhol,
+        //    IME keyin saqlasa ham o'chirilgan so'z faylga qaytmaydi
+        File dir = tempDir();
+        PersonalWords ime = PersonalWords.get(dir, SecureFile.PLAIN, "lltest");
+        PersonalPhrases imePh = PersonalPhrases.get(dir, SecureFile.PLAIN, "lltest");
+        expect(!ime.loadFailed() && ime.size() == 0, "yangi papka: fayl yo'q — loadFailed emas");
+        learnN(ime, "kitobxon", 3);
+        learnN(ime, "Özbekiston", 2);
+        learnN(ime, "maʼno", 2);
+        for (int i = 0; i < 3; i++) imePh.learn("men", "kitobxon", PersonalWords.key("maʼno"));   // IME kalit shaklida o'rgatadi
+        for (int i = 0; i < 2; i++) imePh.learn(null, "katta", "kitobxon");
+        ime.save(); imePh.save();
+        SecureFile.flush();
+        PersonalWords setup = PersonalWords.get(dir, SecureFile.PLAIN, "lltest");
+        PersonalPhrases setupPh = PersonalPhrases.get(dir, SecureFile.PLAIN, "lltest");
+        expect(setup == ime && setupPh == imePh, "get() — IME bilan bir xil nusxa (suffix bo'yicha)");
+        expect(ime.suggest("kitob", 3, null).contains("kitobxon"), "o'chirishdan oldin IME taklif qiladi");
+        // ro'yxat qatoridan o'chirish (kalit — Row.word)
+        List<LearnedList.Row> rows = LearnedList.build(setup.items(), setupPh.items(PersonalPhrases.MAX_ENTRIES), setup.hiddenList(), "kitobx", Lang.UZ);
+        LearnedList.Row wrow = null;
+        for (LearnedList.Row r : rows) if (r.kind == LearnedList.WORD) wrow = r;
+        expect(wrow != null && apply(setup, setupPh, wrow), "kitobxon qatori o'chdi");
+        expect(!ime.suggest("kitob", 3, null).contains("kitobxon"), "IME nusxasida ham darhol yo'q");
+        expect(imePh.next("katta").isEmpty() && imePh.next("kitobxon").isEmpty() && imePh.next("men kitobxon").isEmpty(),
+                "so'z qatnashgan iboralar (kontekstda ham, keyingi so'z sifatida ham) IME'da yo'q");
+        // IME boshqa so'zni o'rganib saqlaydi — o'chirilgan qaytmaydi
+        learnN(ime, "dunyo", 2);
+        ime.save();
+        SecureFile.flush();
+        ime.reload();
+        expect(ime.count("kitobxon") == 0 && ime.count("dunyo") == 2 && ime.count(PersonalWords.key("Özbekiston")) == 2,
+                "IME saqlagandan keyin fayldan qayta o'qilganda ham kitobxon yo'q");
+        imePh.reload();
+        expect(imePh.size() == 0, "iboralar fayli ham o'chirilganlarsiz: " + imePh.size());
+
+        // 10. Har bir qator o'z kaliti bilan o'chadi (apostrof turlari, atoqli ot, kirill) — "Öçirib bölmadi" chiqmasin
+        PersonalWords rw = PersonalWords.inMemory();
+        String[] forms = {"maʼno", "o‘zbek", "Toşkent", "ЎЗБЕКЧА", "ещё", "it's", "Ziyoda"};
+        for (String w : forms) learnN(rw, w, 2);
+        rw.hide("yomon"); rw.hide("Qo'pol");
+        PersonalPhrases rp = PersonalPhrases.inMemory();
+        for (int i = 0; i < 2; i++) {
+            rp.learn(null, "<s>", "salom");                       // gap boshi
+            rp.learn("<s>", "assalomu", "alaykum");               // trigram konteksti "<s> assalomu"
+            rp.learn("men", "bugun", "keldim");
+            rp.learn(null, PersonalWords.key("o‘zbek"), PersonalWords.key("maʼno"));
+        }
+        List<LearnedList.Row> all = LearnedList.build(rw.items(), rp.items(PersonalPhrases.MAX_ENTRIES), rw.hiddenList(), "", Lang.UZ);
+        int bad = 0, n = 0, expectRows = rw.size() + rw.hiddenCount() + rp.size(), wordsBefore = rw.size();
+        PersonalPhrases rp2 = PersonalPhrases.inMemory();           // so'zlar o'chirilganda iboralarga tegmasin (alohida tekshiriladi)
+        for (LearnedList.Row r : all) {
+            n++;
+            boolean ok = r.kind == LearnedList.PHRASE ? apply(rw, rp, r) : apply(rw, rp2, r);
+            if (!ok) { bad++; System.out.println("  o'chmadi: " + r.kind + " «" + LearnedList.label(r) + "»"); }
+        }
+        expect(n == expectRows && wordsBefore >= forms.length - 1 && bad == 0, "barcha qatorlar o'chdi (" + (n - bad) + "/" + n + ")");
+        expect(rw.size() == 0 && rw.hiddenCount() == 0 && rp.size() == 0 && rp.contexts() == 0, "hammasi bo'sh: "
+                + rw.size() + "/" + rw.hiddenCount() + "/" + rp.size() + "/" + rp.contexts());
+
+        // 11. Ibora o'chirilganda kontekst: trigram o'chsa bigram qoladi (alohida yozuv) va aksincha; bo'sh kontekst yo'qoladi
+        PersonalPhrases cp = PersonalPhrases.inMemory();
+        for (int i = 0; i < 3; i++) cp.learn("men", "bugun", "keldim");
+        for (int i = 0; i < 2; i++) cp.learn("men", "bugun", "ketdim");
+        expect(cp.contexts() == 2 && cp.size() == 4, "ikki kontekst (bugun, men bugun), 4 yozuv: " + cp.contexts() + "/" + cp.size());
+        expect(cp.remove("men bugun", "keldim"), "trigram o'chdi");
+        expect(cp.count("bugun", "keldim") == 3 && cp.next("bugun").contains("keldim"), "bigram bugun → keldim qoldi");
+        expect(cp.next("men bugun").size() == 1 && cp.next("men bugun").get(0).equals("ketdim"), "men bugun → ketdim qoldi");
+        expect(cp.remove("men bugun", "ketdim") && cp.contexts() == 1, "oxirgi so'z o'chdi — 'men bugun' konteksti yo'qoldi");
+        expect(cp.total("men bugun") == 0 && cp.last("men bugun", "ketdim") == 0, "o'chgan kontekst: total/last 0");
+        expect(!cp.remove("bugun", "kel") && !cp.remove("bugu", "keldim") && !cp.remove(null, "keldim") && !cp.remove("bugun", null),
+                "noto'g'ri/qisman/null kalit — false");
+        expect(cp.size() == 2, "boshqa yozuvlarga tegilmadi: " + cp.size());
+
+        // 12. So'zlar o'qildi, iboralar fayli o'qilmadi (applyLearned → "iboralar fayli öqilmadi"): ibora fayli ustidan yozilmaydi,
+        //     hatto forget + save chaqirilsa ham (IME onHide yo'li forget'ni loadFailed tekshiruvisiz chaqiradi)
+        File pf = new File(dir, "ph_broken.dat");
+        PersonalPhrases bp = PersonalPhrases.inMemory();
+        bp.setFile(pf);
+        for (int i = 0; i < 2; i++) bp.learn(null, "katta", "rahmat");
+        bp.save();
+        SecureFile.flush();
+        long len = pf.length();
+        bp.setCodec(BROKEN);
+        bp.reload();
+        LearnedList.Row prow = new LearnedList.Row(LearnedList.PHRASE, "rahmat", "katta", 2, "rahmat");
+        expect(bp.loadFailed() && !apply(PersonalWords.inMemory(), bp, prow), "loadFailed: ibora qatori o'chmaydi");
+        bp.forget("rahmat");
+        bp.save();
+        SecureFile.flush();
+        expect(pf.length() == len, "loadFailed: forget + save ham faylga yozmaydi");
+        bp.setCodec(SecureFile.PLAIN);
+        bp.reload();
+        expect(bp.count("katta", "rahmat") == 2, "ibora fayli butun");
+
+        // 13. Oqimlar: IME o'rganayotgan paytda sozlash ekrani items()/remove() — istisno yo'q, hisob izchil
+        final PersonalWords cw = PersonalWords.inMemory();
+        final PersonalPhrases cph = PersonalPhrases.inMemory();
+        final Throwable[] err = new Throwable[1];
+        Thread t = new Thread(new Runnable() {
+            @Override public void run() {
+                try {
+                    for (int i = 0; i < 20000; i++) {
+                        cw.learn(w(i % 500), false);                // raqamli so'z o'rganilmaydi — faqat harflar
+                        cph.learn("men", w(i % 300), w(i % 7));
+                    }
+                } catch (Throwable e) { err[0] = e; }
+            }
+        });
+        t.start();
+        int removed = 0;
+        try {
+            while (cw.size() == 0 && t.isAlive()) Thread.yield();
+            for (int i = 0; i < 400; i++) {
+                List<PersonalWords.Item> its = cw.items();
+                List<PersonalPhrases.Item> pis = cph.items(PersonalPhrases.MAX_ENTRIES);
+                LearnedList.build(its, pis, cw.hiddenList(), "sozb", Lang.UZ);
+                if (!its.isEmpty() && cw.remove(its.get(its.size() - 1).key)) removed++;
+                if (!pis.isEmpty()) cph.remove(pis.get(0).ctx, pis.get(0).word);
+            }
+        } catch (Throwable e) { err[0] = e; }
+        t.join();
+        expect(err[0] == null, "parallel o'rganish va ro'yxat — istisno yo'q: " + err[0]);
+        int sum = 0;
+        for (PersonalPhrases.Item it : cph.items(PersonalPhrases.MAX_ENTRIES)) sum++;
+        expect(sum == cph.size(), "iboralar soni izchil (entries == items): " + sum + " / " + cph.size());
+        expect(removed > 0 && cw.size() <= 500, "o'chirish ishladi: " + removed + ", qoldi " + cw.size());
+        rm(dir);
     }
 }

@@ -153,6 +153,60 @@ public class CrossLangTest {
         expect("привет".equals(adapter("ghbdtn", EN, wRu, fake)), "ikkalasi javob bersa — LayoutSwap natijasi: " + adapter("ghbdtn", EN, wRu, fake));
         expect("yaxşimisiz".equals(adapter("yaxshimisiz", EN, wRu, wUz)), "LayoutSwap javob bermasa — CrossLang");
 
+        // 11. F1 + F2 + LayoutSwap integratsiyasi (tester, 1.8.0): AlifboIME.swapSuggestion tartibi (ime() — nusxa) va PunctHints
+        LayoutSwap.Words[] ws = new LayoutSwap.Words[Lang.ALL.length];
+        Suggester[] ds = new Suggester[Lang.ALL.length];
+        for (int i = 0; i < Lang.ALL.length; i++) { ws[i] = words(Lang.ALL[i]); ds[i] = dict(Lang.ALL[i]); }
+        // (a) ru faol: LayoutSwap (ru → en/uz) CrossLang (ru → uzc) dan oldin; ikkalasi javob bersa — LayoutSwap
+        LayoutSwap.Words[] wf = ws.clone();
+        wf[idx(UZC)] = small("сфе0");
+        String lsCat = LayoutSwap.decide("сфе", RU, EN, ws[idx(EN)], NONE);
+        expect(lsCat != null && "сфе".equals(CrossLang.decide("сфе", RU, UZC, wf[idx(UZC)], NONE)),
+                "ru: сфе — LayoutSwap ham (" + lsCat + "), CrossLang ham javob beradi");
+        expect(lsCat != null && lsCat.equals(ime("сфе", RU, wf, NONE, true, false)), "ru: ikkalasi javob bersa — LayoutSwap: "
+                + ime("сфе", RU, wf, NONE, true, false));
+        // (b) ru → qaysi o'zbek yozuvi: Ўзбекча yoqiq — қандай; yoqilmagan — qanday; "kirillda yozing — lotinda chiqsin" — qanday
+        LayoutSwap.Known kr = known(ds[idx(RU)], true);
+        expect("қандай".equals(ime("кандай", RU, ws, kr, true, false)), "ru, uzc yoqiq → қандай: " + ime("кандай", RU, ws, kr, true, false));
+        expect("qanday".equals(ime("кандай", RU, ws, kr, false, false)), "ru, uzc o'chiq → qanday: " + ime("кандай", RU, ws, kr, false, false));
+        expect("qanday".equals(ime("кандай", RU, ws, kr, true, true)), "ru, cyrToLat → qanday: " + ime("кандай", RU, ws, kr, true, true));
+        // (c) swapShown bo'lsa tinish maslahati chiqmaydi — lekin bog'lovchilar va ularning to'ldiriladigan boshlari hech qachon
+        //     almashtirish taklifini bermaydi (aks holda vergul maslahati yashirinib qoladi)
+        int hidden = 0, checked = 0;
+        Lang[] act = {UZ, UZC, RU};
+        for (Lang l : act) {
+            LayoutSwap.Known k = known(ds[idx(l)], true);
+            for (String w : PunctHints.commaWords(l)) {
+                for (int e = Math.min(3, w.length()); e <= w.length(); e++) {
+                    String typed = w.substring(0, e);
+                    checked++;
+                    String r = ime(typed, l, ws, k, true, false);
+                    if (r != null) { hidden++; System.out.println("  " + l + " «" + typed + "» → almashtirish " + r + " (vergul yashirinadi)"); }
+                }
+            }
+        }
+        expect(checked > 40 && hidden == 0, "bog'lovchilar almashtirish taklifini bermaydi: " + hidden + "/" + checked);
+        // (d) en rejimida o'zbek bog'lovchisi: vergul maslahati yo'q (COMMA_EN bo'sh), CrossLang o'rtada; tanlangach (pickSwap: "lekin " +
+        //     uz) — "bo'sh joydan keyin" vergul qoidasi yo'q, ya'ni maslahat qaytib kelmaydi (hech narsa ikki marta qo'yilmaydi)
+        expect(PunctHints.find("bordim lekin", EN, null, 0) == null, "en: bordim lekin — tinish maslahati yo'q");
+        expect("lekin".equals(ime("lekin", EN, ws, known(ds[idx(EN)], true), true, false)), "en: lekin → CrossLang lekin: "
+                + ime("lekin", EN, ws, known(ds[idx(EN)], true), true, false));
+        expect(PunctHints.find("bordim lekin ", UZ, null, 0) == null, "pickSwap'dan keyin («bordim lekin ») — maslahat yo'q");
+        // (e) CrossLang tanlangach savol: pickSwap autoSpace=true → "." bo'sh joy o'rniga ("kelasizmi. ") → "?" maslahati
+        String q = ime("kelasizmi", EN, ws, known(ds[idx(EN)], true), true, false);
+        expect(q != null, "en: kelasizmi → CrossLang taklifi: " + q);
+        if (q != null) {
+            String after = "Siz " + q + " ";                        // pickSwap: shown + " "
+            after = after.substring(0, after.length() - 1) + ". ";  // autoSpace: "so'z ." → "so'z. "
+            PunctHints.Hint h = PunctHints.find(after, UZ, null, 0);
+            expect(h != null && h.kind == PunctHints.QUESTION && h.typed.equals(". ") && h.insert.equals("? "),
+                    "«" + after + "» → ? maslahati: " + h);
+        }
+        String qc = ime("келасизми", RU, ws, kr, true, false);
+        expect("келасизми".equals(qc), "ru: келасизми → uzc келасизми: " + qc);
+        PunctHints.Hint hc = PunctHints.find("Сиз келасизми. ", UZC, null, 0);
+        expect(hc != null && hc.kind == PunctHints.QUESTION, "uzc: «Сиз келасизми. » → ?: " + hc);
+
         // 10. Tezlik (haqiqiy swap_uz.txt, swap_uzc.txt)
         String[] en = {"yaxshimisiz", "ozbekiston", "togri", "rahmat", "xayot", "kitoblarimizda", "ogohlantirgichxonaga", "house", "qwzx", "assalomu"};
         String[] rc = {"кандай", "рахмат", "куп", "булади", "хукукий", "привет", "укитувчиларнинг", "мышь", "хохлагиз", "гугурт"};
@@ -188,6 +242,27 @@ public class CrossLangTest {
 
         System.out.println("CrossLangTest: " + (total - fails) + "/" + total + " o'tdi");
         if (fails > 0) System.exit(1);
+    }
+
+    static int idx(Lang l) { return java.util.Arrays.asList(Lang.ALL).indexOf(l); }
+
+    /**
+     * AlifboIME.swapSuggestion nusxasi (barcha tillar yoqiq, uzcOn — Ўзбекча yoqilganmi, cyrLat — cyrToLat && fieldConvert):
+     * boshqa yozuvdagi tillar (LayoutSwap) birinchi, keyin CrossLang (en → uz; ru → uzc yoki uz).
+     */
+    static String ime(String typed, Lang active, LayoutSwap.Words[] ws, LayoutSwap.Known k, boolean uzcOn, boolean cyrLat) {
+        for (int i = 0; i < Lang.ALL.length; i++) {
+            Lang t = Lang.ALL[i];
+            if (ws[i] == null || !LayoutSwap.crossScript(active, t)) continue;
+            if (t == UZC && (cyrLat || !uzcOn)) continue;
+            String r = LayoutSwap.decide(typed, active, t, ws[i], k);
+            if (r != null) return r;
+        }
+        Lang t = null;
+        if (active == RU) t = uzcOn && !cyrLat && CrossLang.pair(RU, UZC) ? UZC : UZ;
+        else if (active == EN) t = UZ;
+        if (t == null || ws[idx(t)] == null) return null;
+        return CrossLang.decide(typed, active, t, ws[idx(t)], k);
     }
 
     /** AlifboIME.swapSuggestion tartibi (en faol): boshqa yozuvdagi til (LayoutSwap) birinchi, keyin CrossLang. */

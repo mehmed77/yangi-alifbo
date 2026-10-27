@@ -938,6 +938,17 @@ Telegram, Gmail, Chrome (sahifadagi matn maydoni):
       shaxsiy lug'atga tushmaydi (Sozlamalar → eslab qolinganlar).
 - [ ] Kursor matn o'rtasida (`bordim lekin| keyin`) — maslahat yo'q (ikki bo'sh joy hosil bo'lmasin).
 
+### 1.8.0 integratsiya: F1 + F2 + F3 (tester, 2026-10-27)
+- [ ] English + Özbekça: `bordim lekin` → o'rtada faqat `lekin` (CrossLang), vergul maslahati yo'q; bosilgach `bordim lekin ` + Özbekça —
+      vergul maslahati qaytmaydi (hozirgi xulq; vergul kerak bo'lsa foydalanuvchi qo'lda qo'yadi).
+- [ ] English: `Siz kelasizmi` → `kelasizmi` taklifi → bosing → `.` → `Siz kelasizmi. ` va o'rtada `?` → `Siz kelasizmi? `, keyingi harf bosh.
+- [ ] Telegram: `, lekin` ni bosib turib yashiring → xabarni yuboring → yana `bordim lekin` yozing: maslahat chiqmasligi kerak (shu maydon);
+      chiqsa — ilova `restarting` bilan qayta ulagan (`onStartInputView` punctMuted ni tozalaydi), qayd qiling.
+- [ ] Söz ustida tuzatiş bilan: `bordim lekin| keyin` va `bordim lek|in` — tinish maslahati yo'q, faqat so'z tuzatish takliflari.
+- [ ] Sozlamalar → **Köriş** til tanlash oynasi ochiq turganda ekranni burang — ilova yiqilmaydi (logcat'da `WindowLeaked` bo'lsa qayd qiling);
+      ro'yxat oynasi ochiq turganda burilsa — oyna yopiladi, qayta ochiladi.
+- [ ] "Klaviatura nimani biladi" da so'z o'chirilgandan keyin boshqa ilovada imlo tekshiruvi (qizil chiziq) shu so'zni endi tanimaydi.
+
 ### Pastki qator va bo'sh joyni bosib turish (1.5.1, D-042)
 - [ ] Özbekça: 3-qator `⇧ z x c v b n m ç ⌫` (⇧ va ⌫ keng), pastki qator `?123 , . [bo'sh joy] ' ş ⏎`; 🌐 tugmasi yo'q.
       Raqamlar qatori bilan/usiz, landshaft, bir qo'l (chap/o'ng), Kiçik/Juda katta o'lchamda — tugmalar kesilmagan, ş va ' tor emas.
