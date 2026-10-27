@@ -17,6 +17,8 @@ lotin matnni yangi alifboga o'giradi. Manbalar va litsenziyalar: [docs/LANGUAGE-
   Kursordan oldingi matn (100 belgigacha) faqat taklif tanlash va ⌫ dan surib o'chirishda so'z chegarasini topish uchun
   o'qiladi (surish tugashi bilan tashlanadi) va saqlanmaydi. Kursor so'z ichida bo'lsa (söz ustida tuzatiş) — kursordan
   keyingi 32 belgigacha ham o'qiladi, faqat xotirada; parol, email, manzil, ism maydonlari va inkognito rejimida — yo'q.
+  Klaviatura eslab qolgan so'z va iboralarni sozlash ekranida ("Klaviatura nimani biladi") ko'rish va bittalab o'chirish
+  mumkin — oyna skrinshotga va avtomatik to'ldirish xizmatlariga tushmaydi.
   Imlo tekshiruvi (yoqilgan bo'lsa) boshqa ilovalar so'zlarini faqat tekshiradi — saqlamaydi, o'rganmaydi.
   Yagona istisno — asboblar panelidagi "Aa": faqat bosilganda belgilangan yoki butun maydon matnini yangi alifboga
   (bosib turilsa — Ўзбекча yoki eski lotinga) o'giradi; matn saqlanmaydi (parol, email, URL, raqam maydonlarida ishlamaydi).

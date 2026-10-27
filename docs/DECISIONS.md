@@ -568,3 +568,38 @@ Har yozuv: **sana**, **nima**, **nega**, **rad etilgan variantlar**. Yangi qaror
   `qalaysan, xöp, okey, salom`; CLDR so'zlari ko'paymadi) — qabul qilindi, linguist ko'rib chiqishi kerak.
 - **Ochiq:** `yuboring` → `yuboringiz` (lug'atda yo'q, to'g'ri), lekin `okey` → okeyni/okeyga (f=20 o'zak, ot zanjirlari);
   `nimaga` → `nimagadir, nimagaki` (lug'atdagi so'zlar); Leipzig 2 harf −0.3 pp (chegarada).
+
+## D-052 · Boshqa til rejimidagi o'zbekcha so'z (CrossLang) va tinish maslahati (PunctHints)
+- **Sana:** 2026-10-27 (1.8.0 F1, F2; product-ideas tadqiqoti, linguist bahosi)
+- **CrossLang — nima:** English rejimida `yaxshimisiz` → `yaxşimisiz`, Русский rejimida `кандай` → `қандай`/`qanday` — faqat
+  taklif (D-013), tanlansa klaviatura o'zbek tiliga o'tadi; mavjud swap ro'yxatlari (D-045), o'rganilmaydi, yashirish faqat
+  sessiyada. Gap o'rtasidagi bosh harfli so'z va bosh harfli natijaga taklif yo'q (linguist: rus matnidagi o'zbek ismlari
+  99 tadan 49 tasida yolg'on taklif); o'zgarishsiz natija o'ng slotda; `хоким/махалла/сум` istisno; tutuq varianti (`malumot`
+  → `maʼlumot`). O'lchov (CrossEval): R1 en→uz 77.5% (atoqli otlarsiz 85.9%; mezon 80% — atoqli ot qoidasi sabab bajarilmadi),
+  en→uz apostrofsiz 77.1%, ru→uzc 73.4%, ru→uz 77.2%; yolg'on FPc 0.002/0.050%, FPt 0.29/0.36% — **yoqiq** (D-050 tamoyili).
+- **PunctHints — nima:** vergul (uz/uzc: lekin, ammo, biroq, çunki, balki — shart bilan; ru: а, но, чтобы, если, потому,
+  который), so'roq (`-mi` + yopiq ro'yxat `bormi, emasmi, kerakmi…`, `-gan`, `-misiz/-misan`; `ekanmi/şartmi` yo'q), defis
+  faqat `yil` (1000–2100), 12 oy, sinf, kurs, asr, modda, band (rasmiy imlo; `daraja, örin, guruh` — sanoq son, olib tashlandi).
+  Har qoida PunctEval aniqligi ≥ 88–90% bilan kirdi; en ro'yxati bo'sh (but 83%, which 42%). Olmoshdan keyingi `lekin`
+  (yuklama) — maslahat yo'q.
+- **Maxfiylik:** faqat `Predictor.WINDOW` va mavjud D-049 o'qishi (`afterOk` — kursordan keyin harf bo'lsa vergul/defis yo'q,
+  yangi o'qish emas); maslahat faqat o'rganiladigan maydonda. **Yangi o'rganish yo'li:** vergul maslahati tanlanganda
+  bog'lovchining o'zi (qat'iy ro'yxatdan) — faqat foydalanuvchi o'zi yozgan bo'lsa (`typedByUser`, `canLearn`, `!neverLearn`)
+  o'rganiladi, onPick dagi kabi. privacy-guard: qoidalar buzilmagan.
+- **Rad etilgan:** umumiy/avtomatik vergul bashorati (D-013, aniqlik past); uz→en, uzc→ru CrossLang (kod almashinuvi gap ichida);
+  defisni korpus aniqligi bo'yicha o'chiq qoldirish (korpus — eski gazeta odati, rasmiy qoida aniq).
+
+## D-053 · Klaviatura nimani biladi (LearnedList) — eslab qolinganlarni ekranda ko'rsatish
+- **Sana:** 2026-10-27 (1.8.0 F3)
+- **Nima:** sozlash ekranida eslab qolingan so'zlar, iboralar va yashirilganlarni ko'rish, qidirish, bittalab o'chirish/qaytarish.
+  Sabab: maxfiylik va'dasini ko'rinadigan qilish (Citizen Lab 2024: 9 klaviatura sotuvchisidan 8 tasida tugmalar tarmoqda ochiq),
+  adashib o'rganilgan so'zni butun tilni tozalamay o'chirish.
+- **QAT'IY QOIDA 4 ga zid emas (privacy-guard):** yangi o'qish va saqlash turi yo'q — ekranga faqat allaqachon shifrlangan
+  saqlangan ma'lumot (so'z + soni, ibora + soni, yashirilganlar) chiqadi. Himoya: `FLAG_SECURE` (skrinshot, oxirgi ilovalar),
+  avtomatik to'ldirish xizmatlaridan yopiq (`IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS`, API 26+ reflection), log/nusxa/
+  eksport yo'q, qidiruv maydoni o'rganilmaydi, fonga o'tganda yopiladi va xotiradagi nusxa tashlanadi; o'chirish — mavjud
+  atomar shifrlangan `save()`, `loadFailed` da o'zgartirish yo'q; Keystore ishlamasa xabar halol ("faqat hozirgi seansda").
+- **Kelishuv (ochiq):** qulfi ochiq telefonni olgan odam endi butun ro'yxatni ko'ra oladi (avval faqat takliflar orqali,
+  parcha-parcha). Variant — ochishdan oldin qurilma qulfini so'rash (`KeyguardManager.createConfirmDeviceCredentialIntent`,
+  API 21) — keyingi bosqichda ko'rib chiqiladi.
+- **Rad etilgan:** eksport/zaxira (D-006); ro'yxatni klaviaturaning o'zida ko'rsatish (boshqa ilova ustida — ko'rinib qolishi mumkin).

@@ -536,7 +536,7 @@ public final class SetupActivity extends Activity {
         // Halol xabar: Keystore ishlamasa save() diskka yozmaydi — o'zgarish faqat xotirada, ilova qayta ochilganda qaytadi
         String msg = !ok ? "Öçirib bölmadi" : row.kind == LearnedList.HIDDEN ? "Qaytarildi" : "Öçirildi";
         if (ok && KeystoreCodec.status() == 2) msg += " (faqat hozirgi seansda — şifrlaş kaliti işlamayapti)";
-        else if (ok && phrasesLeft) msg += " (iboralar fayli öqilmadi — undagi birikmalar qoldi)";
+        if (ok && phrasesLeft) msg += " (iboralar fayli öqilmadi — undagi birikmalar qoldi)";
         android.widget.Toast.makeText(this, msg, android.widget.Toast.LENGTH_LONG).show();
         showLearned(learnedLang);
         refresh();
