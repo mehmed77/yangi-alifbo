@@ -6,6 +6,14 @@ Format: eng yangisi tepada. Har vazifa oxirida "Chiqarilmagan" bo'limiga yozing;
 (`app/build.gradle.kts` va `build-apk.sh` dagi versiya bilan bir xil).
 
 ## Chiqarilmagan
+### Qo'shildi
+- **Butun matnni tiklash (1.7.0 F1, `TextRestorer`):** "Aa" bosilganda apostrofsiz/belgisiz yozilgan so'zlar ham gap konteksti
+  bo'yicha tiklanadi: `ozbekiston togri yol tanladi` → `Özbekiston töğri yöl tanladi`, `Men o'zbekman, ogli ham` → `Men özbekman,
+  öğli ham`; Ўзбекча faol — avval kirillda (`Кандай ахвол` → `Қандай аҳвол`), keyin o'giriladi; "Eski: oʻ sh" — avval tiklanadi.
+  Maslahat `N söz tiklandi · ⌫ — qaytariş`, darhol ⌫ — asl matn. Gap bo'yicha Viterbi (bigram + o'ng kontekst, stupid backoff);
+  gap o'rtasidagi atoqli ot, KATTA so'z, URL/email/teg/raqamli token, shaxsiy (≥ 2 marta) so'z tegilmaydi. Leipzig (D-041
+  ajratilgan qismi, 3 × 2000 gap): to'g'ri shakli korpusda bor so'zlar 96.0% tiklanadi, yolg'on o'zgarish 0.37%, 1000 so'z
+  ~10–15 ms. Yangi o'qish yoki saqlash yo'q (D-023), hech narsa o'rganilmaydi; APK +0.
 
 ## 1.6.0 — 2026-10-26 (versionCode 16)
 Funksiyalarni `product-ideas` tanladi, uchta kod agenti parallel yozdi, `tester`, `privacy-guard`, `linguist` tekshirdi.

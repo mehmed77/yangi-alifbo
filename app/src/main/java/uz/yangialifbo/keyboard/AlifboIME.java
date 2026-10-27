@@ -1258,12 +1258,16 @@ public final class AlifboIME extends InputMethodService
         InputConnection ic = getCurrentInputConnection();
         convOrig = null;
         if (ic == null || !convertTool) return CONV_NONE;
+        int restored;
         ic.beginBatchEdit();
         try {
             if (selStart != selEnd) {
                 CharSequence sel = ic.getSelectedText(0);
                 if (sel == null || sel.length() == 0) return CONV_NONE;
-                String orig = sel.toString(), conv = Transliterator.convert(orig, mode, tutuq);
+                String orig = sel.toString();
+                Restored r = restoreText(orig, mode, -1);
+                String conv = r.text;
+                restored = r.changed;
                 if (conv.equals(orig)) return CONV_SAME;
                 int s = Math.min(selStart, selEnd);
                 ic.commitText(conv, 1);
@@ -1271,11 +1275,14 @@ public final class AlifboIME extends InputMethodService
             } else {
                 ExtractedText et = ic.getExtractedText(new ExtractedTextRequest(), 0);
                 if (et == null || et.text == null || et.text.length() == 0) return CONV_NONE;
-                String orig = et.text.toString(), conv = Transliterator.convert(orig, mode, tutuq);
-                if (conv.equals(orig)) return CONV_SAME;
+                String orig = et.text.toString();
                 int base = et.startOffset;
                 int cur = Math.max(0, Math.min(orig.length(), selEnd - base));
-                int newCur = Math.min(conv.length(), Transliterator.convert(orig.substring(0, cur), mode, tutuq).length());
+                Restored r = restoreText(orig, mode, cur);
+                String conv = r.text;
+                restored = r.changed;
+                if (conv.equals(orig)) return CONV_SAME;
+                int newCur = r.cursor;
                 ic.setSelection(base, base + orig.length());
                 ic.commitText(conv, 1);
                 ic.setSelection(base + newCur, base + newCur);
@@ -1284,8 +1291,85 @@ public final class AlifboIME extends InputMethodService
         } finally {
             ic.endBatchEdit();
         }
-        candidates.setHint("⌫ — asl holiga qaytariş");
+        candidates.setHint(restored > 0 ? restored + " söz tiklandi · ⌫ — qaytariş" : "⌫ — asl holiga qaytariş");
         return CONV_DONE;
+    }
+
+    /** "Aa" natijasi: matn, tiklangan so'zlar soni, butun maydonda — yangi kursor joyi. */
+    private static final class Restored {
+        String text;
+        int changed, cursor;
+    }
+
+    /**
+     * O'girish + butun matnni tiklash (1.7.0 F1, TextRestorer): Özbekça faol, lotin matn → avval yangi alifboga o'giriladi,
+     * keyin apostrofsiz so'zlar gap konteksti bo'yicha tiklanadi (eski lotin tanlovi — natija yana o'giriladi); Ўзбекча
+     * faol, kirill matn → avval kirillda tiklanadi, keyin o'giriladi. Boshqa holat (ru/en, paket yuklanmagan, boshqa
+     * yozuv) — faqat Transliterator.convert (avvalgidek). Yangi o'qish yo'q (D-023), hech narsa saqlanmaydi va o'rganilmaydi.
+     * @param cur kursor joyi asl matnda (−1 — belgilangan matn, kursor hisoblanmaydi)
+     */
+    private Restored restoreText(String orig, int mode, int cur) {
+        Restored r = new Restored();
+        TextRestorer.Result tr = null;
+        LanguagePack lp = activePack();
+        if (lp != null && lp.skel != null && lp.ngrams != null && lp.dict != null) {
+            if (lp.lang == Lang.UZ && (mode == Transliterator.TO_NEW || mode == Transliterator.TO_OLD)
+                    && TextRestorer.mostlyScript(orig, true)) {
+                tr = TextRestorer.restore(Transliterator.convert(orig, Transliterator.TO_NEW, tutuq), Lang.UZ, lp.skel,
+                        restoreModel(lp), tutuq);
+                boolean old = mode == Transliterator.TO_OLD;
+                r.text = old ? Transliterator.convert(tr.text, mode, tutuq) : tr.text;
+                if (cur >= 0) {
+                    int p = tr.map(Transliterator.convert(orig.substring(0, cur), Transliterator.TO_NEW, tutuq).length());
+                    r.cursor = old ? Transliterator.convert(tr.text.substring(0, p), mode, tutuq).length() : p;
+                }
+            } else if (lp.lang == Lang.UZ_CYRL && (mode == Transliterator.TO_NEW || mode == Transliterator.TO_CYRILLIC)
+                    && TextRestorer.mostlyScript(orig, false)) {
+                tr = TextRestorer.restore(orig, Lang.UZ_CYRL, lp.skel, restoreModel(lp), tutuq);
+                r.text = Transliterator.convert(tr.text, mode, tutuq);
+                if (cur >= 0) r.cursor = Transliterator.convert(tr.text.substring(0, tr.map(cur)), mode, tutuq).length();
+            }
+        }
+        if (tr == null) {
+            r.text = Transliterator.convert(orig, mode, tutuq);
+            if (cur >= 0) r.cursor = Transliterator.convert(orig.substring(0, cur), mode, tutuq).length();
+        } else {
+            r.changed = tr.changed;
+        }
+        r.cursor = Math.max(0, Math.min(r.text.length(), r.cursor));
+        return r;
+    }
+
+    /**
+     * TextRestorer uchun til ma'lumoti — faqat o'qiladi: lug'at, n-gram, qo'pol so'zlar (filtr yoqiq bo'lsa), shaxsiy so'zlar
+     * ("eslab qolish" yoqiq va inkognito emas bo'lsa — ≥ 2 marta yozilgan yoki yashirilgan so'z o'zgartirilmaydi).
+     */
+    private TextRestorer.Model restoreModel(LanguagePack lp) {
+        final Suggester d = lp.dict;
+        final NgramModel g = lp.ngrams;
+        final Lang lang = lp.lang;
+        final Blocklist bl = blockRude ? lp.block : null;
+        final PersonalWords pw = prefs.getBoolean(Settings.LEARN, true) && !incognito ? personal : null;
+        return new TextRestorer.Model() {
+            // Kalit allaqachon norm ko'rinishda (yangi alifbo / kirill) — canonical faqat apostrofli so'zda kerak; "<s>" o'zgarmaydi
+            private String ck(String w) { return w.indexOf('\'') < 0 ? w : lang.canonical(w); }
+            @Override public int freq(String key) { return d.freq(key); }
+            @Override public int count(String prev, String w) { return g.count(ck(prev), ck(w)); }
+            @Override public int total(String prev) { return g.total(ck(prev)); }
+            @Override public long totalFreq() { return d.totalFreq(); }
+            @Override public boolean keep(String key) {
+                return pw != null && (pw.count(key) >= PersonalWords.MIN_COUNT || pw.isHidden(key));
+            }
+            @Override public boolean rude(String key) { return bl != null && bl.isBlocked(key); }
+            @Override public boolean properForm(String key) {
+                String f = d.form(key);
+                return f != null && Character.isUpperCase(f.charAt(0));
+            }
+            @Override public String form(String key) {
+                String f = d.form(key);
+                return f == null ? key : f;
+            }
+        };
     }
 
     private void rememberConvert(String orig, int start, int end, int cursor, int origCursor) {

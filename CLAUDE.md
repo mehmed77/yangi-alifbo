@@ -44,6 +44,7 @@ bo'lgan oddiy foydalanuvchilar — maxfiylik birinchi o'rinda (internetsiz, hech
 | `SpellLogic` | Imlo qaror qoidalari (konservativ: lug'atda yo'q **va** 1-masofa chastotali nomzod), til so'z yozuvi bo'yicha (`route`, `checkAll`), `tokens()` (Android'siz) | `LanguagePack`, `Corrector`, `UzMorph` |
 | `UzMorph` | Oddiy morfologiya: o'zak + qo'shimchalar zanjiri, yolg'iz qo'shimchalar, h/x ş/s "skelet" juftlari (Android'siz) | `SpellLogic` |
 | `PackStore` | Klaviatura va imlo tekshiruvi uchun umumiy paketlar ombori: `full` + `light` (n-gramsiz, 2 daq.) (Android'siz, D-033) | `LanguagePack` |
+| `TextRestorer` | 1.7.0 F1: "Aa" butun matnni tiklash — apostrofsiz/belgisiz so'zlar gap bo'yicha Viterbi (bigram + o'ng kontekst, `KEEP_BONUS`); atoqli ot/KATTA/URL/shaxsiy so'z tegilmaydi; `Result.map` — kursor joyi (Android'siz) | `SkeletonIndex`, `Suggester`, → `AlifboIME.restoreText` |
 | `NumberWords` | Summa/son so'z bilan: kursordan oldingi raqam (karta/telefon/sana rad) → uz/uzc/ru/en so'zlari, `(…) söm` (Android'siz) | `Transliterator`, → `AlifboIME`, `CandidateView` |
 | `EmojiKeywords` | O'zbekcha emoji taklifi: `emoji_kw_<til>.txt` (CLDR + qo'lda) bo'yicha kalit → emoji; `Predictor.emojiFor` (Android'siz) | `LanguagePack`, `Predictor` |
 | `KeySize` | Klaviatura o'lchami S/M/L/XL: qator balandligi, harf masshtabi, ekran cheklovi (Android'siz) | → `KeyboardView`, `KeyPopupView` |

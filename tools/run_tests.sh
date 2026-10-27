@@ -112,4 +112,8 @@ java -Dstdout.encoding=UTF-8 -cp "$OUT" uz.yangialifbo.keyboard.EmojiSearchTest 
 javac -encoding UTF-8 -d "$OUT" $CORE $K/EmojiSearch.java tests/EmojiSearchEdgeTest.java
 java -Dstdout.encoding=UTF-8 -cp "$OUT" uz.yangialifbo.keyboard.EmojiSearchEdgeTest $A
 
+# 1.7.0 F1: butun matnni tiklash ("Aa") — Viterbi (bigram + o'ng kontekst), KEEP_BONUS, atoqli ot, texnik tokenlar, kursor xaritasi, tezlik
+javac -encoding UTF-8 -d "$OUT" $CORE $K/TextRestorer.java tests/TextRestorerTest.java
+java -Dstdout.encoding=UTF-8 -cp "$OUT" uz.yangialifbo.keyboard.TextRestorerTest $A
+
 echo "OK: barcha testlar o'tdi"
