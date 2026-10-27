@@ -1084,6 +1084,25 @@ Telegram, Gmail, Chrome (sahifadagi matn maydoni):
 - [ ] Sozlamalar → Eslab qoliş → Köriş: til tanlash oynasi ochiq holda Home → qaytish — oyna yopilgan, ilova qulamaydi (WindowLeaked yo'q).
 - [ ] Kursor matn o'rtasida (`bordim lekin| keyin`) — maslahat yo'q (ikki bo'sh joy hosil bo'lmasin).
 
+### Özgarişni körsatuvçi takliflar (1.9.0 F3, `DiffMarks`)
+- [ ] Özbekça: `togri` → o'rtada `töğri`, ö va ğ urg'u rangida va ostida chiziq; barcha mavzularda (Oçiq, Qoronği, AMOLED, Moviy,
+      Material You, yuqori kontrast) ajralib turadi va o'qiladi.
+- [ ] `xayot` → **h**ayot, `kitobimdq` → kitobimd**a**, `rahmt` → rahm**a**t, `tog` → t**ö****ğ**ri (davom `ri` — oddiy).
+- [ ] Belgisiz: `kit` → `kitob`, `Toşkent` (katta-kichik), `maktabga` (to'g'ri so'z), bo'sh joydan keyingi bashorat, emoji taklifi, `, lekin`.
+- [ ] English: `yaxshimisiz` → yax**ş**imisiz; `ghbdtn` → `привет` — belgisiz. Söz ustida tuzatiş (`kitob|imdq`) — belgilar bor.
+- [ ] Tor slot (uzun so'z, shrift qisqargan) — chiziq harf ostida, qalinligi o'zgarmagan; so'z markazda, siljimagan.
+- [ ] TalkBack: o'rtadagi taklifga teginish → "töğri, özgariş: ö, ğ"; belgisiz taklif — faqat so'z; parol maydonida takliflar yo'q.
+- [ ] (ixtiyoriy) o'quvchi/keksa bilan 5 daqiqalik kuzatuv — belgilar tushunarlimi; `onDraw` +≤ 0.3 ms (Android 5).
+
+Oflayn: `tests/DiffEval.java` (`run_tests.sh` ga kirmaydi):
+```
+javac -encoding UTF-8 -d /tmp/de <CORE> $K/DiffMarks.java $K/Theme.java tests/DiffEval.java
+java -cp /tmp/de uz.yangialifbo.keyboard.DiffEval app/src/main/assets E:/lz/uzb_community_2017/uzb_community_2017-sentences.txt 1000 1,2,3 10
+```
+2026-10-27 (3 × 1000 gap, D-041 %25): (i) apostrofsiz 4764 holat, (ii) opechatka 26 824 — belgilangan 100%, belgilar aynan kutilgan
+o'rinda 100%; (iii) toza prefiks 266 571 taklif — yolg'on belgi 0, belgili 1.42% (`sar → şar`, `xod → hodisa` — haqiqiy farq);
+0.002 ms/chaqiriq.
+
 ### 1.8.0 integratsiya: F1 + F2 + F3 (tester, 2026-10-27)
 - [ ] English + Özbekça: `bordim lekin` → o'rtada faqat `lekin` (CrossLang), vergul maslahati yo'q; bosilgach `bordim lekin ` + Özbekça —
       vergul maslahati qaytmaydi (hozirgi xulq; vergul kerak bo'lsa foydalanuvchi qo'lda qo'yadi).

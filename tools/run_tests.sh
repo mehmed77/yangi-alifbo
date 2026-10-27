@@ -143,4 +143,8 @@ java -Dstdout.encoding=UTF-8 -cp "$OUT" uz.yangialifbo.keyboard.TapFilterTest $A
 javac -encoding UTF-8 -d "$OUT" $K/Theme.java tests/ThemeTest.java
 java -Dstdout.encoding=UTF-8 -cp "$OUT" uz.yangialifbo.keyboard.ThemeTest
 
+# 1.9.0 F3: özgarişni körsatuvçi takliflar — o'zgargan harflar (togri → töğri: ö, ğ), davom/yozuv/masofa chegaralari, TalkBack matni, rang kontrasti
+javac -encoding UTF-8 -d "$OUT" $CORE $K/Lang.java $K/Theme.java $K/DiffMarks.java tests/DiffMarksTest.java
+java -Dstdout.encoding=UTF-8 -cp "$OUT" uz.yangialifbo.keyboard.DiffMarksTest
+
 echo "OK: barcha testlar o'tdi"

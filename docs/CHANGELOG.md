@@ -24,6 +24,17 @@ Funksiyalarni `product-ideas` chuqur tadqiqot bilan tanladi, kod agentlari paral
   ko'rinadi). Faqat oxirgi harf va vaqt xotirada; yangi sozlamalar `long_press` (son), `tap_filter`, `key_sound` (ha/yo'q) — matn
   emas. Yangi ruxsat/o'qish/saqlash/assets yo'q (`aapt dump permissions` — 0). Testlar: `tests/TapFilterTest.java` (76),
   `tests/ThemeTest.java` (66).
+- **Özgarişni körsatuvçi takliflar (1.9.0 F3, `DiffMarks`):** taklif yozilgan so'zdan harf bilan farq qilsa, o'zgargan yoki qo'shilgan
+  harflar belgi rangida va ostida 2dp chiziq bilan chiziladi (faqat rang emas — WCAG 1.4.1): `togri` → t**ö****ğ**ri, `to'g'ri` →
+  t**ö****ğ**ri (`o'` → `ö` — bitta almashtirish), `xayot` → **h**ayot, `kitobimdq` → kitobimd**a**, `rahmt` → rahm**a**t, `tog` →
+  t**ö****ğ**ri (davom qismi oddiy), en rejimida `yaxshimisiz` → yax**ş**imisiz. Belgisiz: sof davom (`kit` → `kitob`), faqat katta-kichik
+  harf yoki apostrof turi (`ma'no` ↔ `maʼno`), boshqa yozuv (`ghbdtn` → `привет`), masofa > max(2, uzunlik/3), o'chirilgan harf,
+  keyingi so'z bashorati (prefiks bo'sh — faqat swap/CrossLang sloti), emoji va tinish maslahati. TalkBack: "töğri, özgariş: ö, ğ".
+  Belgi rangi — mavzuning `accent` rangi; takliflar foni ustida < 4.5:1 bo'lsa matn rangi tomon aralashtiriladi (`DiffMarks.color`;
+  Oçiq mavzuda 3.6 → 4.65:1). Yangi o'qish/saqlash yo'q (o'sha prefiks). O'lchov (`tests/DiffEval.java`, D-041, 3 × 1000 gap):
+  o'rtada asl so'z bo'lgan tiklash/tuzatishlarning 100% i belgilangan, belgilar aynan kutilgan o'rinda 100%; toza prefiks
+  takliflarida yolg'on belgi 0% (266 571 taklif; 1.4% belgili — haqiqiy tuzatish/tiklash); 0.002 ms/chaqiriq.
+  `tests/DiffMarksTest.java` (59 tekshiruv).
 - **Klaviatura nimani biladi (1.8.0 F3, `LearnedList`):** Sozlamalar → Eslab qoliş → "Köriş": til bo'yicha eslab qolingan
   so'zlar (`salom · 37`), iboralar (`katta → rahmat · 9`, `▸` — gap boshi, ko'pi bilan 1000 tasi) va yashirilgan takliflar;
   qidiruv (eski alifbo/kirill ham), bittalab "Öçiriş" (so'z — u qatnashgan iboralar bilan) yoki "Qaytariş". Klaviatura

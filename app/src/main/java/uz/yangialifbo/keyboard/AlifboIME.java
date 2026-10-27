@@ -615,7 +615,16 @@ public final class AlifboIME extends InputMethodService
         }
         if (!inside) s = swapSuggestion(lp, c, s, e != null);
         if (!inside && swapShown == null) s = punctSuggestion(lp, before, s, e != null, afterOk);
-        candidates.setSuggestions(s);
+        // 1.9.0 F3: taklifdagi o'zgargan harflar (togri → töğri: ö, ğ) — yangi o'qish yo'q, faqat chizish uchun. Prefiks bo'sh
+        // (keyingi so'z) — faqat swap/CrossLang sloti (swapTyped bilan); emoji va tinish maslahati — belgisiz
+        String typed = inside ? rec.word() : c.prefix;
+        int[][] marks = new int[s.length][];
+        for (int i = 0; i < s.length; i++) {
+            if (s[i] == null || (e != null && s[i].equals(e)) || (punctShown != null && s[i].equals(punctShown.shown))) continue;
+            if (swapShown != null && s[i].equals(swapShown)) marks[i] = DiffMarks.marks(swapTyped, s[i], lp.lang);
+            else if (!typed.isEmpty()) marks[i] = DiffMarks.marks(typed, s[i], lp.lang);
+        }
+        candidates.setSuggestions(s, marks);
     }
 
     // ---------- noto'g'ri joylashuvda yozilgan so'z (LayoutSwap, 1.6.0 F2) ----------

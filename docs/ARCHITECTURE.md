@@ -188,8 +188,12 @@ AlifboIME.swapSuggestion() (1.6.0 F2, updateSuggestions oxiri) — noto'g'ri joy
    → topilmasa (1.8.0 F1) CrossLang.decide(…, swap_uz | swap_uzc): en/ru rejimida yozilgan o'zbekcha so'z → o'sha yo'l (swapOut)
 AlifboIME.punctSuggestion() (1.8.0 F2, swap taklifi yo'q bo'lsa) — PunctHints.find(before, til, lug'at f > 0, punctMuted):
    ", lekin" (aniq bog'lovchi ≥ 4 harf — o'rtada, shu so'zning oddiy taklifi tashlanadi; qisqa/to'ldirish — o'ngda), "?" — o'rtada
+DiffMarks.marks(typed, s[i], til) (1.9.0 F3, updateSuggestions oxiri) — typed = joriy prefiks (söz ustida — rec.word());
+   swap sloti — swapTyped bilan; prefiks bo'sh (keyingi so'z), emoji va tinish maslahati — belgisiz. Yarim-global Damerau-Levenshtein
+   (shown oxiridagi davom bepul; "harf + apostrof/h → bitta harf" — bitta almashtirish), masofa ≤ max(2, n/3)
              ▼
-CandidateView.setSuggestions(String[]) — 0-element o'rtada qalin
+CandidateView.setSuggestions(String[], int[][] marks) — 0-element o'rtada qalin; belgilangan harflar DiffMarks.color(theme)
+   rangida + ostida 2dp chiziq; TalkBack: "so'z, özgariş: ö, ğ" (DiffMarks.spoken)
   ├─ bosish        → AlifboIME.onPick: joriy so'z o'chiriladi, "so'z " yoziladi, o'rganiladi (o'zimiz yozgan bo'lsa)
   │                  (almashtirish taklifi — pickSwap: so'z almashadi, o'rganilmaydi, switchTo(til))
   │                  (tinish maslahati — pickPunct: matn oxiri `typed` bo'lsa → `insert`, o'rganilmaydi)
