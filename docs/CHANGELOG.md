@@ -23,6 +23,16 @@ Format: eng yangisi tepada. Har vazifa oxirida "Chiqarilmagan" bo'limiga yozing;
   Yangi o'qish/saqlash/assets yo'q (en faol — `swap_uz.txt`, ru faol — `swap_uzc.txt` ham yuklanadi, +120–176 KB xotira).
   O'lchov (`tests/CrossEval.java`, D-041 bo'linmasi, 3 × 2000): tiklash en→uz 82.6% (apostrofli) / 81.0% (apostrofsiz),
   ru→uzc 78.9%, ru→uz 81.4%, aniqlik 98.1–99.4%; yolg'on — toza so'z en 0.007%, ru 0.055%, opechatka en 0.32%, ru 0.44%.
+- **Tinish va imlo maslahati (1.8.0 F2, `PunctHints`):** `Men bordim lekin` → takliflarda `, lekin` → `Men bordim, lekin `;
+  `bordim lek` → `, lekin` (o'ngda, to'ldirish bilan); Ўзбекча `бордим лекин` → `, лекин`; Русский `я пришёл но` → `, но`,
+  `хочу чтобы` → `, чтобы`, `дом который` → `, который`; `Ertaga kelasanmi.` → `?` → `Ertaga kelasanmi?` (bosh harf yoqiladi).
+  Faqat taklif (D-013), o'rganilmaydi; bosib turish — shu tur sessiya oxirigacha ko'rsatilmaydi (faqat xotirada). Yangi o'qish/saqlash/
+  assets yo'q (o'sha ≤ 100 belgi). Har so'z o'z o'lchovi bilan (`tests/PunctEval.java`, D-041 ajratilgan qismi, docs/TESTING.md):
+  uz/uzc `lekin` 91.5%, `ammo` 91.9%, `biroq` 97.9%, `çunki` 95.5%; ru `а` 99.2%, `но` 100%, `чтобы` 99.1%, `если` 97.0%,
+  `потому` 97.6%, `который` (9 shakl birga) 98.5%; vergul tushib qolganda maslahat 98.8–99.4% holatda chiqadi, toza matnda yolg'on
+  ≤ 0.01% so'z; savol belgisi uz 96.2%, uzc 96.5%. Tashlandi: `balki`, `yaʼni`, `что`, `где`, `когда`, en `but`/`which` (< 90%),
+  `holbuki`/`vaholanki`/`zero`/`однако`/`зато` (tayanch yo'q). Tartib son defisi (`2026 yil` → `2026-yil`) — yozildi, lekin
+  **o'chiq**: korpusda defisli shakl atigi 2–11% (`yil`), hech bir so'z mezonga (85%) yetmadi — linguist qarorigacha.
 
 ## 1.7.0 — 2026-10-27 (versionCode 17)
 Funksiyalarni `product-ideas` tanladi (ilmiy asos: Bast va b. ACL 2023, Náplava LREC 2018, TapFix 2025), kod agentlari

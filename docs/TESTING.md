@@ -702,6 +702,59 @@ yoki `UzMorph` bilan tanilgan. **FPc** — Tatoeba gaplarining har so'zi o'z rej
   ishga tushish ustun); `qalaysan` ro'yxatda yo'q (uz lug'atida f=1).
 - Tezlik (CrossEval, 237 000 chaqiruv): o'rtacha 0.003 ms, **p95 0.011 ms** (≤ 0.3 ✔), p99 0.026 ms; `CrossLangTest` (isitilgan,
   haqiqiy ro'yxatlar) — o'rtacha 0.02 ms, maksimum < 0.5 ms. APK +0 (yangi assets yo'q).
+### Tinish va imlo maslahati: oflayn baholash (1.8.0 F2, 2026-10-27)
+`tests/PunctEval.java` (`run_tests.sh` ga kirmaydi — korpus repoda yo'q). D-041 ajratilgan qismi, **barcha** gaplar: uz/uzc — Leipzig
+`% 25 == 0` (11 244 gap; uz — kirill → yangi lotin, ya'ni aynan o'sha gaplar), ru/en — Tatoeba `% 50 == 0` (24 660 / 40 497 gap).
+Qo'shimcha tekshiruv (qoida korpusdan o'rganmaydi — tayanchni kengaytirish uchun): `uz+` — Leipzig qolgan qismining har 5-gapi
+(56 064), `uz@fayl` — lotin matn (`tools/.cache/uz_uzbek_corpus.txt`, Tatoeba tarjimalari, 99 576 gap).
+```
+javac -encoding UTF-8 -d /tmp/ev <CORE> $K/PunctHints.java tests/PunctEval.java
+java -cp /tmp/ev uz.yangialifbo.keyboard.PunctEval app/src/main/assets E:/lz/uzb_community_2017/uzb_community_2017-sentences.txt ru_hold.txt en_hold.txt uz,uz+,uzc,ru,en,uz@E:/Yangi-Alifbo/tools/.cache/uz_uzbek_corpus.txt [misollar] [filtr]
+java -Dall=1 ...      # ROADMAP dagi boshlang'ich nomzodlar to'liq (tashlanganlari ham)
+```
+`ru_hold.txt`/`en_hold.txt` — `bzcat tools/.cache/<til>_tatoeba.tsv.bz2 | awk -F'\t' '$1 % 50 == 0 {print $1"\t"$3}'`.
+Lug'at adapteri — AlifboIME bilan bir xil (`freq > 0`). A: har nomzod so'z gapda; oltin — oldida vergul; vergul olib tashlanib
+`…prev w` → maslahat chiqdimi (P = TP/(TP+FP), R = TP/oltin). To'ldirish — so'zning 3…len−1 harfli boshlari (FPp — boshqa so'z bo'lib
+chiqdi); "yozish shovqini" — aniq qisqa bog'lovchi uzunroq so'z boshi bo'lib chiqdi (`а|втобус`). B: `<son> w` / `<son>-w` (son
+chegaralari bilan) — defisli ulush. C: `-mi` li kesim + `.`/`?`/`!` — `?` ulushi. Mezon (ROADMAP F2): so'z qoladi — P ≥ 90% va
+tayanch ≥ 30; defis P ≥ 85%, tayanch ≥ 20; savol P ≥ 90%, tayanch ≥ 50 (uz, uzc alohida); R ≥ 95%; jami yolg'on ≤ 0.2%; FPp ≤ 0.2%.
+
+**A — vergul** (P %, tayanch TP+FP; R %):
+
+| So'z | Ajratilgan qism P / tayanch / R | uz+ P / tayanch | lotin Tatoeba P / tayanch | Qaror |
+|---|---|---|---|---|
+| lekin / лекин | 91.5 / 71 / 98.5 | 88.0 / 325 | 99.9 / 1154 | ✔ (uz+ FP — asosan korpusdagi tushib qolgan vergul: `Boşqa joylarda bor lekin`) |
+| ammo / аммо | 91.9 / 37 / 100 | 91.0 / 188 | 100 / 126 | ✔ |
+| biroq / бироқ | 97.9 / 47 / 100 | 97.6 / 289 | 100 / 5 | ✔ (to'ldirish yo'q: `biro` → biror/birov/biroz — 100 FP) |
+| çunki / чунки | 95.5 / **22** / 100 | 96.8 / 158 | 100 / 270 | ✔ — ajratilgan qismda tayanch < 30, qo'shimcha ikki korpusda ≥ 96.8% |
+| balki | 85.6 / 90 | 85.5 / 373 | — | ✘ ("balki" — ravish ham: `U balki keladi`) |
+| yaʼni | 83.9 / 31 | 87.0 / 239 | — | ✘ |
+| holbuki, vaholanki, zero | tayanch 0–1 | 1–2 | — | ✘ |
+| ru а | 99.2 / 249 / 100 | | | ✔ (yozish shovqini 421) |
+| ru но | 100 / 280 / 98.9 | | | ✔ (yozish shovqini 395) |
+| ru чтобы | 99.1 / 456 / 97.6 | | | ✔ |
+| ru если | 97.0 / 135 / 99.2 | | | ✔ (`даже/только/особенно если` — NO_COMMA) |
+| ru потому | 97.6 / 41 / 100 | | | ✔ (to'ldirish yo'q: `пото` → потом) |
+| ru который … которых (9 shakl birga) | 98.5 / 132 / 100 | | | ✔ (`в котором` — predlog) |
+| ru что | 89.0 / 2222 | | | ✘ (`так что`, `только что`, `что-то`, `Ты что`) |
+| ru где / когда | 78.6 / 126; 67.3 / 254 | | | ✘ |
+| ru однако / зато | tayanch 2 / 0 | | | ✘ |
+| en but / which | 83.0 / 576; 42.5 / 127 | | | ✘ (en ro'yxati bo'sh) |
+
+Yakuniy: R (vergul olib tashlangan holatlarda maslahat) uz/uzc 99.4%, ru 98.8%; toza matnda yolg'on vergul maslahati (so'z
+oxirida) uz 11 / 158 298 = 0.007%, ru 13 / 141 242 = 0.009%, en 0; FPp uz 0.001%, ru 0%.
+
+**C — savol:** uz `?` 50, `.` 2 → **96.2%** (52), uzc 55 / 2 → **96.5%** (57), uz+ 94.5% (307), lotin Tatoeba 99.8% (2964) —
+`QUESTION_ON = QUESTION_UZC_ON = true`. Qolgan `.` lar — asosan nuqta bilan yozilgan haqiqiy savollar (`Ishimni aytmaysanmi.`).
+"so'z − mi lug'atda" sharti `xodimi.` (xodim + i) ni chiqardi: avval 85.7% edi.
+
+**B — defis (o'chiq, `HYPHEN_ON = false`):** defisli ulush — Leipzig `yil` 1.7% (478), uz+ 1.9% (2236), lotin Tatoeba 11.2% (278);
+oylar 3–12%; `sinf` 100% (6) / 65% (40), `maktab` 83% (12) / 60% (45), `modda` 68% (25 / 124), `asr` 0% (5) / 100% (16 lotin).
+Hech bir so'z P ≥ 85% va tayanch ≥ 20 ga yetmadi → spetsifikatsiya bo'yicha keyinga (linguist qarori; rasmiy qoida `2026-yil`,
+lekin korpuslar — kirill davri yangiliklari va tarjimalar — defissiz yozadi).
+
+Tezlik: `find` o'rtacha 0.001–0.002 ms, p95 0.002–0.005 ms (PunctEval, ~1 mln chaqiruv); PunctHintsTest — o'rtacha < 0.05, maks < 1 ms.
+`Predictor` ga tegilmagan — `PredictEval` o'zgarmaydi. APK: yangi assets yo'q; `PunctHints.class` ~10 KB (siqilgan ~5 KB).
 
 ### Imlo tekshiruvi — telefonda (1.3.0)
 - [ ] Sozlash ekrani → "Imlo tekşiruvini yoqiş" → tizim ekrani ochiladi (yoki til va kiritish); "Yangi Alifbo" tanlanadi;
@@ -874,6 +927,16 @@ Android 5 / 8 / 15 emulyatorida (4 til yoqilgan, har birida bir nechta so'z yozi
 - [ ] TalkBack: "Köriş" tugmasi nomi, ro'yxat elementlari o'qiladi, sarlavhalar bosilmaydi.
 - [ ] Android 8/15, Keystore ishlamaydigan holat (imkon bo'lsa: ilova ma'lumotini saqlab kalitni o'chirish) — oynada
       "Fayl öqilmadi — öçiriş mumkin emas", element bosilganda o'zgarish yo'q, fayl ustidan yozilmaydi.
+### Tinish va imlo maslahati (1.8.0 F2)
+Telegram, Gmail, Chrome (sahifadagi matn maydoni):
+- [ ] Özbekça: `Men bordim lekin` → o'rtada `, lekin`; bosilsa `Men bordim, lekin |` (bitta bo'sh joy), keyin `.` → `lekin.` (bo'sh joy yutiladi).
+- [ ] `bordim lek` → o'ngda `, lekin`; `Lekin` (gap boshi), `bordim, lekin`, `va lekin`, `bordim — lekin` — maslahat yo'q.
+- [ ] `Ertaga kelasanmi.` → o'rtada `?` → `Ertaga kelasanmi?`, keyingi harf bosh harf bilan; `Uning ismi.` — yo'q.
+- [ ] Ўзбекча `бордим лекин`, Русский `я пришёл но` (o'ngda) / `хочу чтобы` (o'rtada); `дом в котором` — yo'q.
+- [ ] `, lekin` ni bosib turish → shu maydonda vergul maslahati boshqa chiqmaydi (savol maslahati chiqadi); yangi maydonda — yana bor.
+- [ ] Taklif tanlangach ⌫ odatdagidek; parol, email, URL, ism maydonlarida, inkognito va takliflar o'chiq bo'lsa — maslahat yo'q; tanlangan so'z
+      shaxsiy lug'atga tushmaydi (Sozlamalar → eslab qolinganlar).
+- [ ] Kursor matn o'rtasida (`bordim lekin| keyin`) — maslahat yo'q (ikki bo'sh joy hosil bo'lmasin).
 
 ### Pastki qator va bo'sh joyni bosib turish (1.5.1, D-042)
 - [ ] Özbekça: 3-qator `⇧ z x c v b n m ç ⌫` (⇧ va ⌫ keng), pastki qator `?123 , . [bo'sh joy] ' ş ⏎`; 🌐 tugmasi yo'q.
