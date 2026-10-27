@@ -126,7 +126,7 @@ final class Suffixes {
      * O'zak: ot — lug'atda f ≥ MIN_STEM_FREQ (oxiri g/ğ bo'lsa k/q varianti: qişloğimizd → qişloq), fe'l — o'zak+moq lug'atda
      * (2 harfli — faqat UzMorph.SHORT_VERB). Qoldiq — zanjir boshi; qoldiq bo'sh (kalit o'zi o'zak) — barcha zanjirlar
      * (Predictor buni faqat lug'at davomlari o'rinlarni to'ldirmaganda chaqiradi). Birinchi qo'shimcha o'zakka
-     * UzMorph.attaches bo'yicha qo'shila olsin; k→g almashuvi: qişloğ + lar yo'q, qişloq + imiz yo'q. Uzunroq o'zakdan yasalgan
+     * UzMorph.attaches bo'yicha qo'shila olsin; o'zgarmas so'z (UzMorph.INVARIANT: lekin, çunki, faqat) o'zak emas; k→g almashuvi: qişloğ + lar yo'q, qişloq + imiz yo'q. Uzunroq o'zakdan yasalgan
      * shakl eng qisqa topilgan o'zakka nisbatan ham jadvaldagi zanjir bo'lishi kerak (telefonimgi — yo'q).
      */
     List<String> complete(String key, int n, UzMorph.Dict dict, Set<String> exclude) {
@@ -143,10 +143,11 @@ final class Suffixes {
             if (l >= chain.length || !chain[l].startsWith(rest)) continue;
             String p = key.substring(0, i);
             char last = p.charAt(i - 1);
+            if (UzMorph.INVARIANT.contains(p)) continue;              // o'zgarmas so'z (lekin, çunki) — lekinni, çunkiga yo'q
             int k = 0;
+            String alt = i >= MIN_STEM_LEN && (last == 'g' || last == 'ğ') ? p.substring(0, i - 1) + (last == 'g' ? 'k' : 'q') : null;
             if (i >= MIN_STEM_LEN && dict.freq(p) >= MIN_STEM_FREQ && !UzMorph.imperative(p, dict)) k |= 1;   // yuboring + ni — yo'q
-            else if (i >= MIN_STEM_LEN && (last == 'g' || last == 'ğ')
-                    && dict.freq(p.substring(0, i - 1) + (last == 'g' ? 'k' : 'q')) >= MIN_STEM_FREQ) k |= 2;
+            else if (alt != null && !UzMorph.INVARIANT.contains(alt) && dict.freq(alt) >= MIN_STEM_FREQ) k |= 2;   // biroği — yo'q
             if ((i >= MIN_STEM_LEN || UzMorph.SHORT_VERB.contains(p)) && dict.freq(p + "moq") >= 0) k |= 4;
             if (k == 0) continue;
             at[ns] = i; lo[ns] = l; kind[ns] = k; ns++;

@@ -9,7 +9,8 @@ chegaralari (TABLE_STEM_FREQ, MIN_STEM_LEN) Suffixes.java dan regex bilan o'qila
 (AFTER_GERUND, AFTER_MOQDA, PARTICIPLE…) ham UzMorph.java dan; follows/verb_tail — UzMorph.follows/verbTail ning aynan nusxasi
 (ravishdoshga ot qo'shimchasi, sifatdoshga -li, -moqda ga kelishik yo'q; lug'atda ot bo'lib turgan olib/borayotgan;
 -a/-di/-ti/-i dan keyin nisbat va -k yo'q, -k faqat di/ti/sa/mi dan keyin — linguist 2026-10-27; ot zanjirida kelishik
-(CASE_END) dan keyin faqat yuklama/bog'lama — UzMorph.afterCase, 1.8.0 T5: ga+lar, ga+ni, ni+ni yo'q).
+(CASE_END) dan keyin faqat yuklama/bog'lama — UzMorph.afterCase, 1.8.0 T5: ga+lar, ga+ni, ni+ni yo'q). O'zgarmas so'zlar
+(UzMorph.INVARIANT: lekin, çunki, faqat…) o'zak sifatida olinmaydi (1.8.0: faqat+gina zanjir sanog'iga qo'shilmaydi).
 
 Usul: lug'atdagi har so'z (chastota ≥ 1) uchun eng uzun o'zak — ot: o'zak lug'atda chastota ≥ TABLE_STEM_FREQ (oxiri g/ğ bo'lsa
 k/q varianti ham); fe'l: o'zak+moq lug'atda (2 harfli — faqat SHORT_VERB) — va qolgan qism UzMorph.chain qoidalari bilan
@@ -58,7 +59,7 @@ def main():
         m["AFTER_GERUND"], m["AFTER_MOQDA"], m["PARTICIPLE"], m["NOT_AFTER_PARTICIPLE"], m["NOUN_EVIDENCE"])
     VERB_EVIDENCE, AFTER_GERUND_MI, AFTER_GERUND_END = m["VERB_EVIDENCE"], m["AFTER_GERUND_MI"], m["AFTER_GERUND_END"]
     AFTER_A_DI_I, NOT_AFTER_A_DI_I, BEFORE_K, AFTER_KI = m["AFTER_A_DI_I"], m["NOT_AFTER_A_DI_I"], m["BEFORE_K"], m["AFTER_KI"]
-    CASE_END = m["CASE_END"]
+    CASE_END, INVARIANT = m["CASE_END"], m["INVARIANT"]
     IMPERATIVE_SUF, NOMINAL, AFTER_IMPERATIVE = m["IMPERATIVE_SUF"], m["NOMINAL"], m["AFTER_IMPERATIVE"]
     AFTER_CASE = {"ga": m["AFTER_CASE_GA"], "ka": m["AFTER_CASE_GA"], "qa": m["AFTER_CASE_GA"], "ni": m["AFTER_CASE_NI"],
                   "ning": m["AFTER_CASE_NING"], "dan": m["AFTER_CASE_DAN"], "tan": m["AFTER_CASE_DAN"], "da": m["AFTER_CASE_DA"]}
@@ -172,10 +173,11 @@ def main():
         return None
 
     def noun_stem(q):
-        return len(q) >= MIN_STEM_LEN and freq.get(q, -1) >= TABLE_STEM_FREQ
+        # o'zgarmas so'z (UzMorph.INVARIANT: lekin, faqat) o'zak emas — Suffixes.complete bilan bir xil (1.8.0)
+        return len(q) >= MIN_STEM_LEN and q not in INVARIANT and freq.get(q, -1) >= TABLE_STEM_FREQ
 
     def verb_stem(q):
-        return (len(q) >= MIN_STEM_LEN or q in SHORT_VERB) and freq.get(q + "moq", -1) >= 0
+        return (len(q) >= MIN_STEM_LEN or q in SHORT_VERB) and q not in INVARIANT and freq.get(q + "moq", -1) >= 0
 
     counts = defaultdict(int)       # (zanjir, tur) -> sanoq
     parts_of = {}
@@ -184,6 +186,8 @@ def main():
             continue
         for i in range(len(w) - 1, 1, -1):          # eng uzun o'zak birinchi
             p, rest = w[:i], w[i:]
+            if p in INVARIANT:                          # uçun+dir, faqat+gina — qisqaroq o'zakka (uç+u+n+dir) tushmasin
+                break
             found = None
             via = None                                  # ravishdosh o'zak (olib) orqali topildi — "ib"/"b"
             qs = [p]

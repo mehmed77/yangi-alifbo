@@ -81,7 +81,7 @@ aysan	a+y+san	151	V
 aş	a+ş	3	V
 aşni	a+ş+ni	7	V
 b	b	3613	V
-da	da	12029	N
+da	da	12022	N
 da	da	84	V
 dadir	da+dir	4	N
 dagi	dagi	223	N
@@ -109,7 +109,7 @@ ding	ding	38	V
 dingiz	ding+iz	89	V
 dingizmi	ding+iz+mi	111	V
 dingmi	ding+mi	157	V
-dir	dir	1435	N
+dir	dir	1417	N
 dir	dir	6	V
 dira	dir+a	3	V
 diradi	dir+a+di	7	V
@@ -180,7 +180,7 @@ gazma	gaz+ma	8	V
 gaç	gaç	66	V
 gaça	ga+ça	258	N
 gaça	gaç+a	5	V
-gi	gi	1934	N
+gi	gi	1843	N
 gida	gi+da	37	N
 gidan	gi+dan	54	N
 gidek	gi+dek	98	N
@@ -188,7 +188,7 @@ gilar	gi+lar	65	N
 gim	gi+m	7	N
 gimda	gi+m+da	27	N
 gin	gin	36	V
-gina	gina	363	N
+gina	gina	276	N
 gingizda	gi+ngiz+da	4	N
 gisi	gi+si	3	N
 gisidan	gi+si+dan	5	N
@@ -394,7 +394,7 @@ iştiradi	iş+tir+a+di	4	V
 ka	ka	170	N
 kan	kan	8	V
 kanga	kan+ga	4	V
-ki	ki	1555	N
+ki	ki	1554	N
 ki	ki	32	V
 kidan	ki+dan	14	N
 kiga	ki+ga	4	N
@@ -402,7 +402,7 @@ kun	ku+n	5	V
 lab	lab	795	N
 ladi	l+a+di	14	V
 ladigan	l+a+digan	4	V
-lar	lar	5397	N
+lar	lar	5396	N
 lar	lar	26	V
 larda	lar+da	169	N
 lardagi	lar+dagi	3	N
@@ -441,9 +441,9 @@ larini	lar+in+i	6	V
 larining	lar+i+ning	25	N
 lariça	lar+i+ça	67	N
 larmi	lar+mi	7	N
-larni	lar+ni	592	N
+larni	lar+ni	591	N
 larni	lar+ni	3	V
-larning	lar+ning	131	N
+larning	lar+ning	130	N
 ldi	l+di	10	V
 lgan	l+gan	41	V
 li	li	2507	N
@@ -471,7 +471,7 @@ ligining	lig+i+ning	5	N
 ligiça	lig+i+ça	3	N
 lik	lik	1950	N
 lik	lik	20	V
-likda	lik+da	116	N
+likda	lik+da	115	N
 likda	lik+da	3	V
 likdagi	lik+dagi	13	N
 likdamiz	lik+da+miz	3	N
@@ -492,7 +492,7 @@ likni	lik+ni	8	V
 likning	lik+ning	14	N
 likça	lik+ça	12	N
 liroq	li+roq	5	N
-m	m	9209	N
+m	m	9208	N
 m	m	24	V
 ma	ma	465	V
 mabman	ma+b+man	30	V
@@ -597,12 +597,12 @@ mdagi	m+dagi	8	V
 mdan	m+dan	166	N
 mdek	m+dek	3	N
 mga	m+ga	172	N
-mi	mi	5153	N
+mi	mi	5143	N
 mi	mi	9	V
 miga	mi+ga	3	V
 mimdagi	mi+m+dagi	3	V
 misiz	mi+siz	395	N
-miz	miz	1412	N
+miz	miz	1411	N
 mizda	miz+da	34	N
 mizdagi	miz+dagi	12	N
 mizdan	miz+dan	31	N
@@ -737,7 +737,7 @@ sin	sin	467	V
 sini	si+ni	337	N
 sining	si+ning	38	N
 sinlar	sin+lar	3	V
-siz	siz	2610	N
+siz	siz	2609	N
 siz	siz	15	V
 sizdir	siz+dir	3	N
 sizdir	siz+dir	4	V

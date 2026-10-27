@@ -296,7 +296,8 @@ public class PunctHintsTest {
      */
     static PunctHints.Hint ime(String before, String after, Lang l) {
         WordAtCursor rec = after == null || after.isEmpty() ? null : WordAtCursor.find(before, after);
-        boolean afterOk = after != null && (after.isEmpty() || !Character.isLetterOrDigit(after.charAt(0)));
+        boolean afterOk = after != null && (after.isEmpty() || (!Character.isLetterOrDigit(after.charAt(0))
+                && !Engine.isApostrophe(after.charAt(0))));
         if (rec != null) return null;
         PunctHints.Hint h = PunctHints.find(before, l, of(l), 0);
         // savol faqat kursordan oldingi "." ni almashtiradi — keyingi matnga yopishmaydi; vergul/defis so'z va bo'sh joy qo'yadi
@@ -339,6 +340,9 @@ public class PunctHintsTest {
         String glued = "abcdefghijklmnopqrstuvwxyzabcdefghij";
         expect(WordAtCursor.find("bordim lekin", glued) == null && ime("bordim lekin", glued, Lang.UZ) == null,
                 "«bordim lekin|" + glued + "» — rec null, maslahat ham yo'q (afterOk)");
+        // 1.8.0 yakuniy: apostrof ham so'z davomi — «lekin|'xxxx…» (≥ 32) va «lekin|ʼ…» da ham maslahat yo'q
+        for (String ap : new String[]{"'", "ʼ", "ʻ", "’", "‘", "`"})
+            expect(ime("bordim lekin", ap + glued, Lang.UZ) == null, "«bordim lekin|" + ap + "xxxx…» — maslahat yo'q (apostrof — harf)");
         expect(ime("Men 2026 yil", glued, Lang.UZ) == null, "2026 yil|<harf> — defis maslahati yo'q");
         expect(ime("Kelasanmi.", glued, Lang.UZ) != null, "Kelasanmi.|<harf> — savol bor (faqat «.» almashadi)");
         // savol: kursor nuqtadan keyin, keyin matn bor — rec yo'q (chap so'z bo'sh), lekin almashtirish matnni yopishtirmaydi

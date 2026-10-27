@@ -380,6 +380,31 @@ public class SuffixesTest {
                 && UzMorph.analyzable("maktabdagilar", md(dict("maktab:50"))) && UzMorph.analyzable("akamniki", md(dict("aka:50"))),
                 "analyzable: taksigani ✘, taksigaça/maktabdagilar/akamniki ✔");
 
+        // 1.8.0 yakuniy: o'zgarmas so'zlar (UzMorph.INVARIANT) ot o'zagi emas — lekinni, biroqqa, faqatni yo'q; oddiy otlar qoladi
+        for (String w : new String[]{"bilan", "uçun", "haqida", "orqali", "ammo", "hamda"}) expect(UzMorph.INVARIANT.contains(w), "INVARIANT: " + w);
+        for (String w : new String[]{"hali", "qadar", "bois", "yana", "emas", "ekan", "kitob"}) expect(!UzMorph.INVARIANT.contains(w), "INVARIANT emas: " + w);
+        // (bilan, uçun, haqida — qisqaroq o'zakdan tahlil bor: bil+a+n…, uç+u+n…, haqi+dan — o'zgarmas so'z o'zi o'zak emas)
+        for (String w : new String[]{"lekin", "biroq", "faqat", "çunki", "yoki", "balki", "hatto", "ya'ni"}) {
+            expect(UzMorph.INVARIANT.contains(w), "INVARIANT: " + w);
+            expect(sx.complete(w, 3000, real, null).isEmpty(), w + " → qo'shimchali shakl yo'q: " + sx.complete(w, 3000, real, null));
+            for (String s : new String[]{"ni", "ga", "da", "lar", "ning"})
+                expect(!Suffixes.wellFormed(w + s, real), "wellFormed emas: " + w + s);
+            for (String r2 : pred(p, "Men bordim " + w))
+                expect(!r2.startsWith(w) || r2.equals(w) || uz.dict.freq(r2) >= 0, "bordim " + w + " → lug'atda yo'q " + r2);
+        }
+        UzMorph.Dict inv = md(dict("lekin:500 biroq:40 faqat:300 kitob:40 maktab:50 talab:30"));
+        expect(comp(sx, "lekin:500 biroq:40 faqat:300", "lekin", 50).isEmpty() && comp(sx, "lekin:500 biroq:40 faqat:300", "faqat", 50).isEmpty()
+                && comp(sx, "lekin:500 biroq:40 faqat:300", "biroğ", 50).isEmpty(), "kichik lug'at: lekin/faqat/biroğ — bo'sh (biroği yo'q)");
+        for (String w : new String[]{"kitob", "maktab", "talab"}) {
+            List<String> rr = sx.complete(w, 3000, inv, null);
+            expect(rr.contains(w + "ni") && rr.contains(w + "ga") && rr.contains(w + "da"), w + " — ot, zanjirlar qoladi: " + rr);
+            expect(UzMorph.analyzable(w + "lardan", inv), "analyzable: " + w + "lardan");
+        }
+        expect(!UzMorph.analyzable("lekinni", inv) && !UzMorph.analyzable("faqatga", inv) && !UzMorph.analyzable("biroqda", inv)
+                && UzMorph.analyzable("faqatku", inv) && UzMorph.analyzable("lekinmi", inv) && !UzMorph.analyzable("lekinmini", inv),
+                "analyzable: lekinni/faqatga/biroqda ✘, faqatku/lekinmi ✔ (faqat yuklamalar)");
+        expect(uz.dict.freq("faqatgina") >= 0 && pred(p, "Men bordim faqat").contains("faqatgina"), "faqatgina — lug'atdan qoladi: " + pred(p, "Men bordim faqat"));
+
         // 14. Tezlik va xotira (haqiqiy fayllar)
         System.out.printf("load: %.1f ms (5 dan eng tezi), xotira ~%d KB, %d zanjir%n", best / 1e6, sx.memoryBytes() / 1024, sx.size());
         expect(best < 30_000_000L, "load < 30 ms: " + best / 1e6);

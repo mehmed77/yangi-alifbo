@@ -583,8 +583,10 @@ public final class AlifboIME extends InputMethodService
             CharSequence after = ic.getTextAfterCursor(WordAtCursor.AFTER_WINDOW, 0);
             if (after != null && after.length() == 0) afterEmpty = true;
             else rec = WordAtCursor.find(before, after);
-            // ≥ 32 harfli yopishgan so'z — WordAtCursor null beradi; o'sha o'qishdan (yangi o'qish yo'q) keyingi belgi tekshiriladi
-            afterOk = afterEmpty || (after != null && after.length() > 0 && !Character.isLetterOrDigit(after.charAt(0)));
+            // ≥ 32 harfli yopishgan so'z — WordAtCursor null beradi; o'sha o'qishdan (yangi o'qish yo'q) keyingi belgi tekshiriladi;
+            // apostrof ham so'z davomi (lekin|'xxxx — o'zbekcha tutuq/ö ğ, harf kabi)
+            afterOk = afterEmpty || (after != null && after.length() > 0 && !Character.isLetterOrDigit(after.charAt(0))
+                    && !Engine.isApostrophe(after.charAt(0)));
         }
         boolean inside = rec != null && rec.inside();
         if (inside) c = Predictor.context(rec.contextText(before));

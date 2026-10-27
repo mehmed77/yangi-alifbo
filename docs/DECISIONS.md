@@ -458,6 +458,11 @@ Har yozuv: **sana**, **nima**, **nega**, **rad etilgan variantlar**. Yangi qaror
   yuvgan`). `ti` ni ham qo'shish linguist variantidan farqi — faqat `ol+ti+n` (oltin) chiqdi. Rad etilgan: jadvalda 2 harfli
   o'zakli so'z ot shakllariga ega bo'lsa (`dengizda`) fe'l tahlilini sanamaslik — `oldi, olgan, olib` sanoqlari ham ~10% tushdi;
   `de+ngiz` (buyruq: deng/dengiz) va `ye+r` grammatik jihatdan to'g'ri — qoldirildi (lug'atdagi so'zlar, zarari faqat sanoqda).
+- **2026-10-27 (1.8.0 yakuniy, tester):** o'zgarmas so'zlar (`UzMorph.INVARIANT`: lekin, biroq, çunki, yoki, faqat, bilan,
+  uçun, haqida…) ot o'zagi emas — `Suffixes.complete` ularga zanjir qo'shmaydi (`lekinni, çunkiga` edi: f ≥ 3 har so'z o'zak
+  bo'lardi), imloda faqat yuklama (`faqatku`), generator ham ularni o'zak olmaydi. Korpusda (Leipzig) `so'z+ni/ga/da` deyarli 0
+  bo'lganlar tanlandi; ot ham bo'ladiganlar kirmadi: `hali` (hal+i), `qadar`, `bois` (boisdan 60), `yana` (yanada), `emas/ekan`.
+  O'lchovlar o'zgarmadi (SuffixEval M2/M7, SpellEval 0.57%).
 - **Ochiq (linguist):** lug'atda 276 ta `-moq` fe'l yo'q
   (olmoq, bilmoq, yozmoq…), `kompyyuter` kabi yy xatosi — lug'at bosqichida tuzatiladi ([[ROADMAP]]).
 - **Rad etilgan:** qat'iy skelet-faqat filtr (opechatka −3.7 pp); jadvalni f ≥ 1 o'zaklardan qurish; `+ni` chiplari.

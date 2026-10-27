@@ -73,6 +73,13 @@ Format: eng yangisi tepada. Har vazifa oxirida "Chiqarilmagan" bo'limiga yozing;
   o'chirilgan maslahat maydon qayta ulanganda (`restarting`, Telegram yuborgandan keyin) saqlanadi; vergul maslahatidagi o'zi yozgan
   bog'lovchi o'rganiladi va ibora zanjiri undan davom etadi (`canLearn`/`neverLearn`); Sozlamalardagi til tanlash oynasi fonga
   o'tganda yopiladi (WindowLeaked).
+- **Yakuniy tuzatishlar (tester, `Release180Test` 102/102):** o'zgarmas so'zlarga qo'shimcha qo'shilmaydi — `bordim lekin` →
+  `lekinni, lekinga` emas (`biroqni, çunkiga, yokini, faqatni` ham); `UzMorph.INVARIANT` (bog'lovchi, yuklama, ko'makchi,
+  ravish-modal; korpusda `+ni/ga/da` ≈ 0) — `Suffixes.complete`, imlo (`analyzable`: faqat `-mi/-ku/-gina/-ki`) va
+  `build_suffixes.py` uchun yagona manba; `faqatgina, balkim, hattoki` lug'atdan qoladi. `uz_suffixes.txt` qayta qurildi
+  (922 zanjir, faqat sanoqlar o'zgardi). SuffixEval/SpellEval o'zgarmadi (M2 41.8%, M7 7.1%, M5/M5b 96.2/92.6%, imlo 0.57%).
+  Tinish maslahati kursordan keyin apostrof bo'lsa ham chiqmaydi (`lekin|'xxxx…` — so'z davomi); til tanlash oynasi onPause
+  dan keyin kelgan fon natijasida ochilmaydi (bildirishnoma pardasi).
 
 ## 1.7.0 — 2026-10-27 (versionCode 17)
 Funksiyalarni `product-ideas` tanladi (ilmiy asos: Bast va b. ACL 2023, Náplava LREC 2018, TapFix 2025), kod agentlari
