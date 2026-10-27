@@ -1116,7 +1116,7 @@ Telegram, Gmail, Chrome (sahifadagi matn maydoni):
 - [ ] `kitobimdq` ni 2 marta yozib bo'sh joy bilan tasdiqlang (o'rganildi) → keyingi safar `kitobimda` taklif QILINMAYDI. Inkognito
       maydonda esa taklif chiqadi (shaxsiy ro'yxat o'qilmaydi — Corrector bilan bir xil, kutilgan).
 - [ ] Eski telefon (2–3 GB RAM, Android 7–8): uzun opechatkalar (`kitoblarimizdagilsrga`, `oilamizdagilsrga`) tez yozilganda
-      takliflar qatori kechikmaydi (Release190MorphTest: JDK'da predict p95 1–2 ms, MorphFix ulushi ≈ 0.5–1.4 ms).
+      takliflar qatori kechikmaydi (Release190MorphTest: JDK'da predict p95 1–2 ms → tezlatmadan keyin ~0.4–0.9 ms, pastdagi jadval).
 
 Oflayn: `tests/MorphFixEval.java` (`run_tests.sh` ga kirmaydi — korpus repoda yo'q). Leipzig D-041 bo'linmasi (%25, kirill → yangi lotin,
 SuffixEval havzasi 10 925 gap), 3 urug' × 2000 gap, haqiqiy paket, shaxsiysiz, kursor so'z oxirida. "Oldin" — `morphFix = false`.
@@ -1162,6 +1162,29 @@ java -Xmx2g -cp /tmp/mf uz.yangialifbo.keyboard.MorphFixEval app/src/main/assets
   **p95 +0.21 ms** (mezon +≤ 0.5 ✔). Tezlatma: `Suggester.find`
   faqat `lowerBound` o'rni (ilgari yo'q so'z uchun butun oraliq aylanardi — barcha qidiruvlar tezlashdi), `LanguagePack.stems`
   (f ≥ 20 nusxa), `Corrector` pozitsiya oralig'i, `nextLetters` — 1.1 → 0.3 ms. APK: yangi assets yo'q, debug APK 8 485 657 bayt.
+
+**MorphFix tezlatmasi (2026-10-27, tester topilmasi).** Profil (JFR, MorphFix yo'li): `UzMorph.chain` ~40%, `Suggester.find` ~30%,
+qolgani satr/xesh. O'zgarishlar va natija tengligi — CHANGELOG "Tuzatildi". Tenglik: 18 800 kalit (Release190MorphTest urug'i 190 +
+7, 8) bo'yicha `corrections`, MorphFix ro'yxati, `predict`, `MorphFix.candidates` (n = 4, 12, sfx'siz) — oldin/keyin **aynan bir xil**;
+MorphFixEval (3 × 2000) — barcha raqamlar aynan bir xil (R-list 73.5%, lug'atda yo'q 16.5%, aniqlik 81.3%, yolg'on 0.195%, chat 0.16%).
+Tezlik — 368 MorphFix kaliti ("men " + kalit), bitta mashina, ketma-ket (10 o'tish, har ko'rsatkichning eng yaxshisi; -Xint — 1 o'tish), ms:
+
+| Rejim | predict o'rtacha | predict p95 | predict maks | morphFix=false p95 | `MorphFix.candidates` o'rtacha / p95 |
+|---|---|---|---|---|---|
+| JIT (C2), oldin | 0.47 | 0.96 | 1.95 | 0.27 | 0.26 / 0.71 |
+| JIT (C2), keyin | **0.21** | **0.36** | 0.98 | 0.18 | **0.08 / 0.19** |
+| C1 (`-XX:TieredStopAtLevel=1`), oldin | 0.80 | 1.63 | 3.58 | 0.46 | 0.42 / 1.22 |
+| C1, keyin | **0.40** | **0.71** | 2.39 | 0.31 | **0.15 / 0.36** |
+| `-Xint` (interpretator), oldin | 26.4 | 53.0 | 111 | 14.9 | 13.6 / 36.3 |
+| `-Xint`, keyin | **13.8** | **28.1** | 88 | 12.8 | **4.7 / 14.0** |
+
+- Mashina yuklangan paytda (parallel jarayonlar) JIT raqamlari ~2 marta katta bo'ladi (oldin p95 1.1–2.1, keyin 0.75–0.95 ms) —
+  Release190MorphTest chegarasi p95 ≤ 1.0 ms shu zaxira bilan; tinch mashinada test 0.55 ms ko'rsatdi.
+- Eski telefon taxmini: ART (AOT + JIT) C1 va interpretator orasida; JIT × 15 bo'yicha p95 ≈ 5.4 ms (oldin ≈ 14 ms), C1 × 10 ≈ 7 ms —
+  10 ms chegarasi ichida. `-Xint` — eng yomon chegara (ART interpretatori ham, CPU ham sekin): MorphFix ulushi p95 ≈ 15 ms
+  (oldin ≈ 38 ms); bunday holat faqat birinchi soniyalarda (kompilyatsiyagacha) bo'ladi.
+- Eng sekin kalitlar — f ≥ 1000 o'zakli (`bor`, `kel`: zanjir jadvali filtri ishlamaydi, CHAIN_FREE_F), masalan `boringizplar` JIT ~1 ms.
+- [ ] Eski telefon (Android 7–8): `boringizplar`, `kitoblarimizdagilsrga` tez yozilganda takliflar qatori kechikmaydi.
 
 ### Özgarişni körsatuvçi takliflar (1.9.0 F3, `DiffMarks`)
 - [ ] Özbekça: `togri` → o'rtada `töğri`, ö va ğ urg'u rangida va ostida chiziq; barcha mavzularda (Oçiq, Qoronği, AMOLED, Moviy,

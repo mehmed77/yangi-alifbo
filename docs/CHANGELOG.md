@@ -54,6 +54,16 @@ Format: eng yangisi tepada. Har vazifa oxirida "Chiqarilmagan" bo'limiga yozing;
   (3) Emoji paneli yuqori kontrastda tugma chegarasini va ajratuvchini divider rangida chizadi (fondan 1.21:1 → 13.4:1).
   (4) Emoji panelidagi ⌫ takrori va takliflar qatorini bosib turish uzoq bosish sozlamasiga bo'ysunadi (`TapFilter.repeatStartMs/
   repeatMs`, `holdMs`); Avto — 380/50 va 600/450 ms o'zgarmaydi. Testlar: Release190Test 531 → 571, TapFilterTest 76 → 93.
+- **MorphFix tezligi (1.9.0 F1, tester topilmasi):** MorphFix ishlaydigan kalitlarda `predict` p95 JDK'da 1.1–2.1 ms edi (eski telefonda
+  ~17–31 ms — takliflar qatori uchun 10 ms chegarasidan oshardi). Profil: vaqtning ~40% i `UzMorph.chain` (har 1-tahrir nomzodining
+  har bo'linishida), ~30% i lug'at binar qidiruvi (`Suggester.find`), qolgani satr yasash va xesh. Tuzatildi (natija **aynan bir xil** —
+  18 800 kalit dump, MorphFixEval raqamlari o'zgarmadi: R-list 73.5%, umumiy 16.5%, aniqlik 81.3%, yolg'on 0.195%): zanjir jadvalda
+  yo'q va o'zak < 1000 bo'lsa `stemAt` chaqirilmaydi; o'ngdagi o'zak bosh oralig'i harfma-harf toraytiriladi (`Suggester.narrow`,
+  `MorphFix.Lex.frequent`); top-n ga kira olmaydigan nomzod tahlil qilinmaydi (ball + alifbo tartibi — Corrector bilan bir xil);
+  `Suffixes.count` — xesh jadval; `UzMorph.chain` qo'shimcha boshi bo'lmagan bo'lakni sinamaydi; `Suggester.find` — ikki harfli bosh
+  indeksi (12–24 KB, barcha tillar tezlashdi); `Corrector` qo'shni tugma jadvali. Natija (TESTING.md, bitta mashinada ketma-ket): `predict` p95 JIT
+  0.96 → 0.36 ms, C1 1.63 → 0.71, `-Xint` 53 → 28 ms; `MorphFix.candidates` o'rtacha 0.26 → 0.08 ms (JIT). Release190MorphTest chegarasi p95 ≤ 1.0 ms; MorphFixTest
+  +3 (top-n kesish, narrow/exact, count(w, from)).
 
 ## 1.8.0 — 2026-10-27 (versionCode 18)
 Funksiyalarni `product-ideas` chuqur tadqiqot bilan tanladi, kod agentlari parallel yozdi, `tester`, `privacy-guard`,

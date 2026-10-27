@@ -18,7 +18,8 @@ import java.util.Set;
 /**
  * 1.9.0 F1: morfologik tuzatish — MorphFix (lug'atda yo'q, lekin o'zak + qo'shimchalar zanjiri bo'lgan so'zdagi opechatka),
  * UzMorph.stem/stemAt ↔ analyzable, Suffixes.count, Suggester.find/hasPrefixFreq (lug'at tartibi), Predictor ulanishi
- * (bo'sh tuzatish o'rinlari, guard, atoqli ot, KATTA, morphFix=false, boshqa tillar), Lex tezlatmasi natijani o'zgartirmasligi, tezlik.
+ * (bo'sh tuzatish o'rinlari, guard, atoqli ot, KATTA, morphFix=false, boshqa tillar), Lex tezlatmasi natijani o'zgartirmasligi,
+ * top-n kesish (n = 1/2/4 ↔ n = 100), Suggester.narrow/exact, Suffixes.count(w, from), tezlik.
  *   java ... MorphFixTest <assets>
  */
 public class MorphFixTest {
@@ -137,10 +138,10 @@ public class MorphFixTest {
         expect(nlBad == 0, "Suggester.nextLetters ⇔ hasPrefixFreq(bosh + harf) (" + nlBad + ")");
         expect(pk.suffixes != null && pk.suffixes.count("larimga") > 0 && pk.suffixes.count("qwz") == 0, "Suffixes.count");
         UzMorph.Dict plain = new UzMorph.Dict() { @Override public int freq(String k) { return dict.freq(k); } };
+        final Suggester sub20 = dict.subset(MorphFix.MIN_STEM_F);
         final MorphFix.Lex lexFull = new MorphFix.Lex() {
             @Override public int freq(String k) { return dict.freq(k); }
-            @Override public boolean prefixFreq(String k, int f) { return dict.hasPrefixFreq(k, f); }
-            @Override public String nextLetters(String k, int f) { return dict.nextLetters(k, f); }
+            @Override public Suggester frequent() { return sub20; }
         };
         // Predictor dagidek: f ≥ MIN_STEM_F so'rovlari paketdagi kichik nusxadan (LanguagePack.stems)
         final Suggester stems = pk.stems;
@@ -148,8 +149,7 @@ public class MorphFixTest {
                 + (stems == null ? 0 : stems.size()) + " so'z)");
         MorphFix.Lex lex = new MorphFix.Lex() {
             @Override public int freq(String k) { return dict.freq(k); }
-            @Override public boolean prefixFreq(String k, int f) { return f == MorphFix.MIN_STEM_F ? stems.hasPrefixFreq(k, 0) : dict.hasPrefixFreq(k, f); }
-            @Override public String nextLetters(String k, int f) { return f == MorphFix.MIN_STEM_F ? stems.nextLetters(k, 0) : dict.nextLetters(k, f); }
+            @Override public Suggester frequent() { return stems; }
         };
 
         // So'zlar namunasi (lug'atdan, ≥ 5 harf) va ularning buzilgan shakllari
@@ -201,6 +201,44 @@ public class MorphFixTest {
         expect(bad3 == 0, "nomzodlar: lug'atda yo'q, wellFormed, o'zak f ≥ 20, takrorsiz, ≤ n (" + bad3 + ")");
         expect(diffLex == 0, "Lex tezlatmasi natijani o'zgartirmaydi (" + diffLex + " farq / " + keys.size() + ")");
         expect(nonEmpty > 50, "haqiqiy lug'atda nomzodlar bor (" + nonEmpty + " / " + keys.size() + ")");
+        // 1.9.0 F1 tezlatma: top-n kesish (n ≤ 64) natijani o'zgartirmaydi — n = 100 (kesishsiz) ro'yxatining boshi bilan bir xil
+        int topBad = 0;
+        for (int i = 0; i < 600; i++) {
+            String k = keys.get(i);
+            List<String> all = MorphFix.candidates(k, pk.corrector, lex, pk.suffixes, 100);
+            for (int n : new int[]{1, 2, 4}) {
+                List<String> got = MorphFix.candidates(k, pk.corrector, lex, pk.suffixes, n);
+                if (!got.equals(all.subList(0, Math.min(n, all.size())))) { topBad++; if (topBad < 4) System.out.println("  top-n farqi: " + k + " n=" + n + " " + got + " / " + all); }
+            }
+        }
+        expect(topBad == 0, "top-n kesish: n = 1/2/4 natijasi n = 100 boshi bilan bir xil (" + topBad + ")");
+        // Suggester.narrow/exact — bosh oralig'i hasPrefixFreq/freq bilan bir xil; Suffixes.count(w, from) = count(w.substring(from))
+        int narrowBad = 0, countBad = 0;
+        Random rn = new Random(7);
+        for (int it = 0; it < 3000; it++) {
+            String w = it % 3 == 0 ? keys.get(rn.nextInt(keys.size())) : words.get(rn.nextInt(words.size()));
+            long rg = stems.range();
+            for (int dd = 0; dd < w.length(); dd++) {
+                rg = stems.narrow(rg, dd, w.charAt(dd));
+                String h = w.substring(0, dd + 1);
+                boolean live = (int) (rg >>> 32) < (int) rg;
+                if (live != stems.hasPrefixFreq(h, 0) || stems.exact(rg, dd + 1) != stems.freq(h)) narrowBad++;
+            }
+            for (int from = 0; from <= w.length(); from++) {
+                String s = w.substring(from);
+                int want = 0;                                          // mustaqil hisob: jadval qatorlari bo'yicha
+                for (int i = 0; i < pk.suffixes.size(); i++) if (pk.suffixes.chainAt(i).equals(s)) want += pk.suffixes.countAt(i);
+                if (pk.suffixes.count(w, from) != want || pk.suffixes.count(s) != want) countBad++;
+            }
+        }
+        for (int i = 0; i < pk.suffixes.size(); i++) {             // har bir jadval zanjiri (N va V qatorlari yig'indisi)
+            String s = pk.suffixes.chainAt(i);
+            int want = 0;
+            for (int q = 0; q < pk.suffixes.size(); q++) if (pk.suffixes.chainAt(q).equals(s)) want += pk.suffixes.countAt(q);
+            if (pk.suffixes.count("kitob" + s, 5) != want || pk.suffixes.count(s) != want) countBad++;
+        }
+        expect(narrowBad == 0, "Suggester.narrow/exact ⇔ hasPrefixFreq/freq (" + narrowBad + ")");
+        expect(countBad == 0 && pk.suffixes.count("xlarimga", 1) == pk.suffixes.count("larimga"), "Suffixes.count(w, from) (" + countBad + ")");
         // haqiqiy lug'at: spetsifikatsiya misoli
         List<String> real = MorphFix.candidates("kitobimdq", pk.corrector, lex, pk.suffixes, 3);
         expect(!real.isEmpty() && real.get(0).equals("kitobimda"), "haqiqiy lug'at: kitobimdq → kitobimda: " + real);

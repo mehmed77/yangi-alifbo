@@ -27,7 +27,14 @@ public final class Corrector {
     private final String[] rows;      // klaviatura harf qatorlari
     private final float[] shift;      // ularning chapdan siljishi (tugma kengligida, Layouts bilan bir xil)
 
-    Corrector(Lang lang) { alphabet = lang.alphabet; rows = lang.rows; shift = lang.rowShift; }
+    private final boolean[] adj;      // adj[a·L + b] — isAdjacent(alphabet[a], alphabet[b]) (candidates har almashtirishda so'raydi)
+
+    Corrector(Lang lang) {
+        alphabet = lang.alphabet; rows = lang.rows; shift = lang.rowShift;
+        int n = alphabet.length();
+        adj = new boolean[n * n];
+        for (int a = 0; a < n; a++) for (int b = 0; b < n; b++) adj[a * n + b] = isAdjacent(alphabet.charAt(a), alphabet.charAt(b));
+    }
 
     /** O'zbek lotin (1.0.x dagi statik API). */
     static final Corrector UZ = new Corrector(Lang.UZ);
@@ -89,13 +96,15 @@ public final class Corrector {
             consider(sb.toString(), 0, key, scorer, best);
         }
         // almashtirish
+        int na = alphabet.length();
         for (int i = lo; i < hi; i++) {
-            for (int a = 0; a < alphabet.length(); a++) {
+            int row = alphabet.indexOf(w[i]) * na;     // canCorrect: har harf alifboda
+            for (int a = 0; a < na; a++) {
                 char ch = alphabet.charAt(a);
                 if (ch == w[i]) continue;
                 sb.setLength(0); sb.append(w);
                 sb.setCharAt(i, ch);
-                consider(sb.toString(), isAdjacent(w[i], ch) ? ADJACENT_BONUS : 0, key, scorer, best);
+                consider(sb.toString(), adj[row + a] ? ADJACENT_BONUS : 0, key, scorer, best);
             }
         }
         // qo'shish

@@ -36,6 +36,7 @@ final class Suffixes {
     private final int[] count;       // lug'atdagi sanog'i (so'z chastotalari yig'indisi) — ball
     private final boolean[] verb;    // V — fe'l zanjiri, N — ot
     private final int maxChain;      // eng uzun zanjir — undan uzun qoldiq tekshirilmaydi
+    private int[] sum, sumRow;       // count uchun xesh jadval (buildSums): zanjir sanoqlari yig'indisi, birinchi qator (−1 — bo'sh)
 
     private Suffixes(String[] chain, String[] parts, int[] count, boolean[] verb) {
         this.chain = chain; this.parts = parts; this.count = count; this.verb = verb;
@@ -47,6 +48,7 @@ final class Suffixes {
             mx = Math.max(mx, chain[i].length());
         }
         maxChain = mx;
+        buildSums();
     }
 
     /** "zanjir<TAB>qismlar<TAB>sanoq<TAB>N|V"; # — izoh. Buzuq qator o'tkaziladi; tartib buzilgan bo'lsa — qayta tartiblanadi. */
@@ -95,10 +97,36 @@ final class Suffixes {
     }
 
     /** Zanjirning lug'atdagi sanog'i (N va V qatorlari yig'indisi); jadvalda yo'q — 0. MorphFix (1.9.0 F1) uchun "qo'shimcha ehtimoli". */
-    int count(String s) {
-        int c = 0;
-        for (int i = lowerBound(s); i < chain.length && chain[i].equals(s); i++) c += count[i];
-        return c;
+    int count(String s) { return count(s, 0); }
+
+    /** count(w.substring(from)) — yangi satr yaratmasdan (MorphFix har nomzodda bir necha marta so'raydi). */
+    int count(String w, int from) {
+        int n = w.length() - from;
+        if (n <= 0 || n > maxChain) return 0;
+        int h = 0;
+        for (int k = from; k < w.length(); k++) h = 31 * h + w.charAt(k);      // = w.substring(from).hashCode()
+        int m = sum.length - 1;
+        for (int s = mix(h) & m; sumRow[s] >= 0; s = (s + 1) & m)
+            if (chain[sumRow[s]].regionMatches(0, w, from, n) && chain[sumRow[s]].length() == n) return sum[s];
+        return 0;
+    }
+
+    private static int mix(int h) { return (h * 0x9E3779B1) >>> 8; }
+
+    /** Xesh jadval: har bir zanjir (takrorsiz) → birinchi qatori va sanoqlar yig'indisi (count — binar qidiruvsiz). */
+    private void buildSums() {
+        int cap = 16;
+        while (cap < chain.length * 2) cap <<= 1;
+        sum = new int[cap];
+        sumRow = new int[cap];
+        java.util.Arrays.fill(sumRow, -1);
+        int m = cap - 1;
+        for (int i = 0; i < chain.length; i++) {
+            int s = mix(chain[i].hashCode()) & m;
+            while (sumRow[s] >= 0 && !chain[sumRow[s]].equals(chain[i])) s = (s + 1) & m;
+            if (sumRow[s] < 0) sumRow[s] = i;
+            sum[s] += count[i];
+        }
     }
 
     /** Zanjiri s bilan boshlanadigan birinchi qator. */
