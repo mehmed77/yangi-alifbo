@@ -112,4 +112,8 @@ java -Dstdout.encoding=UTF-8 -cp "$OUT" uz.yangialifbo.keyboard.EmojiSearchTest 
 javac -encoding UTF-8 -d "$OUT" $CORE $K/EmojiSearch.java tests/EmojiSearchEdgeTest.java
 java -Dstdout.encoding=UTF-8 -cp "$OUT" uz.yangialifbo.keyboard.EmojiSearchEdgeTest $A
 
+# 1.7.0 F3: söz ustida tuzatiş — kursor so'z ichida: so'z chegaralari (currentWord bilan bir xil), kontekst, matn butunligi 100%
+javac -encoding UTF-8 -d "$OUT" $CORE $K/WordAtCursor.java tests/WordAtCursorTest.java
+java -Dstdout.encoding=UTF-8 -cp "$OUT" uz.yangialifbo.keyboard.WordAtCursorTest
+
 echo "OK: barcha testlar o'tdi"

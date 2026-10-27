@@ -531,6 +531,30 @@ Ma'lum cheklovlar: o'zagi lug'atda f < 3 bo'lgan so'zlar (`zamin`, `namoyon` ema
 (`olib` → `olibni` — `olib` lug'atda ot sifatida, `olmoq` lug'atda yo'q); lug'atda faqat 1 100 ta `-moq` shakl bor (`olmoq`, `yozmoq`,
 `bormoq` yo'q) — fe'l zanjirlari faqat shu o'zaklarda; jadvalda faqat sanog'i ≥ 3 zanjirlar (`toşkentdagilarga` — `dagilarga` yo'q).
 
+### Söz ustida tuzatiş: oflayn baholash (1.7.0 F3, 2026-10-27)
+`tests/RecorrectEval.java` (`run_tests.sh` ga kirmaydi — korpus repoda yo'q). D-041 bo'linmasi: uz/uzc — Leipzig `% 25 == 0`
+(uz — kirill → yangi lotin), ru/en — Tatoeba `% 50 == 0`; 3 urug' × 1000 gap. Har gapda ≥ 4 harfli bitta so'z buziladi, kursor so'z
+ichida tasodifiy joyda (boshida/oxirida emas). Baza — eski `onPick` (chap bo'lak bo'yicha taklif, o'ng bo'lak qoladi).
+```
+javac -encoding UTF-8 -d /tmp/ev <CORE> $K/WordAtCursor.java tests/RecorrectEval.java
+java -cp /tmp/ev uz.yangialifbo.keyboard.RecorrectEval app/src/main/assets uz leipzig_holdout.txt 1000 1,2,3 [misollar]
+```
+
+| Til | (a) opechatka top-1 / **top-3** | lug'atdagi so'z top-3 | (b) apostrofsiz top-3 (lug'atdagi) | baza | toza so'z: o'rtada tuzatish (so'z oxirida — hozir) |
+|---|---|---|---|---|---|
+| uz | 71.9 / **75.9%** | 95.3% | 78.5% (94.8%) | 0% | 3.2% (3.2%) |
+| uzc | 89.2 / **92.6%** | 98.2% | — | 0% | 2.2% (2.2%) |
+| ru | 84.9 / **90.6%** | 98.0% | — | 0% | 2.9% (2.9%) |
+| en | 87.8 / **96.8%** | 98.5% | — | 0% | 1.2% (1.2%) |
+
+- (a) mezon ≥ 85% — uzc/ru/en ✔; uz ✘ (75.9%): Leipzig yangilik matnida maqsad so'zlarning ~21% i lug'atda yo'q (ismlar,
+  `Xaydarovni`, `komplektining`) — bunday so'zni hech qanday taklif tiklamaydi; lug'atdagi so'zlarda 95.3%. (b) mezon ≥ 93% —
+  umumiy ✘ (78.5%), lug'atdagilarda ✔ (94.8%). Ikkalasi `Predictor` sifati (F3 ning o'zi emas — `WordAtCursor` 100% holatda topiladi).
+- (c) qo'shilgan so'z (`haqidayozib`) — 0%: F2 (`SpaceSplit`) bu tarmoqda yo'q; birlashtirilgandan keyin qayta o'lchash kerak.
+- Toza so'zlarda o'rtadagi yolg'on tuzatish 0.9–3.7% (mezon ≤ 1% ✘), lekin **aynan** shu so'zni oxirigacha yozganda chiqadigan
+  taklif bilan bir xil — F3 yangi yolg'on taklif qo'shmaydi (bu `Predictor` tuzatish chegaralari masalasi).
+- Baza 0% — eski `onPick` so'z ichida doim matnni buzardi (xato tasdiqlandi). Matn butunligi (`WordAtCursorTest` 8) — 100%.
+
 ### Imlo tekshiruvi — telefonda (1.3.0)
 - [ ] Sozlash ekrani → "Imlo tekşiruvini yoqiş" → tizim ekrani ochiladi (yoki til va kiritish); "Yangi Alifbo" tanlanadi;
       qaytganda holat "✓ Yoqilgan".
@@ -638,6 +662,19 @@ Ma'lum cheklovlar: o'zagi lug'atda f < 3 bo'lgan so'zlar (`zamin`, `namoyon` ema
 - [ ] Haqiqiy xato baribir: `xayotga` → `hayotga`, `builan` → `bilan`, `bizing` → `bizning`, `majvud` → `mavjud`.
 - [ ] Ўзбекча/Русский/English — o'zgarishsiz (qo'shimcha takliflari yo'q); "tuzatish" sozlamasi o'chiq bo'lsa ham to'ldirish ishlaydi.
 - [ ] Qo'pol o'zak + qo'shimcha (masalan, ro'yxatdagi so'z + `lar`) taklif qilinmaydi.
+
+### Söz ustida tuzatiş (1.7.0 F3, D-049)
+Android 5 / 8 / 15 emulyatorida va Telegram, Chrome (manzil emas — sahifadagi matn maydoni), Gmail da:
+- [ ] `Bugun maktbga bordim` — kursorni `mak|tbga` ga qo'ying (barmoq yoki böşliqda surish) → o'rtada `maktabga`; bosilsa
+      `Bugun maktabga| bordim` (kursor so'z oxirida, ikki bo'sh joy yo'q, `kitob obni` kabi buzilish yo'q).
+- [ ] `to|gri` → `töğri`; imlo tekshiruvi chizig'i ostidagi `xayotimda` ustiga bosish → takliflarda `hayotimda`, bosilsa butun so'z almashadi.
+- [ ] `salom| dunyo` → taklif tanlansa `salomlar |dunyo` (yangi bo'sh joy qo'shilmaydi, kursor mavjud bo'sh joydan keyin);
+      `salom|, dunyo` → `salomlar|, dunyo`.
+- [ ] Kursor so'z boshida (`|maktab`), matn oxirida, matn belgilangan — oldingidek (oddiy takliflar).
+- [ ] Matn oxirida tez yozish — sekinlashuv yo'q (kursordan keyingi matn o'qilmaydi — `afterEmpty`); kursorni o'rtaga qo'yib yozish ham silliq.
+- [ ] Parol, email, ism, manzil maydoni va inkognito (Chrome yashirin oyna) — so'z ichida ham takliflar butun so'z uchun EMAS (o'qilmaydi).
+- [ ] Tanlangan so'z shaxsiy lug'atga tushmaydi (Sozlamalar → eslab qolingan so'zlar).
+- [ ] So'z ichida emoji taklifi va "noto'g'ri joylashuv" taklifi chiqmaydi; Ўзбекча/Русский/English ham ishlaydi.
 
 ### Pastki qator va bo'sh joyni bosib turish (1.5.1, D-042)
 - [ ] Özbekça: 3-qator `⇧ z x c v b n m ç ⌫` (⇧ va ⌫ keng), pastki qator `?123 , . [bo'sh joy] ' ş ⏎`; 🌐 tugmasi yo'q.
