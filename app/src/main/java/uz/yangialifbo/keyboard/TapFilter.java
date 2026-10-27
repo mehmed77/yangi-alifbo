@@ -4,9 +4,14 @@ package uz.yangialifbo.keyboard;
  * "Oson yoziş" (1.9.0 F2): sakrovchi tegish filtri va uzoq bosish vaqtlari. Android'siz — test qilinadi.
  *
  * Qo'li titraydigan foydalanuvchida barmoq tugmadan ko'tarilib, 20–120 ms ichida yana tegib ketadi — bitta harf ikki marta
- * yoziladi. Filtr: harf tugmasi **aynan shu tugma** qo'yib yuborilgandan keyin WINDOW_MS ichida yana bosilsa va harf modeli
- * bo'yicha shu harfning takrorlanishi kam ehtimolli bo'lsa (P < P_MIN) — bosish tashlanadi. `katta`, `ikki`, `Alloh` — modelda
+ * yoziladi. Filtr: oldingi harf qo'yib yuborilgandan keyin WINDOW_MS ichida **o'sha joy** yana bosilsa va harf modeli bo'yicha
+ * oldingi harfning takrorlanishi kam ehtimolli bo'lsa (P < P_MIN) — bosish tashlanadi. `katta`, `ikki`, `Alloh` — modelda
  * qo'shaloq ehtimoli yuqori, o'tadi (TapEval bilan o'lchangan). Harf modeli yo'q bo'lsa — lug'atdan olingan DOUBLE_OK ro'yxati.
+ *
+ * "O'sha joy" — TouchDecoder'dan OLDIN, xom geometriya bo'yicha: eng yaqin tugma oldingi bosishning eng yaqin tugmasi yoki yozilgan
+ * harfi, yoki bosish nuqtasi oldingi nuqtadan NEAR × tugma eni ichida. Dekoder tanlagan harf bo'yicha tekshirilsa, sakrashda harf
+ * modeli takrorni kam ehtimolli deydi va dekoder tugma chetidagi bosishni qo'shni harfga o'tkazadi — filtr uni tanimaydi va
+ * qo'shni harf yoziladi (1.9.0 tester: uz 12%, ru 22.5%). Shuning uchun qaror dekoder natijasiga bog'liq emas.
  *
  * Maxfiylik: faqat oxirgi qo'yib yuborilgan harf va vaqti xotirada (maydon almashganda tozalanadi), diskka hech narsa yozilmaydi.
  */
@@ -20,6 +25,11 @@ final class TapFilter {
      * uchun filtr faqat "Keksalar uçun" orqali yoqiladi (alohida almashtirgich — faqat öçiriş uçun).
      */
     static final float P_MIN = 0.05f;
+    /**
+     * "O'sha nuqta" radiusi (tugma eni ulushida): sakrash tugma chegarasidan o'tib qo'shni tugmaga tushsa ham taniladi.
+     * TapEval (dekoder bilan): sakrash nuqtasi oldingi nuqtadan σ = 0.12 tugma eni; 0.5 — deyarli hammasi ichida.
+     */
+    static final float NEAR = 0.5f;
     /** Uzoq bosish sozlamasi: 0 — "Avto" (tizim "Touch & hold delay" ga bo'ysunadi). */
     static final int LONG_AUTO = 0;
     /** Sozlashdagi tanlovlar (ms); 0 — Avto. */
@@ -37,37 +47,67 @@ final class TapFilter {
     // Sozlanadigan (faqat TapEval jadvali uchun) — ilovada doim standart qiymatlar
     int window = WINDOW_MS;
     float pMin = P_MIN;
+    float near = NEAR;
 
     private Lang lang;            // prior yo'q bo'lganda DOUBLE_OK ro'yxati shu tilniki
-    private char last;            // oxirgi qo'yib yuborilgan harf (kichik); 0 — harf emas yoki hali yo'q
+    private char last;            // oxirgi yozilgan harf (kichik, dekoderdan keyin); 0 — harf emas yoki hali yo'q
+    private char lastRaw;         // o'sha bosishdagi geometrik eng yaqin tugma harfi
+    private float lastX = Float.NaN, lastY = Float.NaN;   // o'sha bosish nuqtasi (NaN — noma'lum, masalan sirpanishdan keyin)
     private long lastUp;
 
     /** Faol til (harflar sahifasi); null — prior yo'q bo'lsa hech narsa tashlanmaydi. */
     void setLang(Lang l) { lang = l; }
 
     /**
-     * Bosish tashlanadimi. prior — LetterModel keyingi harf ehtimollari (KeyboardView'dagi TouchDecoder priori, alphabet tartibida,
-     * oldingi harf yozilgandan keyin hisoblangan); null — faqat DOUBLE_OK ro'yxati.
+     * Bosish tashlanadimi (dekoderdan oldin). raw — geometrik eng yaqin harf tugmasi, (x, y) — bosish nuqtasi, keyW — tugma eni
+     * (shu birlikda). prior — LetterModel keyingi harf ehtimollari (KeyboardView'dagi TouchDecoder priori, alphabet tartibida,
+     * oldingi harf yozilgandan keyin hisoblangan); null — faqat DOUBLE_OK ro'yxati. Takror ehtimoli **oldingi yozilgan harf**
+     * bo'yicha: sakrash o'sha harfni qaytaradi (yoki dekoder uni qo'shniga buradi) — ikkalasida ham tashlanadi.
      */
-    boolean drop(char letter, long downTime, float[] prior, String alphabet) {
-        char c = Character.toLowerCase(letter);
-        if (last == 0 || c != last) return false;
+    boolean drop(char raw, float x, float y, float keyW, long downTime, float[] prior, String alphabet) {
+        if (last == 0) return false;
         long dt = downTime - lastUp;
         if (dt < 0 || dt >= window) return false;
-        int i = prior == null || alphabet == null ? -1 : alphabet.indexOf(c);
+        char r = Character.toLowerCase(raw);
+        boolean same = r != 0 && (r == last || r == lastRaw);
+        if (!same && keyW > 0) {             // tugma chetidan qo'shni tugmaga o'tgan sakrash (NaN — taqqoslash false)
+            float dx = x - lastX, dy = y - lastY, lim = near * keyW;
+            same = dx * dx + dy * dy <= lim * lim;
+        }
+        if (!same) return false;
+        int i = prior == null || alphabet == null ? -1 : alphabet.indexOf(last);
         if (i >= 0 && i < prior.length) return prior[i] < pMin;
-        return lang != null && !doubleOk(c, lang);
+        return lang != null && !doubleOk(last, lang);
     }
 
-    /** Tugma qo'yib yuborildi: harf (tashlangan bo'lsa ham — ketma-ket sakrashlar uchun) yoki 0 — boshqa tugma. */
-    void up(char letter, long upTime) {
-        last = Character.toLowerCase(letter);
+    /** Joysiz (testlar, prior jadvallari): faqat harf bo'yicha — raw == oldingi harf. */
+    boolean drop(char letter, long downTime, float[] prior, String alphabet) {
+        return drop(letter, Float.NaN, Float.NaN, 0, downTime, prior, alphabet);
+    }
+
+    /**
+     * Tugma qo'yib yuborildi. written — yozilgan harf (0 — boshqa tugma, variant, surish), raw va (x, y) — o'sha bosishning geometrik
+     * tugmasi va nuqtasi. dropped — bosish sakrash deb tashlangan: oxirgi harf va nuqta o'zgarmaydi, faqat vaqt (ketma-ket sakrashlar).
+     */
+    void up(char written, char raw, float x, float y, boolean dropped, long upTime) {
         lastUp = upTime;
+        if (written != 0 && dropped && last != 0) return;
+        last = Character.toLowerCase(written);
+        lastRaw = written == 0 ? 0 : Character.toLowerCase(raw);
+        lastX = written == 0 ? Float.NaN : x;
+        lastY = written == 0 ? Float.NaN : y;
+    }
+
+    /** Joysiz: harf (tashlangan bo'lsa ham — ketma-ket sakrashlar uchun) yoki 0 — boshqa tugma. */
+    void up(char letter, long upTime) {
+        up(letter, letter, Float.NaN, Float.NaN, false, upTime);
     }
 
     /** Yangi maydon: oldingi harf unutiladi. So'z chegarasida chaqirilmaydi (böşliq — up(0, …)). */
     void reset() {
         last = 0;
+        lastRaw = 0;
+        lastX = lastY = Float.NaN;
         lastUp = 0;
     }
 
@@ -96,6 +136,12 @@ final class TapFilter {
 
     /** ⌫ takrori tezligi: uzoq bosish ≥ 600 bo'lsa sekinroq (100 ms) — bir zumda ko'p belgi o'chmasin. */
     static int repeatMs(int longPress) { return longPress >= 600 ? 100 : 50; }
+
+    /**
+     * Boshqa panellardagi bosib turish (takliflar qatori: yashirish 600, asbob 450 ms): o'z qiymatidan, lekin uzoq bosish
+     * sozlamasidan qisqa emas. Avto (350) da — o'zgarishsiz.
+     */
+    static int holdMs(int base, int longPress) { return Math.max(base, longPress); }
 
     /** Sozlashdagi nom (yangi alifboda). */
     static String longName(int choice) {

@@ -184,6 +184,9 @@ final class KeyboardView extends View {
         repeatMs = TapFilter.repeatMs(ms);
     }
 
+    /** Joriy uzoq bosish (ms) — emoji paneli va takliflar qatori ham shunga bo'ysunadi. */
+    int longPressMs() { return longPressMs; }
+
     /** Tugma ovozi: AudioManager.playSoundEffect — ruxsat talab qilmaydi; ovozsiz/tebranish rejimida jim. */
     void setSound(boolean on) {
         sound = on;
@@ -592,10 +595,12 @@ final class KeyboardView extends View {
         delSwipe = false;
         delWords = 0;
         downX = x;
-        // Sakrovchi tegish: aynan shu harf hozirgina qo'yib yuborilgan va takrori kam ehtimolli — tebranish, ovoz, harf yo'q.
+        // Sakrovchi tegish: o'sha joy (xom geometrik tugma/nuqta — dekoder natijasi emas, u sakrashni qo'shni harfga burishi
+        // mumkin) hozirgina qo'yib yuborilgan va oldingi harf takrori kam ehtimolli — tebranish, ovoz, harf yo'q.
         // Prior oxirgi yozilgan harfdan keyin yangilanmagan bo'lsa (ilova kursorni hali xabar qilmagan) — DOUBLE_OK ro'yxati.
-        bounce = k != null && tapFilter != null && k.code == Layouts.CHAR && k.isLetter()
-                && tapFilter.drop(k.text.charAt(0), SystemClock.uptimeMillis(), priorSeq != typedSeq ? filterPrior : null, filterAlphabet);
+        bounce = k != null && tapFilter != null && rawDown != null && rawDown.code == Layouts.CHAR && rawDown.isLetter()
+                && tapFilter.drop(rawDown.text.charAt(0), pressX, pressY, rawDown.w, SystemClock.uptimeMillis(),
+                        priorSeq != typedSeq ? filterPrior : null, filterAlphabet);
         if (haptics && !bounce) performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
         if (sound && !bounce && k != null) click(k.code);
         handler.removeCallbacks(longPressTask);
@@ -613,10 +618,13 @@ final class KeyboardView extends View {
         bounce = false;
         pressed = null;
         pressedPointer = -1;
-        // Filtr uchun oxirgi qo'yib yuborilgan tugma: oddiy bosilgan harf (tashlangani ham — ketma-ket sakrashlar), boshqasi — 0
-        if (tapFilter != null)
-            tapFilter.up(k != null && k.code == Layouts.CHAR && k.isLetter() && !longFired && moreKey == null && !delSwipe
-                    ? k.text.charAt(0) : (char) 0, SystemClock.uptimeMillis());
+        // Filtr uchun oxirgi qo'yib yuborilgan tugma: oddiy bosilgan harf, uning geometrik tugmasi va nuqtasi (sirpangan bo'lsa —
+        // sirpangan tugma, nuqta noma'lum); tashlangani — faqat vaqt (ketma-ket sakrashlar); boshqasi — 0
+        if (tapFilter != null) {
+            char w = k != null && k.code == Layouts.CHAR && k.isLetter() && !longFired && moreKey == null && !delSwipe ? k.text.charAt(0) : 0;
+            boolean at = w != 0 && rawDown != null;
+            tapFilter.up(w, at ? rawDown.text.charAt(0) : w, at ? pressX : Float.NaN, at ? pressY : Float.NaN, wasBounce, SystemClock.uptimeMillis());
+        }
         endCursorDrag();
         if (popup != null) popup.hidePreview();
         if (delSwipe) {
@@ -698,6 +706,7 @@ final class KeyboardView extends View {
                 if (pressed != null && pressed.code == Layouts.SHIFT && !longFired && shiftPointer < 0) {
                     // Shift ushlab turilibdi, boshqa barmoq harf bosdi — shift modifikator sifatida ishlaydi
                     handler.removeCallbacks(longPressTask);
+                    if (tapFilter != null) tapFilter.up((char) 0, SystemClock.uptimeMillis());   // Shift — boshqa tugma: keyingi harf sakrash emas
                     shiftPointer = pressedPointer;
                     pressed = null;
                     pressedPointer = -1;

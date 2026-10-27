@@ -874,6 +874,27 @@ Oyna 200 ms — keksa profilda ham yo'qotish (0.1–0.5%), 100 ms — sakrashlar
 chegarasidagi qo'shaloq (`qonun|ni`, `qamoq|qa`, `taraq|qiyot`, `ter|ror`) — harf modeli ularni bilmaydi. Qaror: `P_MIN = 0.05`,
 `WINDOW_MS = 150`; tez profil mezoni (≤ 1%) bajarilmagani uchun filtr faqat "Keksalar uçun" bilan yoqiladi. `drop()` ~20–26 ns.
 
+**Dekoder bilan (tester tuzatishi, 2026-10-27).** TapEval ikkinchi jadvali: bosish nuqtasi tugma markazi + N(0, 0.22 tugma),
+TouchDecoder (`grid`, haqiqiy prior) hal qiladi; sakrash — oldingi nuqta + N(0, 0.12). Kompilyatsiyaga `TouchDecoder.java` qo'shing.
+"eski" — filtr dekoder tanlagan harfni tekshiradi; "yangi" — xom tugma/nuqta, dekoderdan oldin (`TapFilter.NEAR = 0.5` eni).
+
+| til | profil | usul | sakrash tashlandi | sakrash → qo'shni harf | sakrash → o'sha harf | qo'shaloq yo'qoldi | boshqa harf tashlandi |
+|---|---|---|---|---|---|---|---|
+| uz | keksa | eski | 86.35% | 9.18% | 4.47% | 0% (0/7724) | 0% |
+| uz | keksa | **yangi** | **95.34%** | **0.16%** | 4.50% | **0%** (0/7724) | 0% |
+| uzc | keksa | eski | 81.73% | 13.38% | 4.89% | 0% (0/7599) | 0% |
+| uzc | keksa | **yangi** | **94.82%** | **0.27%** | 4.91% | **0%** (0/7599) | 0% |
+| uz | tez | eski / yangi | 86.3% / 95.4% | 9.21% / 0.17% | 4.5% | 38.7% / 39.0% | 0.025% / 0.086% |
+| uzc | tez | eski / yangi | 81.8% / 94.8% | 13.31% / 0.25% | 4.9% | 25.8% / 26.4% | 0.044% / 0.187% |
+
+"o'sha harf" (~4.5%) — qo'shaloq ehtimoli ≥ P_MIN bo'lgan joydagi sakrash (ataylab qo'shaloq bilan farqlab bo'lmaydi, qoida
+o'zgarmadi). Tez profilda "boshqa harf tashlandi" biroz oshdi (150 ms ichida qo'shni tugmani ataylab bosish) — filtr baribir faqat
+"Keksalar uçun" bilan. Release190Test 2-bo'lim (4 til, o'sha joy va ± 0.34 eni, P < P_MIN): eski usul 15.6–27.6% → yangi 0%.
+
+Qo'lda (telefon, "Keksalar uçun" yoqiq): tugmaning chetiga tez ikki marta tegish (`a` ning `s` tomoni) — bitta `a`, `s` yozilmaydi;
+`salom` dan keyin darhol Shift ushlab `M` — `M` yoziladi; yuqori kontrastda emoji paneli pastki tugmalari va tablar chizig'i ko'rinadi;
+"Uzun (0,9 s)" da emoji ⌫ takrori klaviaturadagi kabi sekin, taklifni yashirish uchun ≥ 0,9 s bosib turiladi.
+
 ### Imlo tekshiruvi — telefonda (1.3.0)
 - [ ] Sozlash ekrani → "Imlo tekşiruvini yoqiş" → tizim ekrani ochiladi (yoki til va kiritish); "Yangi Alifbo" tanlanadi;
       qaytganda holat "✓ Yoqilgan".
