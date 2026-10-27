@@ -116,6 +116,10 @@ public final class AlifboIME extends InputMethodService
     // "Aa" dan keyingi ⌫ — asl matn qaytadi. Faqat xotirada, keyingi tugmagacha (hech qayerga yozilmaydi).
     private String convOrig;
     private int convStart, convEnd, convCursor, convOrigCursor;
+    // Söz ustida tuzatiş (1.7.0 F3, WordAtCursor): kursor so'z ichida — takliflar butun so'z uchun. Kursordan keyin ≤ 32 belgi,
+    // faqat xotirada, keyingi yangilanishgacha (D-049). afterEmpty — matn oxirida yozilmoqda, kursordan keyingi matn qayta o'qilmaydi.
+    private WordAtCursor rec;
+    private boolean afterEmpty;
     // Noto'g'ri joylashuvda yozilgan so'z (1.6.0 F2, LayoutSwap): boshqa yozuvdagi yoqilgan tillarning kichik so'z to'plami
     // (Lang.ALL indeksi; faqat joriy tildan boshqa yozuvdagilari — to'liq paket emas, D-026). Ko'rsatilgan taklif va
     // "bu sessiyada ko'rsatma" ro'yxati — faqat xotirada, hech qayerga yozilmaydi.
@@ -401,6 +405,7 @@ public final class AlifboIME extends InputMethodService
         expectJump = false;
         chainOk = false;
         autoSpace = false;
+        rec = null; afterEmpty = false;
         // Ism va turi berilmagan maydonlarda ham almashtirish yoqiq (Şahzod) — o'rganish esa u yerda o'chiq (learnField)
         convertTool = Fields.convertAllowed(ei.inputType);
         fieldConvert = prefs.getBoolean(Settings.AUTO_CONVERT, true) && convertTool;
@@ -484,6 +489,7 @@ public final class AlifboIME extends InputMethodService
         swipeText = null;
         numAmount = null;
         numLang = null;
+        rec = null; afterEmpty = false;
         swapMuted.clear(); swapShown = null;
         // Ehtimoliy tegish: kutilayotgan bosishlar va so'z boshi tashlanadi (qator yig'indisi — faqat sonlar, keyingi maydonda tozalanadi)
         touchPrefix = null;
@@ -517,7 +523,7 @@ public final class AlifboIME extends InputMethodService
         boolean own = now - lastKeyTime <= 400 && newSelStart == newSelEnd
                 && (expectJump || lastPos < 0 || (newSelEnd >= lastPos - 2 && newSelEnd <= lastPos + 4));
         if (own) expectJump = false;
-        else { ownStart = -1; tainted = false; chainOk = false; autoSpace = false; }   // kursor ko'chdi / ilova matn qo'ydi
+        else { ownStart = -1; tainted = false; chainOk = false; autoSpace = false; afterEmpty = false; }   // kursor ko'chdi / ilova matn qo'ydi
         lastPos = newSelEnd;
         updateSuggestions();
     }
@@ -540,6 +546,7 @@ public final class AlifboIME extends InputMethodService
     private void updateSuggestions() {
         if (candidates == null) return;
         swapShown = null;                  // eski "noto'g'ri joylashuv" taklifi erta qaytishda ham qolib ketmasin
+        rec = null;                        // söz ustida tuzatiş holati ham (F3)
         if (emojiQuery != null) { refreshEmojiSearch(); return; }   // qidiruvda maydon matni o'qilmaydi, takliflar yo'q
         view.setTouchPrior(null, null);
         touchPack = null;
@@ -558,8 +565,18 @@ public final class AlifboIME extends InputMethodService
             return;
         }
         // Kursordan oldingi joriy so'z va undan oldingi 2 ta so'z kerak — 100 belgidan ortiq o'qilmaydi
-        Predictor.Context c = Predictor.context(ic.getTextBeforeCursor(Predictor.WINDOW, 0));
-        if (touch) touchFor(lp, c.prefix);
+        CharSequence before = ic.getTextBeforeCursor(Predictor.WINDOW, 0);
+        Predictor.Context c = Predictor.context(before);
+        if (touch) touchFor(lp, c.prefix);          // aqlli tegish — hamon chap bo'lak bo'yicha
+        // Söz ustida tuzatiş: kursordan keyin ≤ 32 belgi — faqat o'rganiladigan maydonda (parol/ism/manzil/inkognito emas,
+        // o'qishdan oldin tekshiriladi) va matn oxirida yozilmayotganda (afterEmpty)
+        if (!afterEmpty && learnField && !sensitiveField) {
+            CharSequence after = ic.getTextAfterCursor(WordAtCursor.AFTER_WINDOW, 0);
+            if (after != null && after.length() == 0) afterEmpty = true;
+            else rec = WordAtCursor.find(before, after);
+        }
+        boolean inside = rec != null && rec.inside();
+        if (inside) c = Predictor.context(rec.contextText(before));
         // Verguldan keyin (kontekst yo'q) ham — Predictor gap boshi ro'yxatini beradi
         boolean personalOn = prefs.getBoolean(Settings.LEARN, true) && !incognito;
         predictor.use(lp);
@@ -574,12 +591,12 @@ public final class AlifboIME extends InputMethodService
         predictor.emojiKw = emojis != null ? lp.emojiKw : null;
         predictor.emojiFilter = emojiFilter;
         predictor.emojiRecents = predictor.emojiKw == null ? null : java.util.Arrays.asList(recentEmojis());
-        String e = predictor.emojiFor(c);
+        String e = inside ? null : predictor.emojiFor(c);   // emoji va swap so'z kursor oxirida deb hisoblaydi
         if (e != null) {
             if (s.length < 3) s = java.util.Arrays.copyOf(s, 3);   // bo'sh o'rinlar null — CandidateView chizmaydi
             s[2] = e;
         }
-        s = swapSuggestion(lp, c, s, e != null);
+        if (!inside) s = swapSuggestion(lp, c, s, e != null);
         candidates.setSuggestions(s);
     }
 
@@ -952,6 +969,7 @@ public final class AlifboIME extends InputMethodService
         // Boshqa joylashuvdagi so'z taklifi: oddiy taklif yo'liga HECH QACHON tushmaydi (o'rganilmasin — privacy-guard)
         if (swapShown != null && word.equals(swapShown)) { if (!pickSwap()) updateSuggestions(); return; }
         if (EmojiData.isEmoji(word)) { pickEmoji(word); return; }
+        if (rec != null && pickRecorrect(word, rec)) return;   // söz ustida tuzatiş — butun so'z almashadi
         convOrig = null;
         candidates.setHint(null);
         InputConnection ic = getCurrentInputConnection();
@@ -986,6 +1004,41 @@ public final class AlifboIME extends InputMethodService
         candidates.setSuggestions(NONE);
         if (view.getShift() == KeyboardView.SHIFT_ONCE) view.setShift(KeyboardView.SHIFT_OFF);
         updateAutoShift();
+    }
+
+    /**
+     * Söz ustida tuzatiş (1.7.0 F3): kursor so'z ichida yoki so'z oxirida (keyin matn bor) — butun so'z (chap + o'ng bo'lak)
+     * tanlangan so'zga almashadi, kursor yangi so'z oxirida; keyin bo'sh joy bo'lsa — undan keyin (ikkinchi bo'sh joy
+     * qo'shilmaydi). O'rganilmaydi. Ko'rsatilgandan keyin matn o'zgargan bo'lsa — false (oddiy yo'l).
+     */
+    private boolean pickRecorrect(String word, WordAtCursor r) {
+        rec = null;
+        InputConnection ic = getCurrentInputConnection();
+        if (ic == null || selStart != selEnd || !learnField || sensitiveField) return false;
+        ic.beginBatchEdit();
+        WordAtCursor now = WordAtCursor.find(ic.getTextBeforeCursor(64, 0), ic.getTextAfterCursor(WordAtCursor.AFTER_WINDOW, 0));
+        boolean ok = r.same(now);
+        if (ok) {
+            ic.deleteSurroundingText(r.left.length(), r.right.length());
+            // newCursorPosition 2 — kursor so'zdan keyingi bo'sh joydan keyin (selStart kechikishiga bog'liq emas)
+            ic.commitText(word, 1 + r.skipAfter());
+        }
+        ic.endBatchEdit();
+        if (!ok) return false;
+        // O'rganilmaydi (personal.learn chaqirilmaydi)
+        convOrig = null;
+        candidates.setHint(null);
+        endChain(false);
+        logic.reset();
+        ownStart = -1;
+        tainted = false;
+        autoSpace = false;
+        expectJump = true;
+        lastKeyTime = SystemClock.uptimeMillis();
+        candidates.setSuggestions(NONE);
+        if (view.getShift() == KeyboardView.SHIFT_ONCE) view.setShift(KeyboardView.SHIFT_OFF);
+        updateAutoShift();
+        return true;
     }
 
     // ---------- yorliqlar ----------

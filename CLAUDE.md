@@ -48,6 +48,7 @@ bo'lgan oddiy foydalanuvchilar — maxfiylik birinchi o'rinda (internetsiz, hech
 | `TextRestorer` | 1.7.0 F1: "Aa" butun matnni tiklash — apostrofsiz/belgisiz so'zlar gap bo'yicha Viterbi (bigram + o'ng kontekst, `KEEP_BONUS`); atoqli ot/KATTA/URL/shaxsiy so'z tegilmaydi; `Result.map` — kursor joyi (Android'siz) | `SkeletonIndex`, `Suggester`, → `AlifboIME.restoreText` |
 | `NumberWords` | Summa/son so'z bilan: kursordan oldingi raqam (karta/telefon/sana rad) → uz/uzc/ru/en so'zlari, `(…) söm` (Android'siz) | `Transliterator`, → `AlifboIME`, `CandidateView` |
 | `EmojiKeywords` | O'zbekcha emoji taklifi: `emoji_kw_<til>.txt` (CLDR + qo'lda) bo'yicha kalit → emoji; `Predictor.emojiFor` (Android'siz) | `LanguagePack`, `Predictor` |
+| `WordAtCursor` | Söz ustida tuzatiş (1.7.0 F3): kursor so'z ichida — chap/o'ng bo'lak, keyingi belgi, `contextText` (butun so'z bo'yicha takliflar), `skipAfter` (Android'siz) | `Suggester` → `AlifboIME.updateSuggestions/pickRecorrect` |
 | `KeySize` | Klaviatura o'lchami S/M/L/XL: qator balandligi, harf masshtabi, ekran cheklovi (Android'siz) | → `KeyboardView`, `KeyPopupView` |
 | `TouchDecoder` | Ehtimoliy tegish: langar (markaz 70%) — o'sha harf, chetda Gauss × harf ehtimoli; ⌫ qoidasi; qator siljishi faqat xotirada (Android'siz) | → `KeyboardView` |
 | `LetterModel` | Harf modeli P(harf \| oldingi 1–4 harf), `<til>_letters.txt` (statik, lug'atdan; Android'siz) | `LanguagePack`, → `AlifboIME` |
@@ -72,7 +73,11 @@ Boshqa joylar: `app/src/main/assets/` (lug'at, n-gram, blocklist, emoji), `tests
    - Parol, email, manzil, ism maydonlarida va inkognito (`IME_FLAG_NO_PERSONALIZED_LEARNING`) rejimida **hech narsa eslab qolinmaydi**.
    - Shaxsiy fayllar faqat `getNoBackupFilesDir()` da va `KeystoreCodec` bilan shifrlangan. Keystore ishlamasa — diskka
      yozilmaydi (hech qachon ochiq matnga qaytilmaydi); o'qib bo'lmagan fayl ustidan yozilmaydi (`loadFailed`).
-   - Kursordan oldin ko'pi bilan 100 belgi o'qiladi (`Predictor.WINDOW`). Bufer o'qilmaydi. Log, analitika yo'q.
+   - Kursordan oldin ko'pi bilan 100 belgi o'qiladi (`Predictor.WINDOW`). Kursordan **keyin** ko'pi bilan 32 belgi
+     (`WordAtCursor.AFTER_WINDOW`, söz ustida tuzatiş, D-049; foydalanuvchi roziligi 2026-10-27) — faqat xotirada, keyingi
+     yangilanishgacha, hech narsa saqlanmaydi/o'rganilmaydi; parol va o'rganilmaydigan maydonlarda (`learnField`, `sensitiveField` —
+     o'qishdan OLDIN tekshiriladi) umuman o'qilmaydi; matn oxirida yozilayotganda qayta o'qilmaydi (`afterEmpty`).
+     Bufer o'qilmaydi. Log, analitika yo'q.
      **Yagona istisno:** "Aa" konvertor — faqat foydalanuvchi bosganda belgilangan yoki butun maydon matnini o'qiydi
      (`getExtractedText`); asl matn faqat xotirada, ⌫ bilan bekor qilish uchun keyingi tugmagacha (D-023).
    - Nusxa/kesish/qo'yish — faqat `performContextMenuAction` (ilova o'zi bajaradi), `ClipboardManager` ishlatilmaydi.

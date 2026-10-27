@@ -39,6 +39,15 @@ Format: eng yangisi tepada. Har vazifa oxirida "Chiqarilmagan" bo'limiga yozing;
   O'lchov (`tests/SpaceEval.java`, docs/TESTING.md): yolg'on bo'linish barcha tillarda ≤ 0.3% (FP3 ≤ 0.17%) — tiklash (top-3)
   uz 53–55%, uzc 69–71%, ru 61–62%, en 75–78%. Rejadagi R3 ≥ 75% mezoni uz va ru'da bajarilmadi (lug'at chastotalari yetishmaydi) —
   yoqiq qoldirish/o'chirish koordinator qarori (`Predictor.spaceSplit`).
+### Qo'shildi
+- **Söz ustida tuzatiş (1.7.0 F3, `WordAtCursor`, D-049):** kursor so'z ichiga qo'yilsa (`mak|tbga`, imlo tekshiruvi chizig'i
+  ustiga bosilsa) takliflar butun so'z uchun chiqadi va tanlansa butun so'z almashadi (`maktabga|`), bo'sh joy qo'shilmaydi.
+  Ajratilgan gaplarda opechatka top-3: uzc 92.6%, ru 90.6%, en 96.8%, uz 76% (lug'atdagi so'zlar: 95–98%); apostrofsiz uz 79%
+  (lug'atdagilar 95%). Kursordan keyin ko'pi bilan 32 belgi o'qiladi — faqat o'rganiladigan maydonda, matn oxirida yozishda
+  o'qilmaydi; saqlanmaydi, o'rganilmaydi.
+### Tuzatildi
+- Kursor so'z ichida taklif tanlansa faqat chap bo'lak almashib `kitob obni` chiqardi; so'z oxirida, keyin matn bo'lsa —
+  ikki bo'sh joy (`salom  dunyo`). Endi butun so'z almashadi, mavjud bo'sh joydan keyin kursor qo'yiladi.
 
 ## 1.6.0 — 2026-10-26 (versionCode 16)
 Funksiyalarni `product-ideas` tanladi, uchta kod agenti parallel yozdi, `tester`, `privacy-guard`, `linguist` tekshirdi.

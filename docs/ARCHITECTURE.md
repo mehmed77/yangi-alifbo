@@ -195,6 +195,21 @@ CandidateView.setSuggestions(String[]) — 0-element o'rtada qalin
 - Ishga tushmaydi: faol tilda ma'lum (lug'at yoki shaxsiy ≥ 2) yoki yozilayotganda davomi bor, < 3 harf, KATTA HARF, raqam,
   parol/texnik/inkognito maydon, "Kirillda yozing — lotinda chiqsin" (D-027). Yangi o'qish yo'q (o'sha 100 belgi; `pickSwap` — 64,
   `onPick` bilan bir xil), hech narsa saqlanmaydi.
+
+### Söz ustida tuzatiş (1.7.0 F3, `WordAtCursor`, D-049)
+- `updateSuggestions`: takliflar shartlaridan keyin, faqat `learnField && !sensitiveField` va `!afterEmpty` bo'lsa —
+  `getTextAfterCursor(WordAtCursor.AFTER_WINDOW = 32)`. Bo'sh qaytsa — `afterEmpty = true` (matn oxirida yozilmoqda, keyingi
+  tugmalarda qayta o'qilmaydi; kursor foydalanuvchi tomonidan ko'chsa — `onUpdateSelection` else-tarmog'ida tushiriladi).
+- `WordAtCursor.find(before, after)`: `left = Suggester.currentWord(before)` (bo'sh bo'lsa null), `right` — `after` boshidagi
+  so'z belgilari (oxiridagi apostroflarsiz), `next` — so'zdan keyingi belgi. `inside()` (o'ng bo'lak bor) — `Predictor.context(
+  rec.contextText(before))`: so'z kursor oxirida turgandek (tiklash, tuzatish, davomlar butun so'z bo'yicha); emoji va
+  `swapSuggestion` o'tkaziladi. Aqlli tegish — hamon chap bo'lak bo'yicha. `!inside()` — faqat `next` bo'sh joy/tinish bo'lsa.
+- `onPick` (swap va emojidan keyin) → `pickRecorrect`: batch ichida before(64)/after(32) qayta o'qiladi, `WordAtCursor.same`
+  bo'lmasa — oddiy yo'l; aks holda `deleteSurroundingText(left, right)` + `commitText(word, 1 + skipAfter())` (keyingi bo'sh
+  joydan keyin — ikkinchi bo'sh joy yo'q; `selStart` kechikishiga bog'liq emas). O'rganilmaydi, `autoSpace = false`.
+- Ishlamaydi: matn oxiri, kursor so'z boshida, belgilangan matn, so'z > 32 harf yoki oyna chegarasida kesilgan, `after == null`,
+  parol/ism/manzil/inkognito/texnik maydon, emoji qidiruvi, raqam paneli.
+
 Takliflar faqat: o'zbekcha klaviatura, `fieldSuggest`, sozlama yoqilgan, tanlov yo'q.
 
 ### Tushib qolgan bo'sh joy (1.7.0 F2, `SpaceSplit`)
@@ -280,7 +295,8 @@ Codec:
 |---|---|---|
 | Shaxsiy so'zlar | max 3000, taklif uchun ≥2 marta (lug'atda bo'lsa 1), uzunlik 2–24 | `PersonalWords` |
 | Shaxsiy iboralar | max 20000, taklif uchun ≥2 marta | `PersonalPhrases` |
-| Kontekst oynasi | kursordan oldin 100 belgi | `Predictor.WINDOW` |
+| Kontekst oynasi | kursordan oldin 100 belgi; keyin — 32 (faqat söz ustida tuzatiş, matn oxirida o'qilmaydi) | `Predictor.WINDOW`, `WordAtCursor.AFTER_WINDOW` |
+| Söz ustida tuzatiş | so'z ≤ 32 harf (`MAX_WORD`), chap bo'lak bo'sh emas | `WordAtCursor` |
 | Tuzatish | ≥3 harf, masofa 1, qo'shni harf bonusi 0.7, shaxsiy +100 | `Corrector`, `Predictor` |
 | Apostrofsiz tiklash | ≥2 harf, variant ≥ 5× yozilgan shakldan (to'ldirishda lug'atdagi shakldan 20×), bigram ×5, ≤ 2 aniq variant | `Predictor.RESTORE_*`, `SkeletonIndex` |
 | Tushib qolgan bo'sh joy | so'z ≥ 5, bo'lak ≥ 2 (2 harfli — faqat bigram bilan), ≤ 2 taklif; bigramsiz bo'lak ≥ uz 5 / uzc 2 / ru 10 / en 2 (million so'zga) | `SpaceSplit` (SpaceEval bilan sozlangan) |
