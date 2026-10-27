@@ -176,6 +176,7 @@ Predictor.predict(context, 3, shift):
    — har nomzod: prefiksga mos, takrorlanmagan, Blocklist va yashirilganlar filtri; display() — katta-kichik harf
 AlifboIME.swapSuggestion() (1.6.0 F2, updateSuggestions oxiri) — noto'g'ri joylashuvda yozilgan so'z: prefiks (yoki bitta
    bo'sh joydan oldingi so'z) faol tilda "o'lik" → LayoutSwap.decide(…, swap_<boshqa yozuvdagi til>) → topilsa o'rtaga (0-element)
+   → topilmasa (1.8.0 F1) CrossLang.decide(…, swap_uz | swap_uzc): en/ru rejimida yozilgan o'zbekcha so'z → o'sha yo'l (swapOut)
              ▼
 CandidateView.setSuggestions(String[]) — 0-element o'rtada qalin
   ├─ bosish        → AlifboIME.onPick: joriy so'z o'chiriladi, "so'z " yoziladi, o'rganiladi (o'zimiz yozgan bo'lsa)
@@ -195,6 +196,20 @@ CandidateView.setSuggestions(String[]) — 0-element o'rtada qalin
 - Ishga tushmaydi: faol tilda ma'lum (lug'at yoki shaxsiy ≥ 2) yoki yozilayotganda davomi bor, < 3 harf, KATTA HARF, raqam,
   parol/texnik/inkognito maydon, "Kirillda yozing — lotinda chiqsin" (D-027). Yangi o'qish yo'q (o'sha 100 belgi; `pickSwap` — 64,
   `onPick` bilan bir xil), hech narsa saqlanmaydi.
+
+### Boshqa til rejimida yozilgan o'zbekcha so'z (1.8.0 F1, `CrossLang`)
+- Yo'nalishlar faqat o'zbek tiliga qarab (`CrossLang.pair`): en → uz, ru → uzc, ru → uz (`EN_UZ`, `RU_UZC`, `RU_UZ` — CrossEval
+  natijasiga qarab o'chiriladigan bayroqlar). uz → en / uzc → ru yo'q — kod almashinuvi gap ichida, bitta so'z uchun til almashtirish noqulay.
+- Variantlar (`variants`, ≤ 32, o'zgarishlar soni 0…3 bo'yicha o'sib, chapdan o'ngga): en — `Lang.UZ.canonical(Transliterator.convert(
+  lower, TO_NEW))` (sh → ş, o' → ö), noaniq `o → ö`, `g → ğ`, `h ↔ x`; ru → uzc — noaniq `у → ў`, `к → қ`, `г → ғ`, `х → ҳ`
+  (`ы`/`щ` — variant yo'q); ru → uz — kirill variantlari (ё saqlangan) → yangi lotin, takrorlar tashlanadi.
+- `decide`: LayoutSwap shartlari (faol tilda ma'lum yoki davomi bor, < 3 harf, KATTA, raqam/belgi) + so'z faol til yozuvida bo'lishi
+  shart; ro'yxatdagi (`LayoutSwap.Words`) eng kichik daraja, teng — kam o'zgarishli; uz da ro'yxatda yo'q shakl — `UzMorph`
+  (≥ 5 harf, faqat ≤ 1 o'zgarishli variant — `MORPH_MAX_FLIPS`); 3 harfli natija — daraja ≤ 2; uzc ko'rsatishda yozilgan ё qaytadi.
+- `AlifboIME`: `loadSwapWords` — `crossScript || CrossLang.pair` (en faol: uz to'plami, ru faol: uzc); `swapSuggestion` — LayoutSwap
+  sikli natija bermasa nishon: ru → uzc (yoqiq va `!(cyrToLat && fieldConvert)`), aks holda uz; en → uz. Natija massivi va holat —
+  umumiy `swapOut` (LayoutSwap bilan bayt-bayt bir xil); `pickSwap`/`onPick`/`onHide` o'zgarishsiz: o'rganilmaydi, til almashadi,
+  bosib turish — `swapMuted` (faqat sessiya). Shartlar `swapSuggestion` niki: parol/texnik/inkognito, takliflar o'chiq, D-027 — yo'q.
 
 ### Söz ustida tuzatiş (1.7.0 F3, `WordAtCursor`, D-049)
 - `updateSuggestions`: takliflar shartlaridan keyin, faqat `learnField && !sensitiveField` va `!afterEmpty` bo'lsa —
@@ -301,6 +316,7 @@ Codec:
 | Apostrofsiz tiklash | ≥2 harf, variant ≥ 5× yozilgan shakldan (to'ldirishda lug'atdagi shakldan 20×), bigram ×5, ≤ 2 aniq variant | `Predictor.RESTORE_*`, `SkeletonIndex` |
 | Tushib qolgan bo'sh joy | so'z ≥ 5, bo'lak ≥ 2 (2 harfli — faqat bigram bilan), ≤ 2 taklif; bigramsiz bo'lak ≥ uz 5 / uzc 2 / ru 10 / en 2 (million so'zga) | `SpaceSplit` (SpaceEval bilan sozlangan) |
 | Noto'g'ri joylashuv | ≥ 3 harf (moslangan), ≤ 8 nomzod, top 15 000 so'z (uz 22 000), uz o'zak+qo'shimcha ≥ 5 harf | `LayoutSwap` |
+| Boshqa til rejimidagi o'zbekcha so'z | ≥ 3 harf, ≤ 32 variant, ≤ 3 o'zgarish, uz o'zak+qo'shimcha — ≥ 5 harf va ≤ 1 o'zgarish; 3 harfli — daraja ≤ 2 | `CrossLang` (CrossEval bilan tekshirilgan) |
 | Qo'shimchali shakllar | kalit ≥ 4 harf, o'zak ≥ 3 harf (fe'l — `SHORT_VERB`) va f ≥ 3, ≤ 3 o'zak, natija ≤ 24 harf; jadval: o'zak f ≥ 20, sanoq ≥ 3; to'g'ri shaklga ham tuzatish — nomzod f ≥ 100 | `Suffixes`, `Predictor.SUFFIX_KEEP_FREQ` (SuffixEval bilan sozlangan) |
 | Oxirgi emojilar | 32 | `EmojiRecents.MAX` |
 | Uzoq bosish / ⌫ takrori | 380 ms / 50 ms; taklifni yashirish 600 ms | `KeyboardView`, `CandidateView` |

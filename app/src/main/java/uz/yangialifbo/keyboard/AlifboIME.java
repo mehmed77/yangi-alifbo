@@ -604,6 +604,7 @@ public final class AlifboIME extends InputMethodService
     /**
      * Joriy tildan boshqa yozuvdagi yoqilgan tillarning so'z to'plami (uz faol: ru, uzc; ru faol: uz, en) — fonda, faqat kerakli
      * tillar; keraksizi darhol bo'shatiladi. Kamida ikki xil yozuvdagi til yoqilmagan bo'lsa — hech narsa yuklanmaydi.
+     * 1.8.0 F1 (CrossLang): en faol — uz to'plami ham (en rejimida yozilgan o'zbekcha so'z), ru faol — uzc ham.
      */
     private void loadSwapWords() {
         final Lang cur = currentLang();
@@ -613,7 +614,7 @@ public final class AlifboIME extends InputMethodService
         StringBuilder key = new StringBuilder();
         for (int i = 0; i < Lang.ALL.length; i++) {
             Lang l = Lang.ALL[i];
-            if (on.contains(l.id) && LayoutSwap.crossScript(cur, l)) { need[i] = true; key.append(l.id).append(','); }
+            if (on.contains(l.id) && (LayoutSwap.crossScript(cur, l) || CrossLang.pair(cur, l))) { need[i] = true; key.append(l.id).append(','); }
         }
         final String want = key.toString();
         if (want.equals(swapNeed)) return;
@@ -672,22 +673,38 @@ public final class AlifboIME extends InputMethodService
             if (ws[i] == null || !LayoutSwap.crossScript(lp.lang, t)) continue;
             if (t == Lang.UZ_CYRL && cyrToLat && fieldConvert) continue;   // Ўзбекча klaviaturasi bu yerda lotin yozadi
             String r = LayoutSwap.decide(typed, lp.lang, t, ws[i], known);
-            if (r == null) continue;
-            String[] out = new String[3];
-            out[0] = r;
-            int k = 1;
-            for (int j = 0; j < s.length && k < (emoji ? 2 : 3); j++) {
-                if (s[j] == null || (emoji && j == 2) || s[j].equalsIgnoreCase(r)) continue;
-                out[k++] = s[j];
-            }
-            if (emoji && s.length > 2) out[2] = s[2];
-            swapShown = r;
-            swapTyped = typed;
-            swapTarget = t;
-            swapAfterSpace = after;
-            return out;
+            if (r != null) return swapOut(r, t, typed, after, s, emoji);
+        }
+        // 1.8.0 F1: boshqa til rejimida yozilgan o'zbekcha so'z (CrossLang) — en → uz; ru → uzc (yoqiq va kirill yoziladi), aks holda ru → uz
+        Lang t = null;
+        if (lp.lang == Lang.RU) {
+            java.util.Set<String> on = Settings.enabledLangs(prefs);
+            t = on.contains(Lang.UZ_CYRL.id) && !(cyrToLat && fieldConvert) && CrossLang.pair(Lang.RU, Lang.UZ_CYRL)
+                    ? Lang.UZ_CYRL : Lang.UZ;
+        } else if (lp.lang == Lang.EN) t = Lang.UZ;
+        int ti = t == null ? -1 : java.util.Arrays.asList(Lang.ALL).indexOf(t);
+        if (ti >= 0 && ws[ti] != null) {
+            String r = CrossLang.decide(typed, lp.lang, t, ws[ti], known);
+            if (r != null) return swapOut(r, t, typed, after, s, emoji);
         }
         return s;
+    }
+
+    /** Almashtirish taklifi o'rtada, qolganlari suriladi (takror tashlanadi), emoji 3-o'rinda qoladi; pickSwap uchun holat. */
+    private String[] swapOut(String r, Lang t, String typed, boolean after, String[] s, boolean emoji) {
+        String[] out = new String[3];
+        out[0] = r;
+        int k = 1;
+        for (int j = 0; j < s.length && k < (emoji ? 2 : 3); j++) {
+            if (s[j] == null || (emoji && j == 2) || s[j].equalsIgnoreCase(r)) continue;
+            out[k++] = s[j];
+        }
+        if (emoji && s.length > 2) out[2] = s[2];
+        swapShown = r;
+        swapTyped = typed;
+        swapTarget = t;
+        swapAfterSpace = after;
+        return out;
     }
 
     /**

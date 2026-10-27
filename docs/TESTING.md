@@ -668,6 +668,41 @@ java -cp /tmp/ev uz.yangialifbo.keyboard.RecorrectEval app/src/main/assets uz le
   taklif bilan bir xil — F3 yangi yolg'on taklif qo'shmaydi (bu `Predictor` tuzatish chegaralari masalasi).
 - Baza 0% — eski `onPick` so'z ichida doim matnni buzardi (xato tasdiqlandi). Matn butunligi (`WordAtCursorTest` 8) — 100%.
 
+### Boshqa til rejimida yozilgan o'zbekcha so'z: oflayn baholash (1.8.0 F1, 2026-10-27)
+`tests/CrossEval.java` (`run_tests.sh` ga kirmaydi — korpus repoda yo'q; `SwapEval` korpus o'quvchilaridan foydalanadi). D-041 bo'linmasi:
+uz/uzc — Leipzig `% 25 == 0` (11 244 gap; uz — kirill → yangi lotin), ru/en — Tatoeba `% 50 == 0` (SwapEval dagi `ru_hold.txt`,
+`en_hold.txt`). 3 urug' × 2000 so'z (R1) / 2000 gap (FP). Faol til lug'ati — haqiqiy `ru_words.txt`/`en_words.txt` (`Known`, so'z
+tugagan — davomi tekshirilmaydi), shaxsiy yo'q.
+```
+javac -encoding UTF-8 -d /tmp/ev <CORE> $K/Layouts.java $K/LayoutSwap.java $K/CrossLang.java tests/SwapEval.java tests/CrossEval.java
+java -cp /tmp/ev uz.yangialifbo.keyboard.CrossEval app/src/main/assets E:/lz/uzb_community_2017/uzb_community_2017-sentences.txt ru_hold.txt en_hold.txt 2000 1,2,3 8
+```
+**R1** — o'zbekcha so'z (≥ 3 harf, faol til lug'ati bu yozuvni bilmaydi) faol til klaviaturasida "yozildi" → `decide` asl so'zni
+qaytardi (katta-kichik harfsiz). E1 — en, apostrofli (`ö→o'`, `ğ→g'`, `ş→sh`, `ç→ch`, `ʼ→'`); E2 — en, apostrofsiz (`ö→o`, `ğ→g`,
+tutuq tushadi); E3 — ru → uzc (`ў→у қ→к ғ→г ҳ→х`); E4 — o'sha kirish, nishon yangi lotin. **R1-list** — asl so'z `swap_<til>.txt` da
+yoki `UzMorph` bilan tanilgan. **FPc** — Tatoeba gaplarining har so'zi o'z rejimida (ru — uzc yoki uz nishonidan biri chiqsa);
+**FPt** — har so'zga bitta qo'shni-harf opechatkasi (`RecorrectEval` (a), natija lug'atda yo'q).
+
+| Tajriba | So'zlar | **R1** (mezon) | Aniqlik (≥ 95%) | Noto'g'ri | Ro'yxatda | R1-list (≥ 90%) |
+|---|---|---|---|---|---|---|
+| E1 en→uz (o') | 6000 | **82.6%** (≥ 80) ✔ | 99.4% | 0.52% | 82.9% | 99.6% |
+| E2 en→uz (o) | 6000 | **81.0%** (≥ 70) ✔ | 98.9% | 0.88% | 82.7% | 97.9% |
+| E3 ru→uzc | 6000 | **78.9%** (≥ 70) ✔ | 99.3% | 0.55% | 79.4% | 99.4% |
+| E4 ru→uz | 6000 | **81.4%** (≥ 65) ✔ | 98.1% | 1.60% | 83.2% | 97.8% |
+
+| Til | So'zlar | **FPc** (≤ 0.1%) | Opechatkalar | **FPt** (≤ 1.0%) |
+|---|---|---|---|---|
+| en | 45 928 | 3 (**0.007%**) ✔ — `Nay`, `Pona`, `Boldi → Böldi` | 40 823 | 131 (**0.32%**) ✔ — `xar (car) → har`, `xid → hid` |
+| ru | 34 300 | 19 (**0.055%**) ✔ — o'zlashma: `болгарка → bolgarka`, `эсперанто` | 28 814 | 126 (**0.44%**) ✔ — `колмар → qolmar` |
+
+- "Noto'g'ri"ning ko'pi korpusning o'z xatosi (`xaqiqiy → haqiqiy`, `хакикий → ҳақиқий`, `ro'yhatdan → röyxatdan`) yoki ikki ma'noli juft
+  (`boyi/böyi`, `tolasi/tölasi`, `булар/бўлар`). Topilmaganlar: ro'yxatda yo'q so'zlar (lug'atda f=0, ismlar), apostrofsiz tutuqli
+  so'zlar (`malumot`, `taminlash` — tutuq variant emas), 3 harfli kam ishlatiladigan (`ahd`, `urf`), KATTA qisqartma (`АКШ`).
+- Spetsifikatsiya misollaridan farq: `куп`, `хам` ru lug'atida bor (`куп` f=676, `хам` f=1413) — qoida bo'yicha taklif yo'q (yolg'on
+  ishga tushish ustun); `qalaysan` ro'yxatda yo'q (uz lug'atida f=1).
+- Tezlik (CrossEval, 237 000 chaqiruv): o'rtacha 0.003 ms, **p95 0.011 ms** (≤ 0.3 ✔), p99 0.026 ms; `CrossLangTest` (isitilgan,
+  haqiqiy ro'yxatlar) — o'rtacha 0.02 ms, maksimum < 0.5 ms. APK +0 (yangi assets yo'q).
+
 ### Imlo tekshiruvi — telefonda (1.3.0)
 - [ ] Sozlash ekrani → "Imlo tekşiruvini yoqiş" → tizim ekrani ochiladi (yoki til va kiritish); "Yangi Alifbo" tanlanadi;
       qaytganda holat "✓ Yoqilgan".
@@ -767,6 +802,20 @@ java -cp /tmp/ev uz.yangialifbo.keyboard.RecorrectEval app/src/main/assets uz le
 - [ ] Taklif ko'rsatilgach matn o'zgarsa (ilova o'zi yozdi) va baribir bosilsa — so'z oddiy taklif kabi yoziladi, til almashmaydi.
       Til almashgandan keyin böşliqni bosib turish (D-042) odatdagidek ishlaydi.
 - [ ] Til almashgach (böşliqni bosib turish) birinchi so'zlarda taklif kechikmaydi (so'z to'plami fonda, 2–20 ms).
+### Boshqa til rejimida yozilgan o'zbekcha so'z (1.8.0 F1)
+- [ ] Özbekça + English yoqiq, English klaviatura, Telegram: `yaxshimisiz` → o'rtada qalin `yaxşimisiz`; bosilsa `yaxşimisiz `
+      yoziladi, klaviatura Özbekça'ga o'tadi, keyingi so'z takliflari o'zbekcha. So'z o'rganilmaydi.
+- [ ] English: `ozbekiston` / `o'zbekiston` → `Özbekiston`; `togri` → `töğri`; `xayot` → `hayot`; `rahmat` → `rahmat` (bosilsa faqat
+      til o'tadi); bo'sh joydan keyin ham (`yaxshimisiz ` → o'rtada `yaxşimisiz`, bo'sh joy ikkilanmaydi).
+- [ ] Русский + Ўзбекча yoqiq, Русский klaviatura: `кандай` → `қандай`, bosilsa Ўзбекча'ga o'tadi; `рахмат` → `раҳмат`; `Кандай` → `Қандай`.
+- [ ] Русский + Özbekça (Ўзбекча yoqilmagan yoki "Kirillda yozing — lotinda chiqsin" yoqiq): `кандай` → `qanday`, `ёшлар` → `yoşlar`.
+- [ ] Chiqmasligi kerak: inglizcha/ruscha so'zlar (`house`, `как`, `куп`), `men` (en lug'atida), 2 harf, `PDF`, `abc1`; English
+      rejimida kirill, Русский rejimida lotin so'z; Özbekça/Ўзбекча faol (uz → en yo'nalishi yo'q); nishon til yoqilmagan;
+      parol/email/URL maydoni, inkognito, takliflar o'chiq.
+- [ ] Noto'g'ri joylashuv (LayoutSwap) birinchi: English'da `ghbdtn` → `привет` (Русский yoqiq bo'lsa).
+- [ ] Bosib turish → shu so'z uchun sessiyada boshqa chiqmaydi (diskka yozilmaydi).
+- [ ] Android 5 da English ↔ Özbekça almashganda takliflar kechikmaydi (`swap_uz.txt` fonda yuklanadi).
+
 ### Qo'shimchali shakllar (1.6.0 F1)
 - [ ] Özbekça: `universitetlarimizd` → takliflarda `universitetlarimizda`, `universitetlarimizdan`; `mahallamizd` → `mahallamizda`.
 - [ ] `Universitetla…` (bosh harf bilan) → taklif ham bosh harf bilan; `qişloğimizd` → `qişloğimizda` (`qişloqimizda` emas).

@@ -6,6 +6,15 @@ Format: eng yangisi tepada. Har vazifa oxirida "Chiqarilmagan" bo'limiga yozing;
 (`app/build.gradle.kts` va `build-apk.sh` dagi versiya bilan bir xil).
 
 ## Chiqarilmagan
+### Qo'shildi
+- **Boshqa til rejimida yozilgan o'zbekcha so'z (1.8.0 F1, `CrossLang`):** English rejimida `yaxshimisiz` → o'rtada `yaxşimisiz`,
+  `ozbekiston` → `Özbekiston`, `togri` → `töğri`, `xayot` → `hayot`, `rahmat` → `rahmat` (faqat til o'tishi uchun); Русский rejimida
+  `кандай` → `қандай` (Ўзбекча yoqiq) yoki `qanday` (faqat Özbekça yoqiq / "Kirillda yozing — lotinda chiqsin"). Tanlansa so'z almashadi
+  va klaviatura o'zbek tiliga o'tadi (LayoutSwap yo'li — `pickSwap`). Faqat taklif (D-013), o'rganilmaydi, bosib turish — faqat
+  sessiyada yashirish; faol tilda ma'lum so'z (`men`, ru `куп`, `хам`), < 3 harf, KATTA/raqamli, boshqa yozuvdagi so'z — yo'q.
+  Yangi o'qish/saqlash/assets yo'q (en faol — `swap_uz.txt`, ru faol — `swap_uzc.txt` ham yuklanadi, +120–176 KB xotira).
+  O'lchov (`tests/CrossEval.java`, D-041 bo'linmasi, 3 × 2000): tiklash en→uz 82.6% (apostrofli) / 81.0% (apostrofsiz),
+  ru→uzc 78.9%, ru→uz 81.4%, aniqlik 98.1–99.4%; yolg'on — toza so'z en 0.007%, ru 0.055%, opechatka en 0.32%, ru 0.44%.
 
 ## 1.7.0 — 2026-10-27 (versionCode 17)
 Funksiyalarni `product-ideas` tanladi (ilmiy asos: Bast va b. ACL 2023, Náplava LREC 2018, TapFix 2025), kod agentlari
