@@ -77,7 +77,23 @@ public class PunctHintsTest {
         no("bordim va lekin", Lang.UZ);
         no("bordim ham lekin", Lang.UZ);
         no("bordim lekin ammo", Lang.UZ);                         // oldingi so'z — bog'lovchining o'zi
-        no("bordim balki", Lang.UZ);                              // PunctEval: 85.6% — ro'yxatdan chiqdi
+        no("bordim balki", Lang.UZ);                              // balki — shartsiz 85.6%: faqat nafaqat/emas bilan
+        no("U balki", Lang.UZ);
+        yes("Nafaqat men uçun balki", Lang.UZ, PunctHints.COMMA, ", balki", " balki", ", balki ", true);
+        shown("Bu kitob emas balki", Lang.UZ, ", balki");
+        shown("Nafaqat siz balki", Lang.UZ, ", balki");          // olmosh balki ni to'smaydi
+        shown("нафақат ёшлар балки", Lang.UZ_CYRL, ", балки");
+        no("Bu emas. U balki", Lang.UZ);                          // emas — boshqa gapda
+        no("emas bir ikki uç balki", Lang.UZ);                    // emas — 3 so'zdan uzoqda
+        // linguist P1: olmoshdan keyingi lekin/ammo — yuklama ("Sen lekin zörsan")
+        no("Sen lekin", Lang.UZ);
+        no("Bu lekin", Lang.UZ);
+        no("Siz lekin", Lang.UZ);
+        no("Bu ammo", Lang.UZ);
+        no("Ular lekin", Lang.UZ);
+        no("Сен лекин", Lang.UZ_CYRL);
+        no("Бу аммо", Lang.UZ_CYRL);
+        yes("Uy kiçik lekin", Lang.UZ, PunctHints.COMMA, ", lekin", " lekin", ", lekin ", true);
         no("bordim yaʼni", Lang.UZ);                              // 83.9%
         no("I came but", Lang.EN);                                // en: but 83.0%, which 42.5% — ro'yxat bo'sh
         no("bordim lekin ", Lang.UZ);                             // so'z tugagan (bo'sh joydan keyin — maslahat yo'q)
@@ -113,13 +129,33 @@ public class PunctHintsTest {
         no("Но", Lang.RU);
         no("пришёл и но", Lang.RU);
 
-        // 5–6. B — defis (o'lchovda o'chiq; mantiq yoqilgan holda tekshiriladi)
-        no("2026 yil", Lang.UZ);                                  // HYPHEN_ON = false
-        PunctHints.HYPHEN_ON = true;
+        // 5–6. B — defis (linguist P3: yoqiq, faqat sanoq son bo'la olmaydigan so'zlar)
         yes("2026 yil", Lang.UZ, PunctHints.HYPHEN, "2026-yil", " yil", "-yil ", true);
+        PunctHints.HYPHEN_ON = false;
+        no("2026 yil", Lang.UZ);                                  // HYPHEN_ON = false — o'chiq
+        PunctHints.HYPHEN_ON = true;
         yes("Men 2026 yilda", Lang.UZ, PunctHints.HYPHEN, "2026-yilda", " yilda", "-yilda ", true);
         yes("1 sentabr", Lang.UZ, PunctHints.HYPHEN, "1-sentabr", " sentabr", "-sentabr ", true);
-        yes("u 5 sinf", Lang.UZ, PunctHints.HYPHEN, "5-sinf", " sinf", "-sinf ", true);
+        yes("u 5 sinf", Lang.UZ, PunctHints.HYPHEN, "5-sinf", " sinf", "-sinf ", false);   // sinf/kurs/asr/modda/band — o'ngda
+        yes("15 dekabr", Lang.UZ, PunctHints.HYPHEN, "15-dekabr", " dekabr", "-dekabr ", true);
+        shown("2 kurs", Lang.UZ, "2-kurs");
+        shown("XX asrda 21 asr", Lang.UZ, "21-asr");
+        shown("12 modda", Lang.UZ, "12-modda");
+        shown("3 band", Lang.UZ, "3-band");
+        shown("1 январь", Lang.UZ_CYRL, "1-январь");
+        // Sanoq son bilan ham keladigan so'zlar — olib tashlangan (defis XATO bo'lardi)
+        no("40 daraja", Lang.UZ);
+        no("100 örin", Lang.UZ);
+        no("3 guruhga", Lang.UZ);
+        no("5 bob", Lang.UZ);
+        no("16 qavat", Lang.UZ);
+        no("45 maktab", Lang.UZ);
+        no("2 bosqiç", Lang.UZ);
+        no("40 даража", Lang.UZ_CYRL);
+        no("3 гуруҳ", Lang.UZ_CYRL);
+        no("2200 yil", Lang.UZ);                                  // yil: 1000–2100
+        no("7 kurs", Lang.UZ);
+        no("22 asr", Lang.UZ);
         shown("(1991 yilgacha", Lang.UZ, "1991-yilgacha");
         no("XXI asr", Lang.UZ);                                   // rim raqami — qoida yo'q
         yes("2026 йил", Lang.UZ_CYRL, PunctHints.HYPHEN, "2026-йил", " йил", "-йил ", true);
@@ -156,6 +192,30 @@ public class PunctHintsTest {
         no("Kelasanmi..", Lang.UZ);
         no("Kelasanmi.  ", Lang.UZ);
         no("Ты придёшьми.", Lang.RU);
+        // linguist P2: (a) yopiq ro'yxat, (b) -ganmi, (c) -misiz/-misan
+        shown("Uyda non bormi.", Lang.UZ, "?");
+        shown("Bu sening kitobing emasmi.", Lang.UZ, "?");
+        shown("Yana kerakmi.", Lang.UZ, "?");
+        shown("Kirsam mumkinmi.", Lang.UZ, "?");
+        shown("Maylimi.", Lang.UZ, "?");
+        shown("Töğrimi.", Lang.UZ, "?");
+        shown("Rostmi. ", Lang.UZ, "?");
+        shown("Şundaymi.", Lang.UZ, "?");
+        shown("Hammasi yaxşimi.", Lang.UZ, "?");
+        shown("Uyda нон борми.", Lang.UZ_CYRL, "?");
+        shown("Сизга мумкинми.", Lang.UZ_CYRL, "?");
+        shown("Вақтинг йўқми.", Lang.UZ_CYRL, "?");
+        shown("Vaqting yöqmi.", Lang.UZ, "?");
+        no("Keladimi yoki yöqmi.", Lang.UZ);                     // bog'langan savol
+        no("U keladimi yöqmi.", Lang.UZ);                        // oldingi so'z -mi bilan
+        no("Bu rost ekanmi.", Lang.UZ);                          // ekanmi (83%) — kiritilmagan
+        no("Bu şartmi.", Lang.UZ);
+        shown("U kelganmi.", Lang.UZ, "?");
+        shown("Siz körganmisiz.", Lang.UZ, "?");
+        shown("Yaxşimisiz.", Lang.UZ, "?");
+        shown("Tayyormisan.", Lang.UZ, "?");
+        shown("Яхшимисиз.", Lang.UZ_CYRL, "?");
+        no("Qwertymisiz.", Lang.UZ);                             // o'zak lug'atda yo'q
         PunctHints.QUESTION_ON = false;
         no("Ertaga kelasanmi.", Lang.UZ);
         shown("Эртага келасанми.", Lang.UZ_CYRL, "?");          // tillar alohida
@@ -163,8 +223,8 @@ public class PunctHintsTest {
         no("Эртага келасанми.", Lang.UZ_CYRL);
         PunctHints.QUESTION_ON = qWas;
         PunctHints.QUESTION_UZC_ON = qcWas;
-        expect(PunctHints.QUESTION_ON && PunctHints.QUESTION_UZC_ON && !PunctHints.HYPHEN_ON,
-                "yakuniy bayroqlar: QUESTION_ON, QUESTION_UZC_ON yoqiq, HYPHEN_ON o'chiq (PunctEval)");
+        expect(PunctHints.QUESTION_ON && PunctHints.QUESTION_UZC_ON && PunctHints.HYPHEN_ON,
+                "yakuniy bayroqlar: QUESTION_ON, QUESTION_UZC_ON, HYPHEN_ON yoqiq (PunctEval, linguist P3)");
 
         // 8. muted bitlari har turni alohida o'chiradi
         expect(PunctHints.find("bordim lekin", Lang.UZ, uz, PunctHints.COMMA) == null, "muted COMMA");
@@ -230,11 +290,17 @@ public class PunctHintsTest {
         if (fails > 0) System.exit(1);
     }
 
-    /** AlifboIME.updateSuggestions/punctSuggestion shartlari: kursordan keyin matn bo'lsa rec (WordAtCursor) — maslahat yo'q. */
+    /**
+     * AlifboIME.updateSuggestions/punctSuggestion shartlari: kursordan keyin matn bo'lsa rec (WordAtCursor) — maslahat yo'q;
+     * kursordan keyin harf/raqam bo'lsa ham (≥ 32 harfli yopishgan so'z — WordAtCursor null beradi; afterOk).
+     */
     static PunctHints.Hint ime(String before, String after, Lang l) {
         WordAtCursor rec = after == null || after.isEmpty() ? null : WordAtCursor.find(before, after);
+        boolean afterOk = after != null && (after.isEmpty() || !Character.isLetterOrDigit(after.charAt(0)));
         if (rec != null) return null;
-        return PunctHints.find(before, l, of(l), 0);
+        PunctHints.Hint h = PunctHints.find(before, l, of(l), 0);
+        // savol faqat kursordan oldingi "." ni almashtiradi — keyingi matnga yopishmaydi; vergul/defis so'z va bo'sh joy qo'yadi
+        return h != null && !afterOk && h.kind != PunctHints.QUESTION ? null : h;
     }
 
     /** AlifboIME.pickPunct simulyatsiyasi: natija matni, kursor joyida "|". */
@@ -269,6 +335,12 @@ public class PunctHintsTest {
         for (String af : afters)
             expect(ime("bordim lekin", af, Lang.UZ) == null, "«bordim lekin|" + af.replace("\n", "\\n") + "» — maslahat yo'q (rec)");
         expect(ime("bordim lek", "in", Lang.UZ) == null, "lek|in — kursor so'z ichida: to'ldirish maslahati yo'q");
+        // tester: kursordan keyin ≥ 32 harfli yopishgan so'z — WordAtCursor null, lekin maslahat so'z o'rtasiga tushmasin
+        String glued = "abcdefghijklmnopqrstuvwxyzabcdefghij";
+        expect(WordAtCursor.find("bordim lekin", glued) == null && ime("bordim lekin", glued, Lang.UZ) == null,
+                "«bordim lekin|" + glued + "» — rec null, maslahat ham yo'q (afterOk)");
+        expect(ime("Men 2026 yil", glued, Lang.UZ) == null, "2026 yil|<harf> — defis maslahati yo'q");
+        expect(ime("Kelasanmi.", glued, Lang.UZ) != null, "Kelasanmi.|<harf> — savol bor (faqat «.» almashadi)");
         // savol: kursor nuqtadan keyin, keyin matn bor — rec yo'q (chap so'z bo'sh), lekin almashtirish matnni yopishtirmaydi
         PunctHints.Hint h = ime("Kelasanmi.", " Men", Lang.UZ);
         expect("Kelasanmi?| Men".equals(pick("Kelasanmi.", " Men", h)), "Kelasanmi.| Men → " + pick("Kelasanmi.", " Men", h));

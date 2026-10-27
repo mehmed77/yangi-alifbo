@@ -56,6 +56,24 @@ Format: eng yangisi tepada. Har vazifa oxirida "Chiqarilmagan" bo'limiga yozing;
   Leipzig 2 harf 24.1 → 23.8% (−0.3 pp), SpellEval 0.56 → 0.57%. Qayta qurildi: `uz_words, uz_ngrams, uz_suffixes, uz_letters,
   uzc_words, uzc_ngrams, uzc_letters, swap_uz, swap_uzc, emoji_kw_uz, emoji_search_uz`. APK ≈ +3.4 KB (siqilgan).
 
+### O'zgardi (1.8.0 linguist/tester tuzatishlari, 2026-10-27)
+- **Tinish maslahati (linguist P1–P3):** olmoshdan keyingi `lekin/ammo` (`Sen lekin`, `Bu ammo`) — maslahat yo'q (so'zlashuvdagi
+  yuklama); `balki` qaytdi — faqat `nafaqat … balki` / `… emas balki` (P 88.9% / 72, uz+ 89.4% / 292, lotin 100%); savol belgisi
+  endi `bormi, emasmi, kerakmi, mumkinmi, maylimi, töğrimi, rostmi, şundaymi, şunaqami, yaxşimi, köpmi` (+ kirill), `yöqmi`
+  (`yoki`siz), `kelganmi`, `Yaxşimisiz.`/`Tayyormisan.`/`Körganmisiz.` uchun ham — `?` tayanchi uz 52 → 95, uz+ 307 → 538, P ≥ 94.8%;
+  **tartib son defisi yoqildi** (`2026 yil` → `2026-yil`, `1 sentabr`, `5 sinf`) — faqat yil (1000–2100), oylar, sinf, kurs, asr,
+  modda, band; `40 daraja`, `100 örin`, `3 guruhga`, `5 bob`, `16 qavat`, `45 maktab` — maslahat yo'q (sanoq son).
+- **CrossLang (linguist C1–C2):** atoqli otlar — gap o'rtasida bosh harfli so'z (`Отабек`, `Jasur`) va ro'yxatda bosh harfli natija
+  (`Тохир → Тоҳир`, `Наманган`, `Özbekiston`) — taklif yo'q; o'zgarishsiz natija (`rahmat → rahmat`, `яхши`) o'rtaga emas, o'ngga
+  (ingliz/rus to'ldirishini siqib chiqarmaydi); `хоким, хокимият, махалла` (ruscha shakllari), `сум` — taklif yo'q; teng darajada
+  kirill yozuvi tabiiy variant (`йук` → `yöq`, `yuk` emas); apostrofsiz tutuq (`malumot` → `maʼlumot`, `sanat` → `sanʼat`).
+  Yolg'on kamaydi (toza so'z en 3 → 1, ru 19 → 17; opechatka en 131 → 120, ru 126 → 104); tiklash en→uz 82.6 → 77.5% (atoqli
+  otlarsiz 85.9%) — mezon (80%) bajarilmadi, yolg'on mezoni bajarilgan: yoqiq qoladi (D-050 tamoyili).
+- **Tester:** tinish maslahati kursordan keyin harf/raqam bo'lsa (≥ 32 harfli yopishgan so'z) chiqmaydi (vergul/defis); bosib turib
+  o'chirilgan maslahat maydon qayta ulanganda (`restarting`, Telegram yuborgandan keyin) saqlanadi; vergul maslahatidagi o'zi yozgan
+  bog'lovchi o'rganiladi va ibora zanjiri undan davom etadi (`canLearn`/`neverLearn`); Sozlamalardagi til tanlash oynasi fonga
+  o'tganda yopiladi (WindowLeaked).
+
 ## 1.7.0 — 2026-10-27 (versionCode 17)
 Funksiyalarni `product-ideas` tanladi (ilmiy asos: Bast va b. ACL 2023, Náplava LREC 2018, TapFix 2025), kod agentlari
 parallel yozdi, `tester`, `privacy-guard`, `linguist` tekshirdi.

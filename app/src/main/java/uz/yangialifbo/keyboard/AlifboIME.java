@@ -390,7 +390,9 @@ public final class AlifboIME extends InputMethodService
         selStart = ei.initialSelStart;
         selEnd = ei.initialSelEnd;
         sensitiveField = isPasswordField(ei);
-        punctMuted = 0; punctShown = null;
+        // Bosib turib o'chirilgan tinish maslahati — maydon qayta ulanganda (Telegram yuborgandan keyin, restarting) saqlanadi
+        if (!restarting) punctMuted = 0;
+        punctShown = null;
 
         logic.reset();
         logic.backspaceUndo = prefs.getBoolean(Settings.BACKSPACE_UNDO, true);
@@ -576,10 +578,13 @@ public final class AlifboIME extends InputMethodService
         if (touch) touchFor(lp, c.prefix);          // aqlli tegish — hamon chap bo'lak bo'yicha
         // Söz ustida tuzatiş: kursordan keyin ≤ 32 belgi — faqat o'rganiladigan maydonda (parol/ism/manzil/inkognito emas,
         // o'qishdan oldin tekshiriladi) va matn oxirida yozilmayotganda (afterEmpty)
+        boolean afterOk = afterEmpty;      // tinish maslahati uchun: kursordan keyin matn yo'q yoki harf/raqam emas
         if (!afterEmpty && learnField && !sensitiveField) {
             CharSequence after = ic.getTextAfterCursor(WordAtCursor.AFTER_WINDOW, 0);
             if (after != null && after.length() == 0) afterEmpty = true;
             else rec = WordAtCursor.find(before, after);
+            // ≥ 32 harfli yopishgan so'z — WordAtCursor null beradi; o'sha o'qishdan (yangi o'qish yo'q) keyingi belgi tekshiriladi
+            afterOk = afterEmpty || (after != null && after.length() > 0 && !Character.isLetterOrDigit(after.charAt(0)));
         }
         boolean inside = rec != null && rec.inside();
         if (inside) c = Predictor.context(rec.contextText(before));
@@ -603,7 +608,7 @@ public final class AlifboIME extends InputMethodService
             s[2] = e;
         }
         if (!inside) s = swapSuggestion(lp, c, s, e != null);
-        if (!inside && swapShown == null) s = punctSuggestion(lp, before, s, e != null);
+        if (!inside && swapShown == null) s = punctSuggestion(lp, before, s, e != null, afterOk);
         candidates.setSuggestions(s);
     }
 
@@ -691,22 +696,44 @@ public final class AlifboIME extends InputMethodService
         } else if (lp.lang == Lang.EN) t = Lang.UZ;
         int ti = t == null ? -1 : java.util.Arrays.asList(Lang.ALL).indexOf(t);
         if (ti >= 0 && ws[ti] != null) {
-            String r = CrossLang.decide(typed, lp.lang, t, ws[ti], known);
-            if (r != null) return swapOut(r, t, typed, after, s, emoji);
+            // Gap boshi: yozilayotgan so'z uchun prev1, bo'sh joydan keyingi so'z uchun prev2 — "<s>" (atoqli ot qoidasi, linguist C1)
+            // (null — vergul va h.k. dan keyin yoki oyna boshi kesilgan: gap boshi emas)
+            boolean ss = NgramModel.START.equals(after ? c.prev2 : c.prev1);
+            String r = CrossLang.decide(typed, lp.lang, t, ws[ti], known, ss);
+            // O'zgarishsiz natija (rahmat → rahmat) faqat tilni almashtiradi — o'rtaga emas, chetga (to'ldirishni siqib chiqarmasin)
+            if (r != null) return swapOut(r, t, typed, after, s, emoji, !CrossLang.unchanged(typed, r));
         }
         return s;
     }
 
-    /** Almashtirish taklifi o'rtada, qolganlari suriladi (takror tashlanadi), emoji 3-o'rinda qoladi; pickSwap uchun holat. */
     private String[] swapOut(String r, Lang t, String typed, boolean after, String[] s, boolean emoji) {
+        return swapOut(r, t, typed, after, s, emoji, true);
+    }
+
+    /**
+     * Almashtirish taklifi o'rtada (middle), qolganlari suriladi (takror tashlanadi), emoji 3-o'rinda qoladi; middle=false —
+     * o'ngda (emoji bo'lsa — chapda), boshqa takliflar o'z o'rnida. pickSwap uchun holat.
+     */
+    private String[] swapOut(String r, Lang t, String typed, boolean after, String[] s, boolean emoji, boolean middle) {
         String[] out = new String[3];
-        out[0] = r;
-        int k = 1;
-        for (int j = 0; j < s.length && k < (emoji ? 2 : 3); j++) {
-            if (s[j] == null || (emoji && j == 2) || s[j].equalsIgnoreCase(r)) continue;
-            out[k++] = s[j];
+        if (middle) {
+            out[0] = r;
+            int k = 1;
+            for (int j = 0; j < s.length && k < (emoji ? 2 : 3); j++) {
+                if (s[j] == null || (emoji && j == 2) || s[j].equalsIgnoreCase(r)) continue;
+                out[k++] = s[j];
+            }
+            if (emoji && s.length > 2) out[2] = s[2];
+        } else {
+            int side = emoji ? 1 : 2, k = 0;
+            for (int j = 0; j < s.length && k < 3; j++) {
+                if (s[j] == null || (emoji && j == 2) || s[j].equalsIgnoreCase(r)) continue;
+                if (k == side) k++;
+                if (k < 3) out[k++] = s[j];
+            }
+            if (emoji && s.length > 2) out[2] = s[2];
+            out[side] = r;
         }
-        if (emoji && s.length > 2) out[2] = s[2];
         swapShown = r;
         swapTyped = typed;
         swapTarget = t;
@@ -758,10 +785,11 @@ public final class AlifboIME extends InputMethodService
     /**
      * Vergul bog'lovchidan oldin (", lekin"), savol belgisi ("?"), tartib son defisi (o'chiq) — faqat taklif (D-013). Yangi o'qish
      * yo'q — o'sha ≤ 100 belgilik `before`; parol/texnik maydonda, takliflar o'chiq bo'lsa va D-027 rejimida ishlamaydi; faqat
-     * learnField (inkognito/ism/manzil — yo'q: u yerda kursordan keyingi matn tekshirilmaydi) va kursordan keyin matn yo'q (rec) —
-     * qo'yiladigan bo'sh joy keyingi matnga yopishmasin. O'rganilmaydi, hech narsa saqlanmaydi.
+     * learnField (inkognito/ism/manzil — yo'q: u yerda kursordan keyingi matn tekshirilmaydi) va kursordan keyin matn yo'q (rec;
+     * afterOk — keyingi belgi harf/raqam emas: ≥ 32 harfli yopishgan so'zda rec null bo'ladi) — qo'yiladigan so'z va bo'sh joy
+     * keyingi matnga yopishmasin (savol faqat "." ni almashtiradi — unga afterOk shart emas). O'rganilmaydi, hech narsa saqlanmaydi.
      */
-    private String[] punctSuggestion(LanguagePack lp, CharSequence before, String[] s, boolean emoji) {
+    private String[] punctSuggestion(LanguagePack lp, CharSequence before, String[] s, boolean emoji, boolean afterOk) {
         punctShown = null;
         if (lp == null || before == null || !suggestOn || !fieldSuggest || sensitiveField || cyrLatinActive() || !lp.usable()
                 || !learnField || rec != null || view.getKeyboardLayout() != letters) return s;
@@ -770,7 +798,7 @@ public final class AlifboIME extends InputMethodService
         PunctHints.Hint h = PunctHints.find(before, lp.lang, new PunctHints.Dict() {
             @Override public boolean contains(String k) { return d.freq(k) > 0; }
         }, punctMuted);
-        if (h == null) return s;
+        if (h == null || (!afterOk && h.kind != PunctHints.QUESTION)) return s;
         String[] out = new String[3];
         if (h.middle) {
             // o'rtada; shu so'zning oddiy taklifi tashlanadi, qolganlari suriladi, emoji 3-o'rinda qoladi
@@ -791,7 +819,8 @@ public final class AlifboIME extends InputMethodService
     }
 
     /**
-     * Tinish maslahati tanlandi: kursordan oldingi matn hali ham `typed` bilan tugasa — almashadi. O'rganilmaydi.
+     * Tinish maslahati tanlandi: kursordan oldingi matn hali ham `typed` bilan tugasa — almashadi. Faqat vergul maslahatidagi
+     * bog'lovchi — foydalanuvchi o'zi yozgan bo'lsa — o'rganiladi (onPick qoidalari); qolgani o'rganilmaydi.
      * Matn o'zgargan bo'lsa — false (takliflar yangilanadi).
      */
     private boolean pickPunct() {
@@ -799,6 +828,9 @@ public final class AlifboIME extends InputMethodService
         punctShown = null;
         InputConnection ic = getCurrentInputConnection();
         if (ic == null || h == null || selStart != selEnd) return false;
+        // Vergul maslahatidagi bog'lovchini (yoki uning boshini) foydalanuvchi o'zi yozgan bo'lsa — onPick dagi kabi o'rganiladi
+        // (typed = bo'sh joy + so'z); tahrirdan oldin hisoblanadi (selEnd hali eski)
+        boolean mine = h.kind == PunctHints.COMMA && !tainted && typedByUser(ownStart, h.typed.length() - 1);
         boolean ok = false;
         ic.beginBatchEdit();
         try {
@@ -814,7 +846,17 @@ public final class AlifboIME extends InputMethodService
         if (!ok) return false;
         convOrig = null;
         candidates.setHint(null);
-        endChain(h.kind == PunctHints.QUESTION);          // "?" — gap tugadi
+        endChain(h.kind == PunctHints.QUESTION);          // "?" — gap tugadi; vergul — oldingi kontekst uziladi (yozgandagi kabi)
+        if (mine) {
+            // Verguldan keyingi so'z: gap boshi emas; zanjir shu so'zdan davom etadi. Maxfiylik: canLearn (parol/ism/inkognito — yo'q),
+            // qo'pol so'z — hech qachon
+            String word = Suggester.trimApostrophes(h.shown.substring(2));
+            if (canLearn() && !word.isEmpty() && !neverLearn(word)) {
+                personal.learn(word, false);
+                personal.saveIfDirty(20);
+                learnPhrase(PersonalWords.key(word), false);
+            }
+        }
         logic.reset();
         autoSpace = h.insert.endsWith(" ");
         ownStart = -1;
@@ -1069,7 +1111,7 @@ public final class AlifboIME extends InputMethodService
     public void onPick(String word) {
         // Boshqa joylashuvdagi so'z taklifi: oddiy taklif yo'liga HECH QACHON tushmaydi (o'rganilmasin — privacy-guard)
         if (swapShown != null && word.equals(swapShown)) { if (!pickSwap()) updateSuggestions(); return; }
-        // Tinish maslahati — o'rganilmaydi, oddiy taklif yo'liga tushmaydi
+        // Tinish maslahati — oddiy taklif yo'liga tushmaydi (o'zi yozgan bog'lovchi — pickPunct ichida o'rganiladi)
         if (punctShown != null && word.equals(punctShown.shown)) { if (!pickPunct()) updateSuggestions(); return; }
         if (EmojiData.isEmoji(word)) { pickEmoji(word); return; }
         // Söz ustida tuzatiş — butun so'z almashadi; matn o'zgargan bo'lsa (boshqa kontekst uchun taklif) — o'rganmasdan yangilash

@@ -95,9 +95,10 @@ public class CrossLangTest {
                 + CrossLang.decide("rahmat", EN, UZ, wUz, kEn));
         expect("yaxşimisiz".equals(CrossLang.decide("yaxshimisiz", EN, UZ, wUz, kEn)), "yaxshimisiz → "
                 + CrossLang.decide("yaxshimisiz", EN, UZ, wUz, kEn));
-        expect("Özbekiston".equals(CrossLang.decide("Ozbekiston", EN, UZ, wUz, kEn)), "Ozbekiston → " + CrossLang.decide("Ozbekiston", EN, UZ, wUz, kEn));
-        expect("Özbekiston".equals(CrossLang.decide("ozbekiston", EN, UZ, wUz, kEn))
-                && "Özbekiston".equals(CrossLang.decide("o'zbekiston", EN, UZ, wUz, kEn)), "ozbekiston / o'zbekiston → Özbekiston (ro'yxatda bosh harfli)");
+        // linguist C1 (2026-10-27): ro'yxatda bosh harfli natija (atoqli ot) — taklif yo'q
+        expect(CrossLang.decide("Ozbekiston", EN, UZ, wUz, kEn) == null && CrossLang.decide("ozbekiston", EN, UZ, wUz, kEn) == null
+                && CrossLang.decide("o'zbekiston", EN, UZ, wUz, kEn) == null, "ozbekiston / o'zbekiston → null (ro'yxatda bosh harfli): "
+                + CrossLang.decide("ozbekiston", EN, UZ, wUz, kEn));
         expect("töğri".equals(CrossLang.decide("togri", EN, UZ, wUz, kEn)), "togri → " + CrossLang.decide("togri", EN, UZ, wUz, kEn));
         expect("hayot".equals(CrossLang.decide("xayot", EN, UZ, wUz, kEn)), "xayot → " + CrossLang.decide("xayot", EN, UZ, wUz, kEn));
         expect(CrossLang.decide("house", EN, UZ, wUz, kEn) == null && CrossLang.decide("men", EN, UZ, wUz, kEnDone) == null,
@@ -123,8 +124,48 @@ public class CrossLangTest {
         // 6. Daraja tanlovi
         expect("köl".equals(CrossLang.decide("kol", EN, UZ, small("köl1", "kol6"), NONE)), "kol: köl (1) < kol (6) → köl");
         expect("kol".equals(CrossLang.decide("kol", EN, UZ, small("köl1", "kol1"), NONE)), "teng daraja → kam o'zgarishli (kol)");
-        expect("Köl".equals(CrossLang.decide("Kol", EN, UZ, small("köl1"), NONE)) && "Köl".equals(CrossLang.decide("kol", EN, UZ, small("kölB"), NONE)),
-                "bosh harf: yozilgani yoki ro'yxatdagi");
+        expect("Köl".equals(CrossLang.decide("Kol", EN, UZ, small("köl1"), NONE)) && CrossLang.decide("kol", EN, UZ, small("kölB"), NONE) == null,
+                "bosh harf: gap boshida yozilgani saqlanadi; ro'yxatda bosh harfli — null");
+        expect("Köl".equals(CrossLang.decide("Kol", EN, UZ, small("köl1"), NONE, true))
+                && CrossLang.decide("Kol", EN, UZ, small("köl1"), NONE, false) == null, "gap o'rtasida bosh harfli so'z → null");
+
+        // 6b. linguist C1: atoqli otlar, O'zbekiston ruschasi, teng daraja, o'zgarishsiz natija
+        String[][] names = {{"Отабек", "ru"}, {"Наманган", "ru"}, {"Тохир", "ru"}, {"Улугбек", "ru"}, {"Jasur", "en"}, {"Ulugbek", "en"}};
+        for (String[] nm : names) {
+            Lang from = nm[1].equals("ru") ? RU : EN;
+            LayoutSwap.Known kk = from == RU ? kRu : kEn;
+            String mid = from == RU ? CrossLang.decide(nm[0], RU, UZC, wUzc, kk, false) : CrossLang.decide(nm[0], EN, UZ, wUz, kk, false);
+            String mid2 = from == RU ? CrossLang.decide(nm[0], RU, UZ, wUz, kk, false) : null;
+            expect(mid == null && mid2 == null, nm[0] + " (gap o'rtasida) → null: " + mid + " / " + mid2);
+        }
+        expect(CrossLang.decide("тохир", RU, UZC, wUzc, kRu, false) == null && CrossLang.decide("наманган", RU, UZ, wUz, kRu, false) == null,
+                "kichik harf bilan yozilgan ism ham — ro'yxatda bosh harfli → null: " + CrossLang.decide("тохир", RU, UZC, wUzc, kRu, false));
+        for (String w : new String[]{"хоким", "хокимият", "хокимията", "махалла", "махалле", "сум"}) {
+            expect(CrossLang.decide(w, RU, UZC, wUzc, kRu, false) == null && CrossLang.decide(w, RU, UZ, wUz, kRu, false) == null,
+                    w + " (O'zbekiston ruschasi) → null: " + CrossLang.decide(w, RU, UZC, wUzc, kRu, false));
+        }
+        expect(CrossLang.localRu("хоким") && !CrossLang.localRu("хокими") && !CrossLang.localRu("махаллий"),
+                "istisno faqat ruscha shakllarga (хокими, махаллий — o'zbekcha)");
+        expect("yöq".equals(CrossLang.decide("йук", RU, UZ, wUz, kRu, false)), "йук → yöq (yuk emas — kirillda юк): "
+                + CrossLang.decide("йук", RU, UZ, wUz, kRu, false));
+        expect("yöq".equals(CrossLang.decide("йук", RU, UZ, small("yuk0", "yöq0"), NONE, false))
+                && "yukni".equals(CrossLang.decide("юкни", RU, UZ, small("yukni0", "yöqni0"), NONE, false)), "teng daraja: tabiiy kirill yozuvi ustun: "
+                + CrossLang.decide("йук", RU, UZ, small("yuk0", "yöq0"), NONE, false) + ", " + CrossLang.decide("юкни", RU, UZ, small("yukni0", "yöqni0"), NONE, false));
+        expect(CrossLang.unchanged("rahmat", "rahmat") && CrossLang.unchanged("яхши", "яхши") && CrossLang.unchanged("Bugun", "bugun")
+                && !CrossLang.unchanged("yaxshi", "yaxşi") && !CrossLang.unchanged("рахмат", "rahmat") && !CrossLang.unchanged("togri", "töğri"),
+                "unchanged: 0 o'zgarish (AlifboIME — chetga qo'yadi)");
+
+        // 6c. linguist C2: apostrofsiz tutuqli so'zlar (en → uz)
+        expect("ma'lumot".equals(CrossLang.decide("malumot", EN, UZ, wUz, kEn)), "malumot → " + CrossLang.decide("malumot", EN, UZ, wUz, kEn));
+        expect("ta'minlash".equals(CrossLang.decide("taminlash", EN, UZ, small("ta'minlaş3"), NONE)) || "ta'minlaş".equals(CrossLang.decide("taminlash", EN, UZ, small("ta'minlaş3"), NONE)),
+                "taminlash → " + CrossLang.decide("taminlash", EN, UZ, small("ta'minlaş3"), NONE));
+        expect("san'at".equals(CrossLang.decide("sanat", EN, UZ, small("san'at2"), NONE)), "sanat → san'at (undosh + tutuq): "
+                + CrossLang.decide("sanat", EN, UZ, small("san'at2"), NONE));
+        expect(v("malumot", EN, UZ).contains("ma'lumot") && CrossLang.flips("malumot", "ma'lumot", EN, UZ) == 1, "tutuq — 1 o'zgarish");
+        int tut = 0;
+        for (String s : v("maalumotlar", EN, UZ)) if (s.indexOf('\'') >= 0 && s.indexOf('\'') != s.lastIndexOf('\'')) tut++;
+        expect(tut == 0, "ko'pi bilan bitta tutuq");
+        expect(v("rahmat", RU, UZ).toString().indexOf('\'') < 0 && v("кандай", RU, UZC).toString().indexOf('ъ') < 0, "tutuq faqat en → uz");
 
         // 7. decide ru → uzc
         expect("қандай".equals(CrossLang.decide("кандай", RU, UZC, wUzc, kRu)), "кандай → " + CrossLang.decide("кандай", RU, UZC, wUzc, kRu));

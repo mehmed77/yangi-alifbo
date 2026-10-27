@@ -41,7 +41,7 @@ public final class SetupActivity extends Activity {
     // "Klaviatura nimani biladi" (1.8.0 F3): ma'lumot faqat oyna ochiqligida xotirada, fonga o'tganda tashlanadi
     private boolean visible;
     private int learnedSeq;                                 // yopilgandan keyin kelgan fon natijasi tashlanadi
-    private android.app.AlertDialog learnedDialog, learnedConfirm;
+    private android.app.AlertDialog learnedDialog, learnedConfirm, chooseDialog;   // chooseDialog — til tanlash (chooseView)
     private Lang learnedLang;
     private java.util.List<PersonalWords.Item> learnedWords;
     private java.util.List<PersonalPhrases.Item> learnedPhrases;
@@ -332,13 +332,20 @@ public final class SetupActivity extends Activity {
                 runOnUiThread(new Runnable() {
                     @Override public void run() {
                         if (!visible || isFinishing()) return;
-                        new android.app.AlertDialog.Builder(SetupActivity.this)
+                        if (chooseDialog != null && chooseDialog.isShowing()) chooseDialog.dismiss();
+                        // Saqlanadi — fonga o'tganda closeLearned yopadi (WindowLeaked bo'lmasin)
+                        final android.app.AlertDialog dlg = new android.app.AlertDialog.Builder(SetupActivity.this)
                                 .setTitle("Klaviatura nimani biladi")
                                 .setItems(items, new android.content.DialogInterface.OnClickListener() {
                                     @Override public void onClick(android.content.DialogInterface d, int which) { showLearned(Lang.ALL[which]); }
                                 })
                                 .setNegativeButton("Bekor qiliş", null)
-                                .show();
+                                .create();
+                        dlg.setOnDismissListener(new android.content.DialogInterface.OnDismissListener() {
+                            @Override public void onDismiss(android.content.DialogInterface d) { if (chooseDialog == dlg) chooseDialog = null; }
+                        });
+                        chooseDialog = dlg;
+                        dlg.show();
                     }
                 });
             }
@@ -539,9 +546,10 @@ public final class SetupActivity extends Activity {
     private void closeLearned() {
         learnedSeq++;
         learnedHandler.removeCallbacks(learnedFilter);
-        android.app.AlertDialog d = learnedDialog, c = learnedConfirm;
+        android.app.AlertDialog d = learnedDialog, c = learnedConfirm, ch = chooseDialog;
         learnedDialog = null;
         learnedConfirm = null;
+        chooseDialog = null;
         learnedWords = null;
         learnedPhrases = null;
         learnedHidden = null;
@@ -553,6 +561,7 @@ public final class SetupActivity extends Activity {
         learnedSearch = null;
         learnedStatus = null;
         learnedEmpty = null;
+        if (ch != null && ch.isShowing()) ch.dismiss();
         if (c != null && c.isShowing()) c.dismiss();
         if (d != null && d.isShowing()) d.dismiss();      // onDismiss → closeLearned qayta: hammasi allaqachon null
     }
