@@ -18,8 +18,10 @@ import java.util.Map;
  *   1-bosqich (dum): tahrir faqat stemEnd − 1 dan o'ngda (qo'shimcha qismi + o'zakning oxirgi harfi: yurak/yuragi, -lik/-liq);
  *   2-bosqich (o'zak ichida, kitpbimda): 1-bosqich bo'sh va kalit ≤ MAX_LEN2 bo'lsa — qolgan (chapdagi) pozitsiyalar.
  * Tezlik: nomzod tahlili faqat f ≥ MIN_STEM_F o'zak bo'la oladigan bo'linish nuqtalarida; birinchi farqli harfdan chapdagi nuqtalar
- * kalit uchun bir marta hisoblanadi, o'ngdagilari — faqat lug'atda shu bosh bilan f ≥ MIN_STEM_F so'z bo'lsa (Lex; natija Lex'siz
- * hisob bilan aynan bir xil — MorphFixTest solishtiradi). So'rovlar bitta chaqiruv ichida eslab qolinadi.
+ * kalit uchun bir marta hisoblanadi, o'ngdagilari — faqat lug'atda shu bosh bilan f ≥ MIN_STEM_F so'z bo'lsa (Lex.frequent: bosh
+ * oralig'i kalit boshidan harfma-harf toraytiriladi — Suggester.narrow; natija Lex'siz hisob bilan aynan bir xil — MorphFixTest
+ * solishtiradi). Zanjir jadvalda yo'q va o'zak CHAIN_FREE_F dan kam bo'lsa — UzMorph.stemAt chaqirilmaydi (erta rad).
+ * So'rovlar bitta chaqiruv ichida eslab qolinadi.
  * Android'siz, holatsiz — test qilinadi. Hech narsa o'qimaydi va saqlamaydi.
  */
 final class MorphFix {
@@ -43,16 +45,11 @@ final class MorphFix {
      */
     static final int CHAIN_FREE_F = 1000;
 
-    /** Lug'at + bosh bo'yicha qidiruv (Predictor: Suggester) — faqat tezlik uchun, natijaga ta'sir qilmaydi. */
+    /** Lug'at + f ≥ MIN_STEM_F so'zlar nusxasi (Predictor: LanguagePack.stems) — faqat tezlik uchun, natijaga ta'sir qilmaydi. */
     interface Lex extends UzMorph.Dict {
-        /** prefix ning o'zi yoki u bilan boshlanadigan, chastotasi ≥ minFreq so'z lug'atda bormi (Suggester.hasPrefixFreq). */
-        boolean prefixFreq(String prefix, int minFreq);
-        /** prefix dan uzun, chastotasi ≥ minFreq so'zlarning prefix dan keyingi harflari (Suggester.nextLetters). */
-        String nextLetters(String prefix, int minFreq);
+        /** Lug'atning aynan f ≥ MIN_STEM_F so'zlari (o'sha chastota bilan, Suggester.subset); null — filtrsiz (sekinroq, natija bir xil). */
+        Suggester frequent();
     }
-
-    /** Shu uzunlikdan boshlab bosh tekshiruvi nextLetters bilan (qisqa bosh oralig'i juda katta — u yerda prefixFreq). */
-    private static final int NEXT_FROM = 3;
 
     /** O'zak chastotasi: so'zning o'zi yoki fe'l (-moq) shakli — kattasi; yo'q bo'lsa −1. */
     static int stemFreq(String s, UzMorph.Dict d) {
@@ -111,7 +108,7 @@ final class MorphFix {
     /** Tahrirlari [lo, hi) pozitsiyalarda bo'lgan nomzodlar (Corrector shu oraliqdagina yasaydi, Window birinchi farqli harf bo'yicha tekshiradi). */
     private static List<String> phase(String key, Corrector corr, int n, int e, int lo, int hi, Memo m, Suffixes sfx) {
         if (lo >= hi) return new ArrayList<>();
-        return corr.candidates(key, n, new Window(key, e, lo, hi, m, sfx), lo, hi);
+        return corr.candidates(key, n, new Window(key, e, lo, hi, m, sfx, n, corr), lo, hi);
     }
 
     /**
@@ -157,30 +154,19 @@ final class MorphFix {
     /** Bitta chaqiruv ichida lug'at so'rovlarini eslab qoladi (o'sha bosh qismlar o'nlab nomzodda takrorlanadi). */
     private static final class Memo implements UzMorph.Dict {
         final UzMorph.Dict d;
-        final Lex lex;
+        final Suggester fs;                  // f ≥ MIN_STEM_F so'zlar (Lex.frequent) yoki null — filtrsiz
         final Map<String, Integer> f = new HashMap<>();
-        final Map<String, Boolean> cont = new HashMap<>();
-        Memo(UzMorph.Dict d) { this.d = d; lex = d instanceof Lex ? (Lex) d : null; }
+        Memo(UzMorph.Dict d) { this.d = d; fs = d instanceof Lex ? ((Lex) d).frequent() : null; }
         @Override public int freq(String key) {
             Integer v = f.get(key);
             if (v == null) { v = d.freq(key); f.put(key, v); }
             return v;
         }
-        final Map<String, String> next = new HashMap<>();
-        /**
-         * p bilan boshlanadigan (yoki p ning o'zi) f ≥ MIN_STEM_F so'z bor; Lex yo'q — doim true (filtr yo'q). Uzun p uchun —
-         * p ning oxirgi harfi p[0..−1) dan keyingi harflar ichida (bitta oraliq barcha "bosh + harf" larga xizmat qiladi).
-         */
-        boolean frequentFrom(String p) {
-            if (lex == null) return true;
-            int n = p.length();
-            if (n > NEXT_FROM) {
-                String h = p.substring(0, n - 1), s = next.get(h);
-                if (s == null) { s = lex.nextLetters(h, MIN_STEM_F); next.put(h, s); }
-                return s.indexOf(p.charAt(n - 1)) >= 0;
-            }
-            Boolean v = cont.get(p);
-            if (v == null) { v = lex.prefixFreq(p, MIN_STEM_F); cont.put(p, v); }
+        final Map<String, Integer> sf = new HashMap<>();
+        /** MorphFix.stemFreq eslab qolinadi (ikki lug'at so'rovi va "+moq" satri o'rniga bitta xesh). */
+        int stemFreq(String key) {
+            Integer v = sf.get(key);
+            if (v == null) { v = MorphFix.stemFreq(key, this); sf.put(key, v); }
             return v;
         }
     }
@@ -191,52 +177,196 @@ final class MorphFix {
      * bir marta hisoblanadi; o'ngdagi o'zak c[0..j] bilan boshlanadi — lug'atda shunday f ≥ MIN_STEM_F so'z bo'lmasa, tekshirilmaydi.
      */
     private static final class Window implements Corrector.Scorer {
+        static final int TOP_MAX = 64;
         final String key;
         final int lo, hi;
         final Memo m;
         final Suffixes sfx;
         final boolean[] frequent;            // frequent[i] — frequentStem(key[0..i))
-        Window(String key, int e, int lo, int hi, Memo m, Suffixes sfx) {
-            this.key = key; this.lo = lo; this.hi = hi; this.m = m; this.sfx = sfx;
-            frequent = new boolean[key.length() + 1];
-            if (e >= 0) for (int i = e; i < key.length(); i++) frequent[i] = frequentStem(key.substring(0, i), m);
+        final int[] bound;                   // bound[i] — key[0..i) o'zak ko'rinishlari chastotasining yuqori chegarasi (stemBound)
+        final Suggester fs;                  // f ≥ MIN_STEM_F so'zlar yoki null (filtrsiz)
+        final long[] kr;                     // kr[t] — key[0..t) boshli fs so'zlari oralig'i (Suggester.narrow)
+        // Nomzodning bo'linishlari (splits): o'zak oxiri, zanjir sanog'i, ball chegarasi — massivlar qayta ishlatiladi
+        final int[] spI, spC;
+        final double[] spU;
+        int ns;
+        // Shu bosqichda baholangan eng yaxshi n ta nomzod va yakuniy bali (Corrector natijasidagi kabi); n > TOP_MAX — kesish yo'q
+        final String[] topS;
+        final double[] topV;
+        int topN;
+        final Corrector corr;
+        Window(String key, int e, int lo, int hi, Memo m, Suffixes sfx, int top, Corrector corr) {
+            this.key = key; this.lo = lo; this.hi = hi; this.m = m; this.sfx = sfx; this.corr = corr;
+            int n = key.length();
+            spI = new int[n + 2]; spC = new int[n + 2]; spU = new double[n + 2];
+            int cap = top <= TOP_MAX ? top : 0;
+            topS = new String[cap]; topV = new double[cap];
+            frequent = new boolean[n + 1];
+            bound = new int[n + 1];
+            if (e >= 0) for (int i = e; i < n; i++) {
+                frequent[i] = frequentStem(key.substring(0, i), m);
+                if (frequent[i]) bound[i] = stemBound(key, i);
+            }
+            fs = m.fs;
+            kr = new long[n + 1];
+            if (fs != null) {
+                kr[0] = fs.range();
+                for (int t = 1; t <= n; t++) kr[t] = fs.narrow(kr[t - 1], t - 1, key.charAt(t - 1));
+            }
         }
 
         @Override public double score(String c) {
             int j = 0, n = Math.min(c.length(), key.length());
             while (j < n && c.charAt(j) == key.charAt(j)) j++;
             if (j < lo || j >= hi) return -1;
-            double v = judge(c, j);                       // takrorlar kam (Corrector qabul qilinganlarini o'zi eslaydi)
-            return v < 0 ? v : v + (phonetic(c, key) ? PHONETIC_BONUS : 0);
+            if (!splits(c, j)) return -1;                 // ko'p nomzod shu yerda to'xtaydi
+            // c kalitdan faqat j-harfda farq qiladimi (oldingi harflar teng — j birinchi farq): fonetik bonus va Corrector qo'shadigan
+            // bonus aniq ma'lum — bitta qo'shni tugma almashtirishi bo'lsa almashtirish yo'li ADJACENT_BONUS bilan baholaydi, eng kattasi qoladi
+            boolean sub = c.length() == key.length() && c.regionMatches(j + 1, key, j + 1, c.length() - j - 1);
+            double ph = sub && phonetic(c, key) ? PHONETIC_BONUS : 0;
+            double adj = sub && corr.isAdjacent(key.charAt(j), c.charAt(j)) ? Corrector.ADJACENT_BONUS : 0;
+            double v = judge(c, ph, adj);                 // takrorlar kam (Corrector qabul qilinganlarini o'zi eslaydi)
+            if (v < 0) return v;
+            v += ph;
+            keep(c, v + adj);
+            return v;
         }
 
-        private double judge(String c, int j) {
-            double best = -1;
+        /** c ni yakuniy bali (Corrector natijasidagi bilan bir xil) bilan topS/topV ga qo'shish: tartib — ball kamayishi, keyin alifbo. */
+        private void keep(String c, double f) {
+            if (topS.length == 0) return;
+            for (int k = 0; k < topN; k++) if (topS[k].equals(c)) return;     // o'sha satr — o'sha ball
+            int pos = topN;
+            while (pos > 0 && (f > topV[pos - 1] || (f == topV[pos - 1] && c.compareTo(topS[pos - 1]) < 0))) pos--;
+            if (pos >= topS.length) return;
+            int last = Math.min(topN, topS.length - 1);
+            for (int k = last; k > pos; k--) { topS[k] = topS[k - 1]; topV[k] = topV[k - 1]; }
+            topS[pos] = c; topV[pos] = f;
+            if (topN < topS.length) topN++;
+        }
+
+        /**
+         * Yakuniy bali ko'pi bilan ub bo'lgan c Corrector'ning eng yaxshi n tasiga kira olmaydimi: allaqachon n ta nomzod bor va
+         * n-chisidan (ball, keyin alifbo tartibi — Corrector saralashi) qat'iy keyin turadi.
+         */
+        private boolean outranked(String c, double ub) {
+            if (topS.length == 0 || topN < topS.length) return false;
+            double t = topV[topN - 1];
+            return ub < t || (ub == t && c.compareTo(topS[topN - 1]) > 0);
+        }
+
+        /**
+         * Nomzodning bo'linishlarini arzon chegaralar bilan yig'adi (split/add → spI/spC/spU, ns); birortasi ham yo'q — false.
+         * judge keyin: eng katta ball chegarasi + bonuslar n-o'rindagi baldan past bo'lsa — nomzod top-n ga kira olmaydi, tahlilsiz
+         * rad (natija o'zgarmaydi); qolganlari chegara kamayishi tartibida, topilgan baldan oshmaydiganlari tahlil qilinmaydi
+         * (maksimum o'zgarmaydi). UzMorph.stemAt — eng qimmat qism (bor, kel kabi f ≥ CHAIN_FREE_F o'zaklarda zanjir jadvali filtri
+         * ishlamaydi).
+         */
+        private boolean splits(String c, int j) {
+            ns = 0;
             for (int i = 2; i <= j && i < c.length(); i++)            // c[0..i) == key[0..i)
-                if (frequent[i]) best = Math.max(best, analysis(c, i));
+                if (frequent[i]) add(c, i, bound[i]);
             // O'zak tahrirni o'z ichiga oladi (i > j): p = c[0..i) yoki uning k/q shakli (c[0..i−1) bilan boshlanadi) f ≥ MIN_STEM_F —
-            // ya'ni lug'atda p (yoki undan uzun) f ≥ MIN_STEM_F so'z bor; yo'q bo'lsa keyingi bo'linishlar ham (ular p bilan boshlanadi)
-            for (int i = Math.max(2, j + 1); i < c.length(); i++) {
-                String p = c.substring(0, i);
-                boolean live = m.frequentFrom(p);
-                char last = c.charAt(i - 1);
-                if ((live || last == 'g' || last == 'ğ') && frequentStem(p, m)) best = Math.max(best, analysis(c, i));
-                if (!live) break;
+            // ya'ni lug'atda p (yoki undan uzun) f ≥ MIN_STEM_F so'z bor; yo'q bo'lsa keyingi bo'linishlar ham (ular p bilan boshlanadi).
+            // fs bilan: p oralig'i kalit boshi oralig'idan (kr[j]) harfma-harf toraytiriladi — satr va butun lug'at qidiruvisiz
+            int i0 = Math.max(2, j + 1);
+            if (fs == null) {
+                for (int i = i0; i < c.length(); i++) split(c, i, m.stemFreq(c.substring(0, i)), -1);
+            } else {
+                long r = kr[j];
+                for (int t = j; t < i0 - 1; t++) r = fs.narrow(r, t, c.charAt(t));            // c[0..i0−1)
+                for (int i = i0; i < c.length(); i++) {
+                    char last = c.charAt(i - 1);
+                    long pr = fs.narrow(r, i - 1, last);                                     // p = c[0..i)
+                    boolean live = (int) (pr >>> 32) < (int) pr;
+                    int fq = -1;
+                    if (last == 'g' || last == 'ğ') fq = frequentFreq(fs.narrow(r, i - 1, last == 'g' ? 'k' : 'q'), i);
+                    if (live || fq >= 0) split(c, i, live ? frequentFreq(pr, i) : -1, fq);
+                    if (!live) break;
+                    r = pr;
+                }
             }
-            return best < 0 || m.freq(c) >= 0 ? -1 : best;          // lug'at so'zi — oddiy tuzatishda
+            return ns > 0;
+        }
+
+        /** Eng yaxshi bo'linish bahosi (splits yig'gan bo'linishlardan; −1 — nomzod emas). ph, adj — fonetik va qo'shni tugma bonusi. */
+        private double judge(String c, double ph, double adj) {
+            double top = spU[0];
+            for (int k = 1; k < ns; k++) top = Math.max(top, spU[k]);
+            if (outranked(c, top + ph + adj)) return -1;                // score() va Corrector bilan bir xil qo'shish tartibi
+            double best = -1;
+            for (int left = ns; left > 0; left--) {                     // chegara kamayishi tartibida
+                int b = 0;
+                for (int k = 1; k < ns; k++) if (spU[k] > spU[b]) b = k;
+                double u = spU[b];
+                spU[b] = Double.NEGATIVE_INFINITY;
+                if (u <= best) break;                                    // qolganlari ham ≤ best
+                best = Math.max(best, analysis(c, spI[b], spC[b]));
+            }
+            return best < 0 || m.d.freq(c) >= 0 ? -1 : best;        // lug'at so'zi — oddiy tuzatishda (nomzod takrorlanmaydi — eslanmaydi)
+        }
+
+        /**
+         * i > j bo'linish: fp — p = c[0..i) ning stemFreq i (fs bilan — faqat f ≥ MIN_STEM_F bo'lsa, aks holda −1: qaror bir xil),
+         * fq — oxiri g/ğ bo'lsa k/q shaklining shunday chastotasi (yo'q — −1). frequentStem(p) bilan aynan bir xil shart.
+         */
+        private void split(String c, int i, int fp, int fq) {
+            char last = c.charAt(i - 1);
+            if (fq < 0 && (last == 'g' || last == 'ğ') && fs == null) fq = m.stemFreq(c.substring(0, i - 1) + (last == 'g' ? 'k' : 'q'));
+            boolean shortOk = i >= 3;                         // stemLength: ≥ 3 harf yoki 2 harfli fe'l
+            boolean ok = fp >= MIN_STEM_F && (shortOk || UzMorph.SHORT_VERB.contains(c.substring(0, 2)));
+            if (!ok && fq >= MIN_STEM_F)
+                ok = shortOk || UzMorph.SHORT_VERB.contains(c.substring(0, 1) + (last == 'g' ? 'k' : 'q'));
+            if (ok) add(c, i, Math.max(fp, fq));
+        }
+
+        /**
+         * Bo'linish c[0..i) + c[i..] ni ro'yxatga qo'shish (fmax — stemBound(c, i)); tahlilsiz rad etiladi (natija o'zgarmaydi):
+         * o'zak MIN_STEM_F dan kam yoki zanjir jadvalda yo'q va o'zak CHAIN_FREE_F dan kam (analysis baribir −1 berardi).
+         * Ball chegarasi — analysis formulasi f = fmax bilan (f ≤ fmax, ln o'suvchi).
+         */
+        private void add(String c, int i, int fmax) {
+            if (fmax < MIN_STEM_F) return;
+            int ch = 0;
+            if (sfx != null) {
+                ch = sfx.count(c, i);
+                if (ch == 0 && fmax < CHAIN_FREE_F) return;
+            }
+            spI[ns] = i; spC[ns] = ch;
+            spU[ns++] = Math.log(1 + fmax) - PENALTY + CHAIN_W * Math.log(1 + ch);
+        }
+
+        /**
+         * fs oralig'i r (bosh uzunligi len): max(f(bosh), f(bosh + "moq")) — faqat f ≥ MIN_STEM_F so'zlardan; yo'q — −1. Natija faqat
+         * MIN_STEM_F va CHAIN_FREE_F chegaralari bilan solishtiriladi — bosh o'zi ≥ CHAIN_FREE_F bo'lsa "-moq" qidirilmaydi.
+         */
+        private int frequentFreq(long r, int len) {
+            if ((int) (r >>> 32) >= (int) r) return -1;
+            int f = fs.exact(r, len);
+            if (f >= CHAIN_FREE_F) return f;
+            long v = fs.narrow(fs.narrow(fs.narrow(r, len, 'm'), len + 1, 'o'), len + 2, 'q');
+            return Math.max(f, fs.exact(v, len + 3));
         }
 
         /**
          * c = c[0..i) o'zak + zanjir tahlilining bahosi: ln(1 + o'zak f) − PENALTY + CHAIN_W · ln(1 + zanjir sanog'i); −1 — tahlil
-         * yo'q, o'zak kam ishlatiladi yoki (sfx bo'lsa) zanjir Suffixes jadvalida yo'q.
+         * yo'q, o'zak kam ishlatiladi yoki (sfx bo'lsa) zanjir Suffixes jadvalida yo'q. ch — sfx.count(c[i..]) (add hisoblagan).
          */
-        private double analysis(String c, int i) {
+        private double analysis(String c, int i, int ch) {
             String s = UzMorph.stemAt(c, i, m);
-            int f = s == null ? -1 : stemFreq(s, m);
+            int f = s == null ? -1 : m.stemFreq(s);
             if (f < MIN_STEM_F) return -1;
-            int ch = sfx == null ? 0 : sfx.count(c.substring(i));
             if (sfx != null && ch == 0 && f < CHAIN_FREE_F) return -1;
             return Math.log(1 + f) - PENALTY + CHAIN_W * Math.log(1 + ch);
+        }
+
+        /** stemAt qaytara oladigan o'zaklar (c[0..i) yoki oxiri g/ğ bo'lsa k/q shakli) chastotasining yuqori chegarasi. */
+        private int stemBound(String c, int i) {
+            String p = c.substring(0, i);
+            int f = m.stemFreq(p);
+            char last = c.charAt(i - 1);
+            if (last == 'g' || last == 'ğ') f = Math.max(f, m.stemFreq(p.substring(0, i - 1) + (last == 'g' ? 'k' : 'q')));
+            return f;
         }
     }
 }

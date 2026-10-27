@@ -410,7 +410,8 @@ public class Release190MorphTest {
         }
         p.morphFix = true;
         System.out.printf("  predict o'sha kalitlar, morphFix=false: p95 %.3f ms (MorphFix qo'shgani ≈ %.3f ms)%n", p95off, p95 - p95off);
-        expect(p95 < 10, String.format("predict p95 %.3f < 10 ms", p95));
+        // 1.9.0 F1 tezlatma (2026-10-27): 1.1–2.1 → ~0.8 ms (JDK); TESTING.md — -Xint / C1 o'lchovlari (eski telefon taxmini)
+        expect(p95 <= 1.0, String.format("predict p95 %.3f ≤ 1.0 ms (JDK)", p95));
         if (p95 * 15 > 10) note(String.format("eski telefonda (×15) predict p95 ≈ %.1f ms > 10 ms chegarasi", p95 * 15));
 
         System.out.println("Release190MorphTest: " + (total - fails) + "/" + total);

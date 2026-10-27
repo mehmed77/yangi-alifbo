@@ -262,10 +262,15 @@ Takliflar faqat: o'zbekcha klaviatura, `fieldSuggest`, sozlama yoqilgan, tanlov 
   Ball (noisy-channel, Sirts 2012): ln(1 + o'zak f) + ln(1 + zanjir sanog'i) − 1 + qo'shni tugma / k↔q, g↔ğ, h↔x bonusi (0.7).
 - 1-bosqich — tahrir faqat eng qisqa f ≥ 20 o'zak oxiridan (`stemEnd` − 1) o'ngda; bo'sh bo'lsa va so'z ≤ 14 harf — 2-bosqich
   (o'zak ichida). Tezlik: chapdagi o'zak nuqtalari kalit uchun bir marta, o'ngdagilari faqat `LanguagePack.stems` (lug'atning f ≥ 20
-  qismi, ~3.5 ming so'z) da shu bosh bilan so'z bo'lsa; natija tezlatmasiz hisob bilan bir xil (`MorphFixTest`). O'rtacha ~0.3 ms (JDK).
+  qismi, ~3.5 ming so'z; `MorphFix.Lex.frequent`) da shu bosh bilan so'z bo'lsa — bosh oralig'i kalit boshidan harfma-harf
+  toraytiriladi (`Suggester.narrow/exact`). Tezlatmalar (1.9.0 F1 tester topilmasi, natija aynan bir xil — `MorphFixTest`, dump):
+  zanjir jadvalda yo'q va o'zak < 1000 bo'lsa `UzMorph.stemAt` chaqirilmaydi; nomzod top-n ga (ball, keyin alifbo — Corrector
+  saralashi) kira olmasa tahlil qilinmaydi; `Suffixes.count` — xesh jadval; `UzMorph.chain` qo'shimcha boshi yo'q bo'lakni sinamaydi.
+  `predict` (MorphFix yo'li) p95 JDK 1.1–2.1 → ~0.8 ms (TESTING.md: -Xint / C1).
 - `Predictor.corrections` oxirida (`morphFix && uz && sfx && !guard`, gap o'rtasida bosh harf emas, KATTA emas, lug'atda davomi yo'q),
-  `predict` ularni `SpaceSplit` takliflaridan keyin qo'yadi. `Suggester.find` endi faqat `lowerBound` o'rnini tekshiradi (lug'at
-  norm tartibida — `MorphFixTest` 4 til faylini tekshiradi), `nextLetters`/`hasPrefixFreq`/`subset` — MorphFix uchun.
+  `predict` ularni `SpaceSplit` takliflaridan keyin qo'yadi. `Suggester.find` faqat `lowerBound` o'rnini tekshiradi (lug'at
+  norm tartibida — `MorphFixTest` 4 til faylini tekshiradi) va qidiruvni ikki harfli bosh indeksi oralig'ida boshlaydi (12–24 KB har lug'atga);
+  `Corrector` qo'shni tugma jadvali oldindan hisoblanadi. `nextLetters`/`hasPrefixFreq`/`subset`/`narrow` — MorphFix uchun.
 
 ### Tushib qolgan bo'sh joy (1.7.0 F2, `SpaceSplit`)
 - `salomqalaysan` → `salom qalaysan`, böşliq o'rniga qo'shni harf ham (`salombqalaysan`; uz/en `cvbnm`, ru `смитьб`, uzc `смить` —

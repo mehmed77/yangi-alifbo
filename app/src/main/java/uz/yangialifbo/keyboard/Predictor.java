@@ -77,20 +77,11 @@ public final class Predictor {
     }
     /** dict ning f ≥ MorphFix.MIN_STEM_F qismi (LanguagePack.stems) — faqat MorphFix tezligi uchun; null — butun lug'atdan qidiriladi. */
     Suggester stems;
-    /** UzMorph/Suffixes/MorphFix uchun lug'at chastotasi (yo'q bo'lsa −1) va bosh bo'yicha qidiruv (MorphFix tezligi uchun). */
+    /** UzMorph/Suffixes/MorphFix uchun lug'at chastotasi (yo'q bo'lsa −1) va f ≥ 20 so'zlar nusxasi (MorphFix tezligi uchun). */
     private final MorphFix.Lex md = new MorphFix.Lex() {
         @Override public int freq(String key) { Suggester d = dict; return d == null ? -1 : d.freq(key); }
-        // f ≥ MIN_STEM_F so'rovlari — paketdagi kichik nusxadan (stems), aks holda butun lug'atdan (natija bir xil)
-        @Override public boolean prefixFreq(String prefix, int minFreq) {
-            Suggester s = stems, d = dict;
-            if (s != null && minFreq == MorphFix.MIN_STEM_F) return s.hasPrefixFreq(prefix, 0);
-            return d != null && d.hasPrefixFreq(prefix, minFreq);
-        }
-        @Override public String nextLetters(String prefix, int minFreq) {
-            Suggester s = stems, d = dict;
-            if (s != null && minFreq == MorphFix.MIN_STEM_F) return s.nextLetters(prefix, 0);
-            return d == null ? "" : d.nextLetters(prefix, minFreq);
-        }
+        // paketdagi kichik nusxa (stems); yo'q bo'lsa MorphFix filtrsiz ishlaydi (natija bir xil)
+        @Override public Suggester frequent() { return stems; }
     };
     /**
      * SpaceSplit uchun ma'lumot: lug'at chastotasi million so'zga (tillar lug'ati turli hajmdagi korpusdan — chegara bitta

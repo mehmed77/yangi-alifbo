@@ -269,11 +269,21 @@ final class UzMorph {
         return false;
     }
 
+    /** Qo'shimchalarning barcha bosh qismlari (o'zi ham): chain shu yerda yo'q boshdan uzunroq bo'lakni sinamaydi (natija bir xil). */
+    private static Set<String> heads(Set<String> s) {
+        Set<String> h = new HashSet<>();
+        for (String x : s) for (int l = 1; l <= x.length(); l++) h.add(x.substring(0, l));
+        return h;
+    }
+    private static final Set<String> NOUN_HEADS = heads(NOUN), VERB_HEADS = heads(VERB);
+
     private static boolean chain(String s, String prev, int depth, Set<String> suffixes) {
         if (s.isEmpty()) return depth > 0;
         if (depth >= 5) return false;
+        Set<String> heads = suffixes == NOUN ? NOUN_HEADS : suffixes == VERB ? VERB_HEADS : null;
         for (int l = 1; l <= Math.min(7, s.length()); l++) {
             String x = s.substring(0, l);
+            if (heads != null && !heads.contains(x)) break;      // bironta qo'shimcha x bilan boshlanmaydi — uzunroqlari ham yo'q
             if (suffixes.contains(x) && attaches(prev, x) && follows(prev, x) && (suffixes != NOUN || afterCase(prev, x))
                     && chain(s.substring(l), label(prev, x, suffixes == VERB), depth + 1, suffixes)) return true;
         }

@@ -43,7 +43,52 @@ public final class Suggester {
         }
         st[n] = pos;
         s.data = d; s.start = st; s.freq = fr; s.count = n;
+        s.index();
         return s;
+    }
+
+    // Ikki harfli bosh indeksi (1.9.0 F1 tezligi): (norm c0, norm c1) → so'zlar oralig'i [lo, hi) — find binar qidiruvni shu
+    // oraliqda boshlaydi (butun lug'atdagi dastlabki ~8 qadam va ularning keşdan tashqari xotira o'qishlari yo'q). Ochiq adreslash.
+    private int[] pairKey, pairLo, pairHi;      // null — indeks yo'q (tartib buzilgan lug'at): find butun lug'atdan qidiradi
+
+    private void index() {
+        int pairs = 0, prev = -1;
+        for (int i = 0; i < count; i++) {
+            int p = pairAt(i);
+            if (p >= 0 && p != prev) pairs++;
+            prev = p;
+        }
+        int cap = 16;
+        while (cap < pairs * 2) cap <<= 1;
+        int[] k = new int[cap], lo = new int[cap], hi = new int[cap];
+        java.util.Arrays.fill(k, -1);
+        prev = -1;
+        int slot = -1;
+        for (int i = 0; i < count; i++) {
+            int p = pairAt(i);
+            if (p < 0) { prev = -1; continue; }
+            if (p != prev) {
+                slot = slot(k, p);
+                if (k[slot] == p) { pairKey = null; return; }      // shu bosh ikkinchi marta — lug'at tartibida emas
+                k[slot] = p; lo[slot] = i;
+            }
+            hi[slot] = i + 1;
+            prev = p;
+        }
+        pairKey = k; pairLo = lo; pairHi = hi;
+    }
+
+    /** i-so'zning birinchi ikki harfi (norm) bitta int'da; so'z 1 harfli bo'lsa −1. */
+    private int pairAt(int i) {
+        int a = start[i];
+        if (start[i + 1] - a < 2) return -1;
+        return (norm(data[a]) << 16) | norm(data[a + 1]);
+    }
+
+    private static int slot(int[] k, int p) {
+        int m = k.length - 1, h = (p * 0x9E3779B1) >>> 7 & m;
+        while (k[h] != -1 && k[h] != p) h = (h + 1) & m;
+        return h;
     }
 
     /** Faqat chastotasi ≥ minFreq so'zlar (tartib saqlanadi) — kichik nusxa: MorphFix o'zak boshlarini shundan tez qidiradi. */
@@ -65,6 +110,7 @@ public final class Suggester {
         }
         s.start[n] = pos;
         s.count = n;
+        s.index();
         return s;
     }
 
@@ -187,6 +233,38 @@ public final class Suggester {
         return sb.toString();
     }
 
+    /** Butun lug'at oralig'i (narrow uchun boshlang'ich: bo'sh bosh). */
+    long range() { return count; }
+
+    /**
+     * Bosh oralig'ini bitta harfga uzaytirish (1.9.0 F1, MorphFix tezligi): r — d harfli bir xil bosh bilan boshlanadigan so'zlar
+     * oralig'i [lo, hi) ((lo << 32) | hi); natija — ulardan d-harfi (norm) ch bo'lganlari. Lug'at norm() tartibida bo'lgani uchun
+     * ikki binar qidiruv (oraliq ichida) — har bosh uchun butun lug'atdan lowerBound qilinmaydi. Bo'sh oraliq — lo ≥ hi.
+     */
+    long narrow(long r, int d, char ch) {
+        int lo = (int) (r >>> 32), hi = (int) r, a = lo, b = hi;
+        while (a < b) { int mid = (a + b) >>> 1; if (charAt(mid, d) < ch) a = mid + 1; else b = mid; }
+        int e = a;
+        b = hi;
+        while (e < b) { int mid = (e + b) >>> 1; if (charAt(mid, d) <= ch) e = mid + 1; else b = mid; }
+        return ((long) a << 32) | e;
+    }
+
+    /** narrow natijasi: bosh (uzunligi len) lug'atda so'zning o'zi bo'lsa — uning chastotasi, aks holda −1 (find bilan bir xil). */
+    int exact(long r, int len) {
+        int lo = (int) (r >>> 32), hi = (int) r;
+        return lo < hi && start[lo + 1] - start[lo] == len ? freq[lo] : -1;
+    }
+
+    /** i-so'zning d-harfi (norm), so'z qisqa bo'lsa −1 (bosh bir xil bo'lgan oraliqda qisqasi birinchi turadi). */
+    private int charAt(int i, int d) {
+        int a = start[i];
+        if (start[i + 1] - a <= d) return -1;
+        char x = data[a + d];
+        if (x < 'a' || x > 'z') x = norm(x);
+        return x;
+    }
+
     private int lowerBound(String key) {
         int lo = 0, hi = count;
         while (lo < hi) {
@@ -203,8 +281,32 @@ public final class Suggester {
      */
     private int find(String key) {
         if (key == null || key.isEmpty() || count == 0) return -1;
-        int i = lowerBound(key);
-        return i < count && start[i + 1] - start[i] == key.length() && comparePrefix(i, key) == 0 ? i : -1;
+        int lo = 0, hi = count, from = 0, p = key.length() >= 2 ? (key.charAt(0) << 16) | key.charAt(1) : -1;
+        if (p >= 0 && pairKey != null) {               // so'z faqat o'z ikki harfli boshi oralig'ida bo'lishi mumkin
+            int s = slot(pairKey, p);
+            if (pairKey[s] != p) return -1;
+            lo = pairLo[s]; hi = pairHi[s];
+            from = 2;                                   // oraliqdagi barcha so'zlar shu ikki harf bilan boshlanadi
+        }
+        int end = hi;
+        while (lo < hi) {
+            int mid = (lo + hi) >>> 1;
+            if (comparePrefix(mid, key, from) < 0) lo = mid + 1; else hi = mid;
+        }
+        int i = lo;                                     // oraliq tashqarisidagi so'z (boshqa ikki harf) — topilmadi
+        return i < end && start[i + 1] - start[i] == key.length() && comparePrefix(i, key, from) == 0 ? i : -1;
+    }
+
+    /** comparePrefix, birinchi from harfi teng ekani ma'lum bo'lganda (so'z kamida from harfli). */
+    private int comparePrefix(int i, String p, int from) {
+        int a = start[i], len = start[i + 1] - a;
+        for (int k = from; k < p.length(); k++) {
+            if (k >= len) return -1;
+            char x = data[a + k], y = p.charAt(k);
+            if (x < 'a' || x > 'z') x = norm(x);
+            if (x != y) return x < y ? -1 : 1;
+        }
+        return 0;
     }
 
     /** Lug'at norm() ko'rinishi bo'yicha qat'iy o'sish tartibidami (find shunga tayanadi). */

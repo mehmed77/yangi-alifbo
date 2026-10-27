@@ -231,8 +231,7 @@ public class MorphFixEval {
         final Suggester stems = pack.stems;      // Predictor dagidek: f ≥ MIN_STEM_F so'rovlari kichik nusxadan
         md = new MorphFix.Lex() {
             @Override public int freq(String k) { return d.freq(k); }
-            @Override public boolean prefixFreq(String k, int f) { return f == MorphFix.MIN_STEM_F ? stems.hasPrefixFreq(k, 0) : d.hasPrefixFreq(k, f); }
-            @Override public String nextLetters(String k, int f) { return f == MorphFix.MIN_STEM_F ? stems.nextLetters(k, 0) : d.nextLetters(k, f); }
+            @Override public Suggester frequent() { return stems; }
         };
         on = new Predictor();
         off = new Predictor();
