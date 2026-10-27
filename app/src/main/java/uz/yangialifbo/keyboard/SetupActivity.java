@@ -139,6 +139,7 @@ public final class SetupActivity extends Activity {
         look.addView(toggle(prefs, Settings.TOOLBAR, true, "Asboblar paneli"));
         look.addView(toggle(prefs, Settings.KEY_PREVIEW, true, "Bosilgan harfni kattalaştiriş"));
         look.addView(toggle(prefs, Settings.HAPTICS, true, "Tebraniş"));
+        addEasyTyping(look, prefs);
 
         LinearLayout learn = card(root, "Eslab qoliş");
         learn.addView(toggle(prefs, Settings.LEARN, true, "Köp yozadigan sözlarim"));
@@ -782,6 +783,66 @@ public final class SetupActivity extends Activity {
                                 d.dismiss();
                                 android.widget.Toast.makeText(SetupActivity.this, "Klaviaturani oçib köring",
                                         android.widget.Toast.LENGTH_SHORT).show();
+                            }
+                        })
+                        .show();
+            }
+        });
+        return row;
+    }
+
+    /**
+     * Oson yoziş (1.9.0 F2): uzoq bosish, tugma ovozi, sakrash filtri va bitta "Keksalar uçun" tugmasi. Sakrash filtri tez yozuvchining
+     * qo'shaloq harfini yo'qotishi mumkin (TapEval), shuning uchun u faqat "Keksalar uçun" bilan yoqiladi — almashtirgichi faqat
+     * yoqiq bo'lganda (öçiriş uçun) ko'rinadi. Katta şrift (fontScale ≥ 1.3) bo'lsa — bir qatorlik tavsiya (saqlanmaydi).
+     */
+    private void addEasyTyping(LinearLayout look, final SharedPreferences prefs) {
+        look.addView(longPressRow(prefs));
+        look.addView(toggle(prefs, Settings.KEY_SOUND, false, "Tugma ovozi"));
+        if (prefs.getBoolean(Settings.TAP_FILTER, false))
+            look.addView(toggle(prefs, Settings.TAP_FILTER, false, "Takroriy tegişni e'tiborsiz qoldiriş"));
+        else if (getResources().getConfiguration().fontScale >= 1.3f)
+            look.addView(text("Telefoningizda katta şrift — «Keksalar uçun» ni sinab köring", 13, false, mutedColor));
+        Button elder = linkButton("Keksalar uçun", new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                prefs.edit().putInt(Settings.KEY_SIZE, KeySize.XL).putString(Settings.THEME, Theme.CONTRAST)
+                        .putInt(Settings.LONG_PRESS, 600).putBoolean(Settings.TAP_FILTER, true)
+                        .putBoolean(Settings.KEY_SOUND, true).putBoolean(Settings.HAPTICS, true).apply();
+                android.widget.Toast.makeText(SetupActivity.this, "Keksalar uçun sozlandi · har birini alohida özgartiriş mumkin",
+                        android.widget.Toast.LENGTH_LONG).show();
+                recreate();                  // qatorlar yangi qiymatlarni körsatsin
+            }
+        });
+        elder.setContentDescription("Keksalar uçun: katta tugmalar, yuqori kontrast, uzoqroq bosiş, ovoz, takroriy tegiş filtri");
+        look.addView(elder);
+    }
+
+    /** Uzoq bosiş: bitta qator ("Uzoq bosiş — Avto"), bosilsa 4 variantli tanlash oynasi (KeySize tanlovi uslubida). */
+    private TextView longPressRow(final SharedPreferences prefs) {
+        final TextView row = text("", 15, false, textColor);
+        row.setPadding(0, (int) (12 * dp), 0, (int) (12 * dp));
+        final Runnable show = new Runnable() {
+            @Override public void run() {
+                row.setText("Uzoq bosiş — " + TapFilter.longName(prefs.getInt(Settings.LONG_PRESS, TapFilter.LONG_AUTO)));
+            }
+        };
+        show.run();
+        row.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                final int[] choices = TapFilter.LONG_CHOICES;
+                String[] names = new String[choices.length];
+                int cur = prefs.getInt(Settings.LONG_PRESS, TapFilter.LONG_AUTO), sel = 0;
+                for (int i = 0; i < choices.length; i++) {
+                    names[i] = TapFilter.longName(choices[i]);
+                    if (choices[i] == cur) sel = i;
+                }
+                new android.app.AlertDialog.Builder(SetupActivity.this)
+                        .setTitle("Uzoq bosiş")
+                        .setSingleChoiceItems(names, sel, new android.content.DialogInterface.OnClickListener() {
+                            @Override public void onClick(android.content.DialogInterface d, int which) {
+                                prefs.edit().putInt(Settings.LONG_PRESS, choices[which]).apply();
+                                show.run();
+                                d.dismiss();
                             }
                         })
                         .show();

@@ -7,6 +7,19 @@ Format: eng yangisi tepada. Har vazifa oxirida "Chiqarilmagan" bo'limiga yozing;
 
 ## Chiqarilmagan
 ### Qo'shildi
+- **Oson yoziş — keksalar va qo'li titraydiganlar uchun (1.9.0 F2, `TapFilter`):** Sozlamalar → Körinişi: "Uzoq bosiş — Avto"
+  (tizim "Touch & hold delay" ga bo'ysunadi: ≤ 500 ms — 350 ms o'zgarmaydi, Long — ~1 s, ≤ 1,5 s; yoki 0,35 / 0,6 / 0,9 s; ⌫ takrori
+  uzoq bosishdan keyin, ≥ 0,6 s da 100 ms), "Tugma ovozi" (`AudioManager.playSoundEffect` — **ruxsatsiz**, ovozsiz/tebranish rejimida
+  jim), "Yuqori kontrast" mavzusi (qora fon, oq harflar, sariq Enter, tugma chegarasi: matn ≥ 7:1, chegara/urg'u ≥ 3:1 — `ThemeTest`
+  WCAG formulasi bilan), "Keksalar uçun" tugmasi (Juda katta + Yuqori kontrast + 0,6 s + filtr + ovoz + tebraniş). **Takroriy tegişni
+  e'tiborsiz qoldiriş:** aynan shu harf < 150 ms oldin qo'yib yuborilgan va harf modeli bo'yicha takrori kam ehtimolli
+  (`P < 0.05`) bo'lsa — bosish tashlanadi (tebranish/ovoz/harf yo'q, o'rganilmaydi); `katta`, `Alloh`, `Muhammad` o'tadi; parol va
+  texnik maydonda o'chiq. Oflayn (`tests/TapEval.java`, Leipzig D-041, 3 urug' × 3000 gap): sakrashlar uz 95.6% / uzc 94.5%
+  tashlanadi, keksa profilda qo'shaloq harf yo'qolishi **0%** (0/7684, 0/7659); tez profilda ≤ 1% hech bir `P_MIN` da bajarilmadi
+  (0.001 da ham 3.8–4.1%) — spetsifikatsiya bo'yicha filtr faqat "Keksalar uçun" bilan yoqiladi (almashtirgich faqat öçiriş uçun
+  ko'rinadi). Faqat oxirgi harf va vaqt xotirada; yangi sozlamalar `long_press` (son), `tap_filter`, `key_sound` (ha/yo'q) — matn
+  emas. Yangi ruxsat/o'qish/saqlash/assets yo'q (`aapt dump permissions` — 0). Testlar: `tests/TapFilterTest.java` (76),
+  `tests/ThemeTest.java` (66).
 - **Klaviatura nimani biladi (1.8.0 F3, `LearnedList`):** Sozlamalar → Eslab qoliş → "Köriş": til bo'yicha eslab qolingan
   so'zlar (`salom · 37`), iboralar (`katta → rahmat · 9`, `▸` — gap boshi, ko'pi bilan 1000 tasi) va yashirilgan takliflar;
   qidiruv (eski alifbo/kirill ham), bittalab "Öçiriş" (so'z — u qatnashgan iboralar bilan) yoki "Qaytariş". Klaviatura

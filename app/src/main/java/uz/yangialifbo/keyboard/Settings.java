@@ -43,6 +43,12 @@ final class Settings {
      * Faqat ha/yo'q — siljish va harflar diskka yozilmaydi (TouchDecoder, faqat xotirada).
      */
     static final String TOUCH_MODEL = "touch_model";
+    /** Oson yoziş (1.9.0 F2): uzoq bosish, ms (int; 0 — "Avto", tizim "Touch & hold delay"). Faqat sozlama, matn emas. */
+    static final String LONG_PRESS = "long_press";
+    /** Takroriy tegişni e'tiborsiz qoldiriş (TapFilter), standart o'chiq. Faqat ha/yo'q — harflar va vaqtlar saqlanmaydi. */
+    static final String TAP_FILTER = "tap_filter";
+    /** Tugma ovozi (AudioManager.playSoundEffect — ruxsatsiz), standart o'chiq. Faqat ha/yo'q. */
+    static final String KEY_SOUND = "key_sound";
     /** O'rgatuvchi maslahatlar ("sh → ş · ⌫ — bekor") yana nechta ko'rsatiladi — faqat son, matn emas */
     static final String HINTS_LEFT = "hints_left";
     static final int HINTS_DEFAULT = 20;

@@ -854,6 +854,26 @@ yöqmi, misiz, gan, asosiy).
   almashadi) qoladi — `PunctHintsTest` 11.
 `Predictor` ga tegilmagan — `PredictEval` o'zgarmaydi. APK: yangi assets yo'q; `PunctHints.class` ~10 KB (siqilgan ~5 KB).
 
+### Sakrovchi tegish filtri: oflayn baholash (1.9.0 F2, 2026-10-27)
+`tests/TapEval.java` (run_tests.sh ga kirmaydi). Leipzig `% 25 == 0` (uz — kirill → yangi lotin), haqiqiy `<til>_letters.txt`;
+sintetik vaqt: bosishlar orasi keksa `U(250, 1500)`, tez `U(90, 400)` (ataylab qo'shaloq `U(90, 220)`), bosib turish `U(40, 90)`;
+har bosishdan keyin 3% sakrash `U(20, 120)` ms. 3 urug' × 3000 gap; ru/en — Tatoeba ajratilgan fayllari bo'lsa (bu safar yo'q edi).
+```sh
+javac -encoding UTF-8 -d /tmp/ev <CORE> app/src/main/java/uz/yangialifbo/keyboard/{Layouts,TapFilter}.java tests/TapEval.java
+java -cp /tmp/ev uz.yangialifbo.keyboard.TapEval app/src/main/assets E:/lz/uzb_community_2017/uzb_community_2017-sentences.txt - - 3000 1,2,3
+```
+| til | profil | P_MIN (oyna 150 ms) | sakrash tashlandi | qo'shaloq yo'qoldi |
+|---|---|---|---|---|
+| uz | keksa | 0.02 / **0.05** / 0.1 | 89.2% / **95.6%** / 97.4% | 0 / **0** / 0 (7684 tadan) |
+| uzc | keksa | 0.02 / **0.05** / 0.1 | 90.4% / **94.5%** / 97.5% | 0 / **0** / 0 (7659 tadan) |
+| uz | tez | 0.001 / 0.005 / 0.05 | 62.2% / 82.1% / 95.6% | 4.1% / 10.3% / 38.7% |
+| uzc | tez | 0.001 / 0.005 / 0.05 | 56.0% / 83.4% / 94.5% | 3.8% / 9.4% / 26.5% |
+| uz / uzc | keksa | prior yo'q (DOUBLE_OK) | 30.4% / 37.6% | 0 / 0 |
+
+Oyna 200 ms — keksa profilda ham yo'qotish (0.1–0.5%), 100 ms — sakrashlarning faqat 65–76% i. Tez profilda yo'qolganlar — qo'shimcha
+chegarasidagi qo'shaloq (`qonun|ni`, `qamoq|qa`, `taraq|qiyot`, `ter|ror`) — harf modeli ularni bilmaydi. Qaror: `P_MIN = 0.05`,
+`WINDOW_MS = 150`; tez profil mezoni (≤ 1%) bajarilmagani uchun filtr faqat "Keksalar uçun" bilan yoqiladi. `drop()` ~20–26 ns.
+
 ### Imlo tekshiruvi — telefonda (1.3.0)
 - [ ] Sozlash ekrani → "Imlo tekşiruvini yoqiş" → tizim ekrani ochiladi (yoki til va kiritish); "Yangi Alifbo" tanlanadi;
       qaytganda holat "✓ Yoqilgan".
@@ -929,6 +949,26 @@ yöqmi, misiz, gan, asosiy).
       kadr vaqti — o'chiq/yoqiq solishtiring).
 - [ ] Diskka hech narsa yozilmaydi: 200 harf yozib, `adb shell run-as uz.yangialifbo.keyboard ls -la files no_backup shared_prefs` —
       yangi fayl yo'q, `sozlamalar.xml` da faqat `touch_model`.
+### Oson yoziş (1.9.0 F2, `TapFilter`) — Android 5, 8 va 15
+- [ ] Sozlash → Körinişi → "Keksalar uçun" → Toast; ekranda: Klaviatura ölçami — Juda katta, Mavzu — Yuqori kontrast, Uzoq bosiş —
+      Örta (0,6 s), Tugma ovozi va Tebraniş yoqiq, "Takroriy tegişni e'tiborsiz qoldiriş" qatori paydo bo'ldi (5 + 1 sozlama).
+- [ ] Yuqori kontrast: qora fon, oq harflar, har tugmada och kulrang chegara, Enter sariq; takliflar qatori o'qiladi. Quyosh ostida
+      (yoki ekran yorqinligi eng past) harflar va tugma chegaralari ko'rinadi. Kichik ekran + Juda katta — klaviatura ≤ 50% (D-038).
+- [ ] Sakrash filtri: bir harfni juda tez ikki marta "titratib" bosing (`salo` + `o` ~0,1 s ichida) → bitta `o`, ikkinchisida tebranish
+      va ovoz yo'q; `kat` + `t` tez → `katt` (qo'shaloq o'tadi), `Al` + `l`, `Muham` + `m` ham. 0,3 s dan keyin bosilsa — doim yoziladi.
+- [ ] Filtr: ⌫, böşliq (ikki böşliq — nuqta), Enter, Shift, belgilar sahifasi — hech qachon tashlanmaydi. Parol, email, URL maydonida —
+      filtr yo'q (`aa` tez — ikkalasi yoziladi). "Aqlli tegiş" o'chiq bo'lsa ham ishlaydi (lug'at ro'yxati: `ş`, `ğ` tashlanadi, `l`, `t` — yo'q).
+- [ ] Tizim "Touch & hold delay" (Qulaylik → Bosib turish kechikishi) = Long (Uzun) → klaviaturada Uzoq bosiş — Avto: variantlar oynasi
+      va bo'sh joyni bosib turish ~1 s da ochiladi; Short/Medium — oldingidek (0,35 s). Android 5 da ham (`ViewConfiguration`, API 1).
+- [ ] ⌫ ni bosib turish: Örta/Uzun da takror uzoq bosishdan keyin boshlanadi va sekinroq (sekundiga ~10 belgi); Qisqa/Avto — oldingidek.
+- [ ] Tugma ovozi: oddiy rejimda harf, böşliq, ⌫, Enter — har xil tizim ovozi; telefon ovozsiz yoki tebranish rejimida — jim.
+      Ovoz sozlamasi o'chiq bo'lsa — hech qachon chalinmaydi.
+- [ ] TalkBack yoqiq: teginib o'rganishda ikki marta bosish — har doim yoziladi (`performAction` filtrdan o'tmaydi), tugma nomlari o'zgarmagan.
+- [ ] Katta tizim şrifti (Şrift ölçami ≥ 130%): Körinişi kartasida "Telefoningizda katta şrift — «Keksalar uçun» ni sinab köring"; filtr
+      yoqilgandan keyin ko'rinmaydi.
+- [ ] Ruxsat yo'q: `aapt dump permissions app-debug.apk` — faqat `package:` qatori; sozlash ekrani pastida "✓ Internetsiz, ruxsatsiz",
+      oynada "✓ Ilova heç qanday ruxsat sörmaydi".
+- [ ] Diskka faqat sozlamalar: `sozlamalar.xml` da `long_press` (son), `tap_filter`, `key_sound` (ha/yo'q) — harflar va vaqtlar yo'q.
 ### Apostrofsiz yozuvni tiklash (1.5.0 F1)
 - [ ] Özbekça: `togri` yozing → o'rtada qalin `töğri`, yon joyda `tori` (tuzatish) yoki davom; bosilsa `töğri ` yoziladi.
 - [ ] `Togri` (gap boshida) → `Töğri`; `ozbekis` → takliflarda `Özbekiston`, `Özbekistonda`; `mano` → `maʼno` (tutuq yoqiq bo'lsa).

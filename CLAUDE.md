@@ -16,7 +16,7 @@ bo'lgan oddiy foydalanuvchilar — maxfiylik birinchi o'rinda (internetsiz, hech
 | `CursorDrag` | Bo'sh joyda surish → kursor qadamlari (14dp chegara, 9dp qadam; Android'siz) | → `KeyboardView` |
 | `KeyPopupView` | Shaffof qatlam: bosilgan harf ko'rinishi, uzoq bosish variantlari | `KeyboardView` boshqaradi |
 | `Layouts` | uz/uzc/ru/en (raqamlar qatori bilan/usiz), sym, sym2, tahrirlash, raqamlar paneli (telefon/raqam/sana) sahifalari; tugma kodlari; variantlar (`more`) | `KeyboardView` |
-| `Theme` | Mavzular: tizimga mos, oçiq, qoronği, AMOLED, moviy, Material You (Android'siz, test qilinadi) | `KeyboardView`, `CandidateView`, `AlifboIME` |
+| `Theme` | Mavzular: tizimga mos, oçiq, qoronği, AMOLED, moviy, Material You, yuqori kontrast (Android'siz, test qilinadi) | `KeyboardView`, `CandidateView`, `AlifboIME` |
 | `Icons` | Canvas ikonkalari (shift, ⌫, Enter turlari, 🌐, asboblar) | `KeyboardView`, `CandidateView` |
 | `CandidateView` | 3 ta taklif: [2] [1 — qalin, o'rtada] [3]; taklif yo'q — asboblar paneli; vaqtincha — maslahat yoki "Aa" yo'nalishlari tanlovi | → `AlifboIME.onPick/onHide/onTool/onToolLong/onChoice` |
 | `TypingLogic` | Harf yozish, almashtirish, tutuq ʼ, ⌫ bilan bekor qilish, maslahat matni, ⌫ dan surish uzunligi (Android'siz) | `Engine` |
@@ -53,6 +53,7 @@ bo'lgan oddiy foydalanuvchilar — maxfiylik birinchi o'rinda (internetsiz, hech
 | `WordAtCursor` | Söz ustida tuzatiş (1.7.0 F3): kursor so'z ichida — chap/o'ng bo'lak, keyingi belgi, `contextText` (butun so'z bo'yicha takliflar), `skipAfter` (Android'siz) | `Suggester` → `AlifboIME.updateSuggestions/pickRecorrect` |
 | `LearnedList` | "Klaviatura nimani biladi" (1.8.0 F3): eslab qolingan so'zlar (soni ↓), iboralar (≤ 1000), yashirilganlar — ro'yxat, qidiruv (`canonical`, ichida), yozuvlar (`▸` — gap boshi) (Android'siz) | `PersonalWords.items/hiddenList/remove/unhide`, `PersonalPhrases.items/remove`, `Lang` → `SetupActivity` |
 | `KeySize` | Klaviatura o'lchami S/M/L/XL: qator balandligi, harf masshtabi, ekran cheklovi (Android'siz) | → `KeyboardView`, `KeyPopupView` |
+| `TapFilter` | Oson yoziş (1.9.0): sakrovchi tegish filtri (oyna 150 ms + harf modeli, qo'shaloq harf saqlanadi), uzoq bosish "Avto" (tizim "Touch & hold delay"), ⌫ takrori vaqtlari (Android'siz) | `Lang`, → `KeyboardView`, `AlifboIME`, `SetupActivity` |
 | `TouchDecoder` | Ehtimoliy tegish: langar (markaz 70%) — o'sha harf, chetda Gauss × harf ehtimoli; ⌫ qoidasi; qator siljishi faqat xotirada (Android'siz) | → `KeyboardView` |
 | `LetterModel` | Harf modeli P(harf \| oldingi 1–4 harf), `<til>_letters.txt` (statik, lug'atdan; Android'siz) | `LanguagePack`, → `AlifboIME` |
 | `Settings` | SharedPreferences ("sozlamalar") kalitlari | hammasi |
