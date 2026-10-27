@@ -6,6 +6,15 @@ Format: eng yangisi tepada. Har vazifa oxirida "Chiqarilmagan" bo'limiga yozing;
 (`app/build.gradle.kts` va `build-apk.sh` dagi versiya bilan bir xil).
 
 ## Chiqarilmagan
+### Tuzatildi (linguist topilmalari, lug'at generatori — D-047)
+- **`-moq` fe'llar:** tuslangan shakllari lug'atda ko'p, o'zi yo'q 196 fe'l qo'shildi (`olmoq bilmoq sotmoq bormoq qöymoq demoq
+  yozmoq qaytmoq…`, chastota = shakllar yig'indisi / 200, kamida 1). Fe'l zanjirlari ishlaydi: `bilmayapm` → bilmayapman,
+  `yozibd` → yozibdi, `qaytayapm` → qaytayapman. Imlo tekshiruvi yolg'on qizil chiziq (Leipzig) 0.67/0.59/0.62% → 0.57/0.49/0.52%.
+- **`kompyyuter` → `kompyuter`:** hunspell lug'atidagi `ь`+`ю/я` xatosi (52 so'z: intervyu, italyan, bilyard, sudya…) tuzatildi;
+  korpusdagi `kompyuter` (68) va 30 ta shakli (`kompyuterimda`, `kompyuterlar`…) endi lug'atda. `Instagram`, `Telegram` chastotasi
+  (`tools/extra_words_uz.txt`). Emoji: `kompyuter` → 💻 qo'lda ro'yxatda (chastotali so'z bo'lib qolgani uchun).
+- Qayta qurildi: uz_words, uz_ngrams, uz_suffixes, uz_letters, swap_uz, emoji_kw_uz; Ўзбекча (lotin chastotasidan) — uzc_words,
+  uzc_ngrams, uzc_letters, swap_uzc. APK +1.1 KB (siqilgan).
 
 ## 1.6.0 — 2026-10-26 (versionCode 16)
 Funksiyalarni `product-ideas` tanladi, uchta kod agenti parallel yozdi, `tester`, `privacy-guard`, `linguist` tekshirdi.

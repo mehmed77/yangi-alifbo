@@ -1,0 +1,5 @@
+# Qo'lda qo'shiladigan so'zlar (tools/build_dict.py, add_extra): "so'z<TAB>chastota" (yangi alifboda).
+# Korpusda kam yoki hunspell tashlagan, lekin keng tarqalgan so'zlar. Lug'atda bor bo'lsa — chastota max(bor, shu) bo'ladi.
+# Chastota korpusdagi uchrashiga yaqin (uzbek_corpus + processed.csv: telegram* 22, instagram 1, facebook 15), shovqinsiz.
+Telegram	10
+Instagram	5
