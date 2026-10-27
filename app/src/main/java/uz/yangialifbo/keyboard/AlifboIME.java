@@ -495,6 +495,7 @@ public final class AlifboIME extends InputMethodService
         numLang = null;
         rec = null; afterEmpty = false;
         swapMuted.clear(); swapShown = null;
+        punctShown = null;                 // tinish maslahati (yozilgan bo'lak) xotirada qolmasin
         // Ehtimoliy tegish: kutilayotgan bosishlar va so'z boshi tashlanadi (qator yig'indisi — faqat sonlar, keyingi maydonda tozalanadi)
         touchPrefix = null;
         if (view != null) view.touchWordStart();

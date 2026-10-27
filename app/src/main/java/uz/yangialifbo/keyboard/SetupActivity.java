@@ -390,6 +390,7 @@ public final class SetupActivity extends Activity {
         learnedSearch.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_VARIATION_FILTER
                 | android.text.InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
         learnedSearch.setImeOptions(android.view.inputmethod.EditorInfo.IME_FLAG_NO_EXTRACT_UI | 0x1000000);
+        noAutofill(learnedSearch, 0x2);                 // IMPORTANT_FOR_AUTOFILL_NO
         learnedSearch.addTextChangedListener(new android.text.TextWatcher() {
             @Override public void beforeTextChanged(CharSequence c, int a, int b, int n) {}
             @Override public void onTextChanged(CharSequence c, int a, int b, int n) {}
@@ -436,7 +437,19 @@ public final class SetupActivity extends Activity {
         });
         // Skrinshot va "oxirgi ilovalar" rasmidan himoya — show() dan OLDIN
         learnedDialog.getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE);
+        // FLAG_SECURE autofill tuzilmasini to'smaydi — butun oyna (ro'yxat ham) autofill xizmatiga berilmaydi (privacy-guard)
+        noAutofill(learnedDialog.getWindow().getDecorView(), 0x8);   // IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS
         learnedDialog.show();
+    }
+
+    /** View.setImportantForAutofill (API 26) — android-23 jar bilan yig'iladi, shuning uchun reflection; eski Android'da autofill yo'q. */
+    private static void noAutofill(View v, int mode) {
+        if (Build.VERSION.SDK_INT < 26 || v == null) return;
+        try {
+            View.class.getMethod("setImportantForAutofill", int.class).invoke(v, mode);
+        } catch (Throwable ignored) {
+            // usul topilmasa — o'zgarish yo'q (ro'yxat baribir FLAG_SECURE ostida)
+        }
     }
 
     /** Ro'yxatni qayta quradi (LearnedList — asosiy oqimda, 23 000 yozuv JDK'da ≤ 300 ms). */
@@ -486,6 +499,7 @@ public final class SetupActivity extends Activity {
                 .setNegativeButton("Bekor qiliş", null)
                 .create();
         learnedConfirm.getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE);
+        noAutofill(learnedConfirm.getWindow().getDecorView(), 0x8);
         learnedConfirm.show();
     }
 
@@ -497,13 +511,13 @@ public final class SetupActivity extends Activity {
         SecureFile.Codec codec = KeystoreCodec.get();
         PersonalWords pw = PersonalWords.get(dir, codec, learnedLang.personalSuffix);
         PersonalPhrases pp = PersonalPhrases.get(dir, codec, learnedLang.personalSuffix);
-        boolean ok;
+        boolean ok, phrasesLeft = false;
         if (row.kind == LearnedList.WORD) {
             ok = pw.remove(row.word);
             if (ok) {
                 pw.save();
                 // söz iboralardan ham ketadi (onHide dagi kabi); o'qilmagan ibora fayliga tegilmaydi
-                if (!pp.loadFailed()) { pp.forget(row.word); pp.save(); }
+                if (!pp.loadFailed()) { pp.forget(row.word); pp.save(); } else phrasesLeft = true;
             }
         } else if (row.kind == LearnedList.PHRASE) {
             ok = pp.remove(row.ctx, row.word);
@@ -512,8 +526,11 @@ public final class SetupActivity extends Activity {
             ok = pw.unhide(row.word);
             if (ok) pw.save();
         }
-        android.widget.Toast.makeText(this, !ok ? "Öçirib bölmadi" : row.kind == LearnedList.HIDDEN ? "Qaytarildi" : "Öçirildi",
-                android.widget.Toast.LENGTH_SHORT).show();
+        // Halol xabar: Keystore ishlamasa save() diskka yozmaydi — o'zgarish faqat xotirada, ilova qayta ochilganda qaytadi
+        String msg = !ok ? "Öçirib bölmadi" : row.kind == LearnedList.HIDDEN ? "Qaytarildi" : "Öçirildi";
+        if (ok && KeystoreCodec.status() == 2) msg += " (faqat hozirgi seansda — şifrlaş kaliti işlamayapti)";
+        else if (ok && phrasesLeft) msg += " (iboralar fayli öqilmadi — undagi birikmalar qoldi)";
+        android.widget.Toast.makeText(this, msg, android.widget.Toast.LENGTH_LONG).show();
         showLearned(learnedLang);
         refresh();
     }
@@ -581,6 +598,7 @@ public final class SetupActivity extends Activity {
                 : ks == 1 ? "• Bu qurilmada (Android 5) şifrlaş imkoni yöq — fayl faqat ilovaning yopiq papkasida\n"
                 : "• Şifrlaş kaliti hozir işlamayapti — sözlar diskka yozilmaydi, faqat xotirada turadi\n");
         sb.append("✓ Bu sözlar zaxiraga ham, boşqa telefonga ham köçmaydi; istalgan payt öçiriş mumkin\n");
+        sb.append("✓ Eslab qolinganlarni faqat şu ekranda körasiz (bittalab öçiriş mumkin); u skrinşotga tuşmaydi\n");
         sb.append("✓ Parol, email, manzil maydonlarida va inkognito rejimida sözlar eslab qolinmaydi\n");
         sb.append("✓ Emoji panelida faqat oxirgi 32 ta emojining özi eslab qolinadi (inkognito, parol, email maydonlarida — yöq)\n");
         sb.append("✓ Söz takliflari telefonning özida: 124 000 sözli luğat ilova içida\n");
