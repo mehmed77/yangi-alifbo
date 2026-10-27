@@ -531,6 +531,20 @@ Ma'lum cheklovlar: o'zagi lug'atda f < 3 bo'lgan so'zlar (`zamin`, `namoyon` ema
 (`olib` → `olibni` — `olib` lug'atda ot sifatida, `olmoq` lug'atda yo'q); lug'atda faqat 1 100 ta `-moq` shakl bor (`olmoq`, `yozmoq`,
 `bormoq` yo'q) — fe'l zanjirlari faqat shu o'zaklarda; jadvalda faqat sanog'i ≥ 3 zanjirlar (`toşkentdagilarga` — `dagilarga` yo'q).
 
+**2026-10-27 — lug'at generatori (D-047): 196 ta `-moq` fe'l, `yy` → `y` (kompyuter).** Oldin → keyin (urug' 1/2/3 × 2000 gap):
+
+| Metrika | Oldin | Keyin |
+|---|---|---|
+| `SpellEval` yolg'on qizil chiziq | 0.67 / 0.59 / 0.62% | **0.57 / 0.49 / 0.52%** |
+| `SuffixEval` M1 lug'atda yo'q so'zlar / wellFormed (barcha so'zdan) | 17.11% / 9.36% | 17.09% / **10.03%** |
+| M3 KSR (ikkalasi) | 30.44% | **30.61%** |
+| M4 wellFormed so'zga yolg'on tuzatish (ikkalasi) | 94 / 8 027 (1.2%) | 124 / 8 600 (1.4%) |
+| M5 sintetik 1-tahrir, 600 so'z, top-3 | 98.2% | 98.2% |
+| M5b 601–1500-o'rin, top-3 (ikkalasi) | 94.9% | 94.0% (`bormoqa`, `yaşayan` endi to'g'ri tuzilgan) |
+| `bilmayapm` / `yozibd` / `qaytayapm` / `kompyuterimd` | [bilmayapmanmi] / [yozib] / [] / [] | +bilmayapman / +yozibdi / [qaytayapman] / [kompyuterimda, …] |
+
+Bu qatorlar `SuggesterTest` va `SuffixesTest` da tekshiriladi (`kompyuter` f > 0, `olmoq…` f ≥ 1, `olmamoq` yo'q, undosh+yy+unli yo'q).
+
 ### Imlo tekshiruvi — telefonda (1.3.0)
 - [ ] Sozlash ekrani → "Imlo tekşiruvini yoqiş" → tizim ekrani ochiladi (yoki til va kiritish); "Yangi Alifbo" tanlanadi;
       qaytganda holat "✓ Yoqilgan".

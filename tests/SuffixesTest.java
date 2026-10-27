@@ -209,6 +209,11 @@ public class SuffixesTest {
         // 11. predict(): lug'at davomlari birinchi, yaratilgan shakllar faqat bo'sh o'rinlarda; contextRank — o'zgarmaydi
         expect(pred(p, "universitetlarimizd").contains("universitetlarimizda"), "predict universitetlarimizd: " + pred(p, "universitetlarimizd"));
         expect(pred(p, "Universitetlarimizd").contains("Universitetlarimizda"), "bosh harf: " + pred(p, "Universitetlarimizd"));
+        // Fe'l zanjirlari: lug'atda o'zak+moq bor (tools/build_dict.py add_moq_verbs), ь+ю → bitta y (kompyuter)
+        expect(pred(p, "bilmayapm").contains("bilmayapman"), "predict bilmayapm: " + pred(p, "bilmayapm"));
+        expect(pred(p, "yozibd").contains("yozibdi"), "predict yozibd: " + pred(p, "yozibd"));
+        expect(pred(p, "qaytayapm").contains("qaytayapman"), "predict qaytayapm: " + pred(p, "qaytayapm"));
+        expect(pred(p, "kompyuterimd").contains("kompyuterimda"), "predict kompyuterimd: " + pred(p, "kompyuterimd"));
         // Faqat suffixComplete (suffixGuard ataylab tuzatishlarni olib tashlaydi — pastda alohida)
         Predictor p0 = fresh(uz), pa = fresh(uz);
         p0.sfx = null;

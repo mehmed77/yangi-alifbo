@@ -481,6 +481,7 @@ adaşişlik	0
 adaşmasak	1
 adaşmasam	2
 adaşmaymiz	1
+adaşmoq	1
 adaştir	0
 adaştirdi	1
 adaştirgan	3
@@ -1483,6 +1484,7 @@ ajratkiç	0
 ajratma	0
 ajratmang	1
 ajratmaysiz	1
+ajratmoq	1
 ajratolmayman	2
 ajratsangiz	1
 ajrattir	0
@@ -1514,6 +1516,7 @@ ajraşişni	6
 ajraşlik	0
 ajraşmaslik	0
 ajraşmayman	1
+ajraşmoq	1
 ajraşmoqçi	3
 ajraşmoqçiman	2
 ajraşmoqçisiz	1
@@ -2763,7 +2766,6 @@ alyumosilikatlar	0
 alyumotermiya	0
 alyumotol	0
 alyumoxromit	0
-alyyans	0
 Alzolam	0
 alğaraz	0
 alği	0
@@ -5298,6 +5300,7 @@ asabiylaşişi	1
 asabiylaşmaganga	2
 asabiylaşmaganman	1
 asabiylaşmang	1
+asabiylaşmoq	1
 asabiylaşmoqda	1
 asabiylaştir	0
 asabiylaştiradi	6
@@ -5907,6 +5910,7 @@ ataliş	0
 atalişi	1
 atalişini	3
 atalmaydi	1
+atalmoq	1
 atama	1
 atamadir	1
 atamagan	1
@@ -5920,6 +5924,7 @@ atamaslik	0
 atamaymiz	1
 atamaşunos	0
 atamaşunoslik	0
+atamoq	1
 atan	0
 atangan	0
 atanganlik	0
@@ -5953,6 +5958,7 @@ ataşimiz	1
 ataşingiz	4
 ataşlarini	2
 ataşmaydi	1
+ataşmoq	1
 ataşni	1
 ataşning	2
 ataştiril	0
@@ -6374,7 +6380,7 @@ aviadesant	0
 aviadesantçi	0
 aviadvigatel	0
 aviaekspress	0
-aviaeskadrilyya	0
+aviaeskadrilya	0
 aviafauna	0
 aviagorizont	0
 aviahalokat	0
@@ -7296,6 +7302,7 @@ aylanmaslik	0
 aylanmaydi	3
 aylanmaysiz	1
 aylanmaçoq	0
+aylanmoq	1
 aylanmoqda	3
 aylansa	1
 aylansin	4
@@ -7606,6 +7613,7 @@ aytilişi	2
 aytilişiça	10
 aytilmadi	1
 aytilmagan	6
+aytilmoq	1
 aytilmoqda	3
 aytiluv	0
 aytim	0
@@ -8652,6 +8660,7 @@ bajarmay	1
 bajarmaydi	8
 bajarmaydigan	1
 bajarmaysiz	1
+bajarmoq	1
 bajarmoqlik	0
 bajarol	0
 bajarolmaydi	1
@@ -9132,7 +9141,7 @@ bantist	0
 bantistlik	0
 bantizm	0
 bantular	0
-banyyan	0
+banyan	0
 baobab	0
 baobrö	1
 baptist	0
@@ -10071,6 +10080,7 @@ bağişlagan	2
 bağişlama	0
 bağişlamadi	1
 bağişlamaydi	2
+bağişlamoq	1
 bağişlamoqçiman	2
 bağişlan	0
 bağişlandi	1
@@ -11216,6 +11226,7 @@ berilmasa	1
 berilmasligi	1
 berilmasligingiz	1
 berilmaydi	12
+berilmoq	1
 berilmovçanlik	0
 berilsa	1
 berilsin	1
@@ -11264,6 +11275,7 @@ berişlari	10
 berişlarini	4
 berişmadi	1
 berişmaydi	4
+berişmoq	1
 berişmoqda	1
 berişni	100
 berişning	1
@@ -12227,6 +12239,7 @@ bildirmasligingiz	1
 bildirmay	1
 bildirmaydi	2
 bildirmayman	1
+bildirmoq	1
 bildirmoqçi	2
 bildirmoqçiman	9
 bildirmoqçimiz	1
@@ -12375,6 +12388,7 @@ bilişmagan	1
 bilişmas	1
 bilişmasdi	5
 bilişmaydi	29
+bilişmoq	1
 bilişni	55
 bilişning	2
 bilişsa	1
@@ -12460,6 +12474,7 @@ bilmaysan	3
 bilmaysiz	24
 bilmaysizmi	5
 bilmol	0
+bilmoq	8
 bilmoqlik	0
 bilmoqçi	37
 bilmoqçiman	41
@@ -12508,9 +12523,8 @@ bilvositadan	1
 bilvositalik	0
 bilxossa	0
 bilyard	1
-bilyyard	0
-bilyyardxona	0
-bilyyardçilik	0
+bilyardxona	0
+bilyardçilik	0
 bilçilla	0
 bilçillat	0
 bilçillaş	0
@@ -12625,7 +12639,7 @@ biokolloid	0
 biokommunikatsiya	0
 biokompleks	0
 biokompost	0
-biokompyyuter	0
+biokompyuter	0
 biokriminologiya	0
 Biol	0
 biolaboratoriya	0
@@ -12871,6 +12885,7 @@ birlaşişni	1
 birlaşma	0
 birlaşmaga	1
 birlaşmagan	1
+birlaşmoq	1
 birlaşmoqlik	0
 birlaşsak	1
 birlaştir	0
@@ -13694,7 +13709,7 @@ bolometr	0
 bolometrik	0
 bolonişin	0
 bolonişinlik	0
-bolonyya	0
+bolonya	0
 bolopöş	0
 bolopöşak	0
 bolor	0
@@ -14074,6 +14089,7 @@ borişining	1
 borişlari	5
 borişmaydi	1
 borişmi	1
+borişmoq	1
 borişmoqda	2
 borişni	177
 borişning	12
@@ -14152,6 +14168,7 @@ bormaysizlar	1
 bormaşina	0
 bormi	563
 bormikan	0
+bormoq	5
 bormoqda	93
 bormoqlik	0
 bormoqçi	15
@@ -14290,6 +14307,7 @@ bosmayoğoç	0
 bosmaçi	0
 bosmaçilik	0
 bosmillar	0
+bosmoq	1
 Bosniya	1
 bosniyalik	0
 bosniyaliklar	0
@@ -14756,6 +14774,7 @@ boğlanişni	2
 boğlanişning	1
 boğlanma	0
 boğlanmaydi	1
+boğlanmoq	1
 boğlanmoqçi	3
 boğlanmoqçimisiz	1
 boğlansa	1
@@ -14933,6 +14952,7 @@ boşlanişini	6
 boşlanma	0
 boşlanmagan	1
 boşlanmaydi	6
+boşlanmoq	1
 boşlanmoqda	3
 boşlansa	5
 boşlanuv	0
@@ -15077,6 +15097,7 @@ boşqarişning	2
 boşqarma	0
 boşqarmang	1
 boşqarmaydigan	1
+boşqarmoq	1
 boşqarmoqda	3
 boşqarolmaydi	2
 boşqarsa	1
@@ -16460,6 +16481,7 @@ buzmaslik	3
 buzmaydi	1
 buzmaylik	1
 buzmayman	1
+buzmoq	1
 buzmoqda	2
 buzmoqlik	0
 buzmoqçi	1
@@ -16849,6 +16871,7 @@ bölinmas	1
 bölinmasdan	0
 bölinmasini	1
 bölinmaslik	0
+bölinmoq	1
 bölinqiramoq	0
 bölinqiraş	0
 bölintir	0
@@ -17551,6 +17574,7 @@ böşatilişi	1
 böşatilişiga	1
 böşatilmadim	2
 böşatilmaydi	1
+böşatilmoq	1
 böşatiş	8
 böşatişdan	1
 böşatişdi	7
@@ -18622,6 +18646,7 @@ davoladi	6
 davolagan	2
 davolaganmisiz	1
 davolamasligini	1
+davolamoq	1
 davolan	0
 davolanadi	1
 davolangan	1
@@ -19255,6 +19280,7 @@ demonstrator	0
 demonstratsiya	0
 demonstratsiyaçi	0
 demontaj	0
+demoq	11
 demoqda	1
 demoqlik	0
 demoqçi	42
@@ -20709,7 +20735,6 @@ distributsiya	0
 distribyutiv	0
 distribyutor	0
 distribyutorlaringiz	1
-distribyyutor	0
 distrikt	0
 distrofik	0
 distrofiya	0
@@ -20844,8 +20869,8 @@ dizontogenez	0
 dizosmiya	0
 dizostoz	0
 dizuriya	0
-dizyyunksiya	0
-dizyyunktiv	0
+dizyunksiya	0
+dizyunktiv	0
 Djozamitsin	0
 Dlyanos	0
 Dmitriy	0
@@ -22312,6 +22337,7 @@ egalladi	12
 egallagan	3
 egallaganini	1
 egallamagan	1
+egallamoq	1
 egallan	0
 egallaniş	0
 egallaydi	15
@@ -22408,6 +22434,7 @@ egilişim	1
 egilma	0
 egilmas	0
 egilmaslik	0
+egilmoq	1
 Egilok	0
 egiltir	0
 egiltiriş	0
@@ -24037,6 +24064,7 @@ erişmang	1
 erişmasdim	1
 erişmayapmiz	1
 erişmaydi	3
+erişmoq	1
 erişmoqda	2
 erişmoqçi	5
 erişmoqçisiz	1
@@ -24267,7 +24295,6 @@ esizki	0
 esişi	1
 eskadra	0
 eskadrilya	0
-eskadrilyya	0
 eskadron	1
 eskalator	1
 eskalatorga	1
@@ -24368,6 +24395,7 @@ eslatmalarni	1
 eslatmang	1
 eslatmani	1
 eslatmasdan	2
+eslatmoq	1
 eslattir	0
 eslattiriş	0
 eslatuv	0
@@ -24572,6 +24600,7 @@ etillaş	0
 etilmagan	4
 etilmay	1
 etilmaydi	1
+etilmoq	1
 etilmoqda	4
 Etilmorfin	0
 etilsa	2
@@ -25004,6 +25033,7 @@ eşitilmasdan	1
 eşitilmasdi	2
 eşitilmayaptimi	3
 eşitilmaydi	1
+eşitilmoq	1
 eşitilsa	1
 eşitiş	21
 eşitişdan	4
@@ -26690,8 +26720,8 @@ forsçala	0
 forsçalaş	0
 Fort	3
 fortepiano	1
-fortepyyano	0
-fortepyyanoçi	0
+Fortepyano	1
+fortepyanoçi	0
 fortifikator	0
 fortifikatsion	0
 fortifikatsiya	0
@@ -27043,6 +27073,7 @@ foydalanmasligingizga	1
 foydalanmaslik	1
 foydalanmaydi	1
 foydalanmayman	3
+foydalanmoq	1
 foydalanmoqda	7
 foydalanmoqçiman	1
 foydalanmoqçisiz	1
@@ -27405,7 +27436,6 @@ fyon	0
 fyurer	0
 fyuzelyaj	0
 fyuçers	0
-fyyuçers	0
 föta	0
 fötaband	0
 fötalik	0
@@ -28021,6 +28051,7 @@ gaplaşmayman	7
 gaplaşmaymiz	1
 gaplaşmaysan	1
 gaplaşmaysiz	1
+gaplaşmoq	1
 gaplaşmoqda	10
 gaplaşmoqçi	43
 gaplaşmoqçiman	51
@@ -30666,6 +30697,7 @@ gullaganda	1
 gullagandan	1
 gullamasdan	1
 gullamaydi	1
+gullamoq	1
 gullar	75
 gullarda	2
 gullarga	10
@@ -33161,6 +33193,7 @@ hisoblamadi	3
 hisoblamang	4
 hisoblamaydi	5
 hisoblamayman	3
+hisoblamoq	1
 hisoblan	0
 hisoblanadi	97
 hisoblangan	7
@@ -35655,7 +35688,7 @@ inspektor	0
 inspektorlik	0
 inspiratsiya	0
 inssenirovka	0
-Instagram	0
+Instagram	5
 installyatsiya	0
 instansiya	0
 instillyatsiya	0
@@ -35804,7 +35837,7 @@ interventçi	0
 interventçilik	0
 intervideniye	0
 intervokal	0
-intervyyu	0
+intervyu	7
 interyer	1
 intiboh	0
 intiho	0
@@ -36811,13 +36844,12 @@ italiyaliklarning	1
 italiyalikman	1
 Italiyaning	8
 italyan	20
+italyanlar	0
 italyanlarga	1
 italyanman	1
 italyança	7
-italyyan	0
-italyyanlar	0
-italyyança	0
-italyyançasiga	0
+italyançangizni	1
+italyançasiga	0
 itar	0
 itarib	18
 itaril	0
@@ -37228,6 +37260,7 @@ izlamasdan	1
 izlamasin	1
 izlamaydi	1
 izlamaysiz	1
+izlamoq	1
 izlamoqda	1
 izlan	0
 izlanaver	0
@@ -37880,6 +37913,7 @@ işlatilişini	1
 işlatilmagan	1
 işlatilmasa	1
 işlatilmaydi	1
+işlatilmoq	1
 işlatilmoqda	3
 işlatilsa	5
 işlatilyaptimi	1
@@ -37907,6 +37941,7 @@ işlatmasligim	1
 işlatmasligingiz	2
 işlatmaydi	4
 işlatmayman	1
+işlatmoq	1
 işlatsa	3
 işlatsam	7
 işlatsangiz	1
@@ -38033,6 +38068,7 @@ işonişini	2
 işonişlari	2
 işonişlik	0
 işonişmadi	1
+işonişmoq	1
 işonişni	6
 işonişning	1
 işonmadi	11
@@ -38064,6 +38100,7 @@ işonmayman	124
 işonmaymiz	4
 işonmaysiz	9
 işonmaysizmi	4
+işonmoq	1
 işonmoqçi	1
 işonmoqçiman	1
 işonmoqçisiz	1
@@ -39560,6 +39597,7 @@ jiringlaganda	2
 jiringlaganida	1
 jiringlaganini	2
 jiringlamadi	1
+jiringlamoq	1
 jiringlasa	2
 jiringlat	0
 jiringlatiş	0
@@ -39964,6 +40002,7 @@ joylaşişga	2
 joylaşişi	2
 joylaşişni	2
 joylaşlik	0
+joylaşmoq	1
 joylaşmoqçi	1
 joylaştir	0
 joylaştira	1
@@ -40929,7 +40968,7 @@ kamarbastalik	0
 kamarga	1
 kamari	1
 kamarida	1
-kamarilyya	0
+kamarilya	0
 kamarimni	2
 kamaringiz	1
 kamaringizni	5
@@ -43465,6 +43504,7 @@ ketişlarini	2
 ketişmasa	1
 ketişmaydi	1
 ketişmi	2
+ketişmoq	1
 ketişni	31
 ketişyapti	1
 ketkaz	0
@@ -43697,6 +43737,7 @@ keçikmaydi	4
 keçikmayman	2
 keçikmaymiz	2
 keçikmaysiz	1
+keçikmoq	1
 keçikmoqda	3
 keçiksa	2
 keçiksam	3
@@ -43791,6 +43832,7 @@ keçirmali	0
 keçirmaydi	5
 keçirmayman	6
 keçirmaymiz	1
+keçirmoq	1
 keçirmoqda	3
 keçirsam	1
 keçirsangiz	1
@@ -44362,6 +44404,7 @@ kiritmang	1
 kiritmaslik	0
 kiritmay	1
 kiritmaymiz	1
+kiritmoq	1
 kiritsa	3
 kiritsangiz	1
 kirittir	0
@@ -44396,6 +44439,7 @@ kirişişimiz	1
 kirişlari	2
 kirişma	0
 kirişmaviy	0
+kirişmoq	1
 kirişmoqda	1
 kirişni	8
 kiriştir	0
@@ -44742,6 +44786,7 @@ kiyinmang	1
 kiyinmasin	1
 kiyinmayman	1
 kiyinmaysiz	1
+kiyinmoq	1
 kiyinmoqda	2
 kiyinsa	1
 kiyintir	0
@@ -44773,6 +44818,7 @@ kiymaydi	5
 kiymaydilar	3
 kiymayman	4
 kiymaysiz	4
+kiymoq	1
 kiymoqçiman	1
 kiymoqçimisiz	2
 kiymoqçisiz	1
@@ -45631,12 +45677,38 @@ kompressorlik	0
 kompressorçilik	0
 kompromiss	0
 komptometr	0
-kompyyuter	0
-kompyyuterlaşgan	0
-kompyyuterlaştir	0
-kompyyuterlaştiril	0
-kompyyuterli	0
-kompyyuterçi	0
+kompyuter	68
+kompyuterda	8
+kompyuterdami	1
+kompyuterdan	15
+kompyuterga	9
+kompyuteri	7
+kompyuterida	1
+kompyuteridagi	1
+kompyuteridan	1
+kompyuterim	16
+kompyuterimda	5
+kompyuterimdan	2
+kompyuterimga	3
+kompyuterimni	4
+kompyuteringiz	3
+kompyuteringizga	2
+kompyuteringizni	5
+kompyuterini	8
+kompyuterlar	19
+kompyuterlardan	3
+kompyuterlarga	2
+kompyuterlarimga	1
+kompyuterlaringiz	1
+kompyuterlarni	4
+kompyuterlarning	1
+kompyuterlaşgan	0
+kompyuterlaştir	0
+kompyuterlaştiril	0
+kompyuterli	0
+kompyuterni	13
+kompyuterning	1
+kompyuterçi	0
 komron	1
 komronlik	0
 komsomol	0
@@ -46053,12 +46125,12 @@ konvulsiv	0
 konvulsiya	0
 konxa	0
 konxoida	0
+konyak	3
+konyakxör	0
+konyakxörlik	0
 konyugatsiya	0
 konyuktura	0
 konyunktura	0
-konyyak	0
-konyyakxör	0
-konyyakxörlik	0
 konçi	0
 konçilar	2
 konçilik	0
@@ -46974,6 +47046,7 @@ kulmaydigan	1
 kulmayman	1
 kulminatsion	0
 kulminatsiya	0
+kulmoq	1
 kulmoqda	1
 kulmoqlik	0
 kulobi	0
@@ -47469,6 +47542,7 @@ kutişingizga	1
 kutişingizni	1
 kutişini	8
 kutişmayapti	1
+kutişmoq	1
 kutişmoqda	12
 kutişni	24
 kutişning	3
@@ -47739,6 +47813,7 @@ kuzatişingiz	2
 kuzatişni	6
 kuzatmayapti	1
 kuzatmaydi	1
+kuzatmoq	1
 kuzatmoqda	3
 kuzatuv	1
 kuzatuvda	1
@@ -47787,6 +47862,7 @@ kuçaygunça	1
 kuçayib	18
 kuçayiş	0
 kuçayişi	1
+kuçaymoq	1
 kuçaymoqda	1
 kuçaysin	1
 kuçayt	0
@@ -48738,6 +48814,7 @@ körinmaydigan	1
 körinmaydimi	2
 körinmayman	1
 körinmaysiz	3
+körinmoq	1
 körinmoqda	1
 körinqiramoq	0
 körinsa	1
@@ -48784,6 +48861,7 @@ körişli	0
 körişlik	0
 körişmadik	1
 körişmagan	1
+körişmoq	1
 körişmoqda	2
 körişni	145
 köriştir	0
@@ -48967,6 +49045,7 @@ körsatmayapti	1
 körsatmaydi	7
 körsatmaydigan	1
 körsatmayman	1
+körsatmoq	1
 körsatmoqda	8
 körsatmoqlik	0
 körsatmoqçi	10
@@ -49078,6 +49157,7 @@ kötarilişni	1
 kötarilma	0
 kötarilmagan	1
 kötarilmaydi	2
+kötarilmoq	1
 kötarilmoqda	7
 kötarilol	0
 kötariloliş	0
@@ -49106,6 +49186,7 @@ kötarmasdi	1
 kötarmaydi	4
 kötarmaçi	0
 kötarmaçilik	0
+kötarmoq	1
 kötarmoqda	3
 kötarmoqçi	2
 kötarolmaydi	3
@@ -52347,6 +52428,7 @@ manuskript	0
 Manuçehr	0
 manxettenlik	0
 manxus	0
+manyak	2
 manyerizm	0
 manyovr	0
 manyovrli	0
@@ -52354,7 +52436,6 @@ manyovrçan	0
 manyovrçanlik	0
 manyovrçi	0
 manyovrçilik	0
-manyyak	0
 manzar	0
 manzara	29
 manzaradan	3
@@ -54711,7 +54792,7 @@ mexanotron	0
 Mexiko	1
 mexikolik	0
 meyoz	0
-mezalyyans	0
+mezalyans	0
 mezana	0
 mezapam	0
 mezaton	0
@@ -55125,7 +55206,7 @@ mildirat	0
 mildiratiş	0
 mildiratuv	0
 mildirov	0
-mildyyu	0
+mildyu	0
 milga	2
 Milgamma	0
 mili	1
@@ -55857,7 +55938,7 @@ mişmişçi	0
 mişmişçilik	0
 mişni	6
 mişning	1
-mişyyak	0
+mişyak	2
 mln	4
 mlrd	1
 mnema	0
@@ -58398,6 +58479,7 @@ muşukça	4
 muşuköt	0
 muşşay	0
 MXX	0
+Myanma	2
 myanmalik	0
 myanmarlik	0
 myao	0
@@ -58407,7 +58489,6 @@ myunxenlik	0
 myuoniy	0
 myuonlar	0
 myuzikl	0
-myyanma	0
 MÇJ	0
 Möhmal	1
 möhmallaş	0
@@ -58710,6 +58791,7 @@ nafratlanma	1
 nafratlanmang	1
 nafratlanmaydigan	1
 nafratlanmayman	1
+nafratlanmoq	1
 nafratlantir	0
 nafratli	2
 nafratni	2
@@ -60685,6 +60767,7 @@ nomlandi	1
 nomlangan	13
 nomlanganini	2
 nomlaniş	0
+nomlanmoq	1
 nomlar	1
 nomlari	1
 nomlarida	1
@@ -61488,8 +61571,10 @@ nuzha	0
 nuzhat	0
 Nvidia	0
 Nyu	85
-nyyukasl	0
-nyyuton	0
+nyukasl	0
+Nyukaslga	1
+Nyuton	5
+Nyutonning	2
 nöla	0
 nömay	0
 nömaylik	0
@@ -62060,6 +62145,7 @@ ogohlantirmaganman	1
 ogohlantirmaganmiz	1
 ogohlantirmagansiz	1
 ogohlantirmasdan	3
+ogohlantirmoq	1
 ogohlantirmoqda	1
 ogohlantirmoqçi	1
 ogohlantiruv	0
@@ -62643,6 +62729,7 @@ olinmagan	3
 olinmaslik	1
 olinmaydi	7
 olinmaydigan	1
+olinmoq	1
 olinmoqda	2
 Olint	0
 olis	1
@@ -62703,6 +62790,7 @@ olişlariga	4
 olişlarini	2
 olişma	0
 olişmadi	2
+olişmoq	1
 olişmoqda	2
 olişni	133
 olişning	6
@@ -62813,6 +62901,7 @@ olmaçoy	0
 olmon	0
 olmoniyalik	0
 olmonşunoslik	0
+olmoq	22
 olmoqda	14
 olmoqdami	1
 olmoqçi	32
@@ -64151,6 +64240,7 @@ ortişuv	0
 ortma	0
 ortmaslik	0
 ortmaçoqlamoq	0
+ortmoq	1
 ortmoqla	0
 ortodoks	0
 ortodoksal	0
@@ -64647,6 +64737,7 @@ otmasligi	2
 otmaydi	1
 otmayman	1
 Otmlarda	2
+otmoq	1
 otmoqda	2
 otmoqçi	1
 otni	8
@@ -64869,6 +64960,7 @@ ovqatlanmaslikni	3
 ovqatlanmay	1
 ovqatlanmaydi	1
 ovqatlanmayman	3
+ovqatlanmoq	1
 ovqatlanmoqçi	4
 ovqatlanmoqçiman	2
 ovqatlansa	1
@@ -65433,6 +65525,7 @@ oçilmagan	4
 oçilmasdi	1
 oçilmay	1
 oçilmaydi	16
+oçilmoq	1
 oçilsa	2
 oçiltir	0
 oçiltiril	0
@@ -65654,6 +65747,7 @@ oğriganim	1
 oğriganki	1
 oğrimagan	1
 oğrimaydi	1
+oğrimoq	1
 oğrin	0
 oğringanlik	0
 oğringansimon	0
@@ -65821,6 +65915,7 @@ oşirilişi	4
 oşirilmagan	2
 oşirilmagunça	1
 oşirilmaydi	2
+oşirilmoq	1
 oşirilsa	1
 oşirim	0
 oşiring	32
@@ -65843,6 +65938,7 @@ oşirmagan	1
 oşirmanon	0
 oşirmaydi	1
 oşirmayotganini	1
+oşirmoq	1
 oşirmoqçiman	1
 oşirol	0
 oşiroliş	0
@@ -66882,6 +66978,7 @@ pasayib	10
 pasayiş	2
 pasayişi	4
 pasayişlar	1
+pasaymoq	1
 pasaymoqda	6
 pasayt	0
 pasaytir	0
@@ -66928,7 +67025,7 @@ pasqamlik	0
 passaj	0
 Passajiks	0
 passajir	0
-passakalyya	0
+passakalya	0
 passatlar	0
 passiflora	0
 passiv	1
@@ -67484,7 +67581,7 @@ Pentoksifillin	0
 Pentotal	0
 pentozalar	0
 penya	0
-penyyuar	0
+penyuar	0
 penzalik	0
 peonaj	0
 Pepfiz	0
@@ -68382,6 +68479,7 @@ pişirişning	1
 pişirmagan	3
 pişirmaydi	3
 pişirmayman	1
+pişirmoq	1
 pişirmoqda	4
 pişirolmayman	2
 pişirt	0
@@ -69156,6 +69254,7 @@ portlaganini	1
 portlama	0
 portlamaslik	0
 portlamay	1
+portlamoq	1
 portlamoqçi	1
 portlandsement	0
 portlat	0
@@ -70226,8 +70325,8 @@ puştondözlik	0
 puştu	0
 puştular	0
 puştunlar	0
+pxenyan	0
 pxenyanlik	0
-pxenyyan	0
 pyesa	2
 pyesabop	0
 pyesadir	1
@@ -72281,6 +72380,7 @@ qaytmay	1
 qaytmaydi	2
 qaytmayman	5
 qaytmaymiz	1
+qaytmoq	2
 qaytmoqçi	2
 qaytmoqçiman	4
 qaytmoqçimi	1
@@ -72737,6 +72837,7 @@ qilinmasligi	2
 qilinmasligini	1
 qilinmaydi	11
 qilinmaydigan	1
+qilinmoq	2
 qilinmoqda	12
 qilinsa	5
 qilinsin	1
@@ -72811,6 +72912,7 @@ qilişmagan	4
 qilişmaydi	5
 qilişmaydimi	2
 qilişmi	1
+qilişmoq	1
 qilişmoqda	10
 qilişmoqçi	2
 qilişni	563
@@ -73692,6 +73794,7 @@ qiynalmagan	1
 qiynalmay	1
 qiynalmaydi	1
 qiynalmayman	1
+qiynalmoq	1
 qiynalmoqda	5
 qiynalyapman	1
 qiynasam	1
@@ -74035,6 +74138,7 @@ qiziqtirmasligini	1
 qiziqtirmayapsizmi	1
 qiziqtirmaydi	16
 qiziqtirmayotganini	1
+qiziqtirmoq	1
 qiziquv	0
 qiziquvçan	6
 qiziquvçanligi	3
@@ -74472,6 +74576,7 @@ qoldirmaydi	12
 qoldirmaydigan	2
 qoldirmayman	2
 qoldirmaysiz	3
+qoldirmoq	1
 qoldirmoqda	1
 qoldirmoqçi	9
 qoldirmoqçiman	5
@@ -74581,6 +74686,7 @@ qolişmadi	1
 qolişmaydi	1
 qolişmaydigan	0
 qolişmaydiganlik	0
+qolişmoq	1
 qolişmoqda	2
 qolişni	82
 qolişning	3
@@ -75590,6 +75696,7 @@ qozonmaganman	1
 qozonmasa	2
 qozonmasin	1
 qozonmaydi	3
+qozonmoq	1
 qozonmoqda	3
 qozonqirğiç	0
 qozonsa	1
@@ -75656,6 +75763,7 @@ qoçişni	4
 qoçişning	2
 qoçma	0
 qoçmang	4
+qoçmoq	1
 qoçmoqlik	0
 qoçoq	1
 qoçoqlaniş	0
@@ -75819,6 +75927,7 @@ quladi	2
 qulagan	5
 qulaganingni	1
 qulaganini	2
+qulamoq	1
 qulat	0
 qulatdi	1
 qulatil	0
@@ -76269,6 +76378,7 @@ qurilmangizdagi	1
 qurilmani	1
 qurilmasi	2
 qurilmasiga	1
+qurilmoq	1
 qurilmoqda	10
 qurimagan	1
 Qurimapti	1
@@ -76309,6 +76419,7 @@ qurişimizga	2
 qurişingiz	1
 qurişlari	1
 qurişlariga	2
+qurişmoq	1
 qurişmoqda	2
 qurişni	15
 quriştir	0
@@ -76790,6 +76901,7 @@ quvvatlagan	1
 quvvatlagani	1
 quvvatlaganingiz	1
 quvvatlaganlik	0
+quvvatlamoq	1
 quvvatlamoqda	2
 quvvatlamoqçi	1
 quvvatlamoqçiman	1
@@ -77114,6 +77226,7 @@ qölladim	1
 qöllagan	2
 qöllamang	1
 qöllamas	1
+qöllamoq	1
 qöllamoqda	1
 qöllan	0
 qöllanadi	2
@@ -77128,6 +77241,7 @@ qöllanildi	1
 qöllanilgan	1
 qöllanilişi	3
 qöllanilmaydi	7
+qöllanilmoq	1
 qöllanilsa	1
 qöllanilyapti	1
 qöllaniş	0
@@ -77459,6 +77573,7 @@ qörqitişim	1
 qörqitmadingiz	1
 qörqitmang	1
 qörqitmayman	1
+qörqitmoq	1
 qörqitmoqda	1
 qörqitmoqçi	8
 qörqitmoqçisiz	1
@@ -77498,6 +77613,7 @@ qörqmayman	17
 qörqmaymiz	1
 qörqmaysiz	1
 qörqmaysizmi	3
+qörqmoq	1
 qörqoq	25
 qörqoqdan	1
 qörqoqlar	2
@@ -77654,6 +77770,7 @@ qöyilişi	3
 qöyilmadi	1
 qöyilmasa	1
 qöyilmaydi	3
+qöyilmoq	1
 qöyilsa	2
 qöyiman	1
 qöyin	0
@@ -77714,6 +77831,7 @@ qöymayman	20
 qöymaymiz	5
 qöymaysiz	1
 qöymi	1
+qöymoq	4
 qöymoqda	2
 qöymoqçi	4
 qöymoqçiman	1
@@ -77919,6 +78037,7 @@ qöşilmaslik	0
 qöşilmaydi	1
 qöşilmayman	6
 qöşilmaysiz	1
+qöşilmoq	1
 qöşilmoqda	1
 qöşilsa	8
 qöşilsam	1
@@ -78007,6 +78126,7 @@ qöşmaçi	0
 qöşmaçilik	0
 qöşmetall	0
 qöşmisra	0
+qöşmoq	1
 qöşmoqlamoq	0
 qöşmoqlaş	0
 qöşmoqçiman	2
@@ -79749,8 +79869,8 @@ reyestrli	0
 reyka	0
 reykala	0
 reykali	0
+reykyavik	1
 reykyaviklik	0
-Reykyyavik	0
 reynveyn	0
 reys	7
 reysda	5
@@ -79963,6 +80083,7 @@ rivojlanişni	1
 rivojlanişning	2
 rivojlanmagan	2
 rivojlanmaganmiz	1
+rivojlanmoq	1
 rivojlanmoqda	1
 rivojlantir	0
 rivojlantiradi	2
@@ -81546,8 +81667,8 @@ Santonin	0
 Santoperalgin	0
 santur	0
 santurçi	0
+Santyago	0
 santyagolik	1
-Santyyago	0
 sanu	1
 sanç	0
 sançdi	1
@@ -81627,6 +81748,7 @@ saqlagiç	0
 saqlamaslik	2
 saqlamaydi	3
 saqlamayman	2
+saqlamoq	1
 saqlamoqçi	5
 saqlamoqçiman	2
 saqlamoqçisiz	1
@@ -81643,6 +81765,7 @@ saqlanişi	3
 saqlanmagan	1
 saqlanmaslik	0
 saqlanmaydi	1
+saqlanmoq	1
 saqlansa	1
 saqlasangiz	3
 saqlasin	1
@@ -82406,6 +82529,7 @@ saylaniş	2
 saylanişi	3
 saylanişiga	1
 saylanma	0
+saylanmoq	1
 saylanmoqçi	1
 saylanuv	0
 saylanuvçi	0
@@ -83632,6 +83756,7 @@ sevmaydi	14
 sevmaydilar	1
 sevmayman	12
 sevmaysiz	1
+sevmoq	1
 sevmoqlik	0
 sevolmayman	1
 sevryuga	0
@@ -83736,6 +83861,7 @@ sezmaydi	5
 sezmaydigan	1
 sezmaysan	1
 sezmaysiz	1
+sezmoq	1
 sezmovçi	0
 sezon	0
 sezonbop	0
@@ -84040,6 +84166,7 @@ silkitişdi	1
 silkitişimiz	1
 silkitmang	1
 silkitmaymiz	1
+silkitmoq	1
 silkitmoqda	1
 silkitmoqçiman	1
 silkituv	0
@@ -84275,6 +84402,7 @@ sindirişni	1
 sindirma	1
 sindirmang	2
 sindirmay	1
+sindirmoq	1
 sindirmoqçi	1
 sindirtir	0
 sindirtiriş	0
@@ -84451,6 +84579,7 @@ sinkretizm	0
 sinmadi	1
 sinmagan	1
 sinmas	1
+sinmoq	1
 sinmoqlik	0
 Sinnarizin	0
 Sino	2
@@ -85648,6 +85777,7 @@ soliştiril	0
 soliştiriş	4
 soliştirma	0
 soliştirmang	3
+soliştirmoq	1
 soliştirsam	1
 soliştirsangiz	2
 soliştiruv	0
@@ -85913,6 +86043,7 @@ sotilmaganman	1
 sotilmasa	1
 sotilmasligini	1
 sotilmaydi	7
+sotilmoq	1
 sotilmoqda	5
 sotiluvçi	0
 sotiq	0
@@ -85936,6 +86067,7 @@ sotmadim	1
 sotmaydi	1
 sotmayman	5
 sotmaysiz	1
+sotmoq	4
 sotmoqda	3
 sotmoqlik	0
 sotmoqçi	10
@@ -86372,6 +86504,7 @@ soğinmadi	1
 soğinmagan	1
 soğinmayapsizmi	1
 soğinmaysizmi	1
+soğinmoq	1
 soğinmoqda	1
 soğintir	0
 soğintiriş	0
@@ -87165,9 +87298,8 @@ sudya	12
 sudyadan	1
 sudyaga	3
 sudyalar	2
+sudyalik	0
 sudyaning	2
-sudyya	0
-sudyyalik	0
 sudçilik	0
 suf	0
 suffiks	0
@@ -87224,6 +87356,7 @@ suhbatlaşil	0
 suhbatlaşiş	4
 suhbatlaşişdan	6
 suhbatlaşişdi	3
+suhbatlaşmoq	1
 suhbatlaşmoqçiman	3
 suhbatlaşuv	0
 suhbatni	10
@@ -88603,6 +88736,7 @@ söramayman	1
 söramaymiz	2
 söramaysan	1
 söramaysiz	7
+söramoq	2
 söramoqçi	8
 söramoqçiman	19
 söramoqçisiz	1
@@ -88656,6 +88790,7 @@ söraşini	2
 söraşining	1
 söraşiş	0
 söraşlari	1
+söraşmoq	1
 söraşmoqda	1
 söraşni	15
 söraşning	4
@@ -90184,6 +90319,7 @@ tanimayman	34
 tanimaymiz	7
 tanimaysiz	5
 tanimaysizmi	1
+tanimoq	1
 taniolmayman	1
 taniq	0
 taniqli	19
@@ -90237,6 +90373,7 @@ tanişman	11
 tanişmisiz	1
 tanişmiz	2
 tanişmizmi	1
+tanişmoq	1
 tanişmoqçi	1
 tanişmoqçiman	5
 tanişsiz	1
@@ -90262,6 +90399,7 @@ taniştirişingiz	1
 taniştirişingizni	1
 taniştirişlari	1
 taniştirişni	1
+taniştirmoq	1
 taniştirmoqçi	2
 taniştirmoqçiman	4
 taniştirsam	3
@@ -90298,6 +90436,7 @@ tanlagiç	0
 tanlama	0
 tanlamasligini	1
 tanlamaydi	1
+tanlamoq	1
 tanlamoqçiman	1
 tanlan	0
 tanlanadi	2
@@ -90660,6 +90799,7 @@ taqmaslik	1
 taqmaydi	3
 taqmaydilar	1
 taqmayman	5
+taqmoq	1
 taqmoqlik	0
 taqovul	0
 taqozo	2
@@ -91134,7 +91274,7 @@ tarqalişi	5
 tarqalişini	1
 tarqalişining	2
 tarqalmagan	1
-tarqalmoq	0
+tarqalmoq	1
 tarqaltir	0
 tarqaltiriş	0
 tarqaluv	0
@@ -91477,7 +91617,7 @@ tatit	0
 tatiş	0
 tatu	2
 tatuirovka	4
-Tatyyana	0
+Tatyana	0
 Taufon	0
 Taurin	0
 Tautaks	0
@@ -91803,6 +91943,7 @@ tayyorlamadi	1
 tayyorlamadingiz	1
 tayyorlamagan	1
 tayyorlamaydi	1
+tayyorlamoq	1
 tayyorlamoqda	1
 tayyorlamoqçi	1
 tayyorlamoqçiman	1
@@ -91823,6 +91964,7 @@ tayyorlanişingiz	3
 tayyorlanişini	1
 tayyorlanmadi	1
 tayyorlanmaganini	1
+tayyorlanmoq	1
 tayyorlanmoqda	3
 tayyorlansak	1
 tayyorlansam	1
@@ -91986,6 +92128,7 @@ taşlamaslik	1
 taşlamay	1
 taşlamaydi	2
 taşlamaysiz	2
+taşlamoq	1
 taşlamoqda	1
 taşlamoqçi	7
 taşlamoqçiman	3
@@ -92006,6 +92149,7 @@ taşlanil	0
 taşlaniş	0
 taşlanişi	3
 taşlanma	0
+taşlanmoq	1
 taşlasa	1
 taşlasak	1
 taşlasam	5
@@ -92268,6 +92412,7 @@ tegmaydi	3
 tegmaydilar	1
 tegmayman	1
 tegmaysizmi	1
+tegmoq	1
 tegmoqda	1
 tegmoqlik	0
 tegmoqçi	1
@@ -92525,7 +92670,7 @@ telegrafiya	0
 telegrafning	1
 telegrafxona	0
 telegrafçi	0
-Telegram	3
+Telegram	10
 Telegramda	1
 telegramma	5
 telehamkor	0
@@ -93206,6 +93351,7 @@ termopenetratsiya	0
 termoplast	0
 termoplastlar	0
 termopsis	0
+termoq	1
 termoqarşilik	0
 termoqda	2
 termoqlik	0
@@ -93638,6 +93784,7 @@ tikiliş	0
 tikilişayotganiga	1
 tikilişdi	1
 tikillamoq	0
+tikilmoq	1
 tikiltir	0
 tikiltiriş	0
 tikiluv	0
@@ -94019,6 +94166,7 @@ tinglamasligingizga	1
 tinglamayapti	1
 tinglamaydi	9
 tinglamaysiz	3
+tinglamoq	1
 tinglamoqda	1
 tinglamoqçi	2
 tinglamoqçiman	1
@@ -94763,6 +94911,7 @@ tişlamang	2
 tişlamasin	1
 tişlamaydi	8
 tişlamayman	1
+tişlamoq	1
 tişlamoqda	2
 tişlamoqçimisiz	1
 tişlan	0
@@ -95302,6 +95451,7 @@ topilmasi	1
 topilmaslik	0
 topilmaydi	3
 topilmaydigan	1
+topilmoq	1
 topilsa	1
 topiluv	0
 topin	0
@@ -95473,6 +95623,7 @@ topşirişni	3
 topşirma	0
 topşirmadi	1
 topşirmaydi	1
+topşirmoq	1
 topşirmoqda	2
 topşirmoqçi	1
 topşirmoqçiman	1
@@ -95906,6 +96057,7 @@ tozalagiçlar	1
 tozalamadi	1
 tozalamagan	2
 tozalamaganim	1
+tozalamoq	1
 tozalamoqda	3
 tozalan	0
 tozalanadi	2
@@ -96355,7 +96507,7 @@ Trazodon	0
 trek	1
 treklar	1
 treklardan	1
-trelyyaj	0
+trelyaj	0
 trematod	0
 trematodalar	0
 trematodozlar	0
@@ -96655,6 +96807,7 @@ tugamagan	4
 tugamagunça	5
 tugamasdan	2
 tugamaydi	8
+tugamoq	1
 tugamoqdami	1
 tugan	0
 tuganak	0
@@ -97269,6 +97422,7 @@ turmayman	1
 turmaymiz	1
 turmaysiz	5
 turmaçi	0
+turmoq	3
 turmoqlik	0
 turmoqçi	1
 turmoqçiman	1
@@ -97855,6 +98009,7 @@ tuzatmang	3
 tuzatmaslik	0
 tuzatmaydilar	1
 tuzatmaçi	0
+tuzatmoq	1
 tuzatmoqda	3
 tuzatmoqçiman	1
 tuzatmoqçisiz	1
@@ -97923,6 +98078,7 @@ tuzluq	0
 tuzma	0
 tuzmaganman	1
 tuzmayman	1
+tuzmoq	1
 tuzmoqda	1
 tuzni	5
 tuzoq	6
@@ -98025,6 +98181,7 @@ tuğilmaganman	2
 tuğilmaganmiz	1
 tuğilmasa	1
 tuğilmasdan	1
+tuğilmoq	1
 tuğilsam	1
 tuğiş	4
 tuğişdi	1
@@ -98200,6 +98357,7 @@ tuşmaydigan	1
 tuşmayman	5
 tuşmaymiz	1
 tuşmaysiz	1
+tuşmoq	2
 tuşmoqda	10
 tuşmoqlik	0
 tuşmoqçi	5
@@ -98500,6 +98658,7 @@ tölamasligini	1
 tölamay	3
 tölamaydi	8
 tölamiz	1
+tölamoq	1
 tölamoqçi	2
 tölamoqçiman	5
 tölamoqçimisiz	1
@@ -98630,6 +98789,7 @@ töliştir	0
 tölişuv	0
 tölmagan	3
 tölmasdan	1
+tölmoq	1
 tölov	52
 tölovda	1
 tölovdor	0
@@ -99215,6 +99375,7 @@ töxtamay	1
 töxtamaydi	10
 töxtamaydilar	1
 töxtamaysiz	1
+töxtamoq	1
 Töxtamurod	0
 töxtanqiramoq	0
 töxtasa	6
@@ -100103,6 +100264,7 @@ undal	0
 undalganlik	0
 undaliş	0
 undalma	0
+undamoq	1
 undamoqçi	1
 undan	399
 undanam	4
@@ -101187,6 +101349,7 @@ uylanmaganlarni	1
 uylanmaslik	0
 uylanmayman	1
 uylanmaysiz	1
+uylanmoq	1
 uylanmoqçi	9
 uylanmoqçiman	10
 uylansa	1
@@ -101343,6 +101506,7 @@ uyğonmadi	2
 uyğonmagan	1
 uyğonmaganman	1
 uyğonmaydi	1
+uyğonmoq	1
 uyğonmoqda	1
 uyğonuvçan	0
 uyğonuvçanlik	0
@@ -101453,6 +101617,7 @@ uzatma	1
 uzatmalar	1
 uzatmali	1
 uzatmaydigan	1
+uzatmoq	1
 uzatmoqda	1
 uzattir	0
 uzattiriş	0
@@ -101815,6 +101980,7 @@ uçmaslik	0
 uçmaydi	3
 uçmayman	1
 uçmayotganlar	1
+uçmoq	1
 uçmoqda	5
 uçmovçi	0
 uçmox	0
@@ -101874,6 +102040,7 @@ uçramasa	1
 uçramaydi	1
 uçramaydigan	1
 uçramaymiz	1
+uçramoq	1
 uçrar	1
 uçrasa	2
 uçrasangiz	1
@@ -101897,6 +102064,7 @@ uçratmadim	1
 uçratmaganman	4
 uçratmaydi	1
 uçratmaysizmi	1
+uçratmoq	1
 uçratsangiz	2
 uçratuv	0
 uçrayapti	1
@@ -101983,6 +102151,7 @@ uçraşmaslikni	1
 uçraşmayapmiz	1
 uçraşmaydi	2
 uçraşmayman	2
+uçraşmoq	1
 uçraşmoqçi	10
 uçraşmoqçiman	6
 uçraşmoqçisiz	1
@@ -102097,6 +102266,7 @@ uşladim	1
 uşlagan	1
 uşlaganlik	0
 uşlagiç	0
+uşlamoq	1
 uşlamoqçiman	1
 uşlan	0
 uşlandim	1
@@ -102401,7 +102571,7 @@ valerianat	0
 Valerianka	0
 valeriant	0
 Valeriy	0
-valeryyanka	0
+valeryanka	0
 valet	0
 Valetta	0
 valfajri	0
@@ -103454,7 +103624,7 @@ villan	0
 villanlar	0
 villemit	0
 Vilnyus	1
-vilnyyuslik	0
+vilnyuslik	0
 viloyat	5
 viloyatdagi	2
 viloyatidagi	1
@@ -103824,7 +103994,7 @@ voltametr	0
 voltampermetr	0
 voltamperommetr	0
 voltaren	0
-volteryyanizm	0
+volteryanizm	0
 voltli	0
 voltmetr	0
 voltmilliampermetr	0
@@ -106993,6 +107163,7 @@ yangilanmadi	1
 yangilanmay	1
 yangilanmayapti	4
 yangilanmaydi	3
+yangilanmoq	1
 yangilardan	1
 yangilari	4
 yangilarini	1
@@ -107227,6 +107398,7 @@ yaralanganda	1
 yaralanganman	1
 yaralanib	1
 yaralaniş	0
+yaralanmoq	1
 yaralar	1
 yaralari	1
 yaralarini	4
@@ -107286,6 +107458,7 @@ yaratilişning	1
 yaratilmagan	1
 yaratilmaganman	1
 yaratilmaganmiz	1
+yaratilmoq	1
 yaratilsa	1
 yaratilsin	1
 yarating	2
@@ -107514,6 +107687,7 @@ yasamang	2
 yasamaydi	2
 yasamol	0
 yasamollik	0
+yasamoq	1
 yasan	0
 yasangan	1
 yasanganlik	0
@@ -107797,6 +107971,7 @@ yaşamaydilarmi	1
 yaşamayman	6
 yaşamaymiz	2
 yaşamol	0
+yaşamoq	2
 yaşamoqda	1
 yaşar	22
 yaşardi	2
@@ -107926,6 +108101,7 @@ yaşirinişimizni	1
 yaşirinjabralilar	0
 yaşirinlar	1
 yaşirinmang	2
+yaşirinmoq	1
 yaşirinmoqda	2
 yaşirinuv	0
 yaşirinyapti	1
@@ -107947,6 +108123,7 @@ yaşirişni	2
 yaşirmadi	1
 yaşirmang	1
 yaşirmayman	1
+yaşirmoq	1
 yaşirmoqda	8
 yaşirmoqçi	1
 yaşirmoqçisiz	1
@@ -108640,6 +108817,7 @@ yeyişlari	1
 yeyişlariga	2
 yeyişli	0
 yeyişlik	0
+yeyişmoq	1
 yeyişmoqda	1
 yeyişni	21
 yeyişyapti	1
@@ -108886,6 +109064,7 @@ yiqilişdan	5
 yiqilişiga	1
 yiqilmas	0
 yiqilmaslik	0
+yiqilmoq	1
 yiqiq	0
 yiqit	0
 yiqitadi	1
@@ -109014,6 +109193,7 @@ yiğilişlarda	2
 yiğilişlarga	1
 yiğilişlarida	1
 yiğilişni	6
+yiğilmoq	1
 yiğilol	0
 yiğiluv	0
 yiğiluvçan	0
@@ -109602,6 +109782,7 @@ yopilmadi	1
 yopilmagunça	1
 yopilmasdi	1
 yopilmaydi	2
+yopilmoq	1
 yopilmoqçi	1
 yopiluv	0
 yopilyapti	2
@@ -109649,6 +109830,7 @@ yopişingizni	1
 yopişiş	0
 yopişmaydi	2
 yopişmaydigan	1
+yopişmoq	1
 yopişni	8
 yopişning	1
 yopişoq	0
@@ -109790,6 +109972,7 @@ yoqmaydigan	9
 yoqmaydimi	1
 yoqmayman	1
 yoqmaysiz	1
+yoqmoq	3
 yoqmoqlik	0
 yoqolmayman	1
 yoqqa	9
@@ -110138,6 +110321,7 @@ yotlaş	0
 yotlik	0
 yotmaysiz	2
 yotmaysizmi	1
+yotmoq	1
 yotmoqlik	0
 yotol	0
 yotoloq	0
@@ -110381,6 +110565,7 @@ yoziliş	2
 yozilişi	4
 yozilişlik	0
 yozilmagan	4
+yozilmoq	1
 yozilsa	1
 yoziltir	0
 yoziltiriş	0
@@ -110442,6 +110627,7 @@ yozmaydi	8
 yozmayman	4
 yozmaysiz	1
 yozmiş	0
+yozmoq	2
 yozmoqda	8
 yozmoqlik	0
 yozmoqçi	3
@@ -110593,6 +110779,7 @@ yoğmasa	2
 yoğmasligiga	2
 yoğmayapti	2
 yoğmaydi	13
+yoğmoq	1
 yoğmoqda	25
 yoğmoqlik	0
 yoğmum	0
@@ -110811,6 +110998,7 @@ yuborilganda	2
 yuborilganlik	0
 yuboriliş	0
 yuborilişi	2
+yuborilmoq	1
 yuboring	246
 yuboringlar	1
 yuboriş	27
@@ -110843,6 +111031,7 @@ yubormaslik	6
 yubormaslikdir	1
 yubormayapsizmi	2
 yubormaydi	6
+yubormoq	3
 yubormoqda	2
 yubormoqçi	5
 yubormoqçiman	13
@@ -110965,6 +111154,7 @@ yuklamalarni	1
 yuklamang	1
 yuklamasdan	2
 yuklamaydi	2
+yuklamoq	1
 yuklan	0
 yuklanadi	1
 yuklangan	7
@@ -111144,6 +111334,7 @@ yumişim	1
 yumişingiz	3
 yumma	0
 yummang	2
+yummoq	1
 yumor	0
 yumoreska	0
 yumorist	0
@@ -111448,6 +111639,7 @@ yurmasa	1
 yurmasdi	1
 yurmaydi	4
 yurmayman	1
+yurmoq	1
 yurmoqçiman	1
 yurolmaydi	6
 yurolmayman	5
@@ -112041,6 +112233,7 @@ yöqolmadi	1
 yöqolmasligi	1
 yöqolmaslik	1
 yöqolmaydi	2
+yöqolmoq	1
 yöqolmoqçi	1
 yöqoluv	0
 yöqot	0
@@ -112864,6 +113057,7 @@ zavqlanişda	1
 zavqlanişiga	1
 zavqlanmadi	3
 zavqlanmadim	2
+zavqlanmoq	1
 zavqlansak	1
 zavqlantir	0
 zavqlantiradi	2
@@ -113015,6 +113209,7 @@ zerikkan	2
 zerikkanga	4
 zerikmaysiz	1
 zerikmaysizmi	1
+zerikmoq	1
 zerikmoqda	1
 zeriktir	0
 zeriktiradi	1
@@ -113917,6 +114112,7 @@ zöğota	0
 çalinibdi	1
 çaliniş	0
 çalinişi	7
+çalinmoq	1
 çalintir	0
 çaliş	4
 çalişdi	4
@@ -115437,6 +115633,7 @@ zöğota	0
 çiqarilişi	1
 çiqarilişiga	2
 çiqarilmagan	1
+çiqarilmoq	1
 çiqarilmoqda	1
 çiqarilsa	1
 çiqaring	8
@@ -115458,6 +115655,7 @@ zöğota	0
 çiqarmaslik	1
 çiqarmayapti	1
 çiqarmaydigan	1
+çiqarmoq	1
 çiqarmoqda	2
 çiqarmoqçiman	1
 çiqarol	0
@@ -115526,6 +115724,7 @@ zöğota	0
 çiqillat	0
 çiqillatiş	0
 çiqillaş	0
+çiqilmoq	1
 çiqilsa	1
 çiqim	0
 çiqimdor	0
@@ -115970,6 +116169,7 @@ zöğota	0
 çizmang	1
 çizmaçi	0
 çizmaçilik	0
+çizmoq	1
 çizmoqda	2
 çizn	0
 çizuv	0
@@ -117201,6 +117401,7 @@ zöğota	0
 öldirilişingizni	1
 öldirilmadi	1
 öldirilmagani	1
+öldirilmoq	1
 öldiriş	14
 öldirişda	1
 öldirişdan	3
@@ -117222,6 +117423,7 @@ zöğota	0
 öldirmaydi	1
 öldirmaydigan	2
 öldirmaydilar	1
+öldirmoq	1
 öldirmoqçi	26
 öldirmoqçimisan	1
 öldirmoqçisiz	2
@@ -117693,6 +117895,7 @@ zöğota	0
 öqimaysiz	1
 öqimişli	5
 öqimişlilik	0
+öqimoq	2
 öqimoqda	1
 öqimoqçi	7
 öqimoqçiman	5
@@ -118020,6 +118223,7 @@ zöğota	0
 örganmayman	3
 örganmaysan	1
 örganmaysiz	2
+örganmoq	1
 örganmoqda	26
 örganmoqçi	16
 örganmoqçiman	29
@@ -118074,6 +118278,7 @@ zöğota	0
 örgatmagansiz	1
 örgatmasdan	1
 örgatmaydilar	1
+örgatmoq	1
 örgatmoqda	4
 örgatmoqçi	2
 örgatmoqçiman	1
@@ -118251,6 +118456,7 @@ zöğota	0
 örnatilişi	1
 örnatilmagan	2
 örnatilmayapti	1
+örnatilmoq	1
 örnatilsa	1
 örnatiş	6
 örnatişda	2
@@ -118262,6 +118468,7 @@ zöğota	0
 örnatişingizni	1
 örnatişni	1
 örnatma	0
+örnatmoq	1
 örnatmoqçi	3
 örnatolmayman	1
 örnatolmaysiz	1
@@ -118654,6 +118861,7 @@ zöğota	0
 ötirmaylik	1
 ötirmaysiz	1
 ötirmaysizmi	3
+ötirmoq	1
 ötirmoqçiman	2
 ötirmoqçimisiz	1
 ötirol	0
@@ -118767,6 +118975,7 @@ zöğota	0
 ötkazmaslikni	2
 ötkazmaydi	2
 ötkazmaydigan	9
+ötkazmoq	1
 ötkazmoqda	4
 ötkazmoqçi	6
 ötkazmoqçiman	15
@@ -119126,6 +119335,7 @@ zöğota	0
 öylamaymiz	1
 öylamaysiz	2
 öylamaysizmi	6
+öylamoq	2
 öylamoqda	2
 öylamsira	0
 öylan	0
@@ -119198,6 +119408,7 @@ zöğota	0
 öylaşini	10
 öylaşlari	6
 öylaşlariga	1
+öylaşmoq	1
 öylaşmoqda	1
 öylaşni	22
 öyli	0
@@ -119253,6 +119464,7 @@ zöğota	0
 öynamaylik	1
 öynamayman	3
 öynamaysiz	1
+öynamoq	1
 öynamoqda	7
 öynamoqçi	2
 öynamoqçiman	3
@@ -119309,6 +119521,7 @@ zöğota	0
 öynaşlari	4
 öynaşlik	0
 öynaşmaydi	4
+öynaşmoq	1
 öynaşmoqda	23
 öynaşni	121
 öynaşyapti	1
@@ -119441,6 +119654,7 @@ zöğota	0
 özgarmaydi	3
 özgarmaydigan	2
 özgarmaysiz	2
+özgarmoq	1
 özgarmoqda	2
 özgart	0
 özgartil	0
@@ -119485,6 +119699,7 @@ zöğota	0
 özgartirmasligingizga	1
 özgartirmaydi	8
 özgartirmayman	7
+özgartirmoq	1
 özgartirmoqçi	2
 özgartirmoqçiman	1
 özgartirsa	1
@@ -120285,6 +120500,7 @@ zöğota	0
 ğazablanmaydi	1
 ğazablanmayman	4
 ğazablanmaysiz	1
+ğazablanmoq	1
 ğazablantir	0
 ğazablantiradi	6
 ğazablantiradigan	1
@@ -121498,6 +121714,7 @@ zöğota	0
 şamollaganman	2
 şamollamaslik	2
 şamollamaysiz	1
+şamollamoq	1
 şamollamoqda	1
 şamollan	0
 şamollaniş	0

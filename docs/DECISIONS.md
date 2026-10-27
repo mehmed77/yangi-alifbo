@@ -467,3 +467,21 @@ Har yozuv: **sana**, **nima**, **nega**, **rad etilgan variantlar**. Yangi qaror
 - **O'lchov (mustaqil 170 so'rov):** uz to'liq so'z 95%, 3 harf 90%, eski alifbo 85% (chegarada; saralash qoidasi bu to'plam
   natijasini ko'rgandan keyin o'zgargan — yangi mustaqil to'plam bilan qayta tekshirish kerak), ru 94%, en 97%, noo'rin 0.
 - **Rad etilgan:** qidiruv uchun ilovaning matn maydoni (matn ilovaga tushardi); takliflar jadvalini kengaytirish (D-037 sifati buzilardi).
+
+## D-047 · Lug'at generatori: `-moq` fe'llar, `yy` xatosi, hunspell'siz qayta qurish
+- **Sana:** 2026-10-27
+- **Nima:** `tools/build_dict.py` da (1) hunspell `.dic` dagi undosh + `yy` + unli → bitta `y` (52 so'z, faqat kirill `ь`+`ю/я/е/ё`
+  izi; unlidan keyingi `tayyor, sayyoh, muayyan` o'zgarmaydi), tuzatilgan `.dic` nusxasi hunspell'ga beriladi — korpusdagi
+  `kompyuter*` endi tashlanmaydi; (2) `add_moq_verbs`: o'zak+`gan` (k/q dan keyin `kan/qan`) va o'zak+`di` bor, kamida 4 xil
+  dalil shakli (`-ib/-b, -may, -adi/-ydi, -yapti, -sa, -moqda, -gani…`), yig'indisi ≥ 20, o'zak ≥ 3 harf yoki `UzMorph.SHORT_VERB`
+  → `o'zak+moq`, chastota = yig'indi // 200 (mavjud `-moq` lar mediani ~1/150), kamida 1 (UzMorph `f ≥ 1` talab qiladi).
+  Inkor (`ol+ma+gan` → `olmamoq`) va `-ar` sifatdoshi (`böl+ar+kan`) olinmaydi. 196 fe'l qo'shildi, 1 tasining chastotasi 0 → 1.
+  (3) `tools/extra_words_uz.txt` — qo'lda so'zlar (Telegram 10, Instagram 5). (4) `--fix <eski uz_words.txt>` rejimi:
+  hunspell dasturisiz (Windows) — hunspell qarori eski lug'atdan tiklanadi; `YA_NO_FIX=1` bilan bayt-bayt bir xil natija
+  (tiklash to'g'riligi tekshirilgan), ikkinchi marta ishga tushirish ham bir xil (idempotent).
+- **O'lchov:** `SpellEval` yolg'on chiziq 0.67/0.59/0.62% → 0.57/0.49/0.52%; `SuffixEval` M1 wellFormed 9.36% → 10.03%,
+  KSR 30.44 → 30.61%, M5 98.2% (o'zgarmadi), M5b 94.9 → 94.0% (`bormoqa` endi to'g'ri tuzilgan deb hisoblanadi), M4 1.2 → 1.4%.
+- **Rad etilgan:** ROADMAP mezoni yig'indi ≥ 50 (124 fe'l; 20–50 oralig'i qo'lda ko'rildi — yolg'on o'zak yo'q, `kiyinmoq`,
+  `yetişmoq` kabi kundalik fe'llar); `-moq` ni f = 0 bilan qo'shish (UzMorph uni o'zak deb olmaydi); UzMorph'da fe'l o'zagini
+  `-gan/-di` dan ish vaqtida aniqlash (har tekshiruvda qo'shimcha qidiruv, `organ`/`vagan` kabi yolg'on o'zaklar); `öt` ni
+  `SHORT_VERB` ga qo'shish (`öt` — ot ham; ochiq).

@@ -39,6 +39,19 @@ public class SuggesterTest {
         expect(s.suggest("qqqzzz", 3).length == 0, "mavjud bo'lmagan prefiks");
         for (String w : s.suggest("bil", 3)) expect(!w.equalsIgnoreCase("bil"), "aynan yozilgan so'z taklif qilinmasligi kerak");
 
+        // Lug'at generatori (tools/build_dict.py): ь+ю/я/е/ё → bitta y; tuslangan fe'llarning -moq shakli (f ≥ 1, UzMorph uchun)
+        expectContains(s, "kompyu", "kompyuter");
+        expect(s.freq("kompyuter") > 0 && s.freq("intervyu") >= 0, "kompyuter (korpus chastotasi bilan), intervyu");
+        for (String w : new String[]{"olmoq", "bilmoq", "sotmoq", "bormoq", "qöymoq", "demoq", "yozmoq", "qaytmoq", "öylamoq"})
+            expect(s.freq(w) >= 1, "-moq fe'l lug'atda f ≥ 1: " + w + " " + s.freq(w));
+        for (String w : new String[]{"olmamoq", "bilmamoq", "istamamoq", "bölarmoq"}) expect(s.freq(w) < 0, "inkor/sifatdosh -moq emas: " + w);
+        int yy = 0;
+        java.io.BufferedReader br = new java.io.BufferedReader(new java.io.InputStreamReader(new FileInputStream(a[0]), "UTF-8"));
+        for (String line; (line = br.readLine()) != null; )
+            if (line.split("\t")[0].toLowerCase().matches(".*[bcdfghjklmnpqrstvxzşç]yy[aeiouö].*")) { yy++; System.out.println("yy: " + line); }
+        br.close();
+        expect(yy == 0, "undosh + yy + unli (kompyyuter) lug'atda yo'q: " + yy);
+
         expect(Suggester.currentWord("Salom, yax").equals("yax"), "currentWord 1");
         expect(Suggester.currentWord("ma'n").equals("ma'n"), "currentWord 2");
         expect(Suggester.currentWord("so'z ").equals(""), "currentWord 3");
