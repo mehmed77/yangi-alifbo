@@ -6,7 +6,31 @@ Format: eng yangisi tepada. Har vazifa oxirida "Chiqarilmagan" bo'limiga yozing;
 (`app/build.gradle.kts` va `build-apk.sh` dagi versiya bilan bir xil).
 
 ## Chiqarilmagan
-### Tuzatildi (linguist 1.7.0 bahosi, 2026-10-27)
+
+## 1.7.0 — 2026-10-27 (versionCode 17)
+Funksiyalarni `product-ideas` tanladi (ilmiy asos: Bast va b. ACL 2023, Náplava LREC 2018, TapFix 2025), kod agentlari
+parallel yozdi, `tester`, `privacy-guard`, `linguist` tekshirdi.
+### Qo'shildi
+- **Butun matnni tiklash (1.7.0 F1, `TextRestorer`):** "Aa" bosilganda apostrofsiz/belgisiz yozilgan so'zlar ham gap konteksti
+  bo'yicha tiklanadi: `ozbekiston togri yol tanladi` → `Özbekiston töğri yöl tanladi`, `Men o'zbekman, ogli ham` → `Men özbekman,
+  öğli ham`; Ўзбекча faol — avval kirillda (`Кандай ахвол` → `Қандай аҳвол`), keyin o'giriladi; "Eski: oʻ sh" — avval tiklanadi.
+  Maslahat `N söz tiklandi · ⌫ — qaytariş`, darhol ⌫ — asl matn. Gap bo'yicha Viterbi (bigram + o'ng kontekst, stupid backoff);
+  gap o'rtasidagi atoqli ot, KATTA so'z, URL/email/teg/raqamli token, shaxsiy (≥ 2 marta) so'z tegilmaydi. Leipzig (D-041
+  ajratilgan qismi, 3 × 2000 gap): to'g'ri shakli korpusda bor so'zlar 96.0% tiklanadi, yolg'on o'zgarish 0.37%, 1000 so'z
+  ~10–15 ms. Yangi o'qish yoki saqlash yo'q (D-023), hech narsa o'rganilmaydi; APK +0.
+- **Tushib qolgan bo'sh joy (`SpaceSplit`):** `olibkeldim` → takliflarda `olib keldim`, böşliq o'rniga qo'shni harf bosilgan
+  bo'lsa ham (`olibnkeldim`, ru `приветмкак` → `привет как`, en `thankyou` → `thank you`). Faqat taklif (D-013), tanlansa ikki so'z
+  yoziladi; ikki so'zli taklif shaxsiy lug'atga **o'rganilmaydi**; yangi o'qish/saqlash/assets yo'q. Lug'atdagi so'z, davomi bor
+  so'z, qo'shimchali shakl, gap o'rtasidagi ism, KATTA harf, raqam, shaxsiy so'z, qo'pol/yashirilgan bo'lak — bo'linmaydi.
+  O'lchov (`tests/SpaceEval.java`, docs/TESTING.md): yolg'on bo'linish barcha tillarda ≤ 0.3% (FP3 ≤ 0.17%) — tiklash (top-3)
+  uz 53–55%, uzc 69–71%, ru 61–62%, en 75–78%. Rejadagi R3 ≥ 75% mezoni uz va ru'da bajarilmadi (lug'at chastotalari yetishmaydi) —
+  yoqiq qoldirish/o'chirish koordinator qarori (`Predictor.spaceSplit`).
+- **Söz ustida tuzatiş (1.7.0 F3, `WordAtCursor`, D-049):** kursor so'z ichiga qo'yilsa (`mak|tbga`, imlo tekshiruvi chizig'i
+  ustiga bosilsa) takliflar butun so'z uchun chiqadi va tanlansa butun so'z almashadi (`maktabga|`), bo'sh joy qo'shilmaydi.
+  Ajratilgan gaplarda opechatka top-3: uzc 92.6%, ru 90.6%, en 96.8%, uz 76% (lug'atdagi so'zlar: 95–98%); apostrofsiz uz 79%
+  (lug'atdagilar 95%). Kursordan keyin ko'pi bilan 32 belgi o'qiladi — faqat o'rganiladigan maydonda, matn oxirida yozishda
+  o'qilmaydi; saqlanmaydi, o'rganilmaydi.
+### Tuzatildi
 - **Noto'g'ri fe'l zanjirlari:** yangi `-moq` o'zaklari bilan oddiy so'zlar fe'l deb tahlil qilinardi (`bilan` = bil+a+n,
   `oldin` = ol+di+n, `oltin` = ol+ti+n) — `kelan, yozan, keldin, kelmak, yozmak` to'g'ri shakl hisoblanardi, `adaşd` → adaşdin.
   `UzMorph.follows`: `-a/-di/-ti/-i` dan keyin nisbat (`-n -t -in -ir -iz`), `-k`, `-çi` yo'q; `-k` faqat `di/ti/sa/mi` dan keyin
@@ -17,23 +41,12 @@ Format: eng yangisi tepada. Har vazifa oxirida "Chiqarilmagan" bo'limiga yozing;
   `немогу` → `не могу`. SpaceEval (R3, 3 urug'): uz 54.8 → 55.5, uzc 70.0 → 70.8, ru 61.3 → 62.7, en 76.2 → 79.1%; yolg'on
   bo'linish oshmadi. Qo'shimchalar: to'ldirish 43.3% va yolg'on tuzatish 1.4% o'zgarmadi; imlo yolg'on chizig'i
   0.57/0.49/0.52 → 0.56/0.49/0.51%.
-### Tuzatildi (linguist topilmalari, D-044)
 - **Qo'shimchalar tartibi:** ravishdoshga ot qo'shimchalari taklif qilinmaydi (`olibn` ↛ olibni, `bilib` ↛ bilibni/bilibga,
   `kelib` ↛ kelibir), faqat shaxs/bog'lama (`bilibman`, `kelibdi`, `olibdir`) — `-moq` lug'atda bo'lsa ham, bo'lmasa ham;
   sifatdoshga `-li` yo'q (`borayotganl` ↛ borayotganli; `borayotganlar`, `borayotganini` qoladi); `-moqda` ga kelishik yo'q
   (`kelmoqdani`). Qoidalar bitta joyda (`UzMorph.follows/verbTail`) — to'ldirish, jadval generatori va imlo tekshiruvi uchun.
   Leipzig: to'ldirish 44.6 → 44.5%, yolg'on tuzatish 1.2% (o'zgarmadi), yozish davomida qisqartirish 7.2% (o'zgarmadi),
   imlo yolg'on chizig'i 0.67/0.59/0.62 → 0.66/0.58/0.61%.
-
-### Qo'shildi
-- **Butun matnni tiklash (1.7.0 F1, `TextRestorer`):** "Aa" bosilganda apostrofsiz/belgisiz yozilgan so'zlar ham gap konteksti
-  bo'yicha tiklanadi: `ozbekiston togri yol tanladi` → `Özbekiston töğri yöl tanladi`, `Men o'zbekman, ogli ham` → `Men özbekman,
-  öğli ham`; Ўзбекча faol — avval kirillda (`Кандай ахвол` → `Қандай аҳвол`), keyin o'giriladi; "Eski: oʻ sh" — avval tiklanadi.
-  Maslahat `N söz tiklandi · ⌫ — qaytariş`, darhol ⌫ — asl matn. Gap bo'yicha Viterbi (bigram + o'ng kontekst, stupid backoff);
-  gap o'rtasidagi atoqli ot, KATTA so'z, URL/email/teg/raqamli token, shaxsiy (≥ 2 marta) so'z tegilmaydi. Leipzig (D-041
-  ajratilgan qismi, 3 × 2000 gap): to'g'ri shakli korpusda bor so'zlar 96.0% tiklanadi, yolg'on o'zgarish 0.37%, 1000 so'z
-  ~10–15 ms. Yangi o'qish yoki saqlash yo'q (D-023), hech narsa o'rganilmaydi; APK +0.
-### Tuzatildi (linguist topilmalari, lug'at generatori — D-047)
 - **`-moq` fe'llar:** tuslangan shakllari lug'atda ko'p, o'zi yo'q 196 fe'l qo'shildi (`olmoq bilmoq sotmoq bormoq qöymoq demoq
   yozmoq qaytmoq…`, chastota = shakllar yig'indisi / 200, kamida 1). Fe'l zanjirlari ishlaydi: `bilmayapm` → bilmayapman,
   `yozibd` → yozibdi, `qaytayapm` → qaytayapman. Imlo tekshiruvi yolg'on qizil chiziq (Leipzig) 0.67/0.59/0.62% → 0.57/0.49/0.52%.
@@ -42,21 +55,6 @@ Format: eng yangisi tepada. Har vazifa oxirida "Chiqarilmagan" bo'limiga yozing;
   (`tools/extra_words_uz.txt`). Emoji: `kompyuter` → 💻 qo'lda ro'yxatda (chastotali so'z bo'lib qolgani uchun).
 - Qayta qurildi: uz_words, uz_ngrams, uz_suffixes, uz_letters, swap_uz, emoji_kw_uz; Ўзбекча (lotin chastotasidan) — uzc_words,
   uzc_ngrams, uzc_letters, swap_uzc. APK +1.1 KB (siqilgan).
-### Qo'shildi (1.7.0 F2)
-- **Tushib qolgan bo'sh joy (`SpaceSplit`):** `olibkeldim` → takliflarda `olib keldim`, böşliq o'rniga qo'shni harf bosilgan
-  bo'lsa ham (`olibnkeldim`, ru `приветмкак` → `привет как`, en `thankyou` → `thank you`). Faqat taklif (D-013), tanlansa ikki so'z
-  yoziladi; ikki so'zli taklif shaxsiy lug'atga **o'rganilmaydi**; yangi o'qish/saqlash/assets yo'q. Lug'atdagi so'z, davomi bor
-  so'z, qo'shimchali shakl, gap o'rtasidagi ism, KATTA harf, raqam, shaxsiy so'z, qo'pol/yashirilgan bo'lak — bo'linmaydi.
-  O'lchov (`tests/SpaceEval.java`, docs/TESTING.md): yolg'on bo'linish barcha tillarda ≤ 0.3% (FP3 ≤ 0.17%) — tiklash (top-3)
-  uz 53–55%, uzc 69–71%, ru 61–62%, en 75–78%. Rejadagi R3 ≥ 75% mezoni uz va ru'da bajarilmadi (lug'at chastotalari yetishmaydi) —
-  yoqiq qoldirish/o'chirish koordinator qarori (`Predictor.spaceSplit`).
-### Qo'shildi
-- **Söz ustida tuzatiş (1.7.0 F3, `WordAtCursor`, D-049):** kursor so'z ichiga qo'yilsa (`mak|tbga`, imlo tekshiruvi chizig'i
-  ustiga bosilsa) takliflar butun so'z uchun chiqadi va tanlansa butun so'z almashadi (`maktabga|`), bo'sh joy qo'shilmaydi.
-  Ajratilgan gaplarda opechatka top-3: uzc 92.6%, ru 90.6%, en 96.8%, uz 76% (lug'atdagi so'zlar: 95–98%); apostrofsiz uz 79%
-  (lug'atdagilar 95%). Kursordan keyin ko'pi bilan 32 belgi o'qiladi — faqat o'rganiladigan maydonda, matn oxirida yozishda
-  o'qilmaydi; saqlanmaydi, o'rganilmaydi.
-### Tuzatildi
 - Kursor so'z ichida taklif tanlansa faqat chap bo'lak almashib `kitob obni` chiqardi; so'z oxirida, keyin matn bo'lsa —
   ikki bo'sh joy (`salom  dunyo`). Endi butun so'z almashadi, mavjud bo'sh joydan keyin kursor qo'yiladi.
 
