@@ -491,3 +491,38 @@ Har yozuv: **sana**, **nima**, **nega**, **rad etilgan variantlar**. Yangi qaror
   `yetişmoq` kabi kundalik fe'llar); `-moq` ni f = 0 bilan qo'shish (UzMorph uni o'zak deb olmaydi); UzMorph'da fe'l o'zagini
   `-gan/-di` dan ish vaqtida aniqlash (har tekshiruvda qo'shimcha qidiruv, `organ`/`vagan` kabi yolg'on o'zaklar); `öt` ni
   `SHORT_VERB` ga qo'shish (`öt` — ot ham; ochiq).
+
+## D-048 · Butun matnni tiklash ("Aa", TextRestorer)
+- **Sana:** 2026-10-27 (1.7.0 F1, product-ideas)
+- **Nima:** "Aa" bosilganda apostrofsiz/belgisiz so'zlar ham gap konteksti bilan tiklanadi (`ozbekiston togri yol` →
+  `Özbekiston töğri yöl`, uzc `кандай ахвол` → `қандай аҳвол`). Nomzodlar `SkeletonIndex` dan, gap bo'yicha Viterbi (bigram +
+  o'ng kontekst). Yangi o'qish/saqlash yo'q — D-023 doirasi; shaxsiy so'zlar faqat o'qiladi; ⌫ — asl matn.
+- **Spetsifikatsiyadan farq:** `KEEP_BONUS` faqat korpusda uchragan (f > 0) yozilgan shaklga (lug'atda f=0 yozuv variantni
+  to'smasin; M1 63.7 → 76.9%).
+- **O'lchov (Leipzig, D-041):** to'g'ri shakli korpusda bor so'zlar 96.0% (barcha ta'sirlangan so'zlar 76.9% — 16% ning to'g'ri
+  shakli lug'atda umuman yo'q), yolg'on o'zgarish 0.37%, 1000 so'z 10–15 ms. M4 (Viterbi ≥ greedy + 0.5 pp) bajarilmadi: uz −0.12,
+  uzc +0.15 pp; linguist chat sinovida (50 gap) yolg'on o'zgarish Viterbi 1/156, greedy 2/156 (`som baliq`) — **Viterbi qoldi**.
+- **Rad etilgan:** neyron diakritika (Mark-38M — ONNX, 42 MB, D-002); greedy; f ≥ 10 yozuvga katta bonus (M1 −3.15 pp).
+
+## D-049 · Söz ustida tuzatiş: kursordan keyin ≤ 32 belgi o'qiladi (foydalanuvchi roziligi)
+- **Sana:** 2026-10-27 (1.7.0 F3)
+- **Nima:** kursor so'z ichida (yoki so'z oxirida, keyin matn bor) bo'lsa takliflar butun so'z uchun, tanlansa butun so'z
+  almashadi (`WordAtCursor`). Eski `onPick` bu holatda matnni buzardi (`kitob obni`) — baholashda 100% holatda.
+- **Maxfiylik (QAT'IY QOIDA 4 ga qo'shimcha):** kursordan keyin ko'pi bilan `WordAtCursor.AFTER_WINDOW` = 32 belgi; faqat
+  xotirada, keyingi yangilanishgacha; parol va o'rganilmaydigan maydonlarda (`learnField`, `sensitiveField` — o'qishdan OLDIN)
+  umuman o'qilmaydi; matn oxirida yozilayotganda qayta o'qilmaydi (`afterEmpty`). **Foydalanuvchi bu qo'shimchaga 2026-10-27 da
+  aniq rozilik berdi** (so'ralgan: "Qoidaga shu qo'shimchani kiritamizmi?" → "Ha, ruxsat"). privacy-guard: shartlar bajarilgan.
+- **O'rganish:** kursor so'z ichida (eski so'zni tuzatish) — o'rganilmaydi; so'z oxirida va so'zni foydalanuvchi o'zi yozgan —
+  `onPick` dagi kabi o'rganiladi (tester); ko'rsatilgandan keyin matn o'zgargan bo'lsa — hech narsa qilinmaydi, takliflar yangilanadi.
+- **Rad etilgan:** kursordan keyingi matnni o'qimasdan faqat chap bo'lakni almashtirish (so'z qoldig'i qoladi); kattaroq oyna.
+
+## D-050 · Tushib qolgan bo'sh joy (SpaceSplit) — mezon to'liq bajarilmasa ham yoqiq
+- **Sana:** 2026-10-27 (1.7.0 F2)
+- **Nima:** lug'atda yo'q yopishgan so'z (`olibkeldim` → `olib keldim`, bo'sh joy o'rniga qo'shni harf ham) — faqat taklif
+  (D-013); ikki so'zli taklif hech qachon o'rganilmaydi va yashirilmaydi (privacy-guard). Chastota million so'zga, har til
+  uchun `minFreq`; `GLUE` — chap bo'lak + o'ngning boshi lug'atdagi so'z boshi bo'lsa bo'linmaydi; qo'shimchali shakl bo'linmaydi.
+- **O'lchov (SpaceEval):** top-3 tiklash uz 53–55%, uzc 69–71%, ru 61–62%, en 75–78% (mezon ≥ 75% — uz/ru bajarilmadi);
+  yolg'on bo'linish hamma tilda ≤ 0.17% top-3, ≤ 0.08% o'rtada; linguist: to'g'ri uzun so'zlarda 0/45. PredictEval o'zgarmadi.
+- **Qaror:** `Predictor.spaceSplit = true` — yolg'on bo'linish juda past, uz/ru dagi yetishmovchilik ma'lumot cheklovi
+  (lug'atning 63% so'zi f=0, chat so'zlari kam: `qalaysan` f=1). Spetsifikatsiyadagi "o'chirish" qoidasi ongli ravishda bekor qilindi.
+- **Rad etilgan:** f=0 bo'lakni qabul qilish (uz R3 ≤ 71%, lekin FP3 0.65%); avtomatik bo'sh joy qo'yish (D-013).
