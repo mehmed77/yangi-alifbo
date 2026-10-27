@@ -14,6 +14,7 @@ import java.util.Set;
  *   0½. "O'lik" so'zni ikki so'zga bo'lish — tushib qolgan bo'sh joy (SpaceSplit, 1.7.0 F2; faqat taklif)
  *   0¾. (faqat uz) lug'atda yo'q, lekin o'zak + qo'shimchalar zanjiri bo'lgan tuzatish — MorphFix (1.9.0 F1; faqat taklif)
  *   1. Shaxsiy trigram, shaxsiy bigram, umumiy trigram, umumiy bigram (prefiksga mos)
+ *   1½. Verguldan keyin (2.0 F3): verguldan oldingi so'zning shaxsiy (≥ 2 marta), keyin umumiy bigram davomlari
  *   2. Kontekst bo'yicha hech narsa yo'q (verguldan keyin) — gap boshi ro'yxati
  *   3. (so'z yozilayotgan bo'lsa) foydalanuvchi ko'p yozgan so'zlar, keyin umumiy lug'at
  *   4. (faqat uz, bo'sh qolgan o'rinlar) lug'atda yo'q qo'shimchali shakl — Suffixes (1.6.0 F1)
@@ -64,6 +65,18 @@ public final class Predictor {
      * so'zdagi opechatka (kitobimdq → kitobimda) — lug'at tuzatishlaridan keyin bo'sh qolgan o'rinlarga (MorphFix; faqat taklif).
      */
     public boolean morphFix = true;
+    /**
+     * Verguldan keyingi bashorat (2.0 F3): "Assalomu alaykum, " — avval "alaykum" ning bigram davomlari (uz n-gram generatori vergul
+     * orqali bigramni sanaydi — D-051 T4), keyin gap boshi ro'yxati. Trigram vergul orqali ishlatilmaydi. Faqat uz/uzc (commaBigrams).
+     * false — 2.0 gacha bo'lgandek.
+     */
+    public boolean afterComma = true;
+    /**
+     * Vergul orqali bigram ishlatiladigan til: uz (generator sanaydi), uzc (PredictEval: Leipzig verguldan keyin 2.8 → 3.2%, 1 harf
+     * 19.0 → 19.7%). ru/en n-gramida har bo'lak boshi "<s>" (что, который, and) — gap boshi ro'yxati kuchliroq: verguldan keyingi
+     * so'z ru 26.3 → 6.9%, en 11.2 → 4.8% tushardi (docs/TESTING.md).
+     */
+    private boolean commaBigrams() { return lang == Lang.UZ || lang == Lang.UZ_CYRL; }
     /** Kalitning lug'atdagi (f ≥ 1) eng uzun bosh qismi (≥ 3 harf) atoqli ot (bosh harf bilan) — Özbekistonninv → Özbekiston. */
     private boolean capStem(String key) {
         Suggester d = dict;
@@ -104,6 +117,11 @@ public final class Predictor {
         public String prefix = "";     // yozilayotgan so'z boshi (bo'sh bo'lishi mumkin)
         public String prev1;           // oldingi so'z yoki "<s>" (gap boshi); null — kontekst yo'q (vergul va h.k.)
         public String prev2;           // undan oldingi so'z yoki "<s>"; null — yo'q
+        /**
+         * prev1 == null bo'lib, kontekst aynan vergulda uzilgan bo'lsa — verguldan oldingi so'z ("alaykum, " → alaykum); aks holda null.
+         * Alohida maydon: prev1 == null ga tayanadigan qoidalar (tiklash, gap boshi, emoji) o'zgarmaydi.
+         */
+        public String commaPrev;
         public boolean oneSpaceAfterPrev;   // matn oxiri aynan "so'z + bitta bo'sh joy" (emoji taklifi uchun)
         public boolean sentenceStart() { return NgramModel.START.equals(prev1); }
     }
@@ -129,7 +147,10 @@ public final class Predictor {
             while (i >= 0 && skippable(before.charAt(i))) i--;
             if (i < 0) { if (before.length() < WINDOW) got[k] = NgramModel.START; break; }
             if (sentenceEnd(before.charAt(i))) { got[k] = NgramModel.START; break; }
-            if (clauseBreak(before.charAt(i)) || !wordChar(before.charAt(i))) break;
+            if (clauseBreak(before.charAt(i)) || !wordChar(before.charAt(i))) {
+                if (k == 0 && before.charAt(i) == ',') c.commaPrev = wordBefore(before, i - 1);
+                break;
+            }
             int end = i + 1;
             while (i >= 0 && wordChar(before.charAt(i))) i--;
             got[k] = Suggester.trimApostrophes(before.subSequence(i + 1, end).toString());
@@ -138,6 +159,21 @@ public final class Predictor {
         c.prev1 = got[0];
         c.prev2 = got[1];
         return c;
+    }
+
+    /**
+     * end dan (shu belgi ham) chapga: bo'sh joy/qo'shtirnoqdan keyingi butun so'z ("alaykum," → alaykum, «Toşkent», → Toşkent).
+     * So'z emas (raqam: "1, 2"; raqamga yopishgan: "5ta,"), oyna chetida kesilgan yoki bo'sh — null.
+     */
+    private static String wordBefore(CharSequence before, int end) {
+        int i = end;
+        while (i >= 0 && skippable(before.charAt(i))) i--;
+        if (i < 0 || !wordChar(before.charAt(i))) return null;
+        int e = i + 1;
+        while (i >= 0 && wordChar(before.charAt(i))) i--;
+        if (i < 0 ? before.length() >= WINDOW : Character.isLetterOrDigit(before.charAt(i))) return null;
+        String w = Suggester.trimApostrophes(before.subSequence(i + 1, e).toString());
+        return w.isEmpty() ? null : w;
     }
 
     /** Til paketidagi ma'lumotlar (shaxsiy so'z va iboralar alohida — words, phrases). */
@@ -314,6 +350,10 @@ public final class Predictor {
                 if (c.prev2 != null) take(asList(base.next(bkey(c.prev2) + " " + bkey(c.prev1))), bpref, keys, seen, n);
                 take(asList(base.next(bkey(c.prev1))), bpref, keys, seen, n);
             }
+        } else if (afterComma && c.commaPrev != null && commaBigrams()) {
+            // Verguldan keyin (2.0 F3): verguldan oldingi so'z davomlari — shaxsiy (≥ 2 marta), keyin umumiy bigram; trigramsiz
+            if (usePersonal && phrases != null) take(phrases.next(pkey(c.commaPrev)), pref, keys, seen, n);
+            if (base != null) take(asList(base.next(bkey(c.commaPrev))), bpref, keys, seen, n);
         }
         // Kontekst yo'q (verguldan keyin) yoki u bo'yicha hech narsa topilmadi — gap boshi ro'yxati: panel bo'sh qolmasin
         if (c.prefix.isEmpty() && keys.size() < n && !NgramModel.START.equals(c.prev1)) {

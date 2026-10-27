@@ -14,7 +14,7 @@ rm -rf "$OUT" && mkdir -p "$OUT"
 CORE="$K/Engine.java $K/Suggester.java $K/Blocklist.java $K/PersonalWords.java $K/PersonalPhrases.java \
       $K/NgramModel.java $K/SecureFile.java $K/Predictor.java $K/Corrector.java $K/Lang.java $K/LanguagePack.java \
       $K/Transliterator.java $K/EmojiKeywords.java $K/EmojiData.java $K/LetterModel.java $K/SkeletonIndex.java $K/ContextRanker.java \
-      $K/UzMorph.java $K/Suffixes.java $K/SpaceSplit.java $K/MorphFix.java"
+      $K/UzMorph.java $K/Suffixes.java $K/SpaceSplit.java $K/MorphFix.java $K/ErrorModel.java"
 
 javac -encoding UTF-8 -d "$OUT" $K/Engine.java $K/TypingLogic.java tests/TypingLogicTest.java
 java -cp "$OUT" TypingLogicTest
@@ -23,7 +23,7 @@ java -Dstdout.encoding=UTF-8 -cp "$OUT" SuggesterTest $A/uz_words.txt
 javac -encoding UTF-8 -d "$OUT" $CORE tests/PersonalWordsTest.java
 java -Dstdout.encoding=UTF-8 -cp "$OUT" uz.yangialifbo.keyboard.PersonalWordsTest $A/uz_words.txt $A/blocklist.txt
 javac -encoding UTF-8 -d "$OUT" $CORE tests/PredictorTest.java
-java -Dstdout.encoding=UTF-8 -cp "$OUT" uz.yangialifbo.keyboard.PredictorTest $A/uz_words.txt $A/uz_ngrams.txt $A/blocklist.txt
+java -Dstdout.encoding=UTF-8 -cp "$OUT" uz.yangialifbo.keyboard.PredictorTest $A/uz_words.txt $A/uz_ngrams.txt $A/blocklist.txt $A
 javac -encoding UTF-8 -d "$OUT" $CORE tests/CorrectorTest.java
 java -Dstdout.encoding=UTF-8 -cp "$OUT" uz.yangialifbo.keyboard.CorrectorTest $A/uz_words.txt $A/blocklist.txt
 javac -encoding UTF-8 -d "$OUT" $CORE tests/LanguagePackTest.java
@@ -160,5 +160,10 @@ java -Dstdout.encoding=UTF-8 -cp "$OUT" uz.yangialifbo.keyboard.MorphFixTest $A
 # predict tartibi (tiklash → tuzatish → bo'linish → MorphFix), WordAtCursor, DiffMarks, shaxsiy so'z, blocklist (sun'iy: k/g, -moq), inkognito, tezlik
 javac -encoding UTF-8 -d "$OUT" $CORE $K/DiffMarks.java $K/WordAtCursor.java $K/Theme.java tests/MorphFixTest.java tests/Release190MorphTest.java
 java -Dstdout.encoding=UTF-8 -cp "$OUT" uz.yangialifbo.keyboard.Release190MorphTest $A $K
+
+# 2.0 F3: xato modeli — juftlar jadvali (≤ qo'shni tugma bonusi), Corrector tartibi (kata → katta), ON = false da 2.0 gacha algoritm bilan
+# bayt-bayt bir xil (4 til, haqiqiy lug'at), nomzodlar to'plami o'zgarmaydi, lug'at so'zi tuzatilmaydi, MorphFix bonussiz; verguldan keyin — PredictorTest
+javac -encoding UTF-8 -d "$OUT" $CORE tests/ErrorModelTest.java
+java -Dstdout.encoding=UTF-8 -cp "$OUT" uz.yangialifbo.keyboard.ErrorModelTest $A
 
 echo "OK: barcha testlar o'tdi"

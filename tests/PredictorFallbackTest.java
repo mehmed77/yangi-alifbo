@@ -43,7 +43,10 @@ public class PredictorFallbackTest {
         List<String> comma = pred(p, "Assalomu alaykum, ");
         expect(start.size() == 3, "uz: gap boshida 3 ta taklif: " + start);
         expect(comma.size() == 3, "uz: verguldan keyin 3 ta taklif: " + comma);
-        expect(comma.equals(start), "uz: verguldan keyin — gap boshi ro'yxati: " + comma + " / " + start);
+        // 2.0 F3: verguldan oldingi so'zning bigram davomlari birinchi (alaykum → yaxşimisiz…); bigrami yo'q so'zdan keyin — gap boshi
+        expect(!comma.equals(start) && comma.get(0).equals(uz.ngrams.next("alaykum")[0]), "uz: verguldan keyin — alaykum bigrami: " + comma);
+        List<String> none = pred(p, "Xyzqw, ");
+        expect(none.equals(start), "uz: bigrami yo'q so'z verguldan keyin — gap boshi ro'yxati: " + none + " / " + start);
         // Shift o'chiq — verguldan keyin bosh harf qo'yilmaydi
         String[] low = p.predict(Predictor.context("Rahmat, "), 3, false);
         boolean allLow = low.length == 3;
@@ -68,12 +71,12 @@ public class PredictorFallbackTest {
         // --- maxfiylik: shaxsiy gap boshi iboralari faqat usePersonal bo'lsa
         Predictor q = fresh(uz);
         for (int i = 0; i < 20; i++) q.phrases.learn(null, NgramModel.START, "zilzila");
-        expect(pred(q, "Rahmat, ").contains("zilzila"), "uz: shaxsiy gap boshi so'zi verguldan keyin chiqadi: " + pred(q, "Rahmat, "));
+        expect(pred(q, "Xyzqw, ").contains("zilzila"), "uz: shaxsiy gap boshi so'zi verguldan keyin chiqadi: " + pred(q, "Xyzqw, "));
         q.usePersonal = false;
-        expect(!pred(q, "Rahmat, ").contains("zilzila"), "uz: inkognito — shaxsiy gap boshi so'zi chiqmaydi: " + pred(q, "Rahmat, "));
+        expect(!pred(q, "Xyzqw, ").contains("zilzila"), "uz: inkognito — shaxsiy gap boshi so'zi chiqmaydi: " + pred(q, "Xyzqw, "));
         q.usePersonal = true;
         q.words.hide("zilzila");
-        expect(!pred(q, "Rahmat, ").contains("zilzila"), "uz: yashirilgan so'z verguldan keyin chiqmaydi");
+        expect(!pred(q, "Xyzqw, ").contains("zilzila"), "uz: yashirilgan so'z verguldan keyin chiqmaydi");
 
         // tezlik: verguldan keyingi bashorat
         long t0 = System.nanoTime();

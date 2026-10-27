@@ -5,7 +5,7 @@ Bog'liq: [[DECISIONS]] · [[CHANGELOG]] · [[TESTING]] · [[ROADMAP]]
 Klaviatura bitta jarayonda ishlaydi: `AlifboIME` (InputMethodService) va `SetupActivity`. Hech qanday XML layout yo'q —
 `KeyboardView`, `CandidateView`, `EmojiView` Canvas'da o'zi chiziladi. Android'ga bog'liq bo'lmagan mantiq
 (`Engine`, `TypingLogic`, `Suggester`, `Predictor`, `Corrector`, `PersonalWords`, `PersonalPhrases`, `NgramModel`,
-`Blocklist`, `SecureFile`, `EmojiData`, `EmojiRecents`, `Layouts`, `Theme`, `Transliterator`, `Fields`, `UzMorph`, `Suffixes`, `MorphFix`, `TapFilter`) oddiy JDK bilan
+`Blocklist`, `SecureFile`, `EmojiData`, `EmojiRecents`, `Layouts`, `Theme`, `Transliterator`, `Fields`, `UzMorph`, `Suffixes`, `MorphFix`, `TapFilter`, `ErrorModel`) oddiy JDK bilan
 test qilinadi (`tests/`).
 
 ## Ko'rinish (oyna tuzilishi)
@@ -165,11 +165,13 @@ InputConnection.commitText ─► ilova ─► onUpdateSelection(...)
   ├─ TypingLogic.onSelectionChanged (kursor ko'chsa — bekor qilish imkoni yo'qoladi)
   └─ updateSuggestions()
              ▼
-Predictor.context(getTextBeforeCursor(100))  → prefix, prev1, prev2 ("<s>" — gap boshi, null — vergul va h.k.)
+Predictor.context(getTextBeforeCursor(100))  → prefix, prev1, prev2 ("<s>" — gap boshi, null — vergul va h.k.),
+   commaPrev (2.0 F3: prev1 aynan vergulda uzilgan bo'lsa — verguldan oldingi butun so'z; raqam/oyna chetida kesilgan — null)
 Predictor.predict(context, 3, shift):
    −1. Transliterator.fixMixed(prefix) — aralash yozuvli so'z (Тoшкент) bo'lsa, tuzatilgani birinchi
    −½. restorations() — apostrofsiz/diakritikasiz so'z (togri → töğri, кандай → қандай; uz/uzc, ≥2 harf) → SkeletonIndex
    0. corrections()  — prefiks ≥3 harf, lug'atda/shaxsiyda yo'q, korpusda uchragan davomi yo'q → Corrector.correct
+      (ball ln(1+f) + max(qo'shni tugma 0.7, ErrorModel bonusi ≤ 0.7) — 2.0 F3, faqat tartib; ErrorModel.ON=false — avvalgidek)
       suffixGuard (1.6.0 F1, faqat uz): lug'atda yo'q, lekin o'zak + qo'shimchalar (Suffixes.wellFormed = UzMorph.analyzable:
       jamiyati, sudi) — nomzodlardan faqat skelet juftligi (xayotga → hayotga) va f ≥ SUFFIX_KEEP_FREQ (bizing → bizning) qoladi
    0½. SpaceSplit (1.7.0 F2, spaceSplit) — "o'lik" prefiks (≥ 5, lug'atda yo'q, davomi yo'q, qo'shimchali shakl emas) ikki
@@ -185,6 +187,9 @@ Predictor.predict(context, 3, shift):
       tri/bigram (16 tagacha davom), Suggester.suggest(prefix, 24), PersonalWords.suggest(prefix); ball =
       stupid backoff (c3/T3 | 0.4·c2/T2 | 0.16·f/U; T — n-gram faylidagi =N) + 2·shaxsiy tri/bi backoff +
       PUNI·son/jami·(1 + RECENCY·e^(−Δ/TAU)) (Δ — PersonalWords "last" soatidan; inkognitoda 0); teng ballda qisqasi, alifbo]
+   6¼. (2.0 F3, afterComma, faqat uz/uzc — commaBigrams) prev1 = null, commaPrev bor: shaxsiy bigram (≥2 marta), keyin umumiy
+      bigram davomlari (prefiksga mos; uz n-gram generatori vergul orqali bigramni sanaydi — D-051 T4; trigramsiz). Tartibda 1–4
+      o'rnida turadi (prev1 = null bo'lgani uchun ular bo'sh), 5–6 dan oldin
    7. prefiks bo'sh va kontekst bo'yicha hech narsa yo'q (vergul, noma'lum so'z) — gap boshi ro'yxati (<s>)
    — har nomzod: prefiksga mos, takrorlanmagan, Blocklist va yashirilganlar filtri; display() — katta-kichik harf
 AlifboIME.swapSuggestion() (1.6.0 F2, updateSuggestions oxiri) — noto'g'ri joylashuvda yozilgan so'z: prefiks (yoki bitta
@@ -271,6 +276,21 @@ Takliflar faqat: o'zbekcha klaviatura, `fieldSuggest`, sozlama yoqilgan, tanlov 
   `predict` ularni `SpaceSplit` takliflaridan keyin qo'yadi. `Suggester.find` faqat `lowerBound` o'rnini tekshiradi (lug'at
   norm tartibida — `MorphFixTest` 4 til faylini tekshiradi) va qidiruvni ikki harfli bosh indeksi oralig'ida boshlaydi (12–24 KB har lug'atga);
   `Corrector` qo'shni tugma jadvali oldindan hisoblanadi. `nextLetters`/`hasPrefixFreq`/`subset`/`narrow` — MorphFix uchun.
+
+### Aqlli tuzatish tartibi va verguldan keyin (2.0 F3, `ErrorModel`, `Predictor.Context.commaPrev`)
+- `ErrorModel` (holatsiz, Android'siz): `sub(lang, a, b)` — nomzoddagi a o'rniga b (uz q↔k i↔e o↔u; uzc и↔е о↔у; ru е↔и а↔о;
+  en a↔e e↔i a↔i), `del(lang, cand, pos)` / `ins(lang, key, pos)` — tushgan/ortiqcha harf (qo'shaloq harfning bittasi, n dan keyingi g,
+  ru ь). Skelet juftlari (x/h, ö/o, у/ў, к/қ…) — `SkeletonIndex`da, takrorlanmaydi. 6 konstanta (barchasi 0.7 — `ErrorEval` dev
+  panjarasi, qo'shni tugma bonusidan oshmaydi).
+- `Corrector.candidates(key, n, scorer)` — har tahrir yo'lida `max(qo'shni tugma, ErrorModel)` (o'chirish — `ins`, qo'shish — `del`,
+  almashtirish — `sub`, o'rin almashuvi — 0). Oraliqli `candidates(…, from, to)` (MorphFix) — ErrorModel'siz: `MorphFix.Window`
+  yakuniy ballni o'zi takrorlab kesadi, bonus qo'shilsa kesish noto'g'ri bo'lardi. Tuzatish chiqish sharti `Predictor.corrections`
+  da (ErrorModel'dan oldin) — lug'atdagi so'z tuzatilmasligi tuzilishi bo'yicha saqlanadi. `SpellLogic` ham shu tartibni oladi
+  (belgilash sharti — o'zgarmagan, SpellEval aynan bir xil).
+- `Predictor.context`: birinchi so'z qidiruvi vergulda to'xtasa `commaPrev = wordBefore(…)` (bo'sh joy/qo'shtirnoqni o'tkazib, butun so'z;
+  raqam yoki raqamga yopishgan so'z, oyna chetida kesilgan — null). `prev1 = null` saqlanadi — tiklash, gap boshi, emoji qoidalari
+  o'zgarmaydi. `predict` da `prev1 == null && commaPrev != null && afterComma && commaBigrams()` — shaxsiy, keyin umumiy bigram
+  (`take` — prefiks, qo'pol/yashirilgan filtri), keyin mavjud gap boshi ro'yxati. ru/en — o'chiq (n-gramida har bo'lak boshi `<s>`).
 
 ### Tushib qolgan bo'sh joy (1.7.0 F2, `SpaceSplit`)
 - `salomqalaysan` → `salom qalaysan`, böşliq o'rniga qo'shni harf ham (`salombqalaysan`; uz/en `cvbnm`, ru `смитьб`, uzc `смить` —
@@ -407,6 +427,8 @@ onPause / onStop / oyna yopilishi → closeLearned(): oynalar dismiss, ro'yxatla
 | Kontekst oynasi | kursordan oldin 100 belgi; keyin — 32 (faqat söz ustida tuzatiş, matn oxirida o'qilmaydi) | `Predictor.WINDOW`, `WordAtCursor.AFTER_WINDOW` |
 | Söz ustida tuzatiş | so'z ≤ 32 harf (`MAX_WORD`), chap bo'lak bo'sh emas | `WordAtCursor` |
 | Tuzatish | ≥3 harf, masofa 1, qo'shni harf bonusi 0.7, shaxsiy +100 | `Corrector`, `Predictor` |
+| Xato modeli (2.0 F3) | juftlar bonusi 0.7 (≤ qo'shni harf bonusi; `SUB_PHON`, `DOUBLE`, `NG`, `RU_VOWEL`, `RU_SOFT`, `EN_VOWEL`), faqat tartib | `ErrorModel` (ErrorEval dev bilan sozlangan) |
+| Verguldan keyin (2.0 F3) | verguldan oldingi so'z bigrami (shaxsiy ≥ 2), trigramsiz, faqat uz/uzc | `Predictor.afterComma`, `commaBigrams` |
 | Morfologik tuzatish | kalit ≥ 5 harf, o'zak f ≥ 20, zanjir jadvalda, ≤ 2 taklif, 2-bosqich ≤ 14 harf, k/q g/ğ h/x bonusi 0.7 | `MorphFix` (MorphFixEval bilan sozlangan) |
 | Apostrofsiz tiklash | ≥2 harf, variant ≥ 5× yozilgan shakldan (to'ldirishda lug'atdagi shakldan 20×), bigram ×5, ≤ 2 aniq variant | `Predictor.RESTORE_*`, `SkeletonIndex` |
 | Tushib qolgan bo'sh joy | so'z ≥ 5, bo'lak ≥ 2 (2 harfli — faqat bigram bilan), ≤ 2 taklif; bigramsiz bo'lak ≥ uz 5 / uzc 2 / ru 10 / en 2 (million so'zga) | `SpaceSplit` (SpaceEval bilan sozlangan) |
