@@ -173,6 +173,13 @@ public class SpaceSplitTest {
             r = pr(p, before);
             expect(!hasSplit(r), "bo'linmasin: " + before + " → " + r);
         }
+        // --- 8b. SpaceSplit + yangi qo'shimchalar tartibi (UzMorph.follows, 1.7.0): to'g'ri fe'l shakllari bo'linmaydi.
+        // -ib + -di + -ki ("köribdiki", "bilibdiki" — hikoyada keng) va -ib + -di + -mi; xato bo'linish "olib diki" chiqmasin
+        for (String w : new String[]{"olibdiki", "aytibdiki", "köribdiki", "bilibdiki", "yozibdiki", "qaytibdiki", "oçibdimi",
+                "kelibdilar", "olibdirmi", "kelmoqdalar", "borayotganimizda", "kitoblarimizni"}) {
+            r = pr(p, "Bugun " + w);
+            expect(!hasSplit(r), "qo'shimchali fe'l shakli bo'linmasin: " + w + " → " + r);
+        }
         // gap boshida bosh harf — bo'linishi mumkin (ism qoidasi faqat gap o'rtasida)
         r = pr(p, "Olibkeldim");
         expect(r.contains("Olib keldim"), "gap boshi: Olibkeldim → " + r);

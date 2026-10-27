@@ -190,6 +190,24 @@ public class TextRestorerTest {
                 "14. uzc → yangi lotin");
         eq("oʻzbek", Transliterator.toOldLatin(TextRestorer.restore("ozbek", Lang.UZ, uz.skel, mu, true).text), "14. eski lotin tanlovi");
 
+        // 14b. Yangi lug'at (1.7.0: 196 ta -moq fe'l, yy → y) bilan: -moq shakllari tiklanadi, lug'atdagi juftlar tegilmaydi
+        // (yasamoq "yasash" va yaşamoq "yaşaş" — ikkalasi lug'atda; skelet bir xil, yozilgani saqlanadi — KEEP_BONUS)
+        String[][] dict17 = {
+                {"uy yasamoq oson emas", "uy yasamoq oson emas"},
+                {"yaxşi yaşamoq kerak", "yaxşi yaşamoq kerak"},
+                {"ozbek tilini organmoq", "özbek tilini örganmoq"},
+                {"u kitobni oqimoqçi", "u kitobni öqimoqçi"},
+                {"yangi kompyuter oldim", "yangi kompyuter oldim"},
+                {"bu işni boşlamoq kerak", "bu işni boşlamoq kerak"},
+        };
+        for (String[] t : dict17) eq(t[1], TextRestorer.restore(t[0], Lang.UZ, uz.skel, mu, true).text, "14b. yangi lug'at: " + t[0]);
+        expect(uz.dict.contains("kompyuter") && !uz.dict.contains("kompyyuter"), "14b. lug'atda kompyuter bor, kompyyuter yo'q (yy xatosi)");
+        // AlifboIME.restoreText yo'li (Özbekça, "Aa" → yangi alifbo): avval Transliterator.convert(TO_NEW), keyin tiklash
+        String oldIn = "Ozbek tilini o'rganmoq va boshlamoq kerak";
+        eq("Özbek tilini örganmoq va boşlamoq kerak",
+                TextRestorer.restore(Transliterator.convert(oldIn, Transliterator.TO_NEW, true), Lang.UZ, uz.skel, mu, true).text,
+                "14b. restoreText: eski lotin → yangi + tiklash");
+
         String para = "ozbekiston togri yol tanladi va xalq bunga ishonadi gap yoq bir oz kuting men ogli bilan keldim "
                 + "bugun havo juda yaxshi bolib turibdi maktabga borgan bolalar soz oyinlarini oynashdi ";
         StringBuilder sb = new StringBuilder();

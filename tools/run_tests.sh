@@ -118,8 +118,8 @@ java -Dstdout.encoding=UTF-8 -cp "$OUT" uz.yangialifbo.keyboard.TextRestorerTest
 # 1.7.0 F2: tushib qolgan bo'sh joy (salomqalaysan → salom qalaysan) — böşliq qo'shnilari Layouts dan, faqat taklif, o'rganilmaydi
 javac -encoding UTF-8 -d "$OUT" $CORE $K/Layouts.java tests/SpaceSplitTest.java
 java -Dstdout.encoding=UTF-8 -cp "$OUT" uz.yangialifbo.keyboard.SpaceSplitTest $A
-# 1.7.0 F3: söz ustida tuzatiş — kursor so'z ichida: so'z chegaralari (currentWord bilan bir xil), kontekst, matn butunligi 100%
+# 1.7.0 F3: söz ustida tuzatiş — kursor so'z ichida: so'z chegaralari (currentWord bilan bir xil), kontekst, matn butunligi 100%; F2+F3 integratsiyasi (kursor yopishgan so'z ichida)
 javac -encoding UTF-8 -d "$OUT" $CORE $K/WordAtCursor.java tests/WordAtCursorTest.java
-java -Dstdout.encoding=UTF-8 -cp "$OUT" uz.yangialifbo.keyboard.WordAtCursorTest
+java -Dstdout.encoding=UTF-8 -cp "$OUT" uz.yangialifbo.keyboard.WordAtCursorTest $A
 
 echo "OK: barcha testlar o'tdi"

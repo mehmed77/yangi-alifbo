@@ -1,5 +1,14 @@
 package uz.yangialifbo.keyboard;
 
+import java.io.ByteArrayInputStream;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
 import java.util.Random;
 
 /** Söz ustida tuzatiş (1.7.0 F3, WordAtCursor): so'z chegaralari, kontekst, matn butunligi. Android'siz. */
@@ -7,7 +16,7 @@ public class WordAtCursorTest {
     static int total, fails;
     static void expect(boolean ok, String msg) { total++; if (!ok) { fails++; System.out.println("XATO: " + msg); } }
 
-    public static void main(String[] a) {
+    public static void main(String[] a) throws Exception {
         // 1. kursor so'z ichida
         WordAtCursor r = WordAtCursor.find("Bugun mak", "tbga bordim");
         expect(r != null && r.left.equals("mak") && r.right.equals("tbga") && r.next == ' ', "mak|tbga — bo'laklar");
@@ -106,8 +115,123 @@ public class WordAtCursorTest {
         double ms = (System.nanoTime() - t0) / 1e6 / k;
         expect(ms < 0.01, "find < 0.01 ms (" + ms + ")");
 
+        // 11. Integratsiya F2 + F3 (assets berilsa): kursor yopishgan so'z ichida — bo'linish taklifi butun so'z bo'yicha
+        if (a.length > 0) integration(new File(a[0]));
+
         System.out.println((total - fails) + "/" + total + " test o'tdi");
         if (fails > 0) System.exit(1);
+    }
+
+    // ---------- 11. F2 (SpaceSplit) + F3 (WordAtCursor) integratsiyasi ----------
+
+    static InputStream text(String s) throws IOException { return new ByteArrayInputStream(s.getBytes("UTF-8")); }
+
+    /** Kichik lug'at "so'z:chastota ..." (Suggester tartibi — PersonalWords.key bo'yicha). */
+    static Suggester dict(String spec) throws IOException {
+        List<String> rows = new ArrayList<>();
+        for (String t : spec.trim().split("\\s+")) { int c = t.lastIndexOf(':'); rows.add(t.substring(0, c) + "\t" + t.substring(c + 1)); }
+        Collections.sort(rows, new java.util.Comparator<String>() {
+            @Override public int compare(String x, String y) { return PersonalWords.key(x).compareTo(PersonalWords.key(y)); }
+        });
+        StringBuilder sb = new StringBuilder();
+        for (String r : rows) sb.append(r).append('\n');
+        return Suggester.load(text(sb.toString()));
+    }
+
+    /** AlifboIME.updateSuggestions kabi: rec topilsa va kursor so'z ichida bo'lsa — kontekst butun so'z bo'yicha. */
+    static List<String> suggest(Predictor p, String before, String after) {
+        WordAtCursor r = WordAtCursor.find(before, after);
+        Predictor.Context c = r != null && r.inside() ? Predictor.context(r.contextText(before)) : Predictor.context(before);
+        return Arrays.asList(p.predict(c, 3));
+    }
+
+    /** AlifboIME.pickRecorrect simulyatsiyasi: natija matn, kursor joyida "|". rec yo'q — null. */
+    static String pick(String before, String after, String word) {
+        WordAtCursor r = WordAtCursor.find(before, after);
+        if (r == null) return null;
+        String out = before.substring(0, before.length() - r.left.length()) + word + after.substring(r.right.length());
+        int caret = before.length() - r.left.length() + word.length() + r.skipAfter();
+        return out.substring(0, caret) + "|" + out.substring(caret);
+    }
+
+    static boolean hasSplit(List<String> r) {
+        for (String s : r) if (s.indexOf(' ') >= 0) return true;
+        return false;
+    }
+
+    static void integration(final File assets) throws IOException {
+        // (a) Kichik lug'at (SpaceSplitTest 9 kabi): salomqalaysan — kursor qayerda bo'lmasin, taklif butun so'z bo'yicha
+        Predictor ps = new Predictor();
+        ps.dict = dict("salom:500 qalaysan:80 bugun:300 dunyo:200 men:900");
+        ps.base = NgramModel.load(text("salom\t=40 qalaysan:30\n"));
+        ps.words = PersonalWords.inMemory();
+        ps.phrases = PersonalPhrases.inMemory();
+        List<String> r = suggest(ps, "Men salomqa", "laysan bugun");
+        expect(r.contains("salom qalaysan"), "F2+F3: salomqa|laysan → salom qalaysan: " + r);
+        String got = pick("Men salomqa", "laysan bugun", "salom qalaysan");
+        expect("Men salom qalaysan |bugun".equals(got), "F2+F3: butun so'z almashadi, kursor bo'sh joydan keyin: " + got);
+        r = suggest(ps, "Men s", "alomqalaysan bugun");
+        expect(r.contains("salom qalaysan"), "F2+F3: s|alomqalaysan (chapda 1 harf) → bo'linish: " + r);
+        // chap bo'lak o'zi lug'at so'zi (salom|qalaysan) — baribir butun so'z bo'linadi
+        r = suggest(ps, "Men salom", "qalaysan bugun");
+        expect(r.contains("salom qalaysan"), "F2+F3: salom|qalaysan → bo'linish (chap bo'lak lug'atda): " + r);
+        got = pick("Men salom", "qalaysan bugun", "salom qalaysan");
+        expect("Men salom qalaysan |bugun".equals(got), "F2+F3: salom|qalaysan almashtirish: " + got);
+        // so'z oxirida, keyin matn bor (inside=false): bo'linish oddiy kontekstdan, almashtirish skipAfter bilan
+        r = suggest(ps, "Men salomqalaysan", " dunyo");
+        expect(r.contains("salom qalaysan"), "F2+F3: salomqalaysan| dunyo → bo'linish: " + r);
+        got = pick("Men salomqalaysan", " dunyo", "salom qalaysan");
+        expect("Men salom qalaysan |dunyo".equals(got), "F2+F3: | dunyo — ikki bo'sh joy yo'q: " + got);
+        got = pick("Men salomqalaysan", ", dunyo", "salom qalaysan");
+        expect("Men salom qalaysan|, dunyo".equals(got), "F2+F3: |, dunyo — vergul saqlanadi: " + got);
+        got = pick("Men salomqalaysan", "\ndunyo", "salom qalaysan");
+        expect("Men salom qalaysan|\ndunyo".equals(got), "F2+F3: yangi qatordan oldin — saqlanadi: " + got);
+        // kursor so'z boshida — rec yo'q, bo'linish ham yo'q (prefiks bo'sh)
+        expect(WordAtCursor.find("Men ", "salomqalaysan") == null && !hasSplit(suggest(ps, "Men ", "salomqalaysan")),
+                "F2+F3: |salomqalaysan — oddiy yo'l, bo'linish yo'q");
+        // bosh harf: gap boshida bo'linadi, gap o'rtasida — ism bo'lishi mumkin, bo'linmaydi (butun so'z bo'yicha)
+        r = suggest(ps, "Salomqa", "laysan bugun");
+        expect(r.contains("Salom qalaysan"), "F2+F3: gap boshi Salomqa|laysan → Salom qalaysan: " + r);
+        r = suggest(ps, "Men Salomqa", "laysan bugun");
+        expect(!hasSplit(r), "F2+F3: gap o'rtasida Salomqa|laysan — bo'linmaydi: " + r);
+        r = suggest(ps, "Men SALOMQA", "LAYSAN bugun");
+        expect(!hasSplit(r), "F2+F3: SALOMQA|LAYSAN (butunlay katta) — bo'linmaydi: " + r);
+        // butun so'z shaxsiy (≥ 2) — bo'linmaydi; eslab qolish o'chiq (usePersonal=false) — shaxsiy so'z hisobga olinmaydi
+        ps.words.learn("salomqalaysan", false);
+        ps.words.learn("salomqalaysan", false);
+        r = suggest(ps, "Men salomqa", "laysan bugun");
+        expect(!hasSplit(r), "F2+F3: shaxsiy salomqalaysan ≥ 2 — bo'linmaydi: " + r);
+        ps.usePersonal = false;
+        r = suggest(ps, "Men salomqa", "laysan bugun");
+        expect(r.contains("salom qalaysan"), "F2+F3: usePersonal=false — shaxsiy so'z o'qilmaydi, bo'linish bor: " + r);
+        ps.usePersonal = true;
+        ps.words = PersonalWords.inMemory();
+
+        // (b) Haqiqiy uz paketi: olibkeldim (SpaceSplitTest misoli), kursor so'zning har bir joyida
+        LanguagePack.Opener op = new LanguagePack.Opener() {
+            @Override public InputStream open(String name) throws IOException { return new FileInputStream(new File(assets, name)); }
+        };
+        LanguagePack uz = LanguagePack.load(Lang.UZ, op);
+        Predictor p = new Predictor();
+        p.use(uz);
+        p.words = PersonalWords.inMemory();
+        p.phrases = PersonalPhrases.inMemory();
+        String full = "olibkeldim";
+        for (int i = 1; i < full.length(); i++) {
+            r = suggest(p, "Men bugun " + full.substring(0, i), full.substring(i) + " uyga");
+            expect(!r.isEmpty() && r.get(0).equals("olib keldim"),
+                    "uz: " + full.substring(0, i) + "|" + full.substring(i) + " → o'rtada olib keldim: " + r);
+        }
+        got = pick("Men bugun olib", "keldim uyga", "olib keldim");
+        expect("Men bugun olib keldim |uyga".equals(got), "uz: almashtirish natijasi: " + got);
+        // so'z ichida tuzatish (F3 o'zi) va bo'linish bir-biriga xalal bermaydi
+        r = suggest(p, "Bugun mak", "tbga bordim");
+        expect(r.contains("maktabga") && !hasSplit(r), "uz: mak|tbga → maktabga, bo'linish yo'q: " + r);
+        // to'g'ri qo'shimchali/yasama so'z ichida kursor — bo'linmaydi (Suffixes va GLUE butun so'z bo'yicha)
+        for (String[] w : new String[][]{{"universitet", "larimizda"}, {"kel", "ayotganlarimizdan"}, {"yoz", "moqdaman"}, {"kitob", "xon"}}) {
+            r = suggest(p, "Biz " + w[0], w[1] + " ekan");
+            expect(!hasSplit(r), "uz: " + w[0] + "|" + w[1] + " — bo'linmaydi: " + r);
+        }
     }
 
     /**

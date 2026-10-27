@@ -773,6 +773,17 @@ Android 5 / 8 / 15 emulyatorida va Telegram, Chrome (manzil emas — sahifadagi 
 - [ ] Parol, email, ism, manzil maydoni va inkognito (Chrome yashirin oyna) — so'z ichida ham takliflar butun so'z uchun EMAS (o'qilmaydi).
 - [ ] Tanlangan so'z shaxsiy lug'atga tushmaydi (Sozlamalar → eslab qolingan so'zlar).
 - [ ] So'z ichida emoji taklifi va "noto'g'ri joylashuv" taklifi chiqmaydi; Ўзбекча/Русский/English ham ishlaydi.
+- [ ] **F2 + F3 birga:** `Men olibkeldim uyga` — kursorni `olib|keldim`, `o|libkeldim`, `olibkeldi|m` ga qo'ying → o'rtada
+      `olib keldim`; bosilsa `Men olib keldim |uyga` (ikki bo'sh joy yo'q, `m uyga` kabi qoldiq yo'q). `olibkeldim| uyga` ham xuddi shunday.
+      Tanlangan `olib keldim` shaxsiy lug'atda yo'q; uni bosib turish (yashirish) — shaxsiy faylga yozilmaydi.
+- [ ] Gap o'rtasida `Men Olib|keldim` — bo'linish yo'q (ism qoidasi butun so'z bo'yicha); gap boshida `Olib|keldim` → `Olib keldim`.
+- [ ] Matn o'rtasida YANGI so'z yozish (`Men | uyga` → `Men bor| uyga`) va taklifni tanlash: natija `Men bordim |uyga` (ikki
+      bo'sh joy yo'q). Tanlangan so'z shaxsiy lug'atga tushadimi — **kuzating** (hozir `pickRecorrect` yo'li o'rganmaydi;
+      1.6 da bu holat o'rganilardi — kutilgan xatti-harakat koordinator bilan kelishilsin).
+- [ ] Matn oxirida yozayotib, ilova kursordan keyin matn qo'yadigan maydon (qavs/qo'shtirnoqni o'zi yopadigan muharrir):
+      `(` → `(|)` — so'z yozib, `)` dan oldin so'z ustida tuzatiş ishlaydimi (`afterEmpty` eskirib qolmasligi kerak).
+- [ ] Taklif ko'rsatilgandan keyin ilova matnni o'zgartirsa (masalan, Telegram'da xabar yuborilib maydon tozalansa) va eski
+      taklif bosilsa — matn buzilmaydi, takliflar yangilanadi (`pickRecorrect` → `updateSuggestions`).
 
 ### Pastki qator va bo'sh joyni bosib turish (1.5.1, D-042)
 - [ ] Özbekça: 3-qator `⇧ z x c v b n m ç ⌫` (⇧ va ⌫ keng), pastki qator `?123 , . [bo'sh joy] ' ş ⏎`; 🌐 tugmasi yo'q.
