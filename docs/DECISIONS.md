@@ -608,3 +608,36 @@ Har yozuv: **sana**, **nima**, **nega**, **rad etilgan variantlar**. Yangi qaror
   parcha-parcha). Variant — ochishdan oldin qurilma qulfini so'rash (`KeyguardManager.createConfirmDeviceCredentialIntent`,
   API 21) — keyingi bosqichda ko'rib chiqiladi.
 - **Rad etilgan:** eksport/zaxira (D-006); ro'yxatni klaviaturaning o'zida ko'rsatish (boshqa ilova ustida — ko'rinib qolishi mumkin).
+
+## D-054 · Morfologik tuzatish (MorphFix) — mezon to'liq bajarilmasa ham yoqiq
+- **Sana:** 2026-10-27 (1.9.0 F1; asos — Sirts 2012 noisy-channel, linguist T6)
+- **Nima:** lug'atda yo'q so'zdagi opechatka: `Corrector` 1-tahrir nomzodlari, qabul — lug'atdagi o'zak (f ≥ 20) + `uz_suffixes.txt`
+  jadvalidagi zanjir (UzMorph bilan yagona qoidalar manbai); ball — o'zak va zanjir chastotasi, k↔q g↔ğ h↔x bonusi. Faqat taklif
+  (D-013), `guard` (yozilayotgan to'g'ri shakl) va gap o'rtasidagi atoqli otda ishlamaydi, SpaceSplit taklifidan keyin turadi.
+  Tanlangan nomzod oddiy tuzatish kabi `mine` + `canLearn` + `neverLearn` sharti bilan o'rganiladi (privacy-guard: qoidaga mos).
+- **O'lchov (MorphFixEval):** lug'atdagi o'zakli shakllar top-3 2.2 → 73.5% (mezon 75%), lug'atda yo'q barcha so'zlar 0.9 → 16.5%
+  (mezon 55% — erishib bo'lmaydi: bunday so'zlarning atigi 20% i f ≥ 20 o'zakli to'g'ri shakl), o'rtadagi aniqlik 81.3%,
+  yolg'on 0.195% (≤ 0.3 pp); RecorrectEval uz opechatka top-3 +2.4…+2.9 pp; boshqa eval'lar o'zgarmadi (M7 +0.2 pp).
+  **Qaror:** yoqiq (D-050 tamoyili — yolg'on chegarada). `Suggester.find` faqat `lowerBound` o'rnini tekshiradi (tezlik).
+- **Rad etilgan:** jadvalda yo'q zanjirlarni qabul qilish (yolg'on 0.37–0.48%); qisqartiruvchi nomzodlarni taqiqlash (R −1.7 pp).
+
+## D-055 · Oson yoziş (TapFilter): sakrash filtri faqat "Keksalar uçun" orqali, xom geometriya bo'yicha
+- **Sana:** 2026-10-27 (1.9.0 F2; asos — Nicolau & Jorge 2012, Kim & Tan 2015)
+- **Nima:** 150 ms ichida o'sha joyga (eng yaqin tugma bir xil yoki 0.5 tugma kengligi ichida) qayta tegish tashlanadi, agar harf
+  modeli qo'sh harfni kam ehtimolli desa (P < 0.05); qaror TouchDecoder'dan OLDIN, xom geometriya bo'yicha (tester: dekoder
+  tanlagan harf bo'yicha qaror qo'shni harf yozardi — 11–22%). Uzoq bosish "Avto" — tizim `getLongPressTimeout` ga bo'ysunadi
+  (barcha joylarda: variantlar, ⌫ takrori, böşliq, emoji ⌫, takliflar). Yuqori kontrast mavzu (matn 17.4:1, chegara bilan),
+  tugma ovozi `AudioManager.playSoundEffect` (ruxsatsiz; parolda barcha tugma bir xil ovoz).
+- **O'lchov (TapEval, dekoder bilan):** sakrash olib tashlash uz 95.3%, uzc 94.8%; qo'shni harfga o'tish 0.16/0.27%; qo'sh harf
+  yo'qolishi keksa profilda 0%. Tez profilda ≤ 1% mezoni bajarilmadi (4%) — **filtr faqat "Keksalar uçun" tugmasi bilan yoqiladi**,
+  keyin alohida almashtirgich bilan o'chiriladi.
+- **Rad etilgan:** VIBRATE bilan tebranish kuchi (ruxsat kerak); 200 ms oyna (qo'sh harf yo'qoladi); filtrni hammaga yoqish.
+
+## D-056 · Özgarişni körsatuvçi takliflar (DiffMarks)
+- **Sana:** 2026-10-27 (1.9.0 F3)
+- **Nima:** taklif yozilgan so'zdan farq qilsa, o'zgargan/qo'shilgan harflar rang va 2dp chiziq bilan belgilanadi (`togri` → t**ö**ğri);
+  `sh/ch/o'/g'` → bitta harf bitta almashtirish; o'chirilgan harf, faqat katta-kichik harf, boshqa yozuv, qo'shilgan bo'sh joy —
+  belgisiz. TalkBack: "töğri, özgariş: ö, ğ". Belgi rangi har mavzuda ≥ 4.5:1 (`DiffMarks.color`). Maqsad — yangi alifboni
+  o'rganayotganlar va o'quvchilar (2027-04-22 dan). Yangi o'qish/saqlash yo'q; parolda takliflar yo'q.
+- **O'lchov (DiffEval):** apostrofsiz va opechatka holatlarida belgilar 100% to'g'ri o'rinda, toza prefiksda yolg'on belgi 0%.
+- **Rad etilgan:** tanlashdan keyin "x → h" izohi (keyingi so'z bashoratini yashiradi); mashq ekrani (D-031).
