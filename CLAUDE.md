@@ -27,13 +27,14 @@ bo'lgan oddiy foydalanuvchilar — maxfiylik birinchi o'rinda (internetsiz, hech
 | `LayoutSwap` | Noto'g'ri joylashuvda yozilgan so'z (`ghbdtn → привет`, `ыфдщь → salom`): tugma joyi bo'yicha moslash (`Layouts` dan), boshqa til `swap_<til>.txt` xeshlari — faqat taklif (Android'siz) | `Layouts`, `Lang`, `UzMorph`, → `AlifboIME` |
 | `CrossLang` | 1.8.0: boshqa til rejimida yozilgan o'zbekcha so'z (en `yaxshimisiz → yaxşimisiz`, ru `кандай → қандай`/`qanday`): noaniq harflar variantlari (o→ö g→ğ h↔x; у→ў к→қ г→ғ х→ҳ), `swap_uz/uzc.txt` — faqat taklif, `pickSwap` (Android'siz) | `LayoutSwap` (Words, Known), `Transliterator`, `UzMorph`, → `AlifboIME` |
 | `Fields` | Maydon turi qoidalari (`inputType`): parol, texnik, almashtirish mumkinmi (Android'siz) | `AlifboIME` |
-| `Predictor` | Takliflar tartibi: `fixMixed` → en qisqartma → tuzatish → bo'linish (`SpaceSplit`) → shaxsiy tri/bigram → umumiy tri/bigram → gap boshi → shaxsiy so'z → lug'at (`contextRank` — `ContextRanker`, o'chiq); `use(LanguagePack)` | `ContextRanker`, `SpaceSplit`, `Suggester`, `NgramModel`, `PersonalWords`, `PersonalPhrases`, `Blocklist`, `Corrector`, `Lang` |
+| `MorphFix` | 1.9.0 F1: morfologik tuzatish — lug'atda yo'q, lekin f ≥ 20 o'zak + jadvaldagi zanjir bo'lgan 1-tahrir nomzodi (`kitobimdq` → `kitobimda`); noisy-channel: o'zak va zanjir chastotasi + qo'shni tugma/k-q bonusi; faqat bo'sh tuzatish o'rinlariga (Android'siz) | `UzMorph`, `Corrector`, `Suffixes` → `Predictor` |
+| `Predictor` | Takliflar tartibi: `fixMixed` → en qisqartma → tuzatish → bo'linish (`SpaceSplit`) → morfologik tuzatish (`MorphFix`, uz) → shaxsiy tri/bigram → umumiy tri/bigram → gap boshi → shaxsiy so'z → lug'at (`contextRank` — `ContextRanker`, o'chiq); `use(LanguagePack)` | `ContextRanker`, `SpaceSplit`, `MorphFix`, `Suggester`, `NgramModel`, `PersonalWords`, `PersonalPhrases`, `Blocklist`, `Corrector`, `Lang` |
 | `ContextRanker` | 1.5.0: barcha nomzodlar (shaxsiy/umumiy tri/bigram, lug'at, shaxsiy so'z) bitta havzada ball bilan — stupid backoff + shaxsiy model + yaqinda ishlatilganlik (`last`) (Android'siz); `Predictor.contextRank=false` — mezon bajarilmadi | `Predictor` (Source) |
 | `Lang` | Til tavsifi: id (uz/uzc/ru/en), assets fayllari, tuzatish alifbosi, klaviatura qatorlari, `canonical()`, shaxsiy fayl qo'shimchasi | hammasi |
 | `LanguagePack` | Faol til ma'lumoti: lug'at + n-gram + qo'pol so'zlar + tuzatgich; fonda yuklanadi; `loadLight` — n-gramsiz (imlo tekshiruvi) | `PackStore`, `Predictor` |
 | `SkeletonIndex` | Apostrofsiz yozuvni tiklash (togri → töğri, кандай → қандай): skelet bo'yicha tartiblangan `int[]` (lug'atdan quriladi, uz/uzc); qaror — `Predictor.restorations` (faqat taklif) | `Suggester`, → `Predictor`, `LanguagePack` |
 | `Corrector` | Xato so'zga tuzatish nomzodlari (Damerau-Levenshtein 1, klaviatura qo'shniligi) — har til uchun nusxa | `Predictor`, `LanguagePack` |
-| `Suggester` | 124k so'zli lug'at (`uz_words.txt`) bitta `char[]` da; prefiks qidiruv, `freq`, `contains` | `Predictor`, `PersonalWords` |
+| `Suggester` | 124k so'zli lug'at (`uz_words.txt`) bitta `char[]` da (norm tartibida — `find` shunga tayanadi); prefiks qidiruv, `freq`, `contains`, `nextLetters`, `subset` (f ≥ 20 nusxa — `LanguagePack.stems`) | `Predictor`, `PersonalWords`, `MorphFix` |
 | `NgramModel` | Umumiy keyingi-so'z modeli (`<til>_ngrams.txt`; `=N` — kontekst jami, `total`/`count`) | `Predictor` |
 | `PersonalWords` | Shaxsiy so'zlar (so'z + soni), yashirilganlar; har til uchun alohida shifrlangan fayl | `SecureFile`, `KeystoreCodec` |
 | `PersonalPhrases` | Shaxsiy bigram/trigramlar; har til uchun alohida shifrlangan fayl | `SecureFile`, `KeystoreCodec` |
@@ -45,7 +46,7 @@ bo'lgan oddiy foydalanuvchilar — maxfiylik birinchi o'rinda (internetsiz, hech
 | `EmojiData` / `EmojiRecents` | `emoji.txt` yuklash va toifalar / oxirgi 32 emoji (SharedPreferences) | `AlifboIME`, `EmojiView` |
 | `UzSpellCheckerService` | Tizim imlo tekshiruvi (boshqa ilovalarda ham): Session → `SpellLogic` + `PackStore`; matn saqlanmaydi (D-032) | `SpellLogic`, `PackStore`, `PersonalWords` (faqat o'qish) |
 | `SpellLogic` | Imlo qaror qoidalari (konservativ: lug'atda yo'q **va** 1-masofa chastotali nomzod), til so'z yozuvi bo'yicha (`route`, `checkAll`), `tokens()` (Android'siz) | `LanguagePack`, `Corrector`, `UzMorph` |
-| `UzMorph` | Oddiy morfologiya (o'zgarmas so'zlar `INVARIANT` — lekin, faqat… qo'shimcha olmaydi): o'zak + qo'shimchalar zanjiri, tartibi (`follows`: ravishdosh/-moqda dan keyin faqat shaxs, sifatdosh + li yo'q; `verbTail`: lug'atdagi olib, borayotgan), yolg'iz qo'shimchalar, h/x ş/s "skelet" juftlari (Android'siz) | `SpellLogic` |
+| `UzMorph` | Oddiy morfologiya (o'zgarmas so'zlar `INVARIANT` — lekin, faqat… qo'shimcha olmaydi): o'zak + qo'shimchalar zanjiri, tartibi (`follows`: ravishdosh/-moqda dan keyin faqat shaxs, sifatdosh + li yo'q; `verbTail`: lug'atdagi olib, borayotgan), yolg'iz qo'shimchalar, h/x ş/s "skelet" juftlari, `stem`/`stemAt` (topilgan o'zak — MorphFix) (Android'siz) | `SpellLogic`, `Suffixes`, `MorphFix` |
 | `PackStore` | Klaviatura va imlo tekshiruvi uchun umumiy paketlar ombori: `full` + `light` (n-gramsiz, 2 daq.) (Android'siz, D-033) | `LanguagePack` |
 | `TextRestorer` | 1.7.0 F1: "Aa" butun matnni tiklash — apostrofsiz/belgisiz so'zlar gap bo'yicha Viterbi (bigram + o'ng kontekst, `KEEP_BONUS`); atoqli ot/KATTA/URL/shaxsiy so'z tegilmaydi; `Result.map` — kursor joyi (Android'siz) | `SkeletonIndex`, `Suggester`, → `AlifboIME.restoreText` |
 | `NumberWords` | Summa/son so'z bilan: kursordan oldingi raqam (karta/telefon/sana rad) → uz/uzc/ru/en so'zlari, `(…) söm` (Android'siz) | `Transliterator`, → `AlifboIME`, `CandidateView` |
@@ -95,7 +96,7 @@ Boshqa joylar: `app/src/main/assets/` (lug'at, n-gram, blocklist, emoji), `tests
 
 ## Buyruqlar
 ```sh
-sh tools/run_tests.sh                 # barcha testlar (faqat JDK; Windows'da Git Bash) — 38 ta to'plam
+sh tools/run_tests.sh                 # barcha testlar (faqat JDK; Windows'da Git Bash) — 39 ta to'plam
 ./build-apk.sh                        # Linux: testlar + APK + imzo + ruxsat tekshiruvi → ../dist/YangiAlifbo-Android-<ver>.apk
 gradle assembleDebug                  # Android SDK kerak (local.properties: sdk.dir=...). gradlew repoda yo'q
 tools/build_all.sh <manbalar>         # lug'at + n-gram + blocklist qayta yaratish (manbalar: README'da)

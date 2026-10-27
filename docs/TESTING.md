@@ -1084,6 +1084,58 @@ Telegram, Gmail, Chrome (sahifadagi matn maydoni):
 - [ ] Sozlamalar → Eslab qoliş → Köriş: til tanlash oynasi ochiq holda Home → qaytish — oyna yopilgan, ilova qulamaydi (WindowLeaked yo'q).
 - [ ] Kursor matn o'rtasida (`bordim lekin| keyin`) — maslahat yo'q (ikki bo'sh joy hosil bo'lmasin).
 
+### Morfologik tuzatish (1.9.0 F1, `MorphFix`)
+- [ ] Telegram, Özbekça: `kitobimdq ` (bo'sh joydan oldin) → o'rtada `kitobimda`; `kitoblarimgs` → `kitoblarimga`; `kitpbimda` → `kitobimda`.
+- [ ] Tuzatilmaydi: `Toşkentdagilarga`, `kitoblarimizda` (to'g'ri shakl); `kitobimd` (yozilmoqda — davomlar `kitobimdan…`); `KITOBIMDQ`;
+      gap o'rtasida `Kitobimdq` (atoqli ot bo'lishi mumkin), lekin `Özbekistonninv` → `Özbekistonning` (o'zak lug'atda atoqli ot).
+- [ ] Ўзбекча/Русский/English rejimida — o'zgarishsiz. Parol, inkognito — takliflar o'chiq (mavjud qoida).
+- [ ] Tanlangan `kitobimda` oddiy so'z kabi o'rganiladi (D-016: 2 marta); yashirilgan so'z MorphFix'da ham chiqmaydi.
+
+Oflayn: `tests/MorphFixEval.java` (`run_tests.sh` ga kirmaydi — korpus repoda yo'q). Leipzig D-041 bo'linmasi (%25, kirill → yangi lotin,
+SuffixEval havzasi 10 925 gap), 3 urug' × 2000 gap, haqiqiy paket, shaxsiysiz, kursor so'z oxirida. "Oldin" — `morphFix = false`.
+```
+javac -encoding UTF-8 -d /tmp/mf <CORE> tests/MorphFixEval.java
+java -Xmx2g -cp /tmp/mf uz.yangialifbo.keyboard.MorphFixEval app/src/main/assets E:/lz/uzb_community_2017/uzb_community_2017-sentences.txt tests/data/chat_uz.txt 2000 1,2,3 12
+```
+2026-10-27, top-3 oldin → keyin (top-1 keyin). R-list — asl so'z lug'atda yo'q, `wellFormed`, o'zagi f ≥ 20 (`MorphFix.stemScoreFreq`):
+
+| Buzish | lug'atda bor (n) | lug'atda yo'q (n) | **R-list** (n) |
+|---|---|---|---|
+| (a) qo'shni tugma | 94.8 → 94.8% (4743) | 0.0 → 15.4% (13.0) (1257) | 0.0 → 73.8% (62.4) (263) |
+| (b) tushib qolish | 88.8 → 88.8% | 3.7 → 14.3% (8.8) | 9.5 → 60.5% (36.1) |
+| (c) o'rin almashuvi | 98.0 → 98.0% | 0.0 → 16.6% (13.4) | 0.0 → 79.5% (63.9) |
+| (d) qo'shaloq | 95.7 → 95.7% | 0.0 → 16.1% (14.8) | 0.0 → 76.8% (70.7) |
+| (e) k↔q, g↔ğ qo'shimchada | 96.9 → 96.9% (924) | 0.0 → 32.5% (26.8) (265) | 0.0 → 82.7% (68.3) (104) |
+| **Jami** | 94.4 → 94.4% (19 896) | **0.9 → 16.5%** (13.2) (5293) | **2.2 → 73.5%** (59.2) (1156) |
+
+- O'rtada chiqqan MorphFix tuzatishlarining aniqligi **81.3%** (816 ta; mezon ≥ 70% ✔). Lug'atdagi so'zlar — aynan o'zgarmadi.
+- Yolg'on (toza tokenlar, o'rtadagi taklif MorphFix tufayli o'zgargan): Leipzig 165 / 84 479 = **0.195%** (mezon +≤ 0.3 pp ✔); lug'atda yo'q,
+  `wellFormed` emas tokenlarda 2.3% (≤ 3% ✔); chat_uz.txt 1 / 636 = 0.16% (≤ 0.5% ✔). Qolganlarning bir qismi korpusning o'z xatosi
+  (`samarqanliklar`, `Özbekistonnning`, `masalalri`, `Dasturmizga`); haqiqiy yolg'on — tanilmagan o'zlashma/ism (`şiorlari → şoirlari`,
+  `voqelikni → voqealikni`).
+- **Mezonlardan farq (halol):** lug'atda yo'q asl so'zlar top-3 **16.5%** (mezon ≥ 55%, top-1 ≥ 40% — bajarilmadi). Bu chegara ma'lumotda:
+  bunday ≥ 5 harfli tokenlarning atigi 54.7% i umuman `wellFormed` (qolgani ism, o'zlashma, korpus xatosi — MorphFix ta'rifi bo'yicha
+  tiklay olmaydi), f ≥ 20 o'zakli — 20.4% (`Probe`, 4000 gap). R-list **73.5%** (mezon ≥ 75%; 3 × 1000 da 75.9%, 95% oraliq ±2.5 pp) —
+  tushib qolish (b) 60.5% eng past (bir nechta to'g'ri shakl: `davlatlara` → davlatlarda/…ka). D-050 tamoyili bo'yicha yoqiq qoldi.
+- Sozlash (3 × 1000 yoki 1 × 1000, R-list / yolg'on / aniqlik): spetsifikatsiya bali (faqat o'zak f) 76.8 / 0.48% / 62% → zanjir balli
+  (`CHAIN_W` 1) 80.7 / 0.40% / 75% → gap o'rtasida bosh harf o'tkazilmaydi 0.40% → zanjir `uz_suffixes.txt` da bo'lishi shart 77.3 /
+  0.20% / 86% (ikki zanjirga bo'lish — 75.5 / 0.34% / 70%, rad etildi) → o'zagi atoqli ot bo'lsa ruxsat +1.3 pp → f ≥ 1000 o'zakka
+  jadvalsiz zanjir (`CHAIN_FREE_F`) +0.9 pp, yolg'on +0.02 pp (100 da +2.9 / +0.08 pp). `MIN_STEM_F` 10: lug'atda yo'qlar 20 → 28%,
+  lekin tanilmagan tokenlarda yolg'on 3.5% (> 3%) — 20 qoldi. Qisqartiruvchi nomzodni (oxirgi harfni o'chirish) taqiqlash: M7 da
+  35 → 18 ta, lekin R-list −1.7 pp — qilinmadi. Lug'atdagi qo'shimchali o'zak (kitoblarim + ga) — recall o'zgarmadi, yolg'on +0.04 pp, rad.
+- Boshqa o'lchovlar (oldin → keyin): `PredictEval` uz Leipzig 5.8/16.5/23.8/39.3/KSR 30.1, chat 15.5/28.3/43.2/60.8/43.8, uzc —
+  **aynan bir xil**; `SuffixEval` (3 × 2000) M2 40.5/43.7 → 40.6/43.7%, M3 KSR 30.46% =, M4 137 (1.6%) =, M5 96.2% =, M5b 92.6% =,
+  M7 7.1 → **7.3%** (1752 → 1808: yozilayotgan so'z oxirgi harfisiz shakl — `aytayaptid` → aytayapti; davomi va jadval to'ldirishi
+  yo'q prefikslar, 0.2%); `SpellEval` 0.57% (168) = (`SpellLogic` tegilmagan); `SpaceEval` uz R3 54.9/56.1/55.6, FP3 0.10/0.06/0.07 — aynan
+  bir xil (MorphFix bo'linishdan keyin qo'yiladi; oldin qo'yilganda R3 −0.1…−0.3 pp edi); `RecorrectEval` uz (a) top-3
+  76.2/72.9/76.9 → **78.6/75.6/79.8%**, toza so'zda o'rtada tuzatish 4.70/4.20/3.60 → 5.11/4.50/3.80% (+0.3 pp, so'z oxiridagi bilan bir xil).
+- Tezlik (JDK, bu mashina): `MorphFix.candidates` o'rtacha 0.31 ms, p95 0.77 ms (mezon < 0.5 / < 1.5 ✔); `predict` faqat MorphFix
+  ishlashi mumkin bo'lgan (lug'atda yo'q, ≥ 5 harf) kalitlarda 0.32 → 0.55 ms, p95 0.59 → 1.23 ms; barcha prefikslarda (SuffixEval M6,
+  65 536 chaqiruv, bitta yugurishda "baza (sfx yo'q — MorphFix ham yo'q)" bilan farq): oldin +0.00 / +0.00 ms, keyin o'rtacha +0.04 ms,
+  **p95 +0.21 ms** (mezon +≤ 0.5 ✔). Tezlatma: `Suggester.find`
+  faqat `lowerBound` o'rni (ilgari yo'q so'z uchun butun oraliq aylanardi — barcha qidiruvlar tezlashdi), `LanguagePack.stems`
+  (f ≥ 20 nusxa), `Corrector` pozitsiya oralig'i, `nextLetters` — 1.1 → 0.3 ms. APK: yangi assets yo'q, debug APK 8 485 657 bayt.
+
 ### Özgarişni körsatuvçi takliflar (1.9.0 F3, `DiffMarks`)
 - [ ] Özbekça: `togri` → o'rtada `töğri`, ö va ğ urg'u rangida va ostida chiziq; barcha mavzularda (Oçiq, Qoronği, AMOLED, Moviy,
       Material You, yuqori kontrast) ajralib turadi va o'qiladi.

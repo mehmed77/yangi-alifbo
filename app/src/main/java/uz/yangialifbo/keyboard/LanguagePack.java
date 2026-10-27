@@ -29,6 +29,8 @@ final class LanguagePack {
     /** Qo'shimchali shakllar jadvali (1.6.0 F1) — faqat "uz" to'liq paketda; yengil paketda va fayl yo'q bo'lsa — null. */
     Suffixes suffixes;
     static final String SUFFIXES_UZ = "uz_suffixes.txt";
+    /** Lug'atning f ≥ MorphFix.MIN_STEM_F qismi (1.9.0 F1, faqat suffixes bor paketda) — MorphFix.Lex tezlatmasi uchun; boshqasida null. */
+    Suggester stems;
 
     private LanguagePack(Lang lang, Suggester dict, NgramModel ngrams, Blocklist block, EmojiKeywords emojiKw,
                          boolean light, long loadMillis) {
@@ -62,6 +64,8 @@ final class LanguagePack {
         LanguagePack p = new LanguagePack(lang, dict, ngrams, block, emojiKw, false, (System.nanoTime() - t0) / 1000000);
         p.letters = letters;
         p.suffixes = suffixes;
+        // Morfologik tuzatish (1.9.0 F1): f ≥ MIN_STEM_F so'zlar nusxasi (~3.5 ming so'z, ~80 KB) — o'zak boshlarini tez qidirish
+        if (suffixes != null && dict != null) p.stems = dict.subset(MorphFix.MIN_STEM_F);
         return p;
     }
 

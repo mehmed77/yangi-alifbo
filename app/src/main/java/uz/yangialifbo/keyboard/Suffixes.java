@@ -94,6 +94,13 @@ final class Suffixes {
         return b + chain.length * (4L * 4 + 4 + 1);
     }
 
+    /** Zanjirning lug'atdagi sanog'i (N va V qatorlari yig'indisi); jadvalda yo'q — 0. MorphFix (1.9.0 F1) uchun "qo'shimcha ehtimoli". */
+    int count(String s) {
+        int c = 0;
+        for (int i = lowerBound(s); i < chain.length && chain[i].equals(s); i++) c += count[i];
+        return c;
+    }
+
     /** Zanjiri s bilan boshlanadigan birinchi qator. */
     private int lowerBound(String s) {
         int lo = 0, hi = chain.length;

@@ -14,7 +14,7 @@ rm -rf "$OUT" && mkdir -p "$OUT"
 CORE="$K/Engine.java $K/Suggester.java $K/Blocklist.java $K/PersonalWords.java $K/PersonalPhrases.java \
       $K/NgramModel.java $K/SecureFile.java $K/Predictor.java $K/Corrector.java $K/Lang.java $K/LanguagePack.java \
       $K/Transliterator.java $K/EmojiKeywords.java $K/EmojiData.java $K/LetterModel.java $K/SkeletonIndex.java $K/ContextRanker.java \
-      $K/UzMorph.java $K/Suffixes.java $K/SpaceSplit.java"
+      $K/UzMorph.java $K/Suffixes.java $K/SpaceSplit.java $K/MorphFix.java"
 
 javac -encoding UTF-8 -d "$OUT" $K/Engine.java $K/TypingLogic.java tests/TypingLogicTest.java
 java -cp "$OUT" TypingLogicTest
@@ -146,5 +146,10 @@ java -Dstdout.encoding=UTF-8 -cp "$OUT" uz.yangialifbo.keyboard.ThemeTest
 # 1.9.0 F3: özgarişni körsatuvçi takliflar — o'zgargan harflar (togri → töğri: ö, ğ), davom/yozuv/masofa chegaralari, TalkBack matni, rang kontrasti
 javac -encoding UTF-8 -d "$OUT" $CORE $K/Lang.java $K/Theme.java $K/DiffMarks.java tests/DiffMarksTest.java
 java -Dstdout.encoding=UTF-8 -cp "$OUT" uz.yangialifbo.keyboard.DiffMarksTest
+
+# 1.9.0 F1: morfologik tuzatish — lug'atda yo'q o'zak + qo'shimcha shaklidagi opechatka (kitobimdq → kitobimda), UzMorph.stem ↔ analyzable,
+# Lex tezlatmasi natijani o'zgartirmaydi, Predictor ulanishi (bo'sh o'rinlar, guard, atoqli ot, uzc/ru/en o'zgarmaydi), Suggester tartibi, tezlik
+javac -encoding UTF-8 -d "$OUT" $CORE tests/MorphFixTest.java
+java -Dstdout.encoding=UTF-8 -cp "$OUT" uz.yangialifbo.keyboard.MorphFixTest $A
 
 echo "OK: barcha testlar o'tdi"
