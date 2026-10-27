@@ -38,6 +38,7 @@ sh tools/run_tests.sh      # 25 ta to'plam, faqat JDK kerak
 | `TouchDecoderTest` | 1.5.0 F2 ehtimoliy tegish: har tugma markazi → o'sha tugma (4 til × 200 prior); langar ichida (20 000 bosish, prior boshqa harfga 1) — o'zgarmaydi; `b|n`, `q|w` chegarasi; tekis prior — eng yaqin; alifbo → tugma tartibi; `prior = null` — 10 000 bosishda 100% eng yaqin; 1.5 tugmadan uzoq harf tanlanmaydi; harf bo'lmagan tugma o'zgarmaydi; `undoInWord` → `wordBoundary` gacha eng yaqin; siljish (+0.2·h, 300 bosish ±10%, n ≤ 800, juda uzoq bosish e'tiborsiz, `resetOffsets`), siljish dekoderda ishlaydi; `record`/⌫/`setLearn(false)`/> 24/`dropPending`/`setKeys`; uzc 12 ustun (ҳ, ғ, э qo'shnilar); manba: `java.io.File`, `SharedPreferences`, `FileOutputStream`, `java.net`, `Log.` yo'q; `resolve` < 0.02 ms |
 | `EmojiSearchTest` | 1.6.0 F3 emoji qidiruvi (va `emoji_search_*` jadvali: format, ≤ 150 KB, canonical, blocklist, 1–6 emoji, 🖕 yo'q, o'chirilgan mosliklar, `o'pich` → 😘, `qizil yurak` → ❤️): `normalize` (`O'PICH`→öpiç, oʻ, bo'sh joylar, tinish belgilari, uzc `юрак`→yurak, ru ё→е, en, ≤ 24 belgi), `fold` (ö ğ ş ç, ' ʼ); `yurak`[0] = `lookup`; prefiks (`yur`, `tab`, `kulgi`); fold (`ozbek` → 🇺🇿, `opis`/`o'pish` → 😘, `opich` = öpiç, `qo'l` = qöl); o'zak (`uxlaş` → 😴, < 4 harf — yo'q); uzc `юрак`; kesishma (`qizil yurak` = `yurak qizil`, bo'sh — natijasi bor eng uzun so'z); `qwzx` bo'sh; bo'sh so'z → oxirgilar ≤ 6; kw null; 1 harf — faqat aniq kalit; filtr; oxirgilar o'z darajasida birinchi; takrorsiz, ≤ n, faqat `emoji.txt` (3 til, ~30k so'rov); ru `серд`, en `hea`/`fire`; D-037 da olib tashlanganlar (`kör`, `ölim`, `xotin`, `man`, `yoğ` …) chiqmaydi; `lowerBound` chegaralari; tezlik (1003 prefiks: o'rtacha < 1 ms, maks < 5 ms) va xotira < 0.5 MB |
 | `EmojiSearchEdgeTest` | 1.6.0 F3 chekka holatlar: n = 0 / manfiy / 1000 (aynan MAX_RESULTS; kichik n — katta n natijasining boshi); bo'sh va faqat izohli jadval; apostrof/bo'sh joy/emoji/raqamdan iborat 19 g'alati so'rov × 4 til — istisno yo'q, chetda va ikki bo'sh joy yo'q; tutuq turlari (`aʼzo`, `a’zo`, `azo` → 🫀; `mash'al`, `mashal` → 🔦); uzun so'rov (≤ 24, uzc ko'chishi), 8 so'zli kesishma; uzc aralash (`юрак yurak`, `o'pich`, `Ўзбек` → 🇺🇿); ru ё; lang null; takror so'z, uch so'z kesishmasi, 1 harfli so'z; filtr hammasini rad etsa; oxirgilardagi null/bo'sh/takror, begona emoji qo'shilmaydi, daraja ichida ko'tarilish; holatsizlik (o'zgarmas ro'yxat, oldingi so'rovlar ta'sir qilmaydi, qaytgan massiv nusxa); 400 ko'p so'zli tasodifiy so'rov — ≤ n, takrorsiz |
+| `TextRestorerTest` | 1.7.0 F1 butun matnni tiklash: `ozbekiston togri` (changed 2, bosh harf), bigram (`Gap yoq` → yöq, `bir oz` qoladi), o'ng kontekst (`yol tanladi` → yöl, yolg'iz `yol` qoladi), `KEEP_BONUS` (f 10 / 40 qoladi, 10 / 60 o'zgaradi), belgi olinmaydi (`şox`, `maʼno`), tutuq (`mano` → maʼno / ma'no), atoqli ot (`Roza` gap o'rtasida/verguldan keyin qoladi, gap boshida/nuqtadan keyin tiklanadi, `Ozbekiston` → Özbekiston), tegilmaydi (`VOZ`, `oli1990`, `@ozod`, `#togri`, `www.togri.uz`, email, `https://…`, `togri_ozod`; `2-togri` — tiklanadi), shaxsiy/qo'pol, ajratgichlar bayt-bayt (`,  `, `!\n\n`, `« » — … \t`), vergul kontekstni uzadi, defis uzmaydi, uzc (`кандай ахвол`, `Малумот` → Маълумот), `map` (o'zgarishsiz — identik, `mano tort` → map(5)=6, so'z ichida — so'z oxiri, matn oxiri), `mostlyScript`, `MAX_CHARS`, indeks yo'q; haqiqiy uz/uzc paketlari (ROADMAP misollari, eski lotin tanlovi `oʻzbek`), 1000 so'z < 50 ms, vaqtinchalik ajratish < 1 MB |
 
 Android'ga bog'liq qism (`AlifboIME`, View'lar, `KeystoreCodec`, `SetupActivity`) faqat telefonda — pastdagi ro'yxat.
 
@@ -280,6 +281,10 @@ Har chiqarishdan oldin. Kamida bitta eski (Android 5–8) va bitta yangi (Androi
 - [ ] Matnning bir qismini belgilab "Aa" — faqat belgilangan qism o'giriladi.
 - [ ] Eski lotin `O'zbekiston, Toshkent shahri` → `Özbekiston, Toşkent şahri`; `https://shop.uz/chat` va email o'zgarmaydi.
 - [ ] Parol/email/URL/raqam maydonida "Aa" xira va hech narsa qilmaydi.
+- [ ] 1.7.0 F1: Telegram'da ~2000 belgilik apostrofsiz xabar (`ozbekiston togri yol tanladi, gap yoq...`) → "Aa" → so'zlar tiklanadi,
+      maslahat `N söz tiklandi · ⌫ — qaytariş`; Android 5 telefonda ≤ 300 ms; darhol ⌫ — asl matn; kursor o'sha so'z yonida qoladi
+      (matn o'rtasida turgan bo'lsa ham). Ўзбекча faol: `Кандай ахвол` → "Aa" → `Qanday ahvol`; bosib turib → Ўзбекча → `Қандай аҳвол`.
+      "Eski: oʻ sh": `ozbek` → `oʻzbek`. Ru/en faol — faqat o'girish (tiklash yo'q). Inkognito maydonda ham ishlaydi, hech narsa o'rganilmaydi.
 - [ ] Bir qo'l rejimi: bo'sh chetga (⇄/⤢ dan tashqari joyga) bosish hech narsa yozmaydi; chetdagi harfni chetga qarab
       surib qo'yib yuborish — yozilmaydi.
 - [ ] Variantlar oynasi ochiq turganda ikkinchi barmoq bilan boshqa harf — avval tanlangan variant, keyin harf yoziladi.
@@ -433,6 +438,33 @@ gap o'rtasidagi bosh harfli so'z lug'atda kichik harf bilan (`Ozga`, `Kozi`).
 `predict` +0.07 ms (`SkeletonIndexTest` sintetik so'zlar), korpusda +0.00–0.01 ms; indeks qurish uz 95–150 ms (52 818 so'z),
 uzc 53–170 ms (40 089 so'z) — fon oqimida, `loadMillis` ga kirmaydi (`skel.buildMillis`); xotira faqat `int[]`: uz 206 KB,
 uzc 156 KB (byudjet 1.5 MB). APK: +0 (yangi assets yo'q).
+
+### Butun matnni tiklash: oflayn baholash (1.7.0 F1, 2026-10-27)
+`tests/TextRestoreEval.java` (`run_tests.sh` ga kirmaydi). Leipzig `uzb_community_2017`, **faqat D-041 ajratilgan qismi** (gap
+raqami % 25 == 0, n-gramga kirmagan; 10 925 gap), kirill → yangi lotin, 3 urug' × 2000 gap. Butun gap buziladi va bir martada
+`TextRestorer.restore` (Viterbi) — "greedy" bilan solishtiriladi (har so'zga `Predictor.restorations` top-1, chapdagi so'zlar
+allaqachon tiklangan, faqat skeleti teng variant).
+```
+java -cp <CORE + TextRestorer> uz.yangialifbo.keyboard.TextRestoreEval app/src/main/assets E:/lz/uzb_community_2017/uzb_community_2017-sentences.txt 2000 1,2,3 25
+```
+| Ssenariy | Ta'sirlangan | M1 hammasi | M1 lug'atda | M1 korpusda f≥1 | M2 yolg'on | M3 hammasi | M3 lug'atda yo'qsiz | M4 (lug'atda) |
+|---|---|---|---|---|---|---|---|---|
+| A: ö→o ğ→g, ' tushgan | 12 236 | 76.9% | 91.7% | **96.0%** | **0.37%** | 14.3 → 3.6% (−74.6%) | 12.3 → 1.3% (−89.1%) | −0.13 pp |
+| B: A + 20% x↔h | 14 236 | 76.3% | 91.6% | 96.0% | 0.32% | 16.6 → 4.2% (−74.7%) | 14.2 → 1.5% (−89.7%) | −0.11 pp |
+| C: uzc (faqat ma'lumot) | 28 728 | 92.1% | 97.1% | 97.1% | 0.57% | 33.5 → 3.0% (−91.0%) | 32.4 → 1.3% (−95.9%) | +0.15 pp |
+
+Tezlik (M5): 10–15 ms / 1000 so'z (uz, kompyuter yuklanmagan; parallel yig'ishlar paytida 27–37 ms), uzc 20–25 ms;
+`TextRestorerTest` sintetik 1000 so'z — 10–13 ms, vaqtinchalik ajratish ~735 KB.
+**Qabul (ROADMAP):** A M1 ≥ 94% — faqat "to'g'ri shakli korpusda f≥1" maxrajida (96.0%); lug'atda bor maxrajida 91.7%: tiklanmaganlarning
+54% i lug'atda f=0 so'z (indeks olmaydi — D-015), 15% i gap o'rtasidagi bosh harfli so'z lug'atda kichik harf bilan (`Örta Osiyo`,
+atoqli ot qoidasi), 30% i ikki ma'noli juft (`som/söm`, `olim/ölim`, `toq/töq`). Ta'sirlangan so'zlarning 16% ining to'g'ri shakli lug'atda
+umuman yo'q (`özgarişlarning`, `qömitasining`) — shuning uchun M3 hammasida −74.6% (mezon −85% — lug'atda yo'q so'zlarsiz −89.1%).
+M2 ≤ 0.4% ✔ (yolg'onlarning ko'pi korpusdagi o'z xatosi: `xar → har`, `xozirgi → hozirgi`, `axvol → ahvol`). B M1 ≥ 90% ✔ (lug'atda).
+**M4 bajarilmadi:** Viterbi = greedy (−0.1 pp uz, +0.15 pp uzc). O'ng kontekst yutgan joylar bor (`tort → tört`, `ot → öt`, uzc `куз →
+кўз`, `булар → бўлар`), lekin n-gram siyrak (kontekstga ≤ 16 davom). Sozlash (1 urug'): `+1` o'rniga `+0.5` — +0.09 pp; KEEP 3 — +0.4 pp,
+yolg'on o'zgarmaydi; hech biri +0.5 pp ga yetmadi — spetsifikatsiya qiymatlari qoldirildi. Spetsifikatsiyadan bitta farq: `KEEP_BONUS`
+faqat korpusda uchragan (f > 0) yozilgan shaklga (Predictor.restorations bilan bir xil: f0 = 0 da nisbat talab qilinmaydi) — aks holda
+lug'atda yo'q yozuv (`qöşilişi` → `qoşilişi`) variantni to'sardi: M1 63.7% → 76.9%.
 
 ### Noto'g'ri joylashuvda yozilgan so'z: oflayn baholash (1.6.0 F2, 2026-10-26)
 `tests/SwapEval.java` (`run_tests.sh` ga kirmaydi — korpus repoda yo'q). Faqat o'qitishda ishlatilmagan gaplar (D-041): uz/uzc —

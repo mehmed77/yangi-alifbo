@@ -38,6 +38,18 @@ keyingi tugma ⌫ bo'lsa va kursor joyida bo'lsa `undoConvert()` asl matnni qayt
 takliflar qatorida va bo'sh joy tugmasida `◀ ▶`, har qadamda tebranish; sozlama `space_cursor`. Bir qo'l rejimi: tugmalar kenglikning 84% ida, bo'sh chetda ⇄ va ⤢.
 "Aa" bosib turilsa (`onToolLong`) yoki matn allaqachon yangi alifboda bo'lsa (`CONV_SAME`) — `CandidateView.setChoices`:
 Ўзбекча · Yangi lotin · Eski lotin → `convertField(mode)` → `Transliterator.convert(s, mode, tutuq)` (D-030).
+Butun matnni tiklash (1.7.0 F1): `convertField` ikkala tarmoqda `restoreText(orig, mode, cur)` ni chaqiradi. Özbekça faol, lotin
+matn (`TextRestorer.mostlyScript`), `TO_NEW`/`TO_OLD` → `convert(orig, TO_NEW)` → `TextRestorer.restore(…, Lang.UZ, lp.skel, model)`
+(eski lotin — natija yana `TO_OLD`); Ўзбекча faol, kirill matn, `TO_NEW`/`TO_CYRILLIC` → avval kirillda `restore`, keyin `convert`.
+Boshqa holat (ru/en, paket/indeks/n-gram yo'q) — faqat `convert`. `restore`: tokenlash (harf + so'z ichidagi `' ʼ ‘ ’ ʻ`; `. ! ? … \n`
+— gap boshi `<s>`, boshqa tinish belgisi — kontekst uziladi, bo'sh joy/defis — davom), nomzodlar = yozilgan kalit +
+`SkeletonIndex.exact` (≤ 3, faqat belgi qo'shadi; qo'pol variant yo'q, f=0 kalitga variant ≥ 3, gap o'rtasidagi bosh harfli so'zga
+faqat `properForm`; KATTA, < 2 harf, texnik belgi/nuqta yopishgan token, shaxsiy ≥ 2 yoki yashirilgan — tegilmaydi), har zanjir
+bo'yicha Viterbi: `ln P(w|prev)` = `count/total` yoki `0.4·(f+1)/Σf`, korpusda uchragan (f > 0) yozilgan shaklga `+ln 5`.
+Chiqish: ajratgichlar bayt-bayt, tiklangan so'z `Suggester.matchCase(form, token)` (tutuq — ʼ); `Result.map` — kursor joyi
+(o'zgargan so'z ichida — so'z oxiri). Model adapteri (`restoreModel`) faqat o'qiydi: lug'at, n-gram, blocklist (`blockRude`),
+shaxsiy so'zlar ("eslab qolish" yoqiq va inkognito emas). Maslahat: `N söz tiklandi · ⌫ — qaytariş`. Yangi o'qish yo'q (D-023
+dagi o'sha `getExtractedText`), `learn` chaqirilmaydi, `MAX_CHARS` = 10 000 dan uzun matn — faqat o'girish.
 ⌫ dan chapga surish: `KeyboardView` har 24dp da `onDeleteSwipe(words, false)` → `setSelection` (belgilash);
 qo'yib yuborilganda `done` → `commitText("")`, 0 so'z — bekor. Matn (≤ 100 belgi) surish boshida bir marta o'qiladi
 (`swipeText`, faqat xotirada); parol maydonida ishlamaydi (D-031).
