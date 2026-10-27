@@ -21,8 +21,8 @@ kirish imkoniyatlari (TalkBack) bo'yicha yagona ma'lumotnoma. Kod o'zgarsa — s
 
 ## Mavzular
 `Theme.ALL`: Tizimga mos · Material You (Android 12+, `system_<palitra>_<ton>` — `getIdentifier`) · Oçiq · Qoronği ·
-Qora (AMOLED) · Moviy. Har mavzuda: `bg, key, keySpecial, keyPressed, accent, onAccent, text, hint, divider, shadow`.
-Kontrast `UiTest.checkTheme` da tekshiriladi (matn/tugma va hint/tugma).
+Qora (AMOLED) · Moviy · Yuqori kontrast. Har mavzuda: `bg, key, keySpecial, keyPressed, accent, onAccent, text, hint, divider, shadow`.
+Kontrast `UiTest.checkTheme` da tekshiriladi (matn/tugma va hint/tugma); yuqori kontrast — `ThemeTest` (quyida).
 
 | Holat | Rang |
 |---|---|
@@ -35,6 +35,27 @@ Kontrast `UiTest.checkTheme` da tekshiriladi (matn/tugma va hint/tugma).
 | "Aa" yo'nalishlari tanlovi | `keySpecial` fonli 3 tugma |
 
 Yangi mavzu qo'shilsa ham o'chiq holat alohida rang talab qilmaydi — `hint` dan hosil qilinadi.
+
+### Yuqori kontrast (1.9.0 F2, `Theme.CONTRAST`, "Yuqori kontrast")
+Keksalar, ko'rishi past va quyosh ostida. Kunduz/tunda bir xil (qorong'i). Nisbatlar `tests/ThemeTest.java` da WCAG formulasidan
+hisoblanadi: matn ≥ 7:1 (AAA), tugma chegarasi va urg'u fondan ≥ 3:1 (1.4.11).
+
+| Maydon | Rang | Nisbat |
+|---|---|---|
+| `bg` (fon, takliflar qatori) | `#000000` | matn 21:1, burchak belgisi 16.1:1 |
+| `key` | `#1A1A1A` | matn 17.4:1, burchak belgisi/böşliq yozuvi 13.4:1 |
+| `keySpecial` | `#333333` | matn 12.6:1, burchak belgisi 9.7:1 |
+| `keyPressed` | `#4D4D4D` | matn 8.5:1 |
+| `accent` (Enter, Caps Lock) / `onAccent` | `#FFD600` / `#000000` | yozuv 14.9:1; urg'u/fon 14.9:1 |
+| `text` | `#FFFFFF` | — |
+| `hint` (burchak belgisi, böşliq yozuvi, asboblar) | `#FFE066` | — |
+| `divider` — **tugma chegarasi** (1.5dp chiziq, `Theme.outline`) | `#C8C8C8` | fon 12.6:1, tugma 10.4:1 |
+| `shadow` | `#000000` (= fon — soya yo'q) | — |
+| `popup` | `#1A1A1A` | matn 17.4:1 |
+
+Nega chegara chizig'i: bitta `text` rangi ham tugmada, ham fonda (takliflar qatori) ≥ 7:1 bo'lishi kerak — qora fon va oq matnda tugma
+to'ldirishi fondan ≥ 3:1 farq qilsa, matn/tugma 7:1 dan pastga tushadi (ikkalasi faqat L = 0.1 da teng — chegara). Shuning uchun
+tugma/fon farqi WCAG 1.4.11 ruxsat bergan chegara chizig'i bilan. Boshqa mavzularda chizilmaydi.
 
 ## Harflar sahifasi (1.5.1, D-042)
 ```
@@ -96,6 +117,19 @@ Emoji panelining pastki qatori: `[ABC 1.5] [🔍 1.3] [  böşliq 3.7  ] [⌫ 1.
   jadvalidan; Русский/English — o'z jadvali. Jadval — `emoji_search_<til>.txt` (takliflar jadvalidan keng, LANGUAGE-DATA §8c).
 - TalkBack: so'z zonasi — "Qidiriş: yur" (bo'sh — "Emoji qidiriş", bosilmaydi), emoji — emojining o'zi (TalkBack nomini o'zi aytadi;
   `emoji.txt` da nom yo'q), ✕ — "Yopiş". Emoji panelining pastki qatori: "Harflarga qaytiş", "Emoji qidiriş", "Böşliq", "Öçiriş".
+
+## Sozlash ekrani — oson yoziş (1.9.0 F2, `TapFilter`)
+"Körinişi" kartasida "Tebraniş" dan keyin:
+- **"Uzoq bosiş — Avto (telefon sozlamasi)"** qatori (KeySize tanlovi uslubida): Avto · Qisqa (0,35 s) · Örta (0,6 s) · Uzun (0,9 s).
+  Avto — tizim "Touch & hold delay" ≤ 500 ms bo'lsa 350 ms (oldingi xatti-harakat), aks holda tizim qiymati (≤ 1,5 s). ⌫ takrori
+  uzoq bosishdan keyin boshlanadi va ≥ 0,6 s da sekinroq (100 ms).
+- **"Tugma ovozi"** almashtirgichi (standart o'chiq; ovozsiz/tebranish rejimida jim).
+- **"Takroriy tegişni e'tiborsiz qoldiriş"** — faqat yoqiq bo'lsa ko'rinadi (öçiriş uçun): filtr tez yozuvchining qo'shaloq harfini
+  yo'qotishi mumkin (TapEval: 3.8–39%), shuning uchun alohida yoqib bo'lmaydi — faqat "Keksalar uçun" orqali.
+  Yoqiq bo'lmasa va tizim şrifti katta (`fontScale ≥ 1.3`) bo'lsa — o'rnida kulrang tavsiya "Telefoningizda katta şrift — «Keksalar
+  uçun» ni sinab köring" (saqlanmaydi).
+- **"Keksalar uçun"** havola-tugmasi: Juda katta ölçam, Yuqori kontrast, uzoq bosiş 0,6 s, takroriy tegiş filtri, tugma ovozi,
+  tebraniş — Toast "Keksalar uçun sozlandi · har birini alohida özgartiriş mumkin", ekran yangilanadi (qatorlar yangi qiymatda).
 
 ## Sozlash ekrani — imlo tekshiruvi
 "Yozish" bo'limida: "Imlo tekşiruvi (boşqa ilovalarda ham)" + holat qatori (yoqilgan — yashil "✓ Yoqilgan…", aks holda yo'l:

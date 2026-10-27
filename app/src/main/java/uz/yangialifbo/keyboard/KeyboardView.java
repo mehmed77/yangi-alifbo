@@ -7,9 +7,11 @@ import android.graphics.Paint;
 import android.graphics.Rect;
 import android.graphics.RectF;
 import android.graphics.Typeface;
+import android.media.AudioManager;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.SystemClock;
 import android.util.TypedValue;
 import android.view.HapticFeedbackConstants;
 import android.view.MotionEvent;
@@ -41,8 +43,8 @@ final class KeyboardView extends View {
     static final int SHIFT_OFF = 0, SHIFT_ONCE = 1, SHIFT_LOCK = 2;
     static final int HAND_OFF = 0, HAND_LEFT = 1, HAND_RIGHT = 2;
 
-    private static final int LONG_PRESS_MS = 350;
-    private static final int REPEAT_START_MS = 380, REPEAT_MS = 50;
+    // Uzoq bosish va ⌫ takrori (1.9.0 F2: sozlama "Avto" — tizim "Touch & hold delay"; qiymatlar TapFilter'da hisoblanadi)
+    private int longPressMs = 350, repeatStartMs = 380, repeatMs = 50;
     // Surish chegaralari va bir qo'l kengligi klaviatura o'lchamiga bog'liq emas (D-034 — sinalgan qiymatlar)
     private static final float CURSOR_STEP_DP = 9, DEL_STEP_DP = 24, ONE_HAND_WIDTH = 0.84f;
 
@@ -94,6 +96,15 @@ final class KeyboardView extends View {
     private boolean touchOn;                  // sozlama + maydon (parol/texnik/inkognito — o'chiq)
     private Layouts.Key rawDown, decodedDown; // bosilganda: oddiy eng yaqin tugma va dekoder tanlagani
     private float pressX, pressY;             // bosish nuqtasi (siljishni o'rganish uchun — so'z tugaguncha, harfsiz)
+    // Oson yoziş (1.9.0 F2): sakrovchi tegish filtri — faqat oxirgi harf va vaqt, xotirada (null — o'chiq)
+    private TapFilter tapFilter;
+    private float[] filterPrior;              // AlifboIME bergan keyingi harf ehtimollari (setTouchPrior) — filtr uchun
+    private String filterAlphabet;
+    private int priorSeq, typedSeq;           // prior oxirgi harf yozilgandan keyin yangilanganmi (eskisi — DOUBLE_OK ro'yxati)
+    private boolean bounce;                   // shu bosish sakrash deb topildi: tebranish/ovoz/ko'rinish yo'q, harf yozilmaydi
+    private boolean sound;                    // tugma ovozi (ruxsatsiz AudioManager.playSoundEffect)
+    private AudioManager audio;
+    private final Paint outlinePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
 
     KeyboardView(Context ctx, Listener l) {
         super(ctx);
@@ -106,6 +117,8 @@ final class KeyboardView extends View {
         textPaint.setTextAlign(Paint.Align.CENTER);
         hintPaint.setTextAlign(Paint.Align.RIGHT);
         hintPaint.setTypeface(regular);
+        outlinePaint.setStyle(Paint.Style.STROKE);
+        outlinePaint.setStrokeWidth(1.5f * dp);
         handKeys.add(new Layouts.Key(Layouts.HAND_SWAP, null, null, 1f));
         handKeys.add(new Layouts.Key(Layouts.HAND_FULL, null, null, 1f));
         boolean night = (ctx.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK)
@@ -128,6 +141,7 @@ final class KeyboardView extends View {
 
     void setLayout(Layouts.Layout l) {
         layout = l;
+        if (tapFilter != null) tapFilter.setLang(l == null ? null : Lang.byId(l.id));
         hoverKey = -1;
         cancelPress();
         sendAccessibilityEvent(AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED);   // TalkBack tugmalar ro'yxatini yangilasin
@@ -147,11 +161,43 @@ final class KeyboardView extends View {
     void setSelectMode(boolean on) { selectMode = on; invalidate(); }
     void setSpaceCursor(boolean on) { spaceCursor = on; }
     void setPassword(boolean on) {
+        if (on) tapFilter = null;             // parol harflari tasodifiy — filtr va oxirgi harf yo'q
         if (on == password) return;
         password = on;
         hoverKey = -1;
         sendAccessibilityEvent(AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED);   // nomlar ("Belgi") va holat o'zgardi
         invalidate();
+    }
+
+    /** Sakrovchi tegish filtri (yangi maydon — oldingi harf unutiladi). Parol maydonida AlifboIME false beradi; setPassword(true) ham o'chiradi. */
+    void setTapFilter(boolean on) {
+        if (!on) { tapFilter = null; return; }
+        if (tapFilter == null) tapFilter = new TapFilter();
+        tapFilter.reset();
+        tapFilter.setLang(layout == null ? null : Lang.byId(layout.id));
+    }
+
+    /** Uzoq bosish (ms, TapFilter.longPressMs bilan hisoblangan) — ⌫ takrori shunga moslashadi. */
+    void setLongPress(int ms) {
+        longPressMs = ms;
+        repeatStartMs = TapFilter.repeatStartMs(ms);
+        repeatMs = TapFilter.repeatMs(ms);
+    }
+
+    /** Tugma ovozi: AudioManager.playSoundEffect — ruxsat talab qilmaydi; ovozsiz/tebranish rejimida jim. */
+    void setSound(boolean on) {
+        sound = on;
+        if (on && audio == null) audio = (AudioManager) getContext().getSystemService(Context.AUDIO_SERVICE);
+    }
+
+    private void click(int code) {
+        if (audio == null || audio.getRingerMode() != AudioManager.RINGER_MODE_NORMAL) return;
+        // Parol maydonida hamma tugma bir xil ovozda — yondagi odam/mikrofon ⌫ va böşliqni ajrata olmasin (privacy-guard)
+        int fx = password ? AudioManager.FX_KEYPRESS_STANDARD
+               : code == Layouts.DEL ? AudioManager.FX_KEYPRESS_DELETE
+               : code == Layouts.ENTER ? AudioManager.FX_KEYPRESS_RETURN
+               : code == Layouts.SPACE ? AudioManager.FX_KEYPRESS_SPACEBAR : AudioManager.FX_KEYPRESS_STANDARD;
+        audio.playSoundEffect(fx, -1);
     }
 
     /** Klaviatura o'lchami (KeySize.effectiveScale va boshqalar); o'zgarmagan bo'lsa — hech narsa qilinmaydi. */
@@ -280,6 +326,9 @@ final class KeyboardView extends View {
 
     /** Keyingi harf ehtimollari (LetterModel.next, `alphabet` tartibida); null — oddiy eng yaqin tugma. */
     void setTouchPrior(float[] p, String alphabet) {
+        filterPrior = !password && layout != null && layout.letters() ? p : null;   // sakrash filtri ham shu ehtimollar bilan
+        filterAlphabet = alphabet;
+        priorSeq++;
         decoder.setPrior(touchOn && !password && layout != null && layout.letters() ? p : null, alphabet);
     }
 
@@ -360,6 +409,10 @@ final class KeyboardView extends View {
         }
         keyPaint.setColor(fill);
         c.drawRoundRect(rect, rad, rad, keyPaint);
+        if (theme.outline) {                 // yuqori kontrast: tugma chegarasi fondan ≥ 3:1 (WCAG 1.4.11)
+            outlinePaint.setColor(theme.divider);
+            c.drawRoundRect(rect, rad, rad, outlinePaint);
+        }
         drawLabel(c, k, fill == theme.accent);
     }
 
@@ -489,7 +542,7 @@ final class KeyboardView extends View {
             if (Layouts.repeats(pressed.code)) {
                 longFired = true;
                 if (pressed.code == Layouts.DEL) listener.onDeleteRepeat(); else listener.onKey(pressed);
-                handler.postDelayed(this, REPEAT_MS);
+                handler.postDelayed(this, repeatMs);
                 return;
             }
             longFired = true;
@@ -539,11 +592,16 @@ final class KeyboardView extends View {
         delSwipe = false;
         delWords = 0;
         downX = x;
-        if (haptics) performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
+        // Sakrovchi tegish: aynan shu harf hozirgina qo'yib yuborilgan va takrori kam ehtimolli — tebranish, ovoz, harf yo'q.
+        // Prior oxirgi yozilgan harfdan keyin yangilanmagan bo'lsa (ilova kursorni hali xabar qilmagan) — DOUBLE_OK ro'yxati.
+        bounce = k != null && tapFilter != null && k.code == Layouts.CHAR && k.isLetter()
+                && tapFilter.drop(k.text.charAt(0), SystemClock.uptimeMillis(), priorSeq != typedSeq ? filterPrior : null, filterAlphabet);
+        if (haptics && !bounce) performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
+        if (sound && !bounce && k != null) click(k.code);
         handler.removeCallbacks(longPressTask);
         if (k != null && hasLongPress(k))
-            handler.postDelayed(longPressTask, Layouts.repeats(k.code) ? REPEAT_START_MS : LONG_PRESS_MS);
-        showPreview(k);
+            handler.postDelayed(longPressTask, Layouts.repeats(k.code) ? repeatStartMs : longPressMs);
+        showPreview(bounce ? null : k);
         invalidate();
     }
 
@@ -551,8 +609,14 @@ final class KeyboardView extends View {
     private void releasePress() {
         handler.removeCallbacks(longPressTask);
         Layouts.Key k = pressed;
+        boolean wasBounce = bounce;
+        bounce = false;
         pressed = null;
         pressedPointer = -1;
+        // Filtr uchun oxirgi qo'yib yuborilgan tugma: oddiy bosilgan harf (tashlangani ham — ketma-ket sakrashlar), boshqasi — 0
+        if (tapFilter != null)
+            tapFilter.up(k != null && k.code == Layouts.CHAR && k.isLetter() && !longFired && moreKey == null && !delSwipe
+                    ? k.text.charAt(0) : (char) 0, SystemClock.uptimeMillis());
         endCursorDrag();
         if (popup != null) popup.hidePreview();
         if (delSwipe) {
@@ -575,7 +639,9 @@ final class KeyboardView extends View {
                 listener.onMoreKey(mk, v);
             }
         } else if (k != null && !longFired && !Layouts.disabled(k.code, password)) {
+            if (wasBounce && k.code == Layouts.CHAR) { invalidate(); return; }   // sakrash: yozilmaydi va o'rganilmaydi (touchTyped yo'q)
             touchTyped(k, k == decodedDown && rawDown != null);
+            if (k.code == Layouts.CHAR) typedSeq = priorSeq;    // shundan keyingi setTouchPrior — shu harfdan keyingi ehtimollar
             listener.onKey(k);
         }
         invalidate();
@@ -589,6 +655,7 @@ final class KeyboardView extends View {
 
     void cancelPress() {
         handler.removeCallbacks(longPressTask);
+        bounce = false;
         pressed = null;
         pressedPointer = -1;
         moreKey = null;
@@ -687,11 +754,12 @@ final class KeyboardView extends View {
                 if (k != pressed && !longFired && !Layouts.repeats(pressed.code)) {
                     // barmoq boshqa tugmaga sirpandi (foydalanuvchi o'zi to'g'rilaydi — oddiy eng yaqin tugma, o'rganilmaydi)
                     rawDown = null;
+                    bounce = false;          // boshqa tugmaga sirpandi — endi sakrash emas
                     handler.removeCallbacks(longPressTask);
                     pressed = k;
                     downX = x;               // aks holda , dan bo'sh joyga sirpanish darhol kursor surish bo'lib qoladi
                     drag.down(x);
-                    if (k != null && hasLongPress(k) && !Layouts.repeats(k.code)) handler.postDelayed(longPressTask, LONG_PRESS_MS);
+                    if (k != null && hasLongPress(k) && !Layouts.repeats(k.code)) handler.postDelayed(longPressTask, longPressMs);
                     showPreview(k);
                     invalidate();
                 }

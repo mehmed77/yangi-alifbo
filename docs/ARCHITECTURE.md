@@ -5,7 +5,7 @@ Bog'liq: [[DECISIONS]] · [[CHANGELOG]] · [[TESTING]] · [[ROADMAP]]
 Klaviatura bitta jarayonda ishlaydi: `AlifboIME` (InputMethodService) va `SetupActivity`. Hech qanday XML layout yo'q —
 `KeyboardView`, `CandidateView`, `EmojiView` Canvas'da o'zi chiziladi. Android'ga bog'liq bo'lmagan mantiq
 (`Engine`, `TypingLogic`, `Suggester`, `Predictor`, `Corrector`, `PersonalWords`, `PersonalPhrases`, `NgramModel`,
-`Blocklist`, `SecureFile`, `EmojiData`, `EmojiRecents`, `Layouts`, `Theme`, `Transliterator`, `Fields`, `UzMorph`, `Suffixes`) oddiy JDK bilan
+`Blocklist`, `SecureFile`, `EmojiData`, `EmojiRecents`, `Layouts`, `Theme`, `Transliterator`, `Fields`, `UzMorph`, `Suffixes`, `TapFilter`) oddiy JDK bilan
 test qilinadi (`tests/`).
 
 ## Ko'rinish (oyna tuzilishi)
@@ -71,6 +71,15 @@ boshqa tugmaga sirpanish — oddiy `keyAt`. ⌫ bosilsa (`startPress`) — so'z 
 Enter, tinish belgisi — `wordBoundary()` (so'z ⌫ siz bo'lsa kutilayotgan ≤ 24 bosish (qator, dx, dy — harfsiz) siljishga qo'shiladi).
 Siljish: 4 qator × (n ≤ 800, Σdx, Σdy), faqat xotirada; `learnField` bo'lmasa o'rganilmaydi; yangi maydon (`!restarting`) va
 parolda `resetTouch()`. Mantiq — sof `TouchDecoder`/`LetterModel` (testlar, oflayn baholash `tests/TouchEval.java`).
+Oson yoziş (1.9.0 F2, `TapFilter`): `onStartInputView` sozlamalar blokida `setLongPress(TapFilter.longPressMs(long_press,
+ViewConfiguration.getLongPressTimeout()))`, `setTapFilter(tap_filter && !parol && !texnik)`, `setSound(key_sound)`. `startPress` da
+harf tugmasi uchun `tapFilter.drop(harf, uptime, prior, alphabet)`: aynan shu harf < 150 ms oldin qo'yib yuborilgan va
+`P(harf | so'z oxiri) < P_MIN` — sakrash (tebranish, ovoz, preview yo'q; `releasePress` da `touchTyped` va `onKey` chaqirilmaydi —
+yozilmaydi va o'rganilmaydi). Prior — `setTouchPrior` bergan `LetterModel` ehtimollari; oxirgi yozilgan harfdan keyin yangilanmagan
+bo'lsa (`priorSeq == typedSeq`) yoki yo'q bo'lsa (aqlli tegish o'chiq) — `TapFilter.doubleOk` ro'yxati. Har qo'yib yuborishda
+`tapFilter.up(harf | 0)`; faqat oxirgi harf va vaqt xotirada, yangi maydonda `reset()`, `setPassword(true)` — filtr o'chadi.
+TalkBack `performAction` filtrdan o'tmaydi. Tugma ovozi — `AudioManager.playSoundEffect(FX_KEYPRESS_*, -1)` (API 3, ruxsatsiz),
+faqat `RINGER_MODE_NORMAL`. Yuqori kontrast — `Theme.CONTRAST` (`outline`: tugma chegarasi `divider` rangida chiziladi).
 Telefon/raqam/sana maydonlari — `Layouts.numpad(PAD_PHONE|PAD_NUMBER|PAD_DATE)` (id `pad`, harflar sahifasi emas).
 
 ## Ishga tushish
@@ -378,7 +387,8 @@ onPause / onStop / oyna yopilishi → closeLearned(): oynalar dismiss, ro'yxatla
 | Boshqa til rejimidagi o'zbekcha so'z | ≥ 3 harf, ≤ 32 variant, ≤ 3 o'zgarish, uz o'zak+qo'shimcha — ≥ 5 harf va ≤ 1 o'zgarish; 3 harfli — daraja ≤ 2 | `CrossLang` (CrossEval bilan tekshirilgan) |
 | Qo'shimchali shakllar | kalit ≥ 4 harf, o'zak ≥ 3 harf (fe'l — `SHORT_VERB`) va f ≥ 3, ≤ 3 o'zak, natija ≤ 24 harf; jadval: o'zak f ≥ 20, sanoq ≥ 3; to'g'ri shaklga ham tuzatish — nomzod f ≥ 100 | `Suffixes`, `Predictor.SUFFIX_KEEP_FREQ` (SuffixEval bilan sozlangan) |
 | Oxirgi emojilar | 32 | `EmojiRecents.MAX` |
-| Uzoq bosish / ⌫ takrori | 380 ms / 50 ms; taklifni yashirish 600 ms | `KeyboardView`, `CandidateView` |
+| Uzoq bosish / ⌫ takrori | 350 ms (Avto: tizim > 500 ms bo'lsa — tizim qiymati ≤ 1500; yoki 350/600/900) / boshlanishi max(380, uzoq bosish + 30), tezligi 50 ms (uzoq bosish ≥ 600 — 100 ms); taklifni yashirish 600 ms | `TapFilter`, `KeyboardView`, `CandidateView` |
+| Sakrovchi tegish filtri | oyna 150 ms, P_MIN = 0.05 (TapEval bilan tanlangan); prior yo'q — `DOUBLE_*` ro'yxatlari (lug'atdagi so'zlarning ≥ 0.1% ida qo'shaloq) | `TapFilter` |
 | Aqlli tegish | langar 70%, σ = 0.40, λ = 0.25, qo'shnilar ≤ 1.5 tugma; siljish n ≤ 800 (+50), nolga tortish 20, kutish ≤ 24 bosish | `TouchDecoder` (TouchEval bilan sozlangan) |
 
 ## Lug'atlar qanday yaratiladi

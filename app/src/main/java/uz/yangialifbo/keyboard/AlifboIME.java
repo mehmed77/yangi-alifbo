@@ -428,6 +428,10 @@ public final class AlifboIME extends InputMethodService
         applyConvert();
         autoCaps = prefs.getBoolean(Settings.AUTO_CAPS, true);
         view.setHaptics(prefs.getBoolean(Settings.HAPTICS, true));
+        // Oson yoziş (1.9.0 F2): uzoq bosish ("Avto" — tizim "Touch & hold delay"), sakrash filtri (parol/texnik maydonda yo'q), ovoz
+        view.setLongPress(TapFilter.longPressMs(prefs.getInt(Settings.LONG_PRESS, TapFilter.LONG_AUTO), android.view.ViewConfiguration.getLongPressTimeout()));
+        view.setTapFilter(prefs.getBoolean(Settings.TAP_FILTER, false) && !sensitiveField && !isTechnicalField(ei));
+        view.setSound(prefs.getBoolean(Settings.KEY_SOUND, false));
         view.setSpaceCursor(prefs.getBoolean(Settings.SPACE_CURSOR, true));
         view.setSpaceGlobe(Settings.enabledLangs(prefs).size() > 1);
         view.setPassword(sensitiveField);

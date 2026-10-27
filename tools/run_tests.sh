@@ -137,4 +137,10 @@ javac -encoding UTF-8 -d "$OUT" $CORE $K/Layouts.java $K/LayoutSwap.java $K/Cros
       $K/SpellLogic.java $K/TextRestorer.java $K/LearnedList.java tests/Release180Test.java
 java -Dstdout.encoding=UTF-8 -cp "$OUT" uz.yangialifbo.keyboard.Release180Test $A
 
+# 1.9.0 F2: Oson yoziş — sakrovchi tegish filtri (harf modeli qo'shaloq harfni saqlaydi), uzoq bosish "Avto", DOUBLE_OK lug'atdan; yuqori kontrast (WCAG ≥ 7:1)
+javac -encoding UTF-8 -d "$OUT" $CORE $K/Lang.java $K/TapFilter.java tests/TapFilterTest.java
+java -Dstdout.encoding=UTF-8 -cp "$OUT" uz.yangialifbo.keyboard.TapFilterTest $A $K
+javac -encoding UTF-8 -d "$OUT" $K/Theme.java tests/ThemeTest.java
+java -Dstdout.encoding=UTF-8 -cp "$OUT" uz.yangialifbo.keyboard.ThemeTest
+
 echo "OK: barcha testlar o'tdi"
