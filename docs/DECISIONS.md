@@ -444,7 +444,13 @@ Har yozuv: **sana**, **nima**, **nega**, **rad etilgan variantlar**. Yangi qaror
   MIN_STEM_FREQ 20 → 3 (to'ldirish 19% → 41%), SUFFIX_KEEP_FREQ = 100 (linguist o'lchovi: 20/50/100/200 orasida eng yaxshi
   muvozanat — yolg'on tuzatish 1.21%, o'rta chastotali opechatka −2.6 pp ochiq). linguist: yozish davomida tugallanadigan
   shakl ham himoyalanadi (`oilamizd` ↛ oilamiz; 19.9% → 6.8%).
-- **Ochiq (linguist):** `-ib` shakllariga noto'g'ri qo'shimchalar (`bilibni`, `kelibir`); lug'atda 276 ta `-moq` fe'l yo'q
+- **2026-10-27:** qo'shimchalar tartibi (`UzMorph.follows`): ravishdosh/`-moqda` dan keyin faqat shaxs/bog'lama, keyin faqat
+  `-lar/-mi/-ku`; sifatdosh + `-li/-lab` yo'q. Lug'atda ot bo'lib turgan fe'l shakli (`verbTail`: `olib`, `borayotgan`) —
+  fe'l dalili `-moq` yoki `o'zak+di/gan/sa/ma…` (`-moq` qo'shilishiga bog'liq emas), ravishdosh uchun lug'atda ot shakllari
+  (`+ni/ga/lar/i…`) bo'lmasligi shart (`talab`, `kitob` — ot qoladi), dalilsiz `-ib` f ≥ 100 (`ajoyib`). Rad etilgan: `-ti`
+  dan keyingi tartib (`körsatiladi` = kör+sa+ti+l+a+di kabi noto'g'ri tahlillar to'g'ri shakl beradi — to'ldirish yo'qolardi),
+  kelishik + kelishik taqiqi (`yoz+ganini` xuddi shunday), qisqa o'zakni turi bo'yicha tanlash (`xohlaydini`, `aytaga` chiqdi).
+- **Ochiq (linguist):** lug'atda 276 ta `-moq` fe'l yo'q
   (olmoq, bilmoq, yozmoq…), `kompyyuter` kabi yy xatosi — lug'at bosqichida tuzatiladi ([[ROADMAP]]).
 - **Rad etilgan:** qat'iy skelet-faqat filtr (opechatka −3.7 pp); jadvalni f ≥ 1 o'zaklardan qurish; `+ni` chiplari.
 

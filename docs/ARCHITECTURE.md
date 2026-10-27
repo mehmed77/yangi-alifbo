@@ -281,4 +281,4 @@ asoslar chastota 0 bilan, yangi alifboga o'tkazish; hunspell `.dic` dagi `ь`+`�
 ko'p fe'llarga `o'zak+moq` f ≥ 1 — `add_moq_verbs`; qo'lda `extra_words_uz.txt`. Hunspell'siz: `build_dict.py --fix <eski
 uz_words.txt> …` hunspell qarorini eski lug'atdan tiklaydi — tuzatishlarsiz `YA_NO_FIX=1` bilan bayt-bayt bir xil, D-047) → `build_ngrams.py` (gap/bo'lak chegaralari bilan bi/trigram,
 `seed_phrases.txt` ×30 og'irlik) → `build_blocklist.py` → `build_suffixes.py` (uz qo'shimchalar zanjiri — lug'atdan hosila,
-qo'shimcha ro'yxatlari `UzMorph.java` dan o'qiladi). Emoji: `build_emoji.py` (Unicode `emoji-test.txt`).
+qo'shimcha ro'yxatlari va tartib to'plamlari `UzMorph.java` dan o'qiladi, `follows`/`verbTail` mantiqi Python'da takrorlangan — `SuffixesTest` har qatorni Java qoidalari bilan tekshiradi). Emoji: `build_emoji.py` (Unicode `emoji-test.txt`).

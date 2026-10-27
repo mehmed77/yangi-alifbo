@@ -6,7 +6,22 @@ Format: eng yangisi tepada. Har vazifa oxirida "Chiqarilmagan" bo'limiga yozing;
 (`app/build.gradle.kts` va `build-apk.sh` dagi versiya bilan bir xil).
 
 ## Chiqarilmagan
-<<<<<<< HEAD
+### Tuzatildi (linguist topilmalari, D-044)
+- **Qo'shimchalar tartibi:** ravishdoshga ot qo'shimchalari taklif qilinmaydi (`olibn` ↛ olibni, `bilib` ↛ bilibni/bilibga,
+  `kelib` ↛ kelibir), faqat shaxs/bog'lama (`bilibman`, `kelibdi`, `olibdir`) — `-moq` lug'atda bo'lsa ham, bo'lmasa ham;
+  sifatdoshga `-li` yo'q (`borayotganl` ↛ borayotganli; `borayotganlar`, `borayotganini` qoladi); `-moqda` ga kelishik yo'q
+  (`kelmoqdani`). Qoidalar bitta joyda (`UzMorph.follows/verbTail`) — to'ldirish, jadval generatori va imlo tekshiruvi uchun.
+  Leipzig: to'ldirish 44.6 → 44.5%, yolg'on tuzatish 1.2% (o'zgarmadi), yozish davomida qisqartirish 7.2% (o'zgarmadi),
+  imlo yolg'on chizig'i 0.67/0.59/0.62 → 0.66/0.58/0.61%.
+
+### Qo'shildi
+- **Butun matnni tiklash (1.7.0 F1, `TextRestorer`):** "Aa" bosilganda apostrofsiz/belgisiz yozilgan so'zlar ham gap konteksti
+  bo'yicha tiklanadi: `ozbekiston togri yol tanladi` → `Özbekiston töğri yöl tanladi`, `Men o'zbekman, ogli ham` → `Men özbekman,
+  öğli ham`; Ўзбекча faol — avval kirillda (`Кандай ахвол` → `Қандай аҳвол`), keyin o'giriladi; "Eski: oʻ sh" — avval tiklanadi.
+  Maslahat `N söz tiklandi · ⌫ — qaytariş`, darhol ⌫ — asl matn. Gap bo'yicha Viterbi (bigram + o'ng kontekst, stupid backoff);
+  gap o'rtasidagi atoqli ot, KATTA so'z, URL/email/teg/raqamli token, shaxsiy (≥ 2 marta) so'z tegilmaydi. Leipzig (D-041
+  ajratilgan qismi, 3 × 2000 gap): to'g'ri shakli korpusda bor so'zlar 96.0% tiklanadi, yolg'on o'zgarish 0.37%, 1000 so'z
+  ~10–15 ms. Yangi o'qish yoki saqlash yo'q (D-023), hech narsa o'rganilmaydi; APK +0.
 ### Tuzatildi (linguist topilmalari, lug'at generatori — D-047)
 - **`-moq` fe'llar:** tuslangan shakllari lug'atda ko'p, o'zi yo'q 196 fe'l qo'shildi (`olmoq bilmoq sotmoq bormoq qöymoq demoq
   yozmoq qaytmoq…`, chastota = shakllar yig'indisi / 200, kamida 1). Fe'l zanjirlari ishlaydi: `bilmayapm` → bilmayapman,
@@ -16,16 +31,6 @@ Format: eng yangisi tepada. Har vazifa oxirida "Chiqarilmagan" bo'limiga yozing;
   (`tools/extra_words_uz.txt`). Emoji: `kompyuter` → 💻 qo'lda ro'yxatda (chastotali so'z bo'lib qolgani uchun).
 - Qayta qurildi: uz_words, uz_ngrams, uz_suffixes, uz_letters, swap_uz, emoji_kw_uz; Ўзбекча (lotin chastotasidan) — uzc_words,
   uzc_ngrams, uzc_letters, swap_uzc. APK +1.1 KB (siqilgan).
-=======
-### Qo'shildi
-- **Butun matnni tiklash (1.7.0 F1, `TextRestorer`):** "Aa" bosilganda apostrofsiz/belgisiz yozilgan so'zlar ham gap konteksti
-  bo'yicha tiklanadi: `ozbekiston togri yol tanladi` → `Özbekiston töğri yöl tanladi`, `Men o'zbekman, ogli ham` → `Men özbekman,
-  öğli ham`; Ўзбекча faol — avval kirillda (`Кандай ахвол` → `Қандай аҳвол`), keyin o'giriladi; "Eski: oʻ sh" — avval tiklanadi.
-  Maslahat `N söz tiklandi · ⌫ — qaytariş`, darhol ⌫ — asl matn. Gap bo'yicha Viterbi (bigram + o'ng kontekst, stupid backoff);
-  gap o'rtasidagi atoqli ot, KATTA so'z, URL/email/teg/raqamli token, shaxsiy (≥ 2 marta) so'z tegilmaydi. Leipzig (D-041
-  ajratilgan qismi, 3 × 2000 gap): to'g'ri shakli korpusda bor so'zlar 96.0% tiklanadi, yolg'on o'zgarish 0.37%, 1000 so'z
-  ~10–15 ms. Yangi o'qish yoki saqlash yo'q (D-023), hech narsa o'rganilmaydi; APK +0.
->>>>>>> worktree-agent-a3808abe05a6b1898
 
 ## 1.6.0 — 2026-10-26 (versionCode 16)
 Funksiyalarni `product-ideas` tanladi, uchta kod agenti parallel yozdi, `tester`, `privacy-guard`, `linguist` tekshirdi.

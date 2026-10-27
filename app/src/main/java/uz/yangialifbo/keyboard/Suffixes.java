@@ -160,12 +160,17 @@ final class Suffixes {
             String p = key.substring(0, i), rest = key.substring(i);
             char last = p.charAt(i - 1);
             int alt = -1;     // -1 — hali hisoblanmagan, 0/1 — alternates(p)
+            // Lug'atda ot bo'lib turgan fe'l shakli (olib, borayotgan, kelmoqda): zanjir shu qo'shimchadan keyin UzMorph.follows
+            // tartibida (olibni, kelibir, borayotganli — yo'q); ravishdoshga fe'l zanjirlari ham (bilib + man, -moq lug'atda yo'q bo'lsa ham)
+            String tail = (k & 1) != 0 ? UzMorph.verbTail(p, dict) : null;
+            boolean viaTail = tail != null && (k & 4) == 0 && UzMorph.gerund(tail);
             for (int j = lo[t]; j < chain.length && chain[j].startsWith(rest); j++) {
                 if (chain[j].length() == rest.length()) continue;    // so'zning o'zi
-                if (verb[j] ? (k & 4) == 0 : (k & 3) == 0) continue;
+                if (verb[j] ? (k & 4) == 0 && !viaTail : (k & 3) == 0) continue;
                 if (i + chain[j].length() > MAX_LEN) continue;
                 if (out.size() == n && count[j] < sc.get(n - 1)) continue;   // baribir kirmaydi
                 if (!UzMorph.attaches(p, first[j])) continue;
+                if (tail != null && (!verb[j] || (k & 4) == 0) && !UzMorph.chainAfter(chain[j], tail, verb[j])) continue;
                 if (!verb[j]) {
                     boolean v = vowel(chain[j].charAt(0));
                     if ((k & 2) != 0 && !v) continue;                  // qişloğlar — yo'q
@@ -176,11 +181,12 @@ final class Suffixes {
                 }
                 String w = p + chain[j];
                 // Uzun o'zak o'zi qo'shimchali (telefonim, uyimiz): shakl qisqa o'zakdan qaraganda ham butun zanjir bo'lsin —
-                // telefonim + gi yo'q (imgi jadvalda yo'q), uyimiz + ga bor (uyi + mizga)
-                if (i != s0) {
-                    String tail = w.substring(s0);
-                    int e = lowerBound(tail);
-                    if (e >= chain.length || !chain[e].equals(tail)) continue;
+                // telefonim + gi yo'q (imgi jadvalda yo'q), uyimiz + ga bor (uyi + mizga). Ravishdosh/-moqda o'zak (kelib + di) —
+                // tartib yuqorida chainAfter bilan tekshirilgan, qisqa o'zakdan (kel + ibdi) jadvalda bo'lishi shart emas
+                if (i != s0 && (tail == null || !UzMorph.closing(tail))) {
+                    String rem = w.substring(s0);
+                    int e = lowerBound(rem);
+                    if (e >= chain.length || !chain[e].equals(rem)) continue;
                 }
                 if (exclude != null && exclude.contains(w)) continue;
                 offer(w, count[j], out, sc, n);

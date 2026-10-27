@@ -1,7 +1,6 @@
 # manba: uz_words.txt sha256=592afbf1cc5cc09920adf35d0ef7bcbc99fd377cce1d4623e442bc72d712dedb (tools/build_suffixes.py; TABLE_STEM_FREQ=20, sanoq>=3, top 3000)
 a	a	5389	V
 ab	a+b	122	V
-aban	a+b+a+n	6	V
 adi	a+di	7963	V
 adigan	a+digan	908	V
 adiganga	a+digan+ga	4	V
@@ -109,7 +108,7 @@ dasiz	da+siz	6	N
 day	day	6	N
 dek	dek	225	N
 dek	dek	4	V
-di	di	14139	V
+di	di	14226	V
 dik	dik	974	V
 dikmi	dik+mi	3	V
 dilar	di+lar	55	V
@@ -204,7 +203,7 @@ gazma	gaz+ma	8	V
 gaç	gaç	67	V
 gaça	ga+ça	262	N
 gaça	gaç+a	5	V
-gi	gi	1962	N
+gi	gi	1961	N
 gida	gi+da	37	N
 gidan	gi+dan	54	N
 gidek	gi+dek	98	N
@@ -221,9 +220,11 @@ i	i	12730	N
 i	i	116	V
 ib	ib	7367	V
 ibdi	ib+di	166	V
-ibir	ib+ir	40	V
+ibdir	ib+dir	3	V
 ibman	ib+man	37	V
 ibsan	ib+san	10	V
+ibsiz	ib+siz	39	V
+ibsizlar	ib+siz+lar	7	V
 ida	i+da	2137	N
 ida	i+da	198	V
 idagi	i+dagi	36	N
@@ -453,7 +454,7 @@ laringizga	lar+ingiz+ga	8	N
 laringizni	lar+ingiz+ni	63	N
 laringizning	lar+ingiz+ning	4	N
 laringni	lar+ing+ni	3	N
-larini	lar+i+ni	454	N
+larini	lar+i+ni	453	N
 larini	lar+in+i	7	V
 larining	lar+i+ning	26	N
 lariça	lar+i+ça	67	N
@@ -550,7 +551,7 @@ malari	ma+lar+i	4	V
 malariga	ma+lar+i+ga	3	V
 malaringizga	ma+lar+ingiz+ga	3	V
 malarni	ma+lar+ni	3	V
-man	man	25	V
+man	man	59	V
 mang	ma+ng	946	V
 mani	man+i	5	V
 mas	mas	123	V
@@ -746,6 +747,7 @@ sak	sa+k	133	V
 saki	sa+k+i	6	V
 salar	sa+lar	3	V
 sam	sa+m	529	V
+san	san	4	V
 sang	sa+ng	30	V
 sangiz	sa+ngiz	319	V
 sar	sa+r	10	V
@@ -782,14 +784,7 @@ tdi	t+di	22	V
 tdim	t+dim	5	V
 ti	ti	179	V
 tib	ti+b	30	V
-tibda	ti+b+da	9	V
-tibga	ti+b+ga	25	V
-tibi	ti+b+i	5	V
-tibida	ti+b+i+da	5	V
-tibini	ti+b+in+i	4	V
-tibni	ti+b+ni	3	V
 tibsiz	ti+b+siz	14	V
-tibsizlik	ti+b+siz+lik	7	V
 tida	ti+da	5	V
 timda	ti+m+da	4	V
 tin	ti+n	64	V
