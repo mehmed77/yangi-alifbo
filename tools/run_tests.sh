@@ -125,5 +125,8 @@ java -Dstdout.encoding=UTF-8 -cp "$OUT" uz.yangialifbo.keyboard.WordAtCursorTest
 # 1.8.0 F3: "Klaviatura nimani biladi" — eslab qolinganlar ro'yxati, bittalab o'chirish/qaytarish, loadFailed, saqlash ko'rinishi, tezlik
 javac -encoding UTF-8 -d "$OUT" $CORE $K/Lang.java $K/LearnedList.java tests/LearnedListTest.java
 java -Dstdout.encoding=UTF-8 -cp "$OUT" uz.yangialifbo.keyboard.LearnedListTest
+# 1.8.0 F1: boshqa til rejimida yozilgan o'zbekcha so'z (en: yaxshimisiz → yaxşimisiz, ru: кандай → қандай/qanday) — faqat taklif
+javac -encoding UTF-8 -d "$OUT" $CORE $K/Layouts.java $K/UzMorph.java $K/LayoutSwap.java $K/Transliterator.java $K/CrossLang.java tests/CrossLangTest.java
+java -Dstdout.encoding=UTF-8 -cp "$OUT" uz.yangialifbo.keyboard.CrossLangTest $A
 
 echo "OK: barcha testlar o'tdi"
