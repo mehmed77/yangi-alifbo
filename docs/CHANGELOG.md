@@ -6,10 +6,6 @@ Format: eng yangisi tepada. Har vazifa oxirida "Chiqarilmagan" bo'limiga yozing;
 (`app/build.gradle.kts` va `build-apk.sh` dagi versiya bilan bir xil).
 
 ## Chiqarilmagan
-
-## 1.8.0 — 2026-10-27 (versionCode 18)
-Funksiyalarni `product-ideas` chuqur tadqiqot bilan tanladi, kod agentlari parallel yozdi, `tester`, `privacy-guard`,
-`linguist` tekshirdi, topilmalar asl sababi bilan tuzatildi va qayta tekshirildi.
 ### Qo'shildi
 - **Oson yoziş — keksalar va qo'li titraydiganlar uchun (1.9.0 F2, `TapFilter`):** Sozlamalar → Körinişi: "Uzoq bosiş — Avto"
   (tizim "Touch & hold delay" ga bo'ysunadi: ≤ 500 ms — 350 ms o'zgarmaydi, Long — ~1 s, ≤ 1,5 s; yoki 0,35 / 0,6 / 0,9 s; ⌫ takrori
@@ -35,6 +31,11 @@ Funksiyalarni `product-ideas` chuqur tadqiqot bilan tanladi, kod agentlari paral
   o'rtada asl so'z bo'lgan tiklash/tuzatishlarning 100% i belgilangan, belgilar aynan kutilgan o'rinda 100%; toza prefiks
   takliflarida yolg'on belgi 0% (266 571 taklif; 1.4% belgili — haqiqiy tuzatish/tiklash); 0.002 ms/chaqiriq.
   `tests/DiffMarksTest.java` (59 tekshiruv).
+
+## 1.8.0 — 2026-10-27 (versionCode 18)
+Funksiyalarni `product-ideas` chuqur tadqiqot bilan tanladi, kod agentlari parallel yozdi, `tester`, `privacy-guard`,
+`linguist` tekshirdi, topilmalar asl sababi bilan tuzatildi va qayta tekshirildi.
+### Qo'shildi
 - **Klaviatura nimani biladi (1.8.0 F3, `LearnedList`):** Sozlamalar → Eslab qoliş → "Köriş": til bo'yicha eslab qolingan
   so'zlar (`salom · 37`), iboralar (`katta → rahmat · 9`, `▸` — gap boshi, ko'pi bilan 1000 tasi) va yashirilgan takliflar;
   qidiruv (eski alifbo/kirill ham), bittalab "Öçiriş" (so'z — u qatnashgan iboralar bilan) yoki "Qaytariş". Klaviatura
