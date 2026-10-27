@@ -6,6 +6,10 @@ Format: eng yangisi tepada. Har vazifa oxirida "Chiqarilmagan" bo'limiga yozing;
 (`app/build.gradle.kts` va `build-apk.sh` dagi versiya bilan bir xil).
 
 ## Chiqarilmagan
+
+## 1.9.0 — 2026-10-27 (versionCode 19)
+Strategik tadqiqot (`product-ideas`) asosida: til zakovati, qulaylik, o'quvchilar uchun. `tester`, `privacy-guard` tekshirdi,
+topilmalar asl sababi bilan tuzatildi va qayta tekshirildi (D-054…D-056).
 ### Qo'shildi
 - **Morfologik tuzatish (1.9.0 F1, `MorphFix`):** lug'atda yo'q, lekin o'zak + qo'shimchalar zanjiridan iborat so'zdagi opechatka endi
   tuzatiladi — `kitobimdq` → `kitobimda`, `kitoblarimgs` → `kitoblarimga`, `kitpbimda` → `kitobimda`, `Özbekistonninv` → `Özbekistonning`
