@@ -300,4 +300,51 @@ public final class PersonalWords {
     void setCodec(SecureFile.Codec c) { codec = c; }
     void reload() { words.clear(); hidden.clear(); load(); }
     static String lower(String s) { return s.toLowerCase(Locale.ROOT); }
+
+    // ---------- "Klaviatura nimani biladi" (1.8.0 F3, LearnedList): faqat ekranda ko'rsatish va bittalab o'chirish ----------
+    /** Ko'rsatish uchun nusxa: kalit, ko'rinish (atoqli ot bosh harf bilan), soni. */
+    static final class Item {
+        final String key, form;
+        final int count;
+        Item(String key, String form, int count) { this.key = key; this.form = form; this.count = count; }
+    }
+
+    /** Barcha so'zlar nusxasi — soni bo'yicha kamayib, teng sonda alifbo (ro'yxatni o'zgartirish ichki holatga ta'sir qilmaydi). */
+    synchronized List<Item> items() {
+        List<Item> out = new ArrayList<>(words.size());
+        for (Entry e : words.values()) out.add(new Item(e.key, e.form == null ? e.key : e.form, e.count));
+        Collections.sort(out, new Comparator<Item>() {
+            @Override public int compare(Item a, Item b) { return a.count != b.count ? b.count - a.count : a.key.compareTo(b.key); }
+        });
+        return out;
+    }
+
+    /** Yashirilgan so'zlar nusxasi (alifbo tartibida). */
+    synchronized List<String> hiddenList() {
+        List<String> out = new ArrayList<>(hidden);
+        Collections.sort(out);
+        return out;
+    }
+
+    /** Fayl bor, lekin o'qilmadi (Keystore) — ro'yxat bo'sh ko'rinadi, o'zgartirish taqiqlanadi. */
+    synchronized boolean loadFailed() { return loadFailed; }
+
+    /** Bitta so'zni o'chiradi (yashirmaydi — yana yozilsa qayta o'rganiladi). Saqlash — save(). Fayl o'qilmagan bo'lsa — false. */
+    synchronized boolean remove(String word) {
+        if (loadFailed || word == null) return false;
+        if (words.remove(key(word)) == null) return false;
+        dirty++;
+        return true;
+    }
+
+    /** Yashirilgan so'zni qaytaradi (yana taklif qilinadi). Saqlash — save(). Fayl o'qilmagan bo'lsa — false. */
+    synchronized boolean unhide(String word) {
+        if (loadFailed || word == null) return false;
+        if (!hidden.remove(key(word))) return false;
+        dirty++;
+        return true;
+    }
+
+    /** Saqlanadigan matn (test uchun: o'chirilgan so'z faylga tushmasligini tekshirish). */
+    synchronized String snapshotForTest() { return snapshot(); }
 }

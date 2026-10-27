@@ -36,7 +36,26 @@ public final class SetupActivity extends Activity {
     private int textColor, mutedColor, cardColor, okColor, warnColor, accentColor;
     private LinearLayout setupCard;
     private TextView setupStatus, learnedInfo, privacyLink, spellStatus;
-    private Button setupBtn, clearBtn, clearEmojiBtn;
+    private Button setupBtn, viewBtn, clearBtn, clearEmojiBtn;
+
+    // "Klaviatura nimani biladi" (1.8.0 F3): ma'lumot faqat oyna ochiqligida xotirada, fonga o'tganda tashlanadi
+    private boolean visible;
+    private int learnedSeq;                                 // yopilgandan keyin kelgan fon natijasi tashlanadi
+    private android.app.AlertDialog learnedDialog, learnedConfirm;
+    private Lang learnedLang;
+    private java.util.List<PersonalWords.Item> learnedWords;
+    private java.util.List<PersonalPhrases.Item> learnedPhrases;
+    private java.util.List<String> learnedHidden;
+    private boolean learnedWordsFailed, learnedPhrasesFailed;
+    private final java.util.List<LearnedList.Row> learnedRows = new java.util.ArrayList<>();   // null — bo'lim sarlavhasi
+    private final java.util.List<String> learnedLabels = new java.util.ArrayList<>();
+    private android.widget.ArrayAdapter<String> learnedAdapter;
+    private android.widget.EditText learnedSearch;
+    private TextView learnedStatus, learnedEmpty;
+    private final android.os.Handler learnedHandler = new android.os.Handler(android.os.Looper.getMainLooper());
+    private final Runnable learnedFilter = new Runnable() {
+        @Override public void run() { fillLearned(); }
+    };
 
     @Override
     protected void onCreate(Bundle b) {
@@ -128,6 +147,10 @@ public final class SetupActivity extends Activity {
         learn.addView(learnedInfo);
         LinearLayout actions = new LinearLayout(this);
         actions.setOrientation(LinearLayout.HORIZONTAL);
+        viewBtn = linkButton("Köriş", new View.OnClickListener() {
+            @Override public void onClick(View v) { chooseView(); }
+        });
+        viewBtn.setContentDescription("Klaviatura eslab qolgan sözlarni köriş");
         clearBtn = linkButton("Sözlarni öçiriş", new View.OnClickListener() {
             @Override public void onClick(View v) { chooseClear(); }
         });
@@ -137,6 +160,7 @@ public final class SetupActivity extends Activity {
                 refresh();
             }
         });
+        actions.addView(viewBtn);
         actions.addView(clearBtn);
         actions.addView(clearEmojiBtn);
         learn.addView(actions);
@@ -186,6 +210,13 @@ public final class SetupActivity extends Activity {
 
     @Override protected void onResume() { super.onResume(); refresh(); }
 
+    @Override protected void onStart() { super.onStart(); visible = true; }
+
+    // Eslab qolinganlar oynasi ilova fonga o'tganda (yoki boshqa oyna ustiga chiqqanda) yopiladi — yelkadan qarash, "oxirgi ilovalar"
+    @Override protected void onPause() { closeLearned(); super.onPause(); }
+
+    @Override protected void onStop() { visible = false; closeLearned(); super.onStop(); }
+
     @Override public void onWindowFocusChanged(boolean hasFocus) {
         super.onWindowFocusChanged(hasFocus);
         if (hasFocus) refresh();          // klaviatura tanlash oynasi yopilganda
@@ -212,19 +243,24 @@ public final class SetupActivity extends Activity {
         new Thread(new Runnable() {
             @Override public void run() {
                 int words = 0, phrases = 0, hidden = 0;
+                boolean failed = false;
                 SecureFile.Codec codec = KeystoreCodec.get();
                 for (Lang l : Lang.ALL) {
                     PersonalWords pw = PersonalWords.get(dir, codec, l.personalSuffix);
                     words += pw.size();
                     hidden += pw.hiddenCount();
-                    phrases += PersonalPhrases.get(dir, codec, l.personalSuffix).size();
+                    PersonalPhrases pp = PersonalPhrases.get(dir, codec, l.personalSuffix);
+                    phrases += pp.size();
+                    failed |= pw.loadFailed() || pp.loadFailed();
                 }
                 final int w = words, ph = phrases, h = hidden;
+                final boolean fail = failed;
                 runOnUiThread(new Runnable() {
                     @Override public void run() {
                         learnedInfo.setText(w + " ta söz, " + ph + " ta ibora"
                                 + (KeystoreCodec.status() == 0 ? " · şifrlangan, faqat şu telefonda" : " · faqat şu telefonda"));
                         clearBtn.setEnabled(w + ph + h > 0);
+                        viewBtn.setEnabled(w + ph + h > 0 || fail);   // o'qilmagan fayl — oynada sababi ko'rsatiladi
                     }
                 });
             }
@@ -271,6 +307,237 @@ public final class SetupActivity extends Activity {
                 })
                 .setNegativeButton("Bekor qiliş", null)
                 .show();
+    }
+
+    // ---------- "Klaviatura nimani biladi" (1.8.0 F3): ko'rish, qidirish, bittalab o'chirish/qaytarish ----------
+    // MAXFIYLIK: yangi o'qish/saqlash yo'q — klaviatura bilan umumiy PersonalWords/PersonalPhrases nusxasi (bir jarayon, get()
+    // bir xil nusxani beradi — o'chirish klaviaturada darhol ko'rinadi, IME eski nusxani qayta yozib yubormaydi). Oyna FLAG_SECURE
+    // (skrinshot, "oxirgi ilovalar" rasmi — qora), fonga o'tganda yopiladi va ro'yxatlar tashlanadi; log, nusxa, ulashish yo'q.
+
+    /** Til tanlash: "Özbekça · 412 söz · 30 ibora" (sonlar fon oqimida — fayllar Keystore orqali ochiladi). */
+    private void chooseView() {
+        final java.io.File dir = getNoBackupFilesDir();
+        new Thread(new Runnable() {
+            @Override public void run() {
+                SecureFile.Codec codec = KeystoreCodec.get();
+                final String[] items = new String[Lang.ALL.length];
+                for (int i = 0; i < Lang.ALL.length; i++) {
+                    Lang l = Lang.ALL[i];
+                    PersonalWords pw = PersonalWords.get(dir, codec, l.personalSuffix);
+                    PersonalPhrases pp = PersonalPhrases.get(dir, codec, l.personalSuffix);
+                    int ph = pp.size(), h = pw.hiddenCount();
+                    items[i] = l.name + " · " + pw.size() + " söz" + (ph > 0 ? " · " + ph + " ibora" : "")
+                            + (h > 0 ? " · " + h + " yaşirilgan" : "") + (pw.loadFailed() || pp.loadFailed() ? " · ⚠" : "");
+                }
+                runOnUiThread(new Runnable() {
+                    @Override public void run() {
+                        if (!visible || isFinishing()) return;
+                        new android.app.AlertDialog.Builder(SetupActivity.this)
+                                .setTitle("Klaviatura nimani biladi")
+                                .setItems(items, new android.content.DialogInterface.OnClickListener() {
+                                    @Override public void onClick(android.content.DialogInterface d, int which) { showLearned(Lang.ALL[which]); }
+                                })
+                                .setNegativeButton("Bekor qiliş", null)
+                                .show();
+                    }
+                });
+            }
+        }, "sozlash-köriş").start();
+    }
+
+    /** Tanlangan til ro'yxatini fon oqimida oladi va oynani ochadi (ochiq bo'lsa — yangilaydi). */
+    private void showLearned(final Lang lang) {
+        final int seq = ++learnedSeq;
+        final java.io.File dir = getNoBackupFilesDir();
+        new Thread(new Runnable() {
+            @Override public void run() {
+                SecureFile.Codec codec = KeystoreCodec.get();
+                PersonalWords pw = PersonalWords.get(dir, codec, lang.personalSuffix);
+                PersonalPhrases pp = PersonalPhrases.get(dir, codec, lang.personalSuffix);
+                final java.util.List<PersonalWords.Item> words = pw.items();
+                final java.util.List<String> hidden = pw.hiddenList();
+                final java.util.List<PersonalPhrases.Item> phrases = pp.items(PersonalPhrases.MAX_ENTRIES);
+                final boolean wf = pw.loadFailed(), pf = pp.loadFailed();
+                runOnUiThread(new Runnable() {
+                    @Override public void run() {
+                        if (seq != learnedSeq || !visible || isFinishing()) return;   // oyna yopilgan — natija tashlanadi
+                        learnedLang = lang;
+                        learnedWords = words;
+                        learnedHidden = hidden;
+                        learnedPhrases = phrases;
+                        learnedWordsFailed = wf;
+                        learnedPhrasesFailed = pf;
+                        if (learnedDialog == null) openLearnedDialog();
+                        fillLearned();
+                    }
+                });
+            }
+        }, "sozlash-köriş").start();
+    }
+
+    private void openLearnedDialog() {
+        int p = (int) (20 * dp);
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setPadding(p, (int) (8 * dp), p, 0);
+        learnedStatus = text("Fayl öqilmadi — öçiriş mumkin emas", 13, false, warnColor);
+        learnedStatus.setVisibility(View.GONE);
+        box.addView(learnedStatus);
+        learnedSearch = new android.widget.EditText(this);
+        learnedSearch.setHint("Qidiriş");
+        learnedSearch.setSingleLine(true);
+        // Qidiruv matni o'rganilmaydi va taklif qilinmaydi (filtr maydoni + IME_FLAG_NO_PERSONALIZED_LEARNING, API 26 — konstanta)
+        learnedSearch.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_VARIATION_FILTER
+                | android.text.InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
+        learnedSearch.setImeOptions(android.view.inputmethod.EditorInfo.IME_FLAG_NO_EXTRACT_UI | 0x1000000);
+        learnedSearch.addTextChangedListener(new android.text.TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence c, int a, int b, int n) {}
+            @Override public void onTextChanged(CharSequence c, int a, int b, int n) {}
+            @Override public void afterTextChanged(android.text.Editable e) {
+                // katta ro'yxatda eski telefon qotmasin: yozish to'xtagach 150 ms dan keyin
+                learnedHandler.removeCallbacks(learnedFilter);
+                learnedHandler.postDelayed(learnedFilter, 150);
+            }
+        });
+        box.addView(learnedSearch, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+        learnedAdapter = new android.widget.ArrayAdapter<String>(this, android.R.layout.simple_list_item_1, learnedLabels) {
+            @Override public boolean areAllItemsEnabled() { return false; }
+            @Override public boolean isEnabled(int i) { return i < learnedRows.size() && learnedRows.get(i) != null; }
+            @Override public View getView(int i, View convert, android.view.ViewGroup parent) {
+                TextView t = (TextView) super.getView(i, convert, parent);
+                boolean header = !isEnabled(i);
+                t.setTypeface(header ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT);
+                t.setTextColor(header ? accentColor : textColor);
+                t.setTextIsSelectable(false);                  // matn tanlanmaydi, nusxa yo'q
+                return t;
+            }
+        };
+        android.widget.ListView list = new android.widget.ListView(this);
+        list.setAdapter(learnedAdapter);
+        list.setOnItemClickListener(new android.widget.AdapterView.OnItemClickListener() {
+            @Override public void onItemClick(android.widget.AdapterView<?> parent, View v, int i, long id) {
+                if (i < learnedRows.size() && learnedRows.get(i) != null) confirmLearned(learnedRows.get(i));
+            }
+        });
+        box.addView(list, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT,
+                (int) (getResources().getDisplayMetrics().heightPixels * 0.5f)));
+        learnedEmpty = text("", 15, false, mutedColor);
+        learnedEmpty.setGravity(Gravity.CENTER);
+        learnedEmpty.setPadding(0, (int) (24 * dp), 0, (int) (24 * dp));
+        box.addView(learnedEmpty);
+        list.setEmptyView(learnedEmpty);
+        learnedDialog = new android.app.AlertDialog.Builder(this)
+                .setTitle("Klaviatura nimani biladi — " + learnedLang.name)
+                .setView(box)
+                .setNegativeButton("Yopiş", null)
+                .create();
+        learnedDialog.setOnDismissListener(new android.content.DialogInterface.OnDismissListener() {
+            @Override public void onDismiss(android.content.DialogInterface d) { closeLearned(); }
+        });
+        // Skrinshot va "oxirgi ilovalar" rasmidan himoya — show() dan OLDIN
+        learnedDialog.getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE);
+        learnedDialog.show();
+    }
+
+    /** Ro'yxatni qayta quradi (LearnedList — asosiy oqimda, 23 000 yozuv JDK'da ≤ 300 ms). */
+    private void fillLearned() {
+        if (learnedDialog == null || learnedLang == null) return;
+        String filter = learnedSearch.getText().toString();
+        java.util.List<LearnedList.Row> rows = LearnedList.build(learnedWords, learnedPhrases, learnedHidden, filter, learnedLang);
+        int[] n = new int[3];
+        for (LearnedList.Row r : rows) n[r.kind]++;
+        String[] titles = {"Sözlar", "Iboralar", "Yaşirilgan"};
+        learnedRows.clear();
+        learnedLabels.clear();
+        int last = -1;
+        for (LearnedList.Row r : rows) {
+            if (r.kind != last) {
+                last = r.kind;
+                learnedRows.add(null);
+                learnedLabels.add(titles[r.kind] + " · " + n[r.kind]);
+            }
+            learnedRows.add(r);
+            learnedLabels.add(LearnedList.label(r));
+        }
+        learnedAdapter.notifyDataSetChanged();
+        boolean failed = learnedWordsFailed || learnedPhrasesFailed;
+        learnedStatus.setVisibility(failed ? View.VISIBLE : View.GONE);
+        learnedEmpty.setText(failed && rows.isEmpty() ? "Fayl öqilmadi — öçiriş mumkin emas"
+                : filter.trim().length() > 0 ? "Topilmadi" : "Hali heç narsa eslab qolinmagan");
+    }
+
+    /** Element bosilganda: söz/ibora — "Öçiriş", yaşirilgan — "Qaytariş". */
+    private void confirmLearned(final LearnedList.Row row) {
+        boolean failed = row.kind == LearnedList.PHRASE ? learnedPhrasesFailed : learnedWordsFailed;
+        if (failed) {
+            android.widget.Toast.makeText(this, "Fayl öqilmadi — öçiriş mumkin emas", android.widget.Toast.LENGTH_SHORT).show();
+            return;
+        }
+        final boolean unhide = row.kind == LearnedList.HIDDEN;
+        String msg = unhide ? "Bu söz yana taklif qilinadi."
+                : row.kind == LearnedList.WORD ? "Söz va u qatnaşgan iboralar öçiriladi. Yana yozsangiz, qayta örganiladi."
+                : "Bu ibora öçiriladi.";
+        learnedConfirm = new android.app.AlertDialog.Builder(this)
+                .setTitle(LearnedList.label(row))
+                .setMessage(msg)
+                .setPositiveButton(unhide ? "Qaytariş" : "Öçiriş", new android.content.DialogInterface.OnClickListener() {
+                    @Override public void onClick(android.content.DialogInterface d, int which) { applyLearned(row); }
+                })
+                .setNegativeButton("Bekor qiliş", null)
+                .create();
+        learnedConfirm.getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE);
+        learnedConfirm.show();
+    }
+
+    /** O'chirish/qaytarish — mavjud shifrlangan saqlash yo'li (save(): fon oqimi, atomar, Keystore ishlamasa yozilmaydi). */
+    private void applyLearned(LearnedList.Row row) {
+        learnedConfirm = null;
+        if (learnedLang == null) return;               // oyna allaqachon yopilgan
+        java.io.File dir = getNoBackupFilesDir();
+        SecureFile.Codec codec = KeystoreCodec.get();
+        PersonalWords pw = PersonalWords.get(dir, codec, learnedLang.personalSuffix);
+        PersonalPhrases pp = PersonalPhrases.get(dir, codec, learnedLang.personalSuffix);
+        boolean ok;
+        if (row.kind == LearnedList.WORD) {
+            ok = pw.remove(row.word);
+            if (ok) {
+                pw.save();
+                // söz iboralardan ham ketadi (onHide dagi kabi); o'qilmagan ibora fayliga tegilmaydi
+                if (!pp.loadFailed()) { pp.forget(row.word); pp.save(); }
+            }
+        } else if (row.kind == LearnedList.PHRASE) {
+            ok = pp.remove(row.ctx, row.word);
+            if (ok) pp.save();
+        } else {
+            ok = pw.unhide(row.word);
+            if (ok) pw.save();
+        }
+        android.widget.Toast.makeText(this, !ok ? "Öçirib bölmadi" : row.kind == LearnedList.HIDDEN ? "Qaytarildi" : "Öçirildi",
+                android.widget.Toast.LENGTH_SHORT).show();
+        showLearned(learnedLang);
+        refresh();
+    }
+
+    /** Oynani yopadi va xotiradagi nusxani tashlaydi (fonga o'tganda ham). */
+    private void closeLearned() {
+        learnedSeq++;
+        learnedHandler.removeCallbacks(learnedFilter);
+        android.app.AlertDialog d = learnedDialog, c = learnedConfirm;
+        learnedDialog = null;
+        learnedConfirm = null;
+        learnedWords = null;
+        learnedPhrases = null;
+        learnedHidden = null;
+        learnedLang = null;
+        learnedRows.clear();
+        learnedLabels.clear();
+        if (learnedAdapter != null) learnedAdapter.notifyDataSetChanged();
+        learnedAdapter = null;
+        learnedSearch = null;
+        learnedStatus = null;
+        learnedEmpty = null;
+        if (c != null && c.isShowing()) c.dismiss();
+        if (d != null && d.isShowing()) d.dismiss();      // onDismiss → closeLearned qayta: hammasi allaqachon null
     }
 
     private void info(String title, CharSequence body) {

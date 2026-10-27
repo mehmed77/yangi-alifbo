@@ -6,6 +6,15 @@ Format: eng yangisi tepada. Har vazifa oxirida "Chiqarilmagan" bo'limiga yozing;
 (`app/build.gradle.kts` va `build-apk.sh` dagi versiya bilan bir xil).
 
 ## Chiqarilmagan
+### Qo'shildi
+- **Klaviatura nimani biladi (1.8.0 F3, `LearnedList`):** Sozlamalar → Eslab qoliş → "Köriş": til bo'yicha eslab qolingan
+  so'zlar (`salom · 37`), iboralar (`katta → rahmat · 9`, `▸` — gap boshi, ko'pi bilan 1000 tasi) va yashirilgan takliflar;
+  qidiruv (eski alifbo/kirill ham), bittalab "Öçiriş" (so'z — u qatnashgan iboralar bilan) yoki "Qaytariş". Klaviatura
+  takliflarida darhol ko'rinadi (bir jarayon, bitta nusxa). Oyna `FLAG_SECURE`, fonga o'tganda yopiladi va ro'yxat xotiradan
+  tashlanadi; log/eksport/nusxa yo'q. Yangi o'qish yoki saqlash yo'q — mavjud shifrlangan fayllar va `save()`; o'qilmagan faylda
+  o'zgartirish taqiqlanadi ("Fayl öqilmadi — öçiriş mumkin emas"). `PersonalWords.items/hiddenList/remove/unhide/loadFailed`,
+  `PersonalPhrases.items/remove/loadFailed` (faqat yangi metodlar). 3000 so'z + 20 000 ibora: nusxa + ro'yxat JDK'da ~25 ms
+  (`tests/LearnedListTest.java`, 74 tekshiruv). APK +0 assets.
 
 ## 1.7.0 — 2026-10-27 (versionCode 17)
 Funksiyalarni `product-ideas` tanladi (ilmiy asos: Bast va b. ACL 2023, Náplava LREC 2018, TapFix 2025), kod agentlari

@@ -215,4 +215,44 @@ public final class PersonalPhrases {
     void setFile(File f) { file = f; }
     void setCodec(SecureFile.Codec c) { codec = c; }
     void reload() { map.clear(); entries = 0; load(); }
+
+    // ---------- "Klaviatura nimani biladi" (1.8.0 F3, LearnedList): faqat ekranda ko'rsatish va bittalab o'chirish ----------
+    /** Ko'rsatish uchun nusxa: kontekst ("<s>", "so'z" yoki "so'z1 so'z2"), keyingi so'z, soni. */
+    static final class Item {
+        final String ctx, word;
+        final int count;
+        Item(String ctx, String word, int count) { this.ctx = ctx; this.word = word; this.count = count; }
+    }
+
+    /** Iboralar nusxasi — soni bo'yicha kamayib (teng sonda alifbo), ko'pi bilan max ta. */
+    synchronized List<Item> items(int max) {
+        List<Item> out = new ArrayList<>(entries);
+        for (Map.Entry<String, HashMap<String, Next>> e : map.entrySet())
+            for (Map.Entry<String, Next> n : e.getValue().entrySet()) out.add(new Item(e.getKey(), n.getKey(), n.getValue().count));
+        Collections.sort(out, new Comparator<Item>() {
+            @Override public int compare(Item a, Item b) {
+                if (a.count != b.count) return b.count - a.count;
+                int c = a.ctx.compareTo(b.ctx);
+                return c != 0 ? c : a.word.compareTo(b.word);
+            }
+        });
+        return out.size() > max ? new ArrayList<>(out.subList(0, Math.max(0, max))) : out;
+    }
+
+    /** Fayl bor, lekin o'qilmadi (Keystore) — o'zgartirish taqiqlanadi. */
+    synchronized boolean loadFailed() { return loadFailed; }
+
+    /** Bitta iborani o'chiradi; bo'sh qolgan kontekst ham o'chadi. Saqlash — save(). Fayl o'qilmagan bo'lsa — false. */
+    synchronized boolean remove(String ctx, String word) {
+        if (loadFailed || ctx == null || word == null) return false;
+        HashMap<String, Next> m = map.get(ctx);
+        if (m == null || m.remove(word) == null) return false;
+        entries--;
+        if (m.isEmpty()) map.remove(ctx);
+        dirty++;
+        return true;
+    }
+
+    /** Kontekstlar soni (test uchun: bo'sh kontekst o'chganini tekshirish). */
+    synchronized int contexts() { return map.size(); }
 }

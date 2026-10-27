@@ -122,4 +122,8 @@ java -Dstdout.encoding=UTF-8 -cp "$OUT" uz.yangialifbo.keyboard.SpaceSplitTest $
 javac -encoding UTF-8 -d "$OUT" $CORE $K/WordAtCursor.java tests/WordAtCursorTest.java
 java -Dstdout.encoding=UTF-8 -cp "$OUT" uz.yangialifbo.keyboard.WordAtCursorTest $A
 
+# 1.8.0 F3: "Klaviatura nimani biladi" — eslab qolinganlar ro'yxati, bittalab o'chirish/qaytarish, loadFailed, saqlash ko'rinishi, tezlik
+javac -encoding UTF-8 -d "$OUT" $CORE $K/Lang.java $K/LearnedList.java tests/LearnedListTest.java
+java -Dstdout.encoding=UTF-8 -cp "$OUT" uz.yangialifbo.keyboard.LearnedListTest
+
 echo "OK: barcha testlar o'tdi"
