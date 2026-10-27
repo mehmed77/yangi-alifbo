@@ -15,7 +15,8 @@ lotin matnni yangi alifboga o'giradi. Manbalar va litsenziyalar: [docs/LANGUAGE-
 - Diqqat: lug'atning bir qismi GPL-3.0 litsenziyali uz-hunspell'dan olingan — ilovani ochiq kodli (GPL-3.0) holda tarqatish tavsiya etiladi.
 - Faqat o'zbekcha klaviaturada, oddiy matn maydonlarida ishlaydi (parol/email/manzilda — yo'q).
   Kursordan oldingi matn (100 belgigacha) faqat taklif tanlash va ⌫ dan surib o'chirishda so'z chegarasini topish uchun
-  o'qiladi (surish tugashi bilan tashlanadi) va saqlanmaydi.
+  o'qiladi (surish tugashi bilan tashlanadi) va saqlanmaydi. Kursor so'z ichida bo'lsa (söz ustida tuzatiş) — kursordan
+  keyingi 32 belgigacha ham o'qiladi, faqat xotirada; parol, email, manzil, ism maydonlari va inkognito rejimida — yo'q.
   Imlo tekshiruvi (yoqilgan bo'lsa) boshqa ilovalar so'zlarini faqat tekshiradi — saqlamaydi, o'rganmaydi.
   Yagona istisno — asboblar panelidagi "Aa": faqat bosilganda belgilangan yoki butun maydon matnini yangi alifboga
   (bosib turilsa — Ўзбекча yoki eski lotinga) o'giradi; matn saqlanmaydi (parol, email, URL, raqam maydonlarida ishlamaydi).

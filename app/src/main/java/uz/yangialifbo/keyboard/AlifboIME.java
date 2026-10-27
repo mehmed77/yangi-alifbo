@@ -955,6 +955,8 @@ public final class AlifboIME extends InputMethodService
         // Almashtirish taklifi — faqat shu sessiyada ko'rsatilmaydi (diskka yozilmaydi)
         if (word.equals(swapShown)) { swapMuted.add(PersonalWords.key(swapTyped)); swapShown = null; updateSuggestions(); return; }
         if (EmojiData.isEmoji(word)) return;   // emoji shaxsiy lug'atda yashirilmaydi
+        // Ikki so'zli taklif (SpaceSplit) — shaxsiy faylga hech qachon yozilmaydi (yozilgan matnning bo'lingan shakli, privacy-guard)
+        if (word.indexOf(' ') >= 0) return;
         convOrig = null;
         // Taklifni bosib turish: bu so'z boshqa taklif qilinmaydi (inkognito rejimda hech narsa yozilmaydi)
         if (incognito || personal == null || activePack() == null) return;   // til hali yuklanmoqda — eski tilga yozilmasin
@@ -969,7 +971,8 @@ public final class AlifboIME extends InputMethodService
         // Boshqa joylashuvdagi so'z taklifi: oddiy taklif yo'liga HECH QACHON tushmaydi (o'rganilmasin — privacy-guard)
         if (swapShown != null && word.equals(swapShown)) { if (!pickSwap()) updateSuggestions(); return; }
         if (EmojiData.isEmoji(word)) { pickEmoji(word); return; }
-        if (rec != null && pickRecorrect(word, rec)) return;   // söz ustida tuzatiş — butun so'z almashadi
+        // Söz ustida tuzatiş — butun so'z almashadi; matn o'zgargan bo'lsa (boshqa kontekst uchun taklif) — o'rganmasdan yangilash
+        if (rec != null) { if (!pickRecorrect(word, rec)) updateSuggestions(); return; }
         convOrig = null;
         candidates.setHint(null);
         InputConnection ic = getCurrentInputConnection();

@@ -77,6 +77,7 @@ Boshqa joylar: `app/src/main/assets/` (lug'at, n-gram, blocklist, emoji), `tests
      (`WordAtCursor.AFTER_WINDOW`, söz ustida tuzatiş, D-049; foydalanuvchi roziligi 2026-10-27) — faqat xotirada, keyingi
      yangilanishgacha, hech narsa saqlanmaydi/o'rganilmaydi; parol va o'rganilmaydigan maydonlarda (`learnField`, `sensitiveField` —
      o'qishdan OLDIN tekshiriladi) umuman o'qilmaydi; matn oxirida yozilayotganda qayta o'qilmaydi (`afterEmpty`).
+     Bundan tashqari faqat `NumberWords` kursordan keyingi 1 belgini (raqam davom etadimi) o'qiydi (D-036).
      Bufer o'qilmaydi. Log, analitika yo'q.
      **Yagona istisno:** "Aa" konvertor — faqat foydalanuvchi bosganda belgilangan yoki butun maydon matnini o'qiydi
      (`getExtractedText`); asl matn faqat xotirada, ⌫ bilan bekor qilish uchun keyingi tugmagacha (D-023).
