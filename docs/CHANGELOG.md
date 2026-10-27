@@ -31,6 +31,14 @@ Format: eng yangisi tepada. Har vazifa oxirida "Chiqarilmagan" bo'limiga yozing;
   (`tools/extra_words_uz.txt`). Emoji: `kompyuter` → 💻 qo'lda ro'yxatda (chastotali so'z bo'lib qolgani uchun).
 - Qayta qurildi: uz_words, uz_ngrams, uz_suffixes, uz_letters, swap_uz, emoji_kw_uz; Ўзбекча (lotin chastotasidan) — uzc_words,
   uzc_ngrams, uzc_letters, swap_uzc. APK +1.1 KB (siqilgan).
+### Qo'shildi (1.7.0 F2)
+- **Tushib qolgan bo'sh joy (`SpaceSplit`):** `olibkeldim` → takliflarda `olib keldim`, böşliq o'rniga qo'shni harf bosilgan
+  bo'lsa ham (`olibnkeldim`, ru `приветмкак` → `привет как`, en `thankyou` → `thank you`). Faqat taklif (D-013), tanlansa ikki so'z
+  yoziladi; ikki so'zli taklif shaxsiy lug'atga **o'rganilmaydi**; yangi o'qish/saqlash/assets yo'q. Lug'atdagi so'z, davomi bor
+  so'z, qo'shimchali shakl, gap o'rtasidagi ism, KATTA harf, raqam, shaxsiy so'z, qo'pol/yashirilgan bo'lak — bo'linmaydi.
+  O'lchov (`tests/SpaceEval.java`, docs/TESTING.md): yolg'on bo'linish barcha tillarda ≤ 0.3% (FP3 ≤ 0.17%) — tiklash (top-3)
+  uz 53–55%, uzc 69–71%, ru 61–62%, en 75–78%. Rejadagi R3 ≥ 75% mezoni uz va ru'da bajarilmadi (lug'at chastotalari yetishmaydi) —
+  yoqiq qoldirish/o'chirish koordinator qarori (`Predictor.spaceSplit`).
 
 ## 1.6.0 — 2026-10-26 (versionCode 16)
 Funksiyalarni `product-ideas` tanladi, uchta kod agenti parallel yozdi, `tester`, `privacy-guard`, `linguist` tekshirdi.

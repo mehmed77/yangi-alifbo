@@ -11,6 +11,7 @@ import java.util.Set;
  *
  * Ustuvorlik tartibi (yuqoridagisi birinchi):
  *   0. Aralash yozuv tuzatishi (fixMixed), ingliz apostrofsiz qisqartma, xato so'z tuzatishi (Corrector; faqat taklif)
+ *   0½. "O'lik" so'zni ikki so'zga bo'lish — tushib qolgan bo'sh joy (SpaceSplit, 1.7.0 F2; faqat taklif)
  *   1. Shaxsiy trigram, shaxsiy bigram, umumiy trigram, umumiy bigram (prefiksga mos)
  *   2. Kontekst bo'yicha hech narsa yo'q (verguldan keyin) — gap boshi ro'yxati
  *   3. (so'z yozilayotgan bo'lsa) foydalanuvchi ko'p yozgan so'zlar, keyin umumiy lug'at
@@ -52,9 +53,29 @@ public final class Predictor {
     public Suffixes sfx;
     public boolean suffixComplete = true;
     public boolean suffixGuard = true;
+    /**
+     * Tushib qolgan bo'sh joy (1.7.0 F2): "o'lik" so'z ikki ma'lum so'zga bo'linsa — taklif "chap o'ng" (salomqalaysan →
+     * salom qalaysan; faqat taklif, D-013). Tuzatishlardan keyin. Ikki so'zli taklif o'rganilmaydi (AlifboIME.onPick).
+     */
+    public boolean spaceSplit = true;
     /** UzMorph/Suffixes uchun lug'at chastotasi (yo'q bo'lsa −1). */
     private final UzMorph.Dict md = new UzMorph.Dict() {
         @Override public int freq(String key) { Suggester d = dict; return d == null ? -1 : d.freq(key); }
+    };
+    /**
+     * SpaceSplit uchun ma'lumot: lug'at chastotasi million so'zga (tillar lug'ati turli hajmdagi korpusdan — chegara bitta
+     * o'lchovda), umumiy bigram, qo'shimchali shakl (faqat uz to'liq paketda), lug'atdagi so'z boshi (imlo lug'ati ham).
+     */
+    private final SpaceSplit.Model sm = new SpaceSplit.Model() {
+        @Override public int freq(String key) {
+            Suggester d = dict;
+            if (d == null) return -1;
+            int f = d.freq(key);
+            return f <= 0 ? f : (int) Math.max(1, Math.round(f * 1e6 / Math.max(1, d.totalFreq())));
+        }
+        @Override public int count(String a, String b) { NgramModel g = base; return g == null ? 0 : g.count(bkey(a), bkey(b)); }
+        @Override public boolean wellFormed(String key) { return sfx != null && Suffixes.wellFormed(key, md); }
+        @Override public boolean continues(String prefix) { Suggester d = dict; return d != null && d.hasContinuation(prefix, 0); }
     };
 
     /** Kursordan oldingi matndan olingan kontekst. */
@@ -239,6 +260,16 @@ public final class Predictor {
             keys.add(k);
         }
 
+        // Tushib qolgan bo'sh joy (1.7.0 F2): tuzatish/tiklashdan keyingi bo'sh o'rin (boshqa nomzod yo'q bo'lsa — o'rtada)
+        if (spaceSplit && !c.prefix.isEmpty() && keys.size() < n && splittable(c, pref))
+            for (String k : SpaceSplit.splits(pref, lang, sm, SpaceSplit.MAX_OUT)) {
+                if (keys.size() >= n || seen.contains(k)) continue;
+                int sp = k.indexOf(' ');
+                if (rejected(k.substring(0, sp)) || rejected(k.substring(sp + 1))) continue;   // qo'pol yoki yashirilgan bo'lak
+                seen.add(k);
+                keys.add(k);
+            }
+
         String bpref = c.prefix.isEmpty() ? "" : lang.canonical(c.prefix);
         if (contextRank) {
             // 1.5.0 F3: barcha manbalar bitta havzada ball bilan (ContextRanker) — hozircha o'chiq (docs/TESTING.md o'lchovi)
@@ -373,6 +404,26 @@ public final class Predictor {
         return false;
     }
 
+    /**
+     * Yozilayotgan so'zni bo'lish mumkinmi (SpaceSplit): kamida MIN_LEN belgi, faqat harf/apostrof, lug'atda yo'q, lug'atda
+     * davomi yo'q (imlo lug'atidagi ham), shaxsiy so'z emas (≥ MIN_COUNT), uz'da qo'shimchali shakl emas (tugagan yoki yozilayotgan),
+     * BUTUNLAY KATTA emas, gap o'rtasida bosh harf bilan emas (Abdulaziz — ism bo'lishi mumkin).
+     */
+    private boolean splittable(Context c, String pref) {
+        final Suggester d = dict;
+        String w = c.prefix;
+        if (d == null || pref.length() < SpaceSplit.MIN_LEN) return false;
+        for (int i = 0; i < w.length(); i++) if (!wordChar(w.charAt(i))) return false;
+        if (w.equals(w.toUpperCase(Locale.ROOT))) return false;
+        if (Character.isUpperCase(w.charAt(0)) && !c.sentenceStart()) return false;
+        // Davomi bor (imlo lug'atidagi f=0 so'z ham: teriqanotli → teriqanotlilar) — o'sha so'z yozilayotgan bo'lishi mumkin
+        if (d.contains(pref) || d.hasContinuation(pref, 0)) return false;
+        if (usePersonal && words != null && words.count(pref) >= PersonalWords.MIN_COUNT) return false;
+        if (sfx == null) return true;
+        // Qo'shimchali shakl — tugagan (universitetlarimizda) yoki hali yozilayotgan (kuraşnin → kuraşning; corrections kabi)
+        return !Suffixes.wellFormed(pref, md) && !(pref.length() >= 6 && !sfx.complete(pref, 1, md, null).isEmpty());
+    }
+
     /** Lug'atdagi ko'rinishi kichik harf bilan boshlanadi (atoqli ot emas). */
     private boolean lowerForm(String key) {
         String f = dict.form(key);
@@ -463,12 +514,24 @@ public final class Predictor {
 
     /** Ko'rinish: atoqli otlar bosh harf bilan; yozilgan harflar katta-kichikligi; gap boshida — bosh harf. */
     private String display(String key, Context c) {
+        // Bo'linish taklifi (SpaceSplit): har bo'lak o'z ko'rinishida; birinchisi yozilganga mos, ikkinchisi lug'atdagidek
+        int sp = key.indexOf(' ');
+        if (sp > 0) {
+            String l = form(key.substring(0, sp)), r = form(key.substring(sp + 1));
+            return (c.prefix.isEmpty() ? l : Suggester.matchCase(l, c.prefix)) + " " + r;
+        }
+        String form = form(key);
+        if (!c.prefix.isEmpty()) return Suggester.matchCase(form, c.prefix);
+        return form;   // gap boshidagi bosh harf — klaviatura Shift holatiga qarab (predict(c, n, capitalize))
+    }
+
+    /** Kalitning ko'rinishi: shaxsiy (yozilgandek), lug'atdagi yoki kalitning o'zi; tutuq yoqiq bo'lsa ' → ʼ. */
+    private String form(String key) {
         String form = null;
         if (words != null) form = words.form(key);
         if (form == null && dict != null) form = dict.form(key);
         if (form == null) form = key;
         if (tutuq && lang.oldLatin) form = form.replace('\'', 'ʼ');
-        if (!c.prefix.isEmpty()) return Suggester.matchCase(form, c.prefix);
-        return form;   // gap boshidagi bosh harf — klaviatura Shift holatiga qarab (predict(c, n, capitalize))
+        return form;
     }
 }

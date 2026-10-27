@@ -960,8 +960,9 @@ public final class AlifboIME extends InputMethodService
         CharSequence before = ic.getTextBeforeCursor(64, 0);
         String cur = Suggester.currentWord(before);
         boolean ss = sentenceStart(before, cur.length());
-        // Tanlangan so'z o'rganiladi: bashorat (so'z boshi yo'q) yoki so'z boshini foydalanuvchi o'zi yozgan bo'lsa
-        boolean mine = cur.isEmpty() || (!tainted && typedByUser(ownStart, cur.length()));
+        // Tanlangan so'z o'rganiladi: bashorat (so'z boshi yo'q) yoki so'z boshini foydalanuvchi o'zi yozgan bo'lsa.
+        // Ikki so'zli taklif (SpaceSplit: "salom qalaysan") o'rganilmaydi — shaxsiy lug'atga bo'sh joyli "so'z" tushmasin
+        boolean mine = (cur.isEmpty() || (!tainted && typedByUser(ownStart, cur.length()))) && word.indexOf(' ') < 0;
         if (mine && canLearn() && !neverLearn(word)) {
             personal.learn(word, ss);
             personal.saveIfDirty(20);

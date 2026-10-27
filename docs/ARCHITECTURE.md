@@ -162,6 +162,8 @@ Predictor.predict(context, 3, shift):
    0. corrections()  — prefiks ≥3 harf, lug'atda/shaxsiyda yo'q, korpusda uchragan davomi yo'q → Corrector.correct
       suffixGuard (1.6.0 F1, faqat uz): lug'atda yo'q, lekin o'zak + qo'shimchalar (Suffixes.wellFormed = UzMorph.analyzable:
       jamiyati, sudi) — nomzodlardan faqat skelet juftligi (xayotga → hayotga) va f ≥ SUFFIX_KEEP_FREQ (bizing → bizning) qoladi
+   0½. SpaceSplit (1.7.0 F2, spaceSplit) — "o'lik" prefiks (≥ 5, lug'atda yo'q, davomi yo'q, qo'shimchali shakl emas) ikki
+      so'zga: "salom qalaysan" (bo'sh o'ringa; boshqa nomzod yo'q — o'rtada); display — har bo'lak o'z ko'rinishida
    1. PersonalPhrases trigram  2. bigram (usePersonal)  3. NgramModel trigram  4. bigram (16 tagacha davom, 1.5.0)
    5. PersonalWords.suggest(prefix)  6. Suggester.suggest(prefix)
    6½. suffixComplete (1.6.0 F1, faqat uz, contextRank=false): FAQAT bo'sh qolgan o'rinlarga Suffixes.complete —
@@ -194,6 +196,18 @@ CandidateView.setSuggestions(String[]) — 0-element o'rtada qalin
   parol/texnik/inkognito maydon, "Kirillda yozing — lotinda chiqsin" (D-027). Yangi o'qish yo'q (o'sha 100 belgi; `pickSwap` — 64,
   `onPick` bilan bir xil), hech narsa saqlanmaydi.
 Takliflar faqat: o'zbekcha klaviatura, `fieldSuggest`, sozlama yoqilgan, tanlov yo'q.
+
+### Tushib qolgan bo'sh joy (1.7.0 F2, `SpaceSplit`)
+- `salomqalaysan` → `salom qalaysan`, böşliq o'rniga qo'shni harf ham (`salombqalaysan`; uz/en `cvbnm`, ru `смитьб`, uzc `смить` —
+  `Layouts` dagi böşliq oralig'i, test bilan). Faqat taklif (D-013): tanlansa `onPick` "salom qalaysan " yozadi; ikki so'zli
+  taklif **o'rganilmaydi** (`AlifboIME.onPick`: `mine` sharti `word.indexOf(' ') < 0`) — shaxsiy lug'atga bo'sh joyli "so'z" tushmaydi.
+- Qachon: `Predictor.splittable` — prefiks ≥ 5 harf, faqat harf/apostrof, lug'atda yo'q, korpusda uchragan davomi yo'q, shaxsiy
+  < 2 marta, uz'da qo'shimchali shakl emas (tugagan yoki yozilayotgan), BUTUNLAY KATTA emas, gap o'rtasida bosh harf bilan emas.
+  Tuzatish va tiklashdan keyin (bo'sh qolgan o'ringa).
+- Bo'linish (`SpaceSplit.splits`): bo'laklar ≥ 2 harf; chastota million so'zga (`Predictor` adapteri — tillar lug'ati turli
+  korpusdan); qabul — umumiy bigram "chap o'ng" bor **yoki** ikkala bo'lak ≥ `minFreq(til)` (uz 5, uzc 2, ru 10, en 2) va ≥ 3 harf;
+  yasama so'z chegarasi rad (chap + o'ngning 2 harfi lug'atdagi so'z boshi: `sovrin|dorlar`, `пере|прыгнул`). Qo'pol/yashirilgan
+  bo'lak — yo'q. Yangi o'qish va saqlash yo'q (o'sha 100 belgilik `Context`), yangi assets yo'q.
 
 ## Emoji oqimi
 `,` bosib turish (alt = `Layouts.EMOJI_HINT`) yoki sym sahifadagi `EMOJI` tugmasi → `showEmoji()` →
@@ -269,6 +283,7 @@ Codec:
 | Kontekst oynasi | kursordan oldin 100 belgi | `Predictor.WINDOW` |
 | Tuzatish | ≥3 harf, masofa 1, qo'shni harf bonusi 0.7, shaxsiy +100 | `Corrector`, `Predictor` |
 | Apostrofsiz tiklash | ≥2 harf, variant ≥ 5× yozilgan shakldan (to'ldirishda lug'atdagi shakldan 20×), bigram ×5, ≤ 2 aniq variant | `Predictor.RESTORE_*`, `SkeletonIndex` |
+| Tushib qolgan bo'sh joy | so'z ≥ 5, bo'lak ≥ 2 (2 harfli — faqat bigram bilan), ≤ 2 taklif; bigramsiz bo'lak ≥ uz 5 / uzc 2 / ru 10 / en 2 (million so'zga) | `SpaceSplit` (SpaceEval bilan sozlangan) |
 | Noto'g'ri joylashuv | ≥ 3 harf (moslangan), ≤ 8 nomzod, top 15 000 so'z (uz 22 000), uz o'zak+qo'shimcha ≥ 5 harf | `LayoutSwap` |
 | Qo'shimchali shakllar | kalit ≥ 4 harf, o'zak ≥ 3 harf (fe'l — `SHORT_VERB`) va f ≥ 3, ≤ 3 o'zak, natija ≤ 24 harf; jadval: o'zak f ≥ 20, sanoq ≥ 3; to'g'ri shaklga ham tuzatish — nomzod f ≥ 100 | `Suffixes`, `Predictor.SUFFIX_KEEP_FREQ` (SuffixEval bilan sozlangan) |
 | Oxirgi emojilar | 32 | `EmojiRecents.MAX` |
