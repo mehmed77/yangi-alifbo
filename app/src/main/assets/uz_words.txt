@@ -26720,7 +26720,7 @@ forsçala	0
 forsçalaş	0
 Fort	3
 fortepiano	1
-Fortepyano	1
+fortepyano	1
 fortepyanoçi	0
 fortifikator	0
 fortifikatsion	0
@@ -65620,6 +65620,7 @@ oçmay	1
 oçmayapti	4
 oçmaydi	3
 oçmi	2
+oçmoq	1
 oçmoqda	3
 oçmoqçi	5
 oçmoqçiman	5
@@ -79869,7 +79870,7 @@ reyestrli	0
 reyka	0
 reykala	0
 reykali	0
-reykyavik	1
+Reykyavik	1
 reykyaviklik	0
 reynveyn	0
 reys	7
@@ -111855,6 +111856,7 @@ yuvmaganman	1
 yuvmang	1
 yuvmasdan	1
 yuvmayman	1
+yuvmoq	1
 yuvmoqda	5
 yuvmoqçi	1
 yuvmoqçiman	1
@@ -117542,6 +117544,7 @@ zöğota	0
 ölmaydigan	0
 ölmayman	1
 ölmaymiz	1
+ölmoq	1
 ölmoqda	4
 ölmoqçiman	1
 ölpon	0
@@ -117807,6 +117810,7 @@ zöğota	0
 öpkaçilik	0
 öpma	1
 öpmagan	3
+öpmoq	1
 öpmoqda	2
 öpmoqçi	4
 öpmoqçiman	1
@@ -119883,6 +119887,7 @@ zöğota	0
 öçmas	0
 öçmasligi	1
 öçmaslik	0
+öçmoq	1
 öçoq	0
 öçoqboşi	0
 öçoqli	0

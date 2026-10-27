@@ -3,3 +3,7 @@
 # Chastota korpusdagi uchrashiga yaqin (uzbek_corpus + processed.csv: telegram* 22, instagram 1, facebook 15), shovqinsiz.
 Telegram	10
 Instagram	5
+# Fe'l: tuslangan shakllari ko'p (yuvaman 18, yuvadi 16, yuvdi 15), lekin lug'atda yuvgan yo'q — add_moq_verbs -gan sharti to'sadi
+yuvmoq	1
+# Xuddi shunday: öçdi 22, öçib 9 — öçgan yo'q
+öçmoq	1

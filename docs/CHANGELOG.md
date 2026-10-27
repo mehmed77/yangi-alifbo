@@ -6,6 +6,17 @@ Format: eng yangisi tepada. Har vazifa oxirida "Chiqarilmagan" bo'limiga yozing;
 (`app/build.gradle.kts` va `build-apk.sh` dagi versiya bilan bir xil).
 
 ## Chiqarilmagan
+### Tuzatildi (linguist 1.7.0 bahosi, 2026-10-27)
+- **Noto'g'ri fe'l zanjirlari:** yangi `-moq` o'zaklari bilan oddiy so'zlar fe'l deb tahlil qilinardi (`bilan` = bil+a+n,
+  `oldin` = ol+di+n, `oltin` = ol+ti+n) — `kelan, yozan, keldin, kelmak, yozmak` to'g'ri shakl hisoblanardi, `adaşd` → adaşdin.
+  `UzMorph.follows`: `-a/-di/-ti/-i` dan keyin nisbat (`-n -t -in -ir -iz`), `-k`, `-çi` yo'q; `-k` faqat `di/ti/sa/mi` dan keyin
+  (`kettik, bormikin, olmadimikin` qoladi); bog'lama `-ki` (`olibdiki, keldiki, menikida`). Jadval qayta qurildi (943 zanjir).
+- **2 harfli fe'llar:** `öl öp öç oç` (`öpib` endi `ötib` ga tuzatilmaydi, `öpibdi`), `yuvmoq` (`yuvyapm` → yuvyapman);
+  `fortepyano` kichik, `Reykyavik` bosh harf bilan.
+- **Tushib qolgan bo'sh joy:** bo'laklar umumiy bigramda bo'lsa yasama so'z chegarasi tekshirilmaydi: `nimagap` → `nima gap`,
+  `немогу` → `не могу`. SpaceEval (R3, 3 urug'): uz 54.8 → 55.5, uzc 70.0 → 70.8, ru 61.3 → 62.7, en 76.2 → 79.1%; yolg'on
+  bo'linish oshmadi. Qo'shimchalar: to'ldirish 43.3% va yolg'on tuzatish 1.4% o'zgarmadi; imlo yolg'on chizig'i
+  0.57/0.49/0.52 → 0.56/0.49/0.51%.
 ### Tuzatildi (linguist topilmalari, D-044)
 - **Qo'shimchalar tartibi:** ravishdoshga ot qo'shimchalari taklif qilinmaydi (`olibn` ↛ olibni, `bilib` ↛ bilibni/bilibga,
   `kelib` ↛ kelibir), faqat shaxs/bog'lama (`bilibman`, `kelibdi`, `olibdir`) — `-moq` lug'atda bo'lsa ham, bo'lmasa ham;

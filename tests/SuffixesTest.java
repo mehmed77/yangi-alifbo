@@ -196,6 +196,15 @@ public class SuffixesTest {
         for (String w : new String[]{"jamiyati", "sudi", "saylovi"}) expect(Suffixes.wellFormed(w, real), "wellFormed: " + w);
         for (String w : new String[]{"builan", "ularniing", "majvud", "kitob", "bilan"}) expect(!Suffixes.wellFormed(w, real), "wellFormed emas: " + w);
         expect(!Suffixes.wellFormed(null, real) && !Suffixes.wellFormed("sudi", null), "null — false");
+        // Yangi -moq o'zaklari bilan noto'g'ri zanjirlar (linguist 2026-10-27): a/di/ti/i + nisbat/-k yo'q, -k faqat di/ti/sa/mi dan keyin
+        for (String w : new String[]{"kelan", "yozan", "boran", "keldin", "kelmak", "yozmak", "keltin"})
+            expect(!Suffixes.wellFormed(w, real), "noto'g'ri zanjir — wellFormed emas: " + w);
+        for (String w : new String[]{"kettik", "bormikin", "olmadimikin", "aytayaptiki", "qolay", "qilayapti", "çiqayapti",
+                "birlaşaylik", "olibdiki", "bilibdiki", "oçibdimi", "öpib", "yuvyapman", "menikida", "yozmasak"})
+            expect(Suffixes.wellFormed(w, real), "to'g'ri shakl — wellFormed: " + w);
+        expect(!UzMorph.follows("a", "n") && !UzMorph.follows("di", "n") && !UzMorph.follows("ti", "n") && !UzMorph.follows("ma", "k")
+                && UzMorph.follows("ti", "k") && UzMorph.follows("mi", "k") && UzMorph.follows("di", "ki") && !UzMorph.follows("a", "ki")
+                && !UzMorph.follows("ki", "y") && UzMorph.follows("ki", "da") && UzMorph.follows("a", "y"), "follows: a/di/ti/i, -k, -ki");
 
         // 10. Predictor.corrections: to'g'ri tuzilgan so'z tuzatilmaydi; skelet va chastotali so'z opechatkasi qoladi
         expect(uz.suffixes != null && uz.suffixes.size() == rows, "LanguagePack uz: suffixes yuklandi");
@@ -217,6 +226,10 @@ public class SuffixesTest {
         expect(pred(p, "yozibd").contains("yozibdi"), "predict yozibd: " + pred(p, "yozibd"));
         expect(pred(p, "qaytayapm").contains("qaytayapman"), "predict qaytayapm: " + pred(p, "qaytayapm"));
         expect(pred(p, "kompyuterimd").contains("kompyuterimda"), "predict kompyuterimd: " + pred(p, "kompyuterimd"));
+        // 2 harfli o'zaklar öl/öp/öç/oç (SHORT_VERB) va yuvmoq (extra_words_uz.txt); adaşd → adaşdin yo'q (di+n)
+        expect(pred(p, "öpib").contains("öpibdi") && !pred(p, "öpib").contains("ötib"), "predict öpib: " + pred(p, "öpib"));
+        expect(pred(p, "yuvyapm").contains("yuvyapman"), "predict yuvyapm: " + pred(p, "yuvyapm"));
+        expect(!pred(p, "adaşd").contains("adaşdin"), "predict adaşd: " + pred(p, "adaşd"));
         // Faqat suffixComplete (suffixGuard ataylab tuzatishlarni olib tashlaydi — pastda alohida)
         Predictor p0 = fresh(uz), pa = fresh(uz);
         p0.sfx = null;

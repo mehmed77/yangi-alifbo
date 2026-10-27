@@ -100,6 +100,12 @@ public class SpaceSplitTest {
         List<String> ud = sp(m2, "uydaman");
         expect(ud.size() == 2 && ud.get(0).equals("uy daman") && ud.get(1).equals("uyda man"), "ikki bo'linish — bigramlisi birinchi: " + ud);
 
+        // --- 3b. yasama so'z chegarasi (GLUE): nima+ga… lug'atdagi so'z boshi — bigramsiz bo'linmaydi, bigram bilan bo'linadi
+        // (linguist 2026-10-27: nimagap → nima gap, немогу → не могу)
+        expect(sp(model("nima:500 gap:300 nimaga:400 nimagaki:20", "", ""), "nimagap").isEmpty(), "GLUE: bigramsiz nimagap — yo'q");
+        List<String> ng = sp(model("nima:500 gap:300 nimaga:400 nimagaki:20", "nima gap:33", ""), "nimagap");
+        expect(ng.equals(Arrays.asList("nima gap")), "GLUE: bigram bor — nimagap → " + ng);
+
         // --- 4. MIN_FREQ: bigramsiz past chastota — yo'q; bigram bilan f ≥ 1 yetarli
         SpaceSplit.MIN_FREQ = 20;
         SpaceSplit.Model mf = model("olma:100 nonlar:3", "", "");
@@ -162,6 +168,10 @@ public class SpaceSplitTest {
         Predictor p = fresh(uz);
         List<String> r = pr(p, "Men bugun olibkeldim");
         expect(!r.isEmpty() && r.get(0).equals("olib keldim"), "olibkeldim → o'rtada: " + r);
+        r = pr(p, "Katta rahmatkatta");
+        expect(r.contains("rahmat katta"), "rahmatkatta: " + r);
+        r = pr(p, "Xöş nimagap");
+        expect(r.contains("nima gap"), "nimagap (bigram bor — GLUE tekshirilmaydi): " + r);
         r = pr(p, "Katta rahmatkatta");
         expect(r.contains("rahmat katta"), "rahmatkatta: " + r);
         r = pr(p, "Men bugun olibnkeldim");
