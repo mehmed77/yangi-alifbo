@@ -317,6 +317,7 @@ public final class SetupActivity extends Activity {
     /** Til tanlash: "Özbekça · 412 söz · 30 ibora" (sonlar fon oqimida — fayllar Keystore orqali ochiladi). */
     private void chooseView() {
         final java.io.File dir = getNoBackupFilesDir();
+        final int seq = learnedSeq;     // onPause (bildirishnoma pardasi — onStop yo'q) closeLearned bilan oshiradi — natija tashlanadi
         new Thread(new Runnable() {
             @Override public void run() {
                 SecureFile.Codec codec = KeystoreCodec.get();
@@ -331,7 +332,7 @@ public final class SetupActivity extends Activity {
                 }
                 runOnUiThread(new Runnable() {
                     @Override public void run() {
-                        if (!visible || isFinishing()) return;
+                        if (seq != learnedSeq || !visible || isFinishing()) return;
                         if (chooseDialog != null && chooseDialog.isShowing()) chooseDialog.dismiss();
                         // Saqlanadi — fonga o'tganda closeLearned yopadi (WindowLeaked bo'lmasin)
                         final android.app.AlertDialog dlg = new android.app.AlertDialog.Builder(SetupActivity.this)

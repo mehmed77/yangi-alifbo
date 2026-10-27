@@ -131,5 +131,10 @@ java -Dstdout.encoding=UTF-8 -cp "$OUT" uz.yangialifbo.keyboard.CrossLangTest $A
 # 1.8.0 F2: tinish va imlo maslahati — vergul bog'lovchidan oldin, savol belgisi, tartib son defisi (o'chiq); faqat taklif, ro'yxatlar PunctEval dan
 javac -encoding UTF-8 -d "$OUT" $CORE $K/PunctHints.java $K/WordAtCursor.java tests/PunctHintsTest.java
 java -Dstdout.encoding=UTF-8 -cp "$OUT" uz.yangialifbo.keyboard.PunctHintsTest $A
+# 1.8.0 yakuniy: IME tuzatishlari manbada (afterOk, punctMuted, pickPunct o'rganishi, chooseDialog), pickPunct o'rganish nusxasi + LearnedList,
+# yangi lug'at bilan zanjir (Suffixes o'zgarmas so'zlar, SpaceSplit, CrossLang, LayoutSwap, TextRestorer, imlo bosh harflari)
+javac -encoding UTF-8 -d "$OUT" $CORE $K/Layouts.java $K/LayoutSwap.java $K/CrossLang.java $K/PunctHints.java $K/WordAtCursor.java \
+      $K/SpellLogic.java $K/TextRestorer.java $K/LearnedList.java tests/Release180Test.java
+java -Dstdout.encoding=UTF-8 -cp "$OUT" uz.yangialifbo.keyboard.Release180Test $A
 
 echo "OK: barcha testlar o'tdi"

@@ -74,6 +74,15 @@ final class UzMorph {
     /** -ib bilan tugagan, lug'atda ot shakllari yo'q va kamida shuncha chastotali so'z — fe'l dalilisiz ham ravishdosh (ajoyib). */
     static final int GERUND_FREQ = 100;
 
+    /** O'zgarmas so'zlar (1.8.0): bog'lovchi, yuklama, ko'makchi, ravish-modal — ot o'zagi emas, kelishik/egalik/ko'plik olmaydi
+     *  (lekinni, çunkiga, yokida — xato). Korpusda (Leipzig, D-041) so'z+ni/ga/da/lar deyarli 0. Ot bo'lib ham keladiganlar
+     *  kirmaydi: hali (hal+i), qadar (taqdir), bois (boisdan), yana (yanada), emas/ekan (emasmi, ekanlar). Suffixes.complete
+     *  bularga hech qanday zanjir qo'shmaydi (faqatgina, balkim, hattoki — lug'atdan); imlo (analyzable) — faqat INVARIANT_PARTICLE. */
+    static final Set<String> INVARIANT = set("lekin ammo biroq çunki balki yoki hatto ya'ni yaʼni faqat va ham hamda endi agar"
+            + " garçi mabodo bilan uçun sari kabi singari tufayli orqali haqida albatta xuddi göyo aslida deyarli");
+    /** O'zgarmas so'zdan keyin imloda to'g'ri deb hisoblanadigan yuklamalar: faqatku, bilanmi, uçungina, göyoki. */
+    static final Set<String> INVARIANT_PARTICLE = set("mi ku yu u gina ki");
+
     /** Yolg'iz yozilgan qo'shimcha ("Maşʼal" ning, 400 dan, OAV larda) — xato emas. */
     static final Set<String> DETACHED = set("ning ni ga da dan ta tasi tasida tasini tadan nçi inçi dagi gi lar larda larni"
             + " larga larning lari larini si sida ku mi çi yu");
@@ -95,12 +104,25 @@ final class UzMorph {
 
     /** q — lug'atda qidiriladigan o'zak, p — so'zdagi ko'rinishi (unli/undosh mosligi shundan). */
     private static boolean stemOk(String q, String p, String rest, Dict d) {
+        if (INVARIANT.contains(q)) return d.freq(q) >= 1 && particles(rest, p);     // lekinni — yo'q, faqatku — bor
         if (q.length() >= 3 && d.freq(q) >= 1) {
             String tail = verbTail(q, d);     // lug'atdagi fe'l shakli (olib, borayotgan) — qo'shimchalar shu shakldan keyin
             if (tail == null ? chain(rest, p, 0, NOUN)
                     : (chainAfter(rest, tail, false) || (gerund(tail) && chainAfter(rest, tail, true)))) return true;
         }
         return (q.length() >= 3 || SHORT_VERB.contains(q)) && d.freq(q + "moq") >= 1 && chain(rest, p, 0, VERB);
+    }
+
+    /** s — o'zgarmas so'zdan keyingi bitta yoki ikkita yuklama (INVARIANT_PARTICLE, unli/undosh mosligi bilan). */
+    private static boolean particles(String s, String prev) {
+        if (s.isEmpty()) return false;
+        for (int l = 1; l <= Math.min(4, s.length()); l++) {
+            String x = s.substring(0, l);
+            if (!INVARIANT_PARTICLE.contains(x) || !attaches(prev, x)) continue;
+            String r = s.substring(l);
+            if (r.isEmpty() || (INVARIANT_PARTICLE.contains(r) && attaches(x, r))) return true;
+        }
+        return false;
     }
 
     /**
