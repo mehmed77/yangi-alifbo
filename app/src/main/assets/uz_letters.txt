@@ -1,4 +1,4 @@
-# manba: uz_words.txt sha256=592afbf1cc5cc09920adf35d0ef7bcbc99fd377cce1d4623e442bc72d712dedb (tools/build_letter_lm.py; uz — yangi alifbo + sh/ch/o'/g' odati, teng yarim)
+# manba: uz_words.txt sha256=bebc83b32333a4f187cb0cc6c85de1d7dffc571bc47fa7731f7c5b39573a12e4 (tools/build_letter_lm.py; uz — yangi alifbo + sh/ch/o'/g' odati, teng yarim)
 _	a:140 i:132 n:70 o:58 l:54 r:49 m:46 t:40 d:38 s:38 u:33 g:31 b:30 e:30 k:30 y:30 h:28 q:25 z:20 ':11 ş:11 v:10 p:8 ö:8 c:7 x:7 ç:7 f:5 j:5 ğ:2
 '	l:192 r:174 z:86 i:65 y:63 q:62 s:50 p:45 t:45 g:44 a:37 n:35 o:20 m:16 x:15 u:12 d:11 k:11 c:9 j:2 b:1 e:1 f:1 v:1
 ^	b:129 k:81 m:77 q:74 t:62 o:61 s:61 y:61 u:45 h:42 a:37 e:37 i:31 d:26 n:23 j:18 x:18 v:17 g:15 p:15 ö:15 r:11 f:10 ş:8 c:7 ç:7 l:6 z:6 ğ:2
@@ -47,7 +47,7 @@ z	i:244 a:138 n:123 o:94 g:87 m:84 l:75 d:73 u:26 e:13 ö:9 r:7 b:5 s:4 k:3 c:2 
 'm	o:387 i:383 a:90 g:57 u:24 l:12 b:11 r:11 d:5 p:5 s:5 t:5 m:3 n:3 c:1
 'n	g:462 o:142 a:124 i:123 d:53 t:50 l:17 q:8 k:7 m:5 c:2 j:2 u:2 b:1 n:1
 'o	n:345 z:114 c:104 q:81 y:76 r:68 t:51 ':48 l:35 v:34 s:14 m:13 g:8 f:5 d:2 b:1 j:1
-'p	r:319 l:186 i:155 o:65 c:61 a:49 g:43 p:26 d:25 k:17 m:15 n:14 q:7 t:6 s:4 x:3 b:2 h:1 u:1 y:1
+'p	r:319 l:186 i:155 o:65 c:61 a:49 g:43 p:26 d:25 k:17 m:16 n:14 q:7 t:6 s:4 x:3 b:2 h:1 u:1 y:1
 'q	i:505 o:164 u:132 l:65 q:54 m:41 n:10 s:8 a:7 d:5 c:4 r:3 b:1 t:1 y:1
 'r	i:363 a:220 g:114 t:48 m:44 s:42 d:40 q:40 n:28 l:23 o:14 u:8 v:6 k:2 p:2 y:2 b:1 c:1 f:1 x:1
 's	h:540 t:260 i:121 a:41 g:10 m:10 q:10 u:3 d:2 o:2 k:1 p:1 x:1
@@ -288,7 +288,7 @@ hi	m:173 n:160 s:138 l:112 r:96 q:90 k:56 d:43 t:29 b:27 g:25 f:17 y:11 z:7 p:5 
 hj	a:618 u:265 i:59 o:59
 hk	i:465 a:338 u:81 o:74 e:29 c:7 b:1 f:1 l:1 n:1 s:1 ö:1
 hl	a:793 i:165 o:29 y:10 d:1 l:1
-hm	a:575 o:377 i:20 u:11 l:10 e:3 s:2 d:1 k:1
+hm	a:574 o:377 i:20 u:11 l:10 e:3 s:2 d:1 k:1
 hn	i:884 a:86 o:25 u:2 e:1 l:1 s:1
 ho	n:283 z:156 l:121 ':67 r:51 y:46 d:42 v:42 q:37 s:36 k:32 m:19 j:12 h:10 t:10 g:9 p:8 x:5 b:4 f:4 i:4 a:1 c:1 o:1 ş:1
 hp	a:635 o:164 i:138 u:38 r:13 e:6 ö:6
@@ -434,7 +434,7 @@ mk	i:748 o:157 a:90 e:2 u:2 r:1 ö:1
 ml	a:673 i:298 o:26 e:1 n:1 u:1
 mm	a:654 o:286 i:25 u:18 e:13 l:1 n:1
 mn	i:948 u:27 a:12 o:8 e:4
-mo	q:332 n:240 s:116 l:92 t:36 r:24 y:23 v:18 d:17 g:15 m:14 a:12 b:10 ':8 ş:8 z:7 k:6 i:5 ğ:4 f:3 h:3 p:2 c:1 j:1 x:1 ç:1
+mo	q:332 n:240 s:115 l:92 t:36 r:24 y:23 v:18 d:17 g:15 m:14 a:12 b:10 ':8 ş:8 z:7 k:6 i:5 f:3 h:3 ğ:3 p:2 c:1 j:1 x:1 ç:1
 mp	a:339 y:200 i:156 e:94 o:92 l:46 u:30 r:25 t:9 s:4 d:1 f:1 k:1 n:1 p:1 x:1 ö:1
 mq	o:314 u:300 i:200 a:143 ö:43
 mr	o:559 i:191 a:141 u:37 b:31 e:13 d:8 l:8 g:5 n:3 y:3 ö:3
@@ -521,7 +521,7 @@ ph	a:750 i:250
 pi	r:360 y:92 s:87 n:80 l:73 ş:70 v:33 a:29 t:26 k:25 c:21 ç:21 q:16 d:11 m:11 o:10 g:9 b:8 z:8 j:3 p:3 f:2 x:1 ğ:1
 pk	a:687 i:246 o:34 u:30 ö:4
 pl	a:822 o:50 i:44 e:39 y:34 u:10
-pm	a:883 i:87 o:26 e:2 u:2
+pm	a:883 i:87 o:27 e:2 u:2
 pn	i:585 e:170 a:146 o:88 u:12
 po	n:193 l:189 r:184 y:159 s:28 d:27 c:26 ç:26 q:24 ':21 t:20 z:20 k:14 p:13 g:11 m:11 v:11 f:5 x:4 e:3 h:3 ş:3 ğ:2 a:1 b:1 i:1 o:1
 pp	a:435 o:253 i:160 e:52 g:33 l:33 r:15 n:7 d:4 f:4 u:4
@@ -699,7 +699,7 @@ vi	y:143 s:101 m:94 z:94 n:73 r:69 ş:54 b:53 d:53 t:48 c:41 ç:41 l:39 a:33 g:1
 vj	u:922 l:42 i:24 s:7 a:2 o:1 ö:1
 vk	a:858 o:71 u:32 l:18 e:9 i:5 v:5 ö:2
 vl	a:705 i:217 o:70 u:5 e:1 l:1
-vm	a:629 o:265 i:68 u:30 p:8
+vm	a:624 o:271 i:68 u:30 p:8
 vn	a:555 i:365 o:76 u:4
 vo	l:150 n:123 z:112 m:106 b:101 r:72 q:60 t:60 d:42 k:34 y:30 s:29 h:26 j:21 g:10 f:8 i:4 v:3 c:2 ç:2 ş:2 ':1 p:1 x:1 ğ:1
 vp	a:389 e:278 i:167 u:111 o:56
@@ -768,7 +768,7 @@ yq	a:474 u:363 i:130 o:30 ö:3
 yr	a:366 o:254 l:141 i:133 u:69 g:27 x:3 b:2 c:1 d:1 s:1 ç:1
 ys	i:835 a:53 b:43 h:17 u:17 m:13 t:8 o:3 d:2 l:2 e:1 g:1 n:1 s:1
 yt	i:345 a:213 d:177 m:92 g:91 l:21 o:20 s:16 r:7 u:7 e:3 n:3 t:2 b:1 y:1
-yu	r:233 b:163 z:95 t:78 k:74 g:62 l:62 m:59 v:58 q:51 n:22 s:14 p:8 d:5 ş:4 y:3 a:1 c:1 f:1 h:1 j:1 o:1 ç:1
+yu	r:232 b:163 z:95 t:78 k:74 g:62 l:62 m:59 v:58 q:51 n:22 s:14 p:8 d:5 ş:4 y:3 a:1 c:1 f:1 h:1 j:1 o:1 ç:1
 yv	o:828 a:113 e:53 u:5 ö:1
 yx	a:731 o:170 u:38 z:22 ö:16 s:11 i:5 l:5
 yy	o:939 a:40 u:16 i:4
@@ -817,7 +817,7 @@ zş	u:579 o:316 a:53 ö:53
 çi	l:236 q:207 r:126 m:118 n:60 k:55 ş:37 d:35 s:31 b:28 z:18 g:14 p:11 t:8 y:5 ğ:5 v:3 x:2
 çk	i:676 a:250 ö:25 u:20 o:18 e:10
 çl	i:584 a:400 o:16
-çm	a:613 o:263 i:120 e:3
+çm	a:609 o:268 i:119 e:3
 çn	i:984 o:16
 ço	n:593 q:121 y:77 r:73 l:42 p:27 ğ:21 v:17 d:9 k:6 t:4 ç:3 m:2 ş:2 b:1 f:1
 çp	u:500 o:333 i:167
@@ -841,10 +841,10 @@ zş	u:579 o:316 a:53 ö:53
 öi	y:1000
 öj	a:890 i:81 r:29
 ök	o:374 i:230 a:88 t:59 r:58 s:41 k:31 m:25 d:21 n:17 l:14 ç:14 b:7 q:6 p:4 y:4 f:2 u:2 g:1 z:1 ö:1
-öl	i:269 a:187 d:152 g:141 m:85 s:74 l:27 o:18 ç:12 n:7 q:7 b:4 j:4 t:4 y:3 ğ:2 k:1 p:1 u:1
+öl	i:269 a:187 d:152 g:141 m:86 s:74 l:27 o:18 ç:12 n:7 q:7 b:4 j:4 t:4 y:3 ğ:2 k:1 p:1 u:1
 öm	i:440 o:144 a:120 b:55 r:55 g:34 d:27 p:24 t:24 l:21 m:14 u:14 ğ:14 s:10 ç:3
 ön	ğ:336 g:293 a:121 d:72 t:69 i:36 l:23 o:12 q:11 k:9 m:6 j:3 u:2 ç:2 b:1 n:1
-öp	r:320 l:186 i:155 o:65 ç:61 a:48 g:43 p:26 d:25 k:17 m:15 n:14 q:7 t:6 s:4 x:3 b:2 h:1 u:1 y:1
+öp	r:320 l:186 i:155 o:65 ç:61 a:48 g:43 p:26 d:25 k:17 m:16 n:14 q:7 t:6 s:4 x:3 b:2 h:1 u:1 y:1
 öq	i:548 o:183 l:73 q:61 u:47 m:46 n:11 s:9 a:7 d:5 ç:5 r:3 t:2 b:1 y:1
 ör	a:289 i:179 g:140 t:64 m:58 s:55 d:53 q:53 n:32 l:27 o:17 ğ:12 v:8 k:3 y:3 p:2 b:1 f:1 u:1 x:1 ç:1 ş:1
 ös	t:711 i:109 a:85 m:27 g:26 q:26 d:6 k:2 o:2 p:2 u:2 x:2 n:1
@@ -853,7 +853,7 @@ zş	u:579 o:316 a:53 ö:53
 öx	ş:530 t:417 a:24 o:17 ç:10 l:1 n:1 ö:1
 öy	l:357 i:250 n:142 d:79 a:46 m:31 g:26 x:24 o:14 s:13 ç:4 r:3 t:2 ğ:2 b:1 j:1 k:1 p:1 u:1
 öz	i:493 l:176 a:108 g:91 b:38 o:26 n:24 ğ:16 d:14 ç:3 m:2 s:2 t:2 k:1 p:1 q:1 r:1 u:1 ş:1
-öç	i:429 a:358 q:92 d:29 o:28 m:27 ç:12 u:11 k:6 l:4 s:2 y:1
+öç	i:428 a:357 q:92 d:29 m:28 o:28 ç:12 u:11 k:6 l:4 s:2 y:1
 öğ	r:750 i:144 l:78 o:14 a:5 u:4 d:3 m:1 n:1 ç:1
 öş	a:406 i:316 t:92 n:60 m:52 l:15 q:11 d:9 o:8 g:5 s:5 u:3 ç:3 x:2 y:2 ş:2 b:1 h:1 j:1 k:1 p:1 r:1
 ğa	l:304 y:130 t:106 z:104 m:91 r:79 d:51 n:50 s:28 ç:10 v:9 f:8 j:8 ğ:6 ş:6 b:3 k:2 q:2 g:1 o:1 x:1
@@ -1075,8 +1075,8 @@ jbu	r:100
 a'l	u:76 i:12 o:10
 ^ot	a:75 i:8 l:4 d:3 g:2
 ^in	g:37 s:22 t:20 d:6 k:3 f:2 o:2 q:2 v:2
-^od	a:91 d:6 o:2
 imo	s:50 n:23 l:10 y:5 v:3 i:2 q:2
+^od	a:91 d:6 o:2
 ldi	m:29 r:29 n:27 k:7 d:4
 apo	n:80 y:5 l:4
 ymi	z:98
@@ -1258,8 +1258,8 @@ xiz	m:98
 izi	q:46 l:21 m:11 k:4 n:4 s:3 ş:3 o:2
 nso	n:83 f:5 r:3 z:3
 oya	t:42 b:17 l:12 s:8 n:7 g:5 d:4
-tmo	q:91 n:4 s:2
 sot	i:81 a:5 u:5 s:4 m:2
+tmo	q:91 n:4 s:2
 qis	h:51 m:19 q:16 i:9 t:2
 axş	i:100
 ^al	l:28 b:15 o:14 a:10 d:8 m:6 i:5 k:3 e:2 y:2
@@ -1331,8 +1331,8 @@ zne	s:100
 qab	u:78 a:6 i:5 r:5 o:3 z:2
 omg	':91 a:7
 fok	o:90 u:5 s:3
-nmo	q:94 v:6
 vça	n:97
+nmo	q:94 v:6
 ^am	a:34 e:29 m:18 i:9 f:3 p:2
 izm	i:88 a:9
 ela	d:45 s:14 j:13 m:8 n:5 k:4 r:3 y:3 t:2
@@ -1442,10 +1442,10 @@ kas	a:43 i:26 h:14 b:6 t:4 o:2 s:2
 atd	a:66 i:28 o:5
 öqi	ş:28 t:24 y:17 m:7 d:6 g:6 b:5 l:3 n:3
 har	a:39 c:9 d:9 t:8 o:7 l:4 n:4 b:3 f:2 g:2 i:2 m:2 q:2
+rmo	q:64 n:20 g:2 y:2 z:2 ğ:2
 nça	l:62 k:27 d:4 s:4
 qiy	i:38 a:29 m:7 o:7 d:6 n:6 q:2 s:2
 qim	m:34 l:29 a:11 i:10 d:5 o:4 s:3 t:2
-rmo	q:64 n:20 g:2 y:2 z:2 ğ:2
 lsa	m:43 n:37 k:13 f:3 l:2
 ssi	q:36 y:17 z:14 o:7 s:6 k:4 m:3 t:3 v:3 n:2
 bal	a:45 i:29 k:16 l:3 o:3
@@ -1671,8 +1671,8 @@ qonu	n:99
 lasi	z:91 n:5 d:2
 izat	s:76 o:24
 tele	f:50 v:29 g:4 k:3 s:3 m:2
-e'mo	l:96 r:4
 aşqa	r:97
+e'mo	l:96 r:4
 misi	z:100
 deng	i:100
 mend	a:99
@@ -1712,9 +1712,9 @@ tsiz	l:91 m:8
 ^sav	o:74 d:14 a:8
 arza	n:94 g:2
 quyo	s:39 ş:39 n:21
-lamo	q:96 n:2
 ^ten	n:50 g:39 t:5 d:2
 kito	b:100
+lamo	q:96 n:2
 ^oke	a:100
 sipe	d:100
 muma	n:97
@@ -2077,12 +2077,12 @@ arbi	y:85 t:9 d:3 n:2
 etri	y:57 k:33 n:4 t:3
 'rsa	t:92 m:5 n:3
 vers	i:86 a:11
-^ahm	o:95 a:4
 ^eht	i:100
 a'mi	n:51 r:47
+^ahm	o:95 a:4
 abri	k:83 s:7 m:4 n:3 g:2
-samo	l:83 v:5 k:3 q:3
 ^ona	m:44 s:32 n:13 l:9
+samo	l:83 v:5 k:3 q:3
 ^dor	i:86 u:8 o:2
 qara	d:25 m:17 g:14 b:9 y:9 s:8 t:7 ş:7
 asht	i:97 a:2
@@ -2231,8 +2231,8 @@ haha	r:98
 dala	n:60 r:22 s:3 ş:3 l:2 t:2 y:2
 poli	t:66 m:5 s:5 g:4 k:3 a:2 e:2 f:2 p:2 v:2 y:2 z:2
 ^pol	i:80 y:4 d:2 g:2 n:2 s:2 v:2
-ammo	n:35 l:27 g:16 m:11 s:6 d:3
 keld	i:100
+ammo	n:35 l:27 g:16 m:11 s:6 d:3
 uhok	a:100
 laşt	i:100
 ^qob	i:98

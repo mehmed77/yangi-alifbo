@@ -288,6 +288,22 @@ def add_moq_verbs(final, log=None):
     return out, new
 
 
+def yy_case(final, dic):
+    """"yy" tuzatilgan imlo lug'ati so'zi: bosh harf korpusdagi gap boshidan emas, lug'at yozuvidan (linguist 2026-10-27:
+    Fortepyano → fortepyano, reykyavik → Reykyavik)."""
+    if NO_FIX:
+        return final
+    form = {}
+    with open(dic, encoding="utf-8") as f:
+        next(f)
+        for line in f:
+            w = line.split("/")[0].strip()
+            if YY.search(w):
+                nw = to_new_alphabet(normalize(YY.sub("y", w)))
+                form[nw.lower()] = nw
+    return [(form.get(w.lower(), w), n) for w, n in final]
+
+
 def add_extra(final):
     """tools/extra_words_uz.txt: "so'z<TAB>chastota" — lug'atda yo'q bo'lsa qo'shiladi, bor bo'lsa chastota ko'tariladi."""
     if NO_FIX or not os.path.exists(EXTRA):
@@ -330,6 +346,7 @@ def main(dic, out, *corpora, old_words=None):
                 w, n = line.rstrip("\n").split("\t")
                 prev[w] = int(n)
         final = [(w, prev.get(w, n)) for w, n in final]
+    final = yy_case(final, dic)
     final = add_extra(final)
     final, _ = add_moq_verbs(final)
     write(out, final)

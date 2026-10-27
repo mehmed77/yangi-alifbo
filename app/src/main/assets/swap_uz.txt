@@ -1,4 +1,4 @@
-# LayoutSwap so'zlari — tools/build_swap_words.py; manba: uz_words.txt sha256=592afbf1cc5cc09920adf35d0ef7bcbc99fd377cce1d4623e442bc72d712dedb; top 22000, ≥ 3 harf, blocklist.txt bo'yicha 0 ta qo'pol so'z chiqarilgan
+# LayoutSwap so'zlari — tools/build_swap_words.py; manba: uz_words.txt sha256=bebc83b32333a4f187cb0cc6c85de1d7dffc571bc47fa7731f7c5b39573a12e4; top 22000, ≥ 3 harf, blocklist.txt bo'yicha 0 ta qo'pol so'z chiqarilgan
 # format: <umumiy prefiks><qolgan qism><daraja 0-9 | A-J — bosh harfli>
 0a'lo0
 2zo2

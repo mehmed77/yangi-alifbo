@@ -585,6 +585,22 @@ Ma'lum cheklovlar: o'zagi lug'atda f < 3 bo'lgan so'zlar (`zamin`, `namoyon` ema
 | `bilmayapm` / `yozibd` / `qaytayapm` / `kompyuterimd` | [bilmayapmanmi] / [yozib] / [] / [] | +bilmayapman / +yozibdi / [qaytayapman] / [kompyuterimda, …] |
 
 Bu qatorlar `SuggesterTest` va `SuffixesTest` da tekshiriladi (`kompyuter` f > 0, `olmoq…` f ≥ 1, `olmamoq` yo'q, undosh+yy+unli yo'q).
+
+**2026-10-27 — linguist 1.7.0 tuzatishlari** (`follows`: a/di/ti/i + nisbat/-k yo'q, -k faqat di/ti/sa/mi dan keyin; `SHORT_VERB`
++ öl öp öç oç; `yuvmoq`, `öçmoq`). Lug'at manbalarsiz yangilandi (hunspell/korpus bu muhitda yo'q): joriy `uz_words.txt` ga
+`build_dict.py` ning `add_extra` + `add_moq_verbs` bosqichlari va `yy_case` natijasi (2 so'z) qo'llandi — 7 qator o'zgardi
+(ikkinchi marta ishga tushirish — o'zgarishsiz); `uz_ngrams`, `emoji_kw_uz`, `uzc_*` — o'zgargan so'zlar ularga kirmaydi
+(tekshirildi), qayta qurilgani: `uz_suffixes` (951 → 943 zanjir), `uz_letters`, `swap_uz` (faqat sarlavha sha256). Oldin → keyin (urug' 1/2/3 × 2000 gap):
+
+| Metrika | Oldin | Keyin |
+|---|---|---|
+| `SpellEval` yolg'on qizil chiziq | 0.57 / 0.49 / 0.52% | 0.56 / 0.49 / 0.51% |
+| `SuffixEval` M1 wellFormed (barcha so'zdan) | 10.03% | 10.03% |
+| M2 to'ldirish top-3 / M3 KSR (ikkalasi) | 43.3% / 30.61% | 43.3% / 30.61% |
+| M4 yolg'on tuzatish / M7 qisqartiruvchi tuzatish | 124 (1.4%) / 7.0% | 124 (1.4%) / 7.0% |
+| M5 / M5b top-3 | 98.2% / 94.0% | 98.2% / 94.2% |
+| Lug'atda yo'q tokenlar (ajratilgan qism, 69 345) wellFormed | 47.94% | 47.89% |
+| `adaşd` / `öpib` / `yuvyapm` | […, adaşdin] / [ötib, öqib, öpiş] / [] | [adaşdi, adaşdik, adaşdim] / [öpibdi, öpibsiz, öpibman] / [yuvyapman, …] |
 ### Tushib qolgan bo'sh joy: oflayn baholash (1.7.0 F2, 2026-10-27)
 `tests/SpaceEval.java` (`run_tests.sh` ga kirmaydi — korpus repoda yo'q). D-041 bo'linmasi: uz/uzc — Leipzig `% 25 == 0`
 (uz — kirill → yangi lotin), ru/en — Tatoeba `% 50 == 0`; har til 3 urug' × 2000 gap.
@@ -618,6 +634,11 @@ Sozlash yo'li (seed 1, 1000 gap; avval FP chegarasi, keyin eng yuqori R3):
 - **uz cheklovi — ma'lumot:** lug'atning 63% so'zi f=0 (javobgarlik, iqtidor, tinglandi), Leipzig — yangilik uslubi; MIN 1,
   qoidasiz ham R3 ≤ 71% (FP3 0.65%). ru — Tatoeba'dagi noyob shakllar 80 ming so'zli lug'atda yo'q.
 - Qolgan yolg'on misollar: qo'shma so'zlar (`Yevro Osiyo`, `video yozuvdan`, `coffee shop`, `высоко социальный`) — ma'nosi yaqin.
+
+**2026-10-27 — GLUE faqat bigramsiz** (`count(l, r) > 0` bo'lsa yasama so'z chegarasi tekshirilmaydi; linguist): (i) R3, urug' 1/2/3 —
+uz 54.0/55.8/54.6 → 54.8/56.2/55.5, uzc 69.4/70.6/69.9 → 70.5/71.3/70.7, ru 60.9/61.3/61.7 → 62.5/62.5/63.2, en 75.4/75.5/77.8 →
+78.0/78.7/80.7%; FP3/FP1/FPp hech bir tilda oshmadi (uz FP3 0.10 → 0.09, FPp 0.21/0.24 → 0.20/0.23; qolganlari aynan bir xil).
+`nimagap` → [nimaga, nima gap].
 
 Tezlik: `splits` o'rtacha 0.04–0.07 ms, p99.9 < 0.3 ms (SpaceSplitTest, 24 harf, haqiqiy uz paketi). `predict` (SpaceEval, 4 JVM
 parallel): o'rtacha +0.0…+0.2 ms, p95 +0.2…+0.4 ms (o'lik so'z oxirida — boshqa holatda bo'linish chaqirilmaydi).

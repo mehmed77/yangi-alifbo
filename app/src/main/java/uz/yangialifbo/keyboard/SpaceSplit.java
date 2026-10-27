@@ -30,7 +30,8 @@ final class SpaceSplit {
     static final int SHORT_PART = 3, SHORT_FREQ = 1000;
     /**
      * Chap bo'lak + o'ng bo'lakning shuncha harfi lug'atdagi so'z boshi bo'lsa — bo'linmaydi: yasama/qo'shma so'z
-     * (sovrin|dorlar → sovrindor…, boş|qarmasi → boşqarma, пере|прыгнул → перепрыгнуть). O'ng bo'lak shundan uzun bo'lsa.
+     * (sovrin|dorlar → sovrindor…, boş|qarmasi → boşqarma, пере|прыгнул → перепрыгнуть). O'ng bo'lak shundan uzun bo'lsa;
+     * bo'laklar umumiy bigramda uchrasa — tekshirilmaydi (nima gap, не могу).
      */
     static final int GLUE = 2;
     /** Bo'laklar umumiy bigramda uchrasa — bonus; böşliq o'rniga qo'shni harf (2-tur) — jarima. */
@@ -64,7 +65,7 @@ final class SpaceSplit {
     /**
      * Bo'linish nomzodlari: (a) bo'sh joy tushib qolgan — `l = key[0,i)`, `r = key[i,len)`; (b) bo'sh joy o'rniga böşliq
      * ustidagi harf — `key[i]` tashlanadi. Bo'lak ma'lum: f ≥ 1 yoki qo'shimchali shakl (→ f = minFreq; kamida bittasi f ≥ 1). Qabul: bigram bor
-     * yoki ikkala bo'lak f ≥ minFreq (2 harfli bo'lak — f ≥ SHORT_FREQ); yasama so'z chegarasi (GLUE) emas.
+     * yoki ikkala bo'lak f ≥ minFreq (2 harfli bo'lak — f ≥ SHORT_FREQ); bigramsiz — yasama so'z chegarasi (GLUE) emas.
      * Ball = ln(1+fl) + ln(1+fr) + (bigram ? BIGRAM_BONUS + ln(1+count) : 0) − (b ? NEIGHBOR_PENALTY : 0).
      * @param key PersonalWords.key (kichik harf, ' apostrof)
      * @return "chap o'ng" kalitlar, ball bo'yicha kamayib, takrorsiz, ≤ n
@@ -92,12 +93,14 @@ final class SpaceSplit {
         // qo'shimchali shakl tahlili (wellFormed, qimmat) — faqat ikkinchi bo'lak uchragan so'z bo'lsa
         int fl = m.freq(l), fr = m.freq(r);
         if (fl < 1 && fr < 1) return;
-        if (r.length() > GLUE && m.continues(l + r.substring(0, GLUE))) return;
+        // Bigram bor bo'lsa (nima gap, не могу) — yasama so'z chegarasi tekshirilmaydi (linguist 2026-10-27: nima+ga…, не+мо…
+        // lug'atdagi so'z boshi bo'lsa ham bo'linish qoladi; SpaceEval R3: uz +0.7, uzc +0.9, ru +1.4, en +2.9 pp, FP oshmadi)
+        int cnt = m.count(l, r);
+        if (cnt <= 0 && r.length() > GLUE && m.continues(l + r.substring(0, GLUE))) return;
         if (fl < 1) fl = known(l, fl, min, m);
         if (fl < 1) return;
         if (fr < 1) fr = known(r, fr, min, m);
         if (fr < 1) return;
-        int cnt = m.count(l, r);
         if (cnt <= 0 && (fl < min || fr < min
                 || (l.length() < SHORT_PART && fl < SHORT_FREQ) || (r.length() < SHORT_PART && fr < SHORT_FREQ))) return;
         double s = Math.log(1 + fl) + Math.log(1 + fr) - penalty;

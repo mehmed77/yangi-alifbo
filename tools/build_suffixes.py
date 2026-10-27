@@ -7,7 +7,8 @@ Bitta manba: qo'shimcha ro'yxatlari (NOUN, VERB, AFTER_CONS, AFTER_VOWEL, SHORT_
 chegaralari (TABLE_STEM_FREQ, MIN_STEM_LEN) Suffixes.java dan regex bilan o'qiladi — Python'da takrorlanmaydi
 (SuffixesTest har zanjirni Java qoidalari bilan qayta tekshiradi). Qo'shimchalar tartibi (2026-10-27): tartib to'plamlari
 (AFTER_GERUND, AFTER_MOQDA, PARTICIPLE…) ham UzMorph.java dan; follows/verb_tail — UzMorph.follows/verbTail ning aynan nusxasi
-(ravishdoshga ot qo'shimchasi, sifatdoshga -li, -moqda ga kelishik yo'q; lug'atda ot bo'lib turgan olib/borayotgan).
+(ravishdoshga ot qo'shimchasi, sifatdoshga -li, -moqda ga kelishik yo'q; lug'atda ot bo'lib turgan olib/borayotgan;
+-a/-di/-ti/-i dan keyin nisbat va -k yo'q, -k faqat di/ti/sa/mi dan keyin — linguist 2026-10-27).
 
 Usul: lug'atdagi har so'z (chastota ≥ 1) uchun eng uzun o'zak — ot: o'zak lug'atda chastota ≥ TABLE_STEM_FREQ (oxiri g/ğ bo'lsa
 k/q varianti ham); fe'l: o'zak+moq lug'atda (2 harfli — faqat SHORT_VERB) — va qolgan qism UzMorph.chain qoidalari bilan
@@ -55,6 +56,7 @@ def main():
     AFTER_GERUND, AFTER_MOQDA, PARTICIPLE, NOT_AFTER_PARTICIPLE, NOUN_EVIDENCE = (
         m["AFTER_GERUND"], m["AFTER_MOQDA"], m["PARTICIPLE"], m["NOT_AFTER_PARTICIPLE"], m["NOUN_EVIDENCE"])
     VERB_EVIDENCE, AFTER_GERUND_MI, AFTER_GERUND_END = m["VERB_EVIDENCE"], m["AFTER_GERUND_MI"], m["AFTER_GERUND_END"]
+    AFTER_A_DI_I, NOT_AFTER_A_DI_I, BEFORE_K, AFTER_KI = m["AFTER_A_DI_I"], m["NOT_AFTER_A_DI_I"], m["BEFORE_K"], m["AFTER_KI"]
     GERUND_FREQ = java_int(os.path.join(KDIR, "UzMorph.java"), "GERUND_FREQ")
     sfx = os.environ.get("YA_SUFFIXES_JAVA") or os.path.join(KDIR, "Suffixes.java")   # tajriba uchun boshqa nusxa (SuffixEval)
     TABLE_STEM_FREQ = java_int(sfx, "TABLE_STEM_FREQ")    # jadval uchun o'zak chegarasi (to'ldirishniki — MIN_STEM_FREQ)
@@ -88,7 +90,13 @@ def main():
             return suf in AFTER_MOQDA
         if prev in PARTICIPLE:
             return suf not in NOT_AFTER_PARTICIPLE
-        return True
+        if prev == "ki":                        # menikida; keldiki — oxirgi
+            return suf in AFTER_KI
+        if suf == "k":                          # -k faqat di/ti/sa/mi dan keyin (kettik, bormikin; kelmak — yo'q)
+            return prev in BEFORE_K
+        if suf == "ki" and prev in ("di", "ti"):   # keldiki, kettiki
+            return True
+        return not (prev in AFTER_A_DI_I and suf in NOT_AFTER_A_DI_I)   # bil+a+n, ol+di+n — yo'q
 
     def verb_root(r):
         """UzMorph.verbRoot."""

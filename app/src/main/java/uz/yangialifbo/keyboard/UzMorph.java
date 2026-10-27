@@ -24,13 +24,13 @@ final class UzMorph {
     /** Fe'l qo'shimchalari (o'zak + moq lug'atda bo'lsa): -di, -gan, -ib, -yap, -moqda, -sa, -ma, nisbat, sifatdosh… */
     static final Set<String> VERB = set("moq iş ş di dim ding dik gan kan qan ib b a y man san miz siz yap ti moqda moqçi sa k m"
             + " ng ngiz ma mas may gin ing ingiz il l in n dir tir t ir iz gaz ar r digan yotgan guncha gunça gaç kaç qaç sin lar"
-            + " mi ku u yu da dan ni ga i si ning dagi çi lik ligi dek day im imiz");
+            + " mi ku ki u yu da dan ni ga i si ning dagi çi lik ligi dek day im imiz");
     /** Faqat undoshdan keyin qo'shiladi. */
     private static final Set<String> AFTER_CONS = set("im ing i imiz ingiz inçi ov ala iş ib a il in ir iz ar");
     /** Faqat unlidan keyin qo'shiladi. */
     private static final Set<String> AFTER_VOWEL = set("m ng miz ngiz si b y l n ş r nçi t k");
     /** Ikki harfli fe'l o'zaklari (ol-moq, de-moq…) — boshqa o'zaklar kamida 3 harf (aks holda "tomnidan" = to-moq + …). */
-    static final Set<String> SHORT_VERB = set("ol de ye et ur ot ek iç ut ay oş uç in");
+    static final Set<String> SHORT_VERB = set("ol de ye et ur ot ek iç ut ay oş uç in öl öp öç oç");
     static final String VOWELS = "aeiouö";
 
     /** Qo'shimchalar tartibi (morfotaktika, linguist 2026-10-26): ravishdoshdan (-ib/-b) keyin faqat shaxs/bog'lama — kelibman,
@@ -39,12 +39,20 @@ final class UzMorph {
     /** Ravishdosh (yoki -moqda) + shaxs/bog'lamadan keyin: -mi dan keyin shaxs (kelibmisiz), boshqalaridan keyin -lar/-mi/-ku
      *  (kelibdilar, olibdirmi, kelmoqdalarmi); kelibdim, olibtib, olibdirdi, kelmoqdalarni — yo'q. */
     static final Set<String> AFTER_GERUND_MI = set("man san miz siz");
-    static final Set<String> AFTER_GERUND_END = set("lar mi ku");
+    static final Set<String> AFTER_GERUND_END = set("lar mi ku ki");
     /** -moqda dan keyin faqat shaxs/bog'lama (kelmoqdalar, kelmoqdami); kelmoqdani, kelmoqdaning — xato. */
     static final Set<String> AFTER_MOQDA = set("man san miz siz dir mi lar ku");
     /** Sifatdosh (-gan, -yotgan, -digan): -li, -lab qo'shilmaydi (borayotganli — xato); -lar, -ni, -lik, -i… qoladi. */
     static final Set<String> PARTICIPLE = set("gan kan qan yotgan digan");
     private static final Set<String> NOT_AFTER_PARTICIPLE = set("li lab");
+    /** -a ravishdosh, -di/-ti zamon, -i dan keyin nisbat (-n -t -in -ir -iz), -k, -çi kelmaydi (linguist 2026-10-27): bilan ≠ bil+a+n,
+     *  oldin ≠ ol+di+n, oltin ≠ ol+ti+n, kelan, keldin — yangi -moq o'zaklari bilan oddiy so'zlar fe'l deb tahlil qilinmasin. */
+    static final Set<String> AFTER_A_DI_I = set("a di ti i");
+    private static final Set<String> NOT_AFTER_A_DI_I = set("n t k in ir iz çi inçi nçi ki");
+    /** -k faqat shulardan keyin: kettik, bormikin, olmadimikin, olsak; kelmak, yozmak — yo'q. */
+    static final Set<String> BEFORE_K = set("di ti sa mi");
+    /** -ki dan keyin faqat kelishik/ko'plik, -day/-ku (menikida, senikilar, xudonikiku); bog'lama -ki (keldiki, olibdiki) — oxirgi: kiy, ki+ti+b — yo'q. */
+    static final Set<String> AFTER_KI = set("da dan dir lar ga ni ning mi day dek ku");
     /** Ravishdosh lug'atda ot bo'lib turmasligi: so'z + shu qo'shimchalar lug'atda bo'lsa — haqiqiy ot (kitob, talab, maktab). */
     private static final Set<String> NOUN_EVIDENCE = set("ni ga lar i si da dan ning im");
     /** Fe'l o'zagi dalili (o'zak + shu qo'shimcha lug'atda, f ≥ 1): -moq lug'atda bo'lmasa ham (bil-di, bor-gan). */
@@ -103,7 +111,10 @@ final class UzMorph {
         if (gerund(prev)) return AFTER_GERUND.contains(suf);
         if ("moqda".equals(prev)) return AFTER_MOQDA.contains(suf);
         if (PARTICIPLE.contains(prev)) return !NOT_AFTER_PARTICIPLE.contains(suf);
-        return true;
+        if ("ki".equals(prev)) return AFTER_KI.contains(suf);
+        if ("k".equals(suf)) return BEFORE_K.contains(prev);
+        if ("ki".equals(suf) && ("di".equals(prev) || "ti".equals(prev))) return true;   // keldiki, kettiki
+        return !(AFTER_A_DI_I.contains(prev) && NOT_AFTER_A_DI_I.contains(suf));
     }
 
     /**

@@ -450,6 +450,14 @@ Har yozuv: **sana**, **nima**, **nega**, **rad etilgan variantlar**. Yangi qaror
   (`+ni/ga/lar/i…`) bo'lmasligi shart (`talab`, `kitob` — ot qoladi), dalilsiz `-ib` f ≥ 100 (`ajoyib`). Rad etilgan: `-ti`
   dan keyingi tartib (`körsatiladi` = kör+sa+ti+l+a+di kabi noto'g'ri tahlillar to'g'ri shakl beradi — to'ldirish yo'qolardi),
   kelishik + kelishik taqiqi (`yoz+ganini` xuddi shunday), qisqa o'zakni turi bo'yicha tanlash (`xohlaydini`, `aytaga` chiqdi).
+- **2026-10-27 (linguist 1.7.0):** `follows` — `-a/-di/-ti/-i` dan keyin `n t k in ir iz çi inçi nçi ki` yo'q, `-k` faqat
+  `di/ti/sa/mi` dan keyin (`bilan`, `oldin`, `oltin` endi fe'l emas; `kelan, keldin, kelmak` — wellFormed emas; `kettik,
+  bormikin, olmadimikin, qolay, qilayapti` qoladi); `-ki` VERB'da (bog'lama, `olibdiki`), undan keyin faqat kelishik/`-day/-ku`.
+  `SHORT_VERB` + `öl öp öç oç` (`öt`, `oq` — ot ham, qo'shilmadi). Leipzig ajratilgan qismi, lug'atda yo'q 69 345 token:
+  wellFormed 47.94 → 47.89% (60 tur chiqdi — asosan k/q xatoli `çiziklar, ortik, quruklik`; 34 tur qo'shildi — `öçadi, ölsa,
+  yuvgan`). `ti` ni ham qo'shish linguist variantidan farqi — faqat `ol+ti+n` (oltin) chiqdi. Rad etilgan: jadvalda 2 harfli
+  o'zakli so'z ot shakllariga ega bo'lsa (`dengizda`) fe'l tahlilini sanamaslik — `oldi, olgan, olib` sanoqlari ham ~10% tushdi;
+  `de+ngiz` (buyruq: deng/dengiz) va `ye+r` grammatik jihatdan to'g'ri — qoldirildi (lug'atdagi so'zlar, zarari faqat sanoqda).
 - **Ochiq (linguist):** lug'atda 276 ta `-moq` fe'l yo'q
   (olmoq, bilmoq, yozmoq…), `kompyyuter` kabi yy xatosi — lug'at bosqichida tuzatiladi ([[ROADMAP]]).
 - **Rad etilgan:** qat'iy skelet-faqat filtr (opechatka −3.7 pp); jadvalni f ≥ 1 o'zaklardan qurish; `+ni` chiplari.

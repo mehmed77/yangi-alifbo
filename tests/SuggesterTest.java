@@ -42,9 +42,11 @@ public class SuggesterTest {
         // Lug'at generatori (tools/build_dict.py): ь+ю/я/е/ё → bitta y; tuslangan fe'llarning -moq shakli (f ≥ 1, UzMorph uchun)
         expectContains(s, "kompyu", "kompyuter");
         expect(s.freq("kompyuter") > 0 && s.freq("intervyu") >= 0, "kompyuter (korpus chastotasi bilan), intervyu");
-        for (String w : new String[]{"olmoq", "bilmoq", "sotmoq", "bormoq", "qöymoq", "demoq", "yozmoq", "qaytmoq", "öylamoq"})
+        for (String w : new String[]{"olmoq", "bilmoq", "sotmoq", "bormoq", "qöymoq", "demoq", "yozmoq", "qaytmoq", "öylamoq",
+                "ölmoq", "öpmoq", "öçmoq", "oçmoq", "yuvmoq"})
             expect(s.freq(w) >= 1, "-moq fe'l lug'atda f ≥ 1: " + w + " " + s.freq(w));
         for (String w : new String[]{"olmamoq", "bilmamoq", "istamamoq", "bölarmoq"}) expect(s.freq(w) < 0, "inkor/sifatdosh -moq emas: " + w);
+        expect(s.freq("ötmoq") < 0, "öt — ot ham (SHORT_VERB da yo'q), ötmoq qo'shilmaydi");
         int yy = 0;
         java.io.BufferedReader br = new java.io.BufferedReader(new java.io.InputStreamReader(new FileInputStream(a[0]), "UTF-8"));
         for (String line; (line = br.readLine()) != null; )
