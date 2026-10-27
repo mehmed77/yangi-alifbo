@@ -37,6 +37,7 @@ public class CrossEval {
         int want = a.length > 4 ? Integer.parseInt(a[4]) : 2000;
         String[] seeds = (a.length > 5 ? a[5] : "1,2,3").split(",");
         show = a.length > 6 ? Integer.parseInt(a[6]) : 8;
+        if ("0".equals(System.getenv("TUTUQ"))) CrossLang.TUTUQ = false;    // C2 ablyatsiyasi: TUTUQ=0 java …
         try (InputStream in = new FileInputStream(new File(assets, "swap_uz.txt"))) { wUz = LayoutSwap.Words.load(in); }
         try (InputStream in = new FileInputStream(new File(assets, "swap_uzc.txt"))) { wUzc = LayoutSwap.Words.load(in); }
         try (InputStream in = new FileInputStream(new File(assets, EN.words))) { dEn = Suggester.load(in); }
@@ -51,7 +52,7 @@ public class CrossEval {
                 wUz.size(), wUzc.size());
 
         System.out.println("\n=== R1: tiklash (" + want + " so'z × " + seeds.length + " urug')");
-        System.out.println("tajriba            so'zlar  R1       aniqlik  noto'g'ri  ro'yxatda  R1-list");
+        System.out.println("tajriba            so'zlar  R1       aniqlik  noto'g'ri  ro'yxatda  R1-list   R1 (atoqli otsiz)");
         recall("E1 en→uz (o')", uz, 1, want, seeds);
         recall("E2 en→uz (o)", uz, 2, want, seeds);
         recall("E3 ru→uzc", uzc, 3, want, seeds);
@@ -77,9 +78,9 @@ public class CrossEval {
         };
     }
 
-    static String decide(String typed, Lang from, Lang to) {
+    static String decide(String typed, Lang from, Lang to, boolean sentenceStart) {
         long t0 = System.nanoTime();
-        String r = CrossLang.decide(typed, from, to, to == UZ ? wUz : wUzc, from == EN ? kEn : kRu);
+        String r = CrossLang.decide(typed, from, to, to == UZ ? wUz : wUzc, from == EN ? kEn : kRu, sentenceStart);
         long dt = System.nanoTime() - t0;
         if (nt < times.length) times[nt++] = dt;
         return r;
@@ -89,7 +90,7 @@ public class CrossEval {
     static void recall(String name, List<String> pool, int mode, int want, String[] seeds) {
         Lang from = mode <= 2 ? EN : RU, to = mode == 3 ? UZC : UZ;
         Suggester fromDict = from == EN ? dEn : dRu;
-        int total = 0, fired = 0, ok = 0, inList = 0, okList = 0;
+        int total = 0, fired = 0, ok = 0, inList = 0, okList = 0, common = 0, okCommon = 0;
         List<String> bad = new ArrayList<>(), miss = new ArrayList<>();
         for (String sd : seeds) {
             List<String> sample = new ArrayList<>(pool);
@@ -97,7 +98,9 @@ public class CrossEval {
             int got = 0;
             outer:
             for (String s : sample) {
+                int idx = -1;
                 for (String w : SwapEval.tokens(s)) {
+                    idx++;
                     if (SwapEval.letters(w) < 3) continue;
                     String typed = mode == 1 ? old(w, true) : mode == 2 ? old(w, false) : plainCyr(w);
                     if (fromDict.contains(from.canonical(typed))) continue;     // faol til lug'ati biladi — hisobga olinmaydi
@@ -107,17 +110,20 @@ public class CrossEval {
                     boolean listed = (to == UZ ? wUz : wUzc).contains(expect)
                             || (to == UZ && UzMorph.analyzable(expect, wUz.asDict()));
                     if (listed) inList++;
-                    String r = decide(typed, from, to);
-                    if (r == null) { if (listed && miss.size() < show) miss.add(typed + " (" + w + ")"); continue; }
+                    // Atoqli ot emas (linguist C1: gap o'rtasidagi bosh harfli so'z va ro'yxatda bosh harfli so'z — taklif yo'q)
+                    boolean proper = (idx > 0 && Character.isUpperCase(w.charAt(0))) || (to == UZ ? wUz : wUzc).capitalized(expect);
+                    if (!proper) common++;
+                    String r = decide(typed, from, to, idx == 0);
+                    if (r == null) { if (listed && !proper && miss.size() < show) miss.add(typed + " (" + w + ")"); continue; }
                     fired++;
-                    if (to.canonical(r).equals(expect)) { ok++; if (listed) okList++; }
+                    if (to.canonical(r).equals(expect)) { ok++; if (listed) okList++; if (!proper) okCommon++; }
                     else if (bad.size() < show) bad.add(typed + " → " + r + " (" + w + ")");
                 }
             }
         }
-        System.out.printf("%-17s %6d  %5.1f%%   %5.1f%%   %5.2f%%     %5.1f%%     %5.1f%%%n", name, total, 100.0 * ok / Math.max(1, total),
-                100.0 * ok / Math.max(1, fired), 100.0 * (fired - ok) / Math.max(1, total), 100.0 * inList / Math.max(1, total),
-                100.0 * okList / Math.max(1, inList));
+        System.out.printf("%-17s %6d  %5.1f%%   %5.1f%%   %5.2f%%     %5.1f%%     %5.1f%%    %5.1f%% (%d)%n", name, total,
+                100.0 * ok / Math.max(1, total), 100.0 * ok / Math.max(1, fired), 100.0 * (fired - ok) / Math.max(1, total),
+                100.0 * inList / Math.max(1, total), 100.0 * okList / Math.max(1, inList), 100.0 * okCommon / Math.max(1, common), common);
         if (show > 0) {
             if (!bad.isEmpty()) System.out.println("    noto'g'ri: " + bad);
             if (!miss.isEmpty()) System.out.println("    ro'yxatda, lekin topilmadi: " + miss);
@@ -167,16 +173,18 @@ public class CrossEval {
             Collections.shuffle(sample, new Random(Long.parseLong(sd.trim())));
             sample = sample.subList(0, Math.min(want, sample.size()));
             for (String s : sample) {
+                int idx = -1;
                 for (String w : SwapEval.tokens(s)) {
+                    idx++;
                     words++;
                     String r = null;
-                    for (Lang t : targets) if (r == null) r = decide(w, l, t);
+                    for (Lang t : targets) if (r == null) r = decide(w, l, t, idx == 0);
                     if (r != null) { firedC++; if (exC.size() < show * 2) exC.add(w + " → " + r); }
                     String bad = typo(w, l, d, cr, rnd);
                     if (bad == null) continue;
                     typos++;
                     r = null;
-                    for (Lang t : targets) if (r == null) r = decide(bad, l, t);
+                    for (Lang t : targets) if (r == null) r = decide(bad, l, t, idx == 0);
                     if (r != null) { firedT++; if (exT.size() < show * 2) exT.add(bad + " (" + w + ") → " + r); }
                 }
             }

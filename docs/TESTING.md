@@ -702,6 +702,31 @@ yoki `UzMorph` bilan tanilgan. **FPc** — Tatoeba gaplarining har so'zi o'z rej
   ishga tushish ustun); `qalaysan` ro'yxatda yo'q (uz lug'atida f=1).
 - Tezlik (CrossEval, 237 000 chaqiruv): o'rtacha 0.003 ms, **p95 0.011 ms** (≤ 0.3 ✔), p99 0.026 ms; `CrossLangTest` (isitilgan,
   haqiqiy ro'yxatlar) — o'rtacha 0.02 ms, maksimum < 0.5 ms. APK +0 (yangi assets yo'q).
+
+**Linguist C1–C2 tuzatishlaridan keyin (2026-10-27).** `CrossEval` endi `decide(…, sentenceStart)` ni chaqiradi (gapning birinchi
+so'zi — gap boshi) va "R1 (atoqli otsiz)" ustunini beradi (gap o'rtasida bosh harfli yoki ro'yxatda bosh harfli asl so'z chiqarib
+tashlangan); C2 ablyatsiyasi — `TUTUQ=0 java … CrossEval …`.
+
+| Tajriba | R1 oldin → keyin | R1 (atoqli otsiz) | Aniqlik | R1-list |
+|---|---|---|---|---|
+| E1 en→uz (o') | 82.6 → **77.5%** (≥ 80 ✘) | 85.9% (5410) | 99.4% | 99.6 → 93.5% |
+| E2 en→uz (o) | 81.0 → **77.1%** (≥ 70 ✔) | 85.5% (5408) | 99.0% | 97.9 → 93.2% |
+| E3 ru→uzc | 78.9 → **73.4%** (≥ 70 ✔) | 80.8% (5455) | 99.3% | 99.4 → 92.5% |
+| E4 ru→uz | 81.4 → **77.2%** (≥ 65 ✔) | 84.8% (5461) | 98.5% | 97.8 → 92.8% |
+
+| Til | FPc oldin → keyin (≤ 0.1%) | FPt oldin → keyin (≤ 1%) |
+|---|---|---|
+| en | 3 → **1** (0.002%) — `Nay`, `Pona` (gap o'rtasida bosh harf) tushdi; `Boldi → Böldi` (gap boshi) qoldi | 131 → **120** (0.29%) |
+| ru | 19 → **17** (0.050%) — `Антарктида`, `Сузуки` tushdi; o'zlashmalar (`болгарка → bolgarka`) qoldi | 126 → **104** (0.36%) |
+
+- R1 pasayishi — butunlay atoqli otlar (C1.1: Leipzig yangiliklarida gap o'rtasidagi `Toşkent`, `Özbekiston`, ismlar ~10%); atoqli
+  otsiz so'zlarda R1 85.9 / 85.5 / 80.8 / 84.8%. E1 mezoni (80%) bajarilmadi, yolg'on mezoni bajarildi — yoqiq (D-050 tamoyili).
+- C2 tutuq: E2 R1 75.8% (tutuqsiz) → 76.9% (unli + `lmnstzrqdbyv` + unli) → **77.1%** (+ `k`: `taʼkid`; + undosh `ntlrs` + ʼ + unli —
+  birinchi joy: `sanʼat`, `qatʼiy`, `masʼul`); FPc o'zgarmadi, FPt en 119 → 120 (`sayung → saʼyung`, UzMorph). Qoldi: `takidlashicha` —
+  32 variant chegarasida (uzun so'z), `ğamxörligi` (3 o'zgarish + morfologiya).
+- C1.4: `йук → yöq` (avval `yuk`) — teng darajada kirill yozuvi tabiiy variant (`yuk` kirillda `юк`). C1.3: `хоким, хокимият, махалла`
+  (ruscha shakllari), `сум` — taklif yo'q; o'zbekcha `хокими`, `махаллий` — taklif qoladi.
+- Tezlik: o'rtacha 0.0030 ms, p95 0.011 ms, p99 0.030 ms (o'zgarmadi).
 ### Tinish va imlo maslahati: oflayn baholash (1.8.0 F2, 2026-10-27)
 `tests/PunctEval.java` (`run_tests.sh` ga kirmaydi — korpus repoda yo'q). D-041 ajratilgan qismi, **barcha** gaplar: uz/uzc — Leipzig
 `% 25 == 0` (11 244 gap; uz — kirill → yangi lotin, ya'ni aynan o'sha gaplar), ru/en — Tatoeba `% 50 == 0` (24 660 / 40 497 gap).
@@ -754,6 +779,29 @@ Hech bir so'z P ≥ 85% va tayanch ≥ 20 ga yetmadi → spetsifikatsiya bo'yich
 lekin korpuslar — kirill davri yangiliklari va tarjimalar — defissiz yozadi).
 
 Tezlik: `find` o'rtacha 0.001–0.002 ms, p95 0.002–0.005 ms (PunctEval, ~1 mln chaqiruv); PunctHintsTest — o'rtacha < 0.05, maks < 1 ms.
+
+**Linguist P1–P3 tuzatishlaridan keyin (2026-10-27).** `PunctEval` C bo'limi endi qoida turi bo'yicha ham chiqaradi (ro'yxat,
+yöqmi, misiz, gan, asosiy).
+
+| Qoida | Ajratilgan uz (P / tayanch) | uzc | uz+ | lotin Tatoeba | Qaror |
+|---|---|---|---|---|---|
+| P1 olmosh + lekin/ammo — maslahat yo'q | lekin 91.5 / 71 (o'zgarmadi) | 91.5 / 71 | 88.0 → 88.2 / 323 | 99.9 | ✔ (korpusda kam: 7 holat) |
+| P1 `balki` (nafaqat / oldingi 3 so'zda emas) | **88.9** / 72, R 83.1% | 88.9 / 72 | 89.4 / 292 | 100 / 168 | ✔ (≥ 88%; FP'ning ko'pi — korpusdagi tushib qolgan vergul `nafaqat … balki`) |
+| P2a yopiq ro'yxat (bormi, emasmi …) | 90.9 / 22 | 90.9 / 22 | 95.0 / 159 | 99.8 / 1276 | ✔ |
+| P2a `yöqmi` (yoki/‑mi siz) | 100 / 15 | 100 / 15 | 92.3 / 26 | 100 / 26 | ✔ |
+| P2b `-ganmi` | 100 / 2 | 100 / 3 | 95.7 / 23 | 100 / 105 | ✔ |
+| P2c `-misiz/-misan/-misizlar` | 100 / 4 | 100 / 4 | 100 / 23 | 99.6 / 557 | ✔ |
+| C jami | 96.2 / 52 → **95.8 / 95** | 96.5 / 57 → 96.0 / 101 | 94.5 / 307 → 94.8 / 538 | 99.8 / 2964 → 99.8 / 4928 | ✔ (≥ 90%) |
+
+- Vergul R (tushib qolgan vergulda maslahat): `balki` siz ro'yxat 99.4% (o'zgarmadi); `balki` bilan jami 94.3% — `balki` shartli
+  (R 83.1%: `U balki keladi` turidagi ravishdan ajratish uchun). Toza matnda vergul maslahati uz 11 → 19 / 158 298 (0.012%;
+  qo'shilganlar — `nafaqat … balki` vergulsiz).
+- P3 defis: `HYPHEN_ON = true`, jadval — yil (1000–2100), 12 oy (`sentabr/sentyabr`, `oktabr/oktyabr`, kirill `январь/январ`…), sinf
+  (1–11), kurs (1–6), asr (1–21), modda, band. Korpus defisli ulushi mezon emas (amaldagi imlo qoidasi — linguist P3). Olib
+  tashlangan so'zlar bo'yicha bo'sh joyli (sanoq) holatlar — endi maslahat yo'q: ajratilgan qismda 15 (`daraja` 6, `örin` 4,
+  `bosqiç` 2, `maktab` 2, `guruh` 1), uz+ da 69. Hint ko'rinishi: yil/oy — o'rtada, qolgani — o'ngda.
+- Kursordan keyin harf/raqam (≥ 32 harfli yopishgan so'z, `WordAtCursor` null) — vergul/defis maslahati yo'q, savol (faqat "."
+  almashadi) qoladi — `PunctHintsTest` 11.
 `Predictor` ga tegilmagan — `PredictEval` o'zgarmaydi. APK: yangi assets yo'q; `PunctHints.class` ~10 KB (siqilgan ~5 KB).
 
 ### Imlo tekshiruvi — telefonda (1.3.0)
@@ -858,8 +906,10 @@ Tezlik: `find` o'rtacha 0.001–0.002 ms, p95 0.002–0.005 ms (PunctEval, ~1 ml
 ### Boshqa til rejimida yozilgan o'zbekcha so'z (1.8.0 F1)
 - [ ] Özbekça + English yoqiq, English klaviatura, Telegram: `yaxshimisiz` → o'rtada qalin `yaxşimisiz`; bosilsa `yaxşimisiz `
       yoziladi, klaviatura Özbekça'ga o'tadi, keyingi so'z takliflari o'zbekcha. So'z o'rganilmaydi.
-- [ ] English: `ozbekiston` / `o'zbekiston` → `Özbekiston`; `togri` → `töğri`; `xayot` → `hayot`; `rahmat` → `rahmat` (bosilsa faqat
-      til o'tadi); bo'sh joydan keyin ham (`yaxshimisiz ` → o'rtada `yaxşimisiz`, bo'sh joy ikkilanmaydi).
+- [ ] English: `togri` → `töğri`; `xayot` → `hayot`; `malumot` → `maʼlumot`; `rahmat` → **o'ngda** `rahmat` (o'rtada inglizcha
+      taklif qoladi; bosilsa faqat til o'tadi); bo'sh joydan keyin ham (`yaxshimisiz ` → o'rtada `yaxşimisiz`, bo'sh joy ikkilanmaydi).
+- [ ] Atoqli otlar — taklif yo'q (linguist C1): English `ozbekiston`, `I met Jasur`; Русский `привет Отабек`, `в Намангане`, `тохир`;
+      `хоким`, `махалла`. Gap boshida bosh harf bilan oddiy so'z (`Yaxshimisiz`) — taklif bor. Русский + Özbekça: `йук` → `yöq`.
 - [ ] Русский + Ўзбекча yoqiq, Русский klaviatura: `кандай` → `қандай`, bosilsa Ўзбекча'ga o'tadi; `рахмат` → `раҳмат`; `Кандай` → `Қандай`.
 - [ ] Русский + Özbekça (Ўзбекча yoqilmagan yoki "Kirillda yozing — lotinda chiqsin" yoqiq): `кандай` → `qanday`, `ёшлар` → `yoşlar`.
 - [ ] Chiqmasligi kerak: inglizcha/ruscha so'zlar (`house`, `как`, `куп`), `men` (en lug'atida), 2 harf, `PDF`, `abc1`; English
@@ -934,8 +984,14 @@ Telegram, Gmail, Chrome (sahifadagi matn maydoni):
 - [ ] `Ertaga kelasanmi.` → o'rtada `?` → `Ertaga kelasanmi?`, keyingi harf bosh harf bilan; `Uning ismi.` — yo'q.
 - [ ] Ўзбекча `бордим лекин`, Русский `я пришёл но` (o'ngda) / `хочу чтобы` (o'rtada); `дом в котором` — yo'q.
 - [ ] `, lekin` ni bosib turish → shu maydonda vergul maslahati boshqa chiqmaydi (savol maslahati chiqadi); yangi maydonda — yana bor.
-- [ ] Taklif tanlangach ⌫ odatdagidek; parol, email, URL, ism maydonlarida, inkognito va takliflar o'chiq bo'lsa — maslahat yo'q; tanlangan so'z
-      shaxsiy lug'atga tushmaydi (Sozlamalar → eslab qolinganlar).
+- [ ] Taklif tanlangach ⌫ odatdagidek; parol, email, URL, ism maydonlarida, inkognito va takliflar o'chiq bo'lsa — maslahat yo'q.
+- [ ] O'zi yozgan `lekin` (`Men bordim lekin` → `, lekin`) — Sozlamalar → Köriş da `lekin` soni oshadi, keyingi so'z bilan ibora
+      (`lekin → …`) yoziladi; `bordim lek` → `, lekin` ham; inkognito/ism maydonida va "Eslab qoliş" o'chiq bo'lsa — hech narsa yozilmaydi.
+- [ ] Linguist P1–P3: `Sen lekin`, `Bu ammo` — maslahat yo'q; `Nafaqat men uçun balki` → `, balki`, `U balki` — yo'q; `Uyda non bormi.`,
+      `Yaxşimisiz.`, `U kelganmi.` → `?`; `Keladimi yoki yöqmi.` — yo'q; `2026 yil` → o'rtada `2026-yil`, `5 sinf` → o'ngda `5-sinf`;
+      `40 daraja`, `100 örin`, `3 guruhga` — yo'q.
+- [ ] Kursordan keyin uzun yopishgan so'z (`bordim lekin|` + 35 harf) — vergul maslahati yo'q.
+- [ ] Sozlamalar → Eslab qoliş → Köriş: til tanlash oynasi ochiq holda Home → qaytish — oyna yopilgan, ilova qulamaydi (WindowLeaked yo'q).
 - [ ] Kursor matn o'rtasida (`bordim lekin| keyin`) — maslahat yo'q (ikki bo'sh joy hosil bo'lmasin).
 
 ### 1.8.0 integratsiya: F1 + F2 + F3 (tester, 2026-10-27)
@@ -943,7 +999,7 @@ Telegram, Gmail, Chrome (sahifadagi matn maydoni):
       vergul maslahati qaytmaydi (hozirgi xulq; vergul kerak bo'lsa foydalanuvchi qo'lda qo'yadi).
 - [ ] English: `Siz kelasizmi` → `kelasizmi` taklifi → bosing → `.` → `Siz kelasizmi. ` va o'rtada `?` → `Siz kelasizmi? `, keyingi harf bosh.
 - [ ] Telegram: `, lekin` ni bosib turib yashiring → xabarni yuboring → yana `bordim lekin` yozing: maslahat chiqmasligi kerak (shu maydon);
-      chiqsa — ilova `restarting` bilan qayta ulagan (`onStartInputView` punctMuted ni tozalaydi), qayd qiling.
+      (2026-10-27: `restarting=true` bo'lsa punctMuted tozalanmaydi — chiqsa, ilova maydonni yangi deb ulagan, qayd qiling).
 - [ ] Söz ustida tuzatiş bilan: `bordim lekin| keyin` va `bordim lek|in` — tinish maslahati yo'q, faqat so'z tuzatish takliflari.
 - [ ] Sozlamalar → **Köriş** til tanlash oynasi ochiq turganda ekranni burang — ilova yiqilmaydi (logcat'da `WindowLeaked` bo'lsa qayd qiling);
       ro'yxat oynasi ochiq turganda burilsa — oyna yopiladi, qayta ochiladi.

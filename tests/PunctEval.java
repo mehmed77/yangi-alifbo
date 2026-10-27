@@ -181,7 +181,11 @@ public class PunctEval {
                 PunctHints.Hint h = find(s.substring(0, e) + ".");
                 if (h == null || h.kind != PunctHints.QUESTION) continue;
                 q[p == '?' ? 0 : p == '.' ? 1 : 2]++;
-                if (p == '.') ex("C '.': …" + tail(s.substring(0, e + 1)));
+                String cat = qCategory(lang.canonical(s.substring(t[0], e).toLowerCase()));
+                int[] qc = qCat.get(cat);
+                if (qc == null) qCat.put(cat, qc = new int[3]);
+                qc[p == '?' ? 0 : p == '.' ? 1 : 2]++;
+                if (p == '.') ex("C '.' [" + cat + "]: …" + tail(s.substring(0, e + 1)));
             }
         }
         System.out.println("== " + lang.id + " | gaplar " + pool.size() + " | so'zlar " + words);
@@ -200,6 +204,11 @@ public class PunctEval {
             System.out.printf("   %-12s %6d %8d   %5.1f%%%n", e.getKey(), c[0], c[1], 100.0 * c[0] / Math.max(1, c[0] + c[1]));
         }
         System.out.printf("C  ? %d | . %d | ! %d | P %.1f%%%n", q[0], q[1], q[2], 100.0 * q[0] / Math.max(1, q[0] + q[1] + q[2]));
+        for (Map.Entry<String, int[]> e : qCat.entrySet()) {
+            int[] c = e.getValue();
+            System.out.printf("   %-10s ? %d | . %d | ! %d | P %.1f%%%n", e.getKey(), c[0], c[1], c[2], 100.0 * c[0] / Math.max(1, c[0] + c[1] + c[2]));
+        }
+        qCat.clear();
         System.out.printf("Jami yolg'on (toza so'z oxiri): %d / %d = %.3f%% (vergul %d, defis %d)%n", cleanFires, words,
                 100.0 * cleanFires / Math.max(1, words), fireKinds[PunctHints.COMMA], fireKinds[PunctHints.HYPHEN]);
         List<Long> ts = new ArrayList<>(times);
@@ -209,6 +218,20 @@ public class PunctEval {
         System.out.printf("find: %d chaqiruv, o'rtacha %.4f ms, p95 %.4f ms, maks %.3f ms%n", ts.size(), sum / 1e6 / Math.max(1, ts.size()),
                 ts.isEmpty() ? 0 : ts.get((int) (ts.size() * 0.95)) / 1e6, ts.isEmpty() ? 0 : ts.get(ts.size() - 1) / 1e6);
         for (String e : examples) System.out.println("  " + e);
+    }
+
+    /** C qoidasi turi (linguist P2 qismlarini alohida o'lchash uchun): ro'yxat, yöqmi, misiz, gan, asosiy. */
+    static final Map<String, int[]> qCat = new TreeMap<>();
+
+    static String qCategory(String k) {
+        boolean uz = lang == Lang.UZ;
+        String closed = uz ? " bormi emasmi kerakmi mumkinmi maylimi töğrimi rostmi şundaymi şunaqami yaxşimi köpmi "
+                : " борми эмасми керакми мумкинми майлими тўғрими ростми шундайми шунақами яхшими кўпми ";
+        if (closed.contains(" " + k + " ")) return "ro'yxat";
+        if (k.equals(uz ? "yöqmi" : "йўқми")) return "yöqmi";
+        if (k.endsWith(uz ? "misiz" : "мисиз") || k.endsWith(uz ? "misan" : "мисан") || k.endsWith(uz ? "misizlar" : "мисизлар")) return "misiz";
+        if (k.endsWith(uz ? "ganmi" : "ганми")) return "gan";
+        return "asosiy";
     }
 
     static String stemOf(String key) {
