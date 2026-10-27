@@ -122,4 +122,8 @@ java -Dstdout.encoding=UTF-8 -cp "$OUT" uz.yangialifbo.keyboard.SpaceSplitTest $
 javac -encoding UTF-8 -d "$OUT" $CORE $K/WordAtCursor.java tests/WordAtCursorTest.java
 java -Dstdout.encoding=UTF-8 -cp "$OUT" uz.yangialifbo.keyboard.WordAtCursorTest $A
 
+# 1.8.0 F2: tinish va imlo maslahati — vergul bog'lovchidan oldin, savol belgisi, tartib son defisi (o'chiq); faqat taklif, ro'yxatlar PunctEval dan
+javac -encoding UTF-8 -d "$OUT" $CORE $K/PunctHints.java tests/PunctHintsTest.java
+java -Dstdout.encoding=UTF-8 -cp "$OUT" uz.yangialifbo.keyboard.PunctHintsTest $A
+
 echo "OK: barcha testlar o'tdi"

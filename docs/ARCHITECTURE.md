@@ -176,11 +176,15 @@ Predictor.predict(context, 3, shift):
    — har nomzod: prefiksga mos, takrorlanmagan, Blocklist va yashirilganlar filtri; display() — katta-kichik harf
 AlifboIME.swapSuggestion() (1.6.0 F2, updateSuggestions oxiri) — noto'g'ri joylashuvda yozilgan so'z: prefiks (yoki bitta
    bo'sh joydan oldingi so'z) faol tilda "o'lik" → LayoutSwap.decide(…, swap_<boshqa yozuvdagi til>) → topilsa o'rtaga (0-element)
+AlifboIME.punctSuggestion() (1.8.0 F2, swap taklifi yo'q bo'lsa) — PunctHints.find(before, til, lug'at f > 0, punctMuted):
+   ", lekin" (aniq bog'lovchi ≥ 4 harf — o'rtada, shu so'zning oddiy taklifi tashlanadi; qisqa/to'ldirish — o'ngda), "?" — o'rtada
              ▼
 CandidateView.setSuggestions(String[]) — 0-element o'rtada qalin
   ├─ bosish        → AlifboIME.onPick: joriy so'z o'chiriladi, "so'z " yoziladi, o'rganiladi (o'zimiz yozgan bo'lsa)
   │                  (almashtirish taklifi — pickSwap: so'z almashadi, o'rganilmaydi, switchTo(til))
-  └─ bosib turish  → onHide: PersonalWords.hide + PersonalPhrases.forget (almashtirish taklifi — faqat sessiyada, swapMuted)
+  │                  (tinish maslahati — pickPunct: matn oxiri `typed` bo'lsa → `insert`, o'rganilmaydi)
+  └─ bosib turish  → onHide: PersonalWords.hide + PersonalPhrases.forget (almashtirish taklifi — faqat sessiyada, swapMuted;
+                     tinish maslahati — shu tur sessiya oxirigacha, punctMuted)
 ```
 
 ### Noto'g'ri joylashuvda yozilgan so'z (1.6.0 F2, `LayoutSwap`)
@@ -223,6 +227,26 @@ Takliflar faqat: o'zbekcha klaviatura, `fieldSuggest`, sozlama yoqilgan, tanlov 
   korpusdan); qabul — umumiy bigram "chap o'ng" bor **yoki** ikkala bo'lak ≥ `minFreq(til)` (uz 5, uzc 2, ru 10, en 2) va ≥ 3 harf;
   yasama so'z chegarasi rad (chap + o'ngning 2 harfi lug'atdagi so'z boshi: `sovrin|dorlar`, `пере|прыгнул`). Qo'pol/yashirilgan
   bo'lak — yo'q. Yangi o'qish va saqlash yo'q (o'sha 100 belgilik `Context`), yangi assets yo'q.
+
+### Tinish va imlo maslahati (1.8.0 F2, `PunctHints`)
+- Sof klass (Android'siz, holatsiz): `find(before, lang, dict, muted)` → `Hint {kind, shown, typed, insert, middle}` yoki null.
+  Faqat taklif (D-013): bosilsa `pickPunct` batch ichida 64 belgini qayta o'qiydi, oxiri `typed` bo'lsa — `deleteSurroundingText(typed)`
+  + `commitText(insert)`; o'rganilmaydi, `autoSpace = insert` bo'sh joy bilan tugasa, `?` dan keyin — gap boshi (bosh harf).
+- **A. Vergul** (uz/uzc/ru): `bordim lekin` → `, lekin` (`typed " lekin"`, `insert ", lekin "`). Ro'yxatlar PunctEval dan (har so'z
+  P ≥ 90%): uz `lekin ammo biroq çunki`, uzc — kirill shakllari, ru `но а чтобы потому если который(…)`, en — bo'sh. Tetik: prefiks
+  oldida aynan bitta bo'sh joy/NBSP, undan oldin harf/raqam yoki `» " ” ) ’`, `Predictor.context(before).prev1` ≠ null/`<s>`, prev1
+  `NO_COMMA_*` (va, yoki, ham; и, или, даже, только, predloglar) yoki bog'lovchi emas. To'ldirish — ≥ 3 harf, ro'yxatda aynan bitta
+  davom, prefiks lug'atda **chastotali** so'z emas (adapter `freq > 0`; `NO_COMPLETE`: biroq, потому). Aniq so'z yozilganicha qoladi,
+  to'ldirishda — bosh harf moslanadi.
+- **C. Savol** (uz, uzc; `QUESTION_ON`, `QUESTION_UZC_ON`): matn oxiri `<so'z>.` yoki `<so'z>. `, so'z ≥ 5 harf, `-mi` bilan tugaydi,
+  `so'z − mi` lug'atda (f > 0) va shaxs/zamon qo'shimchasi bilan tugaydi (`kelasan-mi`, `keldi-mi`; `ismi`, `xodimi` — yo'q).
+- **B. Defis** (`2026 yil` → `2026-yil`, uz/uzc) — kod va testlar bor, **o'chiq** (`HYPHEN_ON = false`): korpus amaliyoti mezondan
+  past (TESTING "Tinish va imlo maslahati"), yoqish — linguist qarori.
+- Ustuvorlik: emoji qidiruvi > tanlov > maslahat > raqam > swap > **tinish** > takliflar; söz ustida tuzatiş (`rec`) va kursordan keyin
+  matn bor holatda — yo'q. Ishlamaydi: takliflar o'chiq, parol/texnik maydon (`fieldSuggest`), inkognito/ism/manzil (`!learnField` —
+  u yerda kursordan keyingi matn tekshirilmaydi, swap bilan bir xil), D-027 rejimi, belgilar sahifasi.
+- Maxfiylik: yangi o'qish yo'q (o'sha ≤ 100 belgi; `pickPunct` — 64, `onPick` bilan bir xil), saqlash yo'q; `punctMuted` (bosib turish
+  — tur bo'yicha) faqat xotirada, `onStartInputView` da tozalanadi. `find` o'rtacha ~0.002 ms, p95 < 0.01 ms.
 
 ## Emoji oqimi
 `,` bosib turish (alt = `Layouts.EMOJI_HINT`) yoki sym sahifadagi `EMOJI` tugmasi → `showEmoji()` →

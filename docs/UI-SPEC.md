@@ -67,7 +67,9 @@ Boşqalar: ?123 , . [   böşliq 🌐   ] extra ⏎
 3. Raqam (kursor `1250000|` dan keyin, 1.4.0): [so'z bilan, qalin, 72% — 17→11dp, sig'masa `…`] [`(…) söm` — `keySpecial` fonli
    tugma, 28%]. Kasrda (`350000,50`) — faqat o'ng tugma, butun qator. ru: `(…) сум`, uzc: `(…) сўм`, en: `( … )`.
    TalkBack: chap — so'zlarning o'zi, o'ng — "Söm bilan qöşiş". Bosib turish yo'q.
-4. Takliflar: [2] [1 — qalin] [3].
+4. Takliflar: [2] [1 — qalin] [3]. Noto'g'ri joylashuv taklifi (1.6.0) — o'rtada. Undan keyin **tinish maslahati** (1.8.0 F2,
+   oddiy taklif ko'rinishida): `, lekin` / `, чтобы` / `?` — o'rtada (shu so'zning oddiy taklifi tashlanadi); qisqa (`, но`, `, а`)
+   yoki to'ldirish (`bordim lek|` → `, lekin`) — o'ngda (emoji bo'lsa — chapda). Bosib turish — shu tur sessiya oxirigacha yo'q.
 5. Asboblar: Emoji · Tahrirlaş · Aa · Bir qöl · Sozlamalar · Yaşiriş.
 
 ## Emoji qidiruvi (1.6.0 F3, `EmojiSearch`)
