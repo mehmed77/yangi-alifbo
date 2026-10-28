@@ -1360,7 +1360,7 @@ o'lchash tartibi), `PredictEval` o'rtacha 4 tilda o'zgarmadi; APK: `ErrorModel` 
 ### ★ "Aa" → Tekşiriş (2.0 F1, `Proofreader`, `ProofSession`)
 Qo'lda (telefonda):
 - [ ] **Telegram**: `Hurmatli ustoz ertaga darsga kelolmayman çunki kitobimdq vazifa qolgan togri tuşunasiz degan umiddaman. 3 sinf bilan
-      uçraşuv bormi.` → "Aa" (matn yangi alifboda — tanlov chiqadi) → **Tekşiriş** → 5 xato: `, çunki` · `kitobimda` · `töğri` · `3-sinf` ·
+      uçraşuv bormi.` → "Aa" (matnda `togri` bor — qisqa bosish avval tiklaydi; Tekşiriş — ikkinchi qisqa bosishda yoki bosib turganda) → **Tekşiriş** → 5 xato: `, çunki` · `kitobimda` · `töğri` · `3-sinf` ·
       `bormi?`; har birida xato so'z ilovada belgilanadi, o'rta — tuzatadi va keyingisiga o'tadi, `›` — o'tkazadi, `‹` — qaytadi (`✓ …`),
       oxirida `Tayyor: N tuzatildi, M ötkazildi`. Telegram `getExtractedText` bermasa — maslahat chiqadi; matnni belgilab qayta bosing.
 - [ ] Tuzatishdan keyin darhol ⌫ — o'sha tuzatish qaytadi (yana ⌫ — oldingisi); xato belgilangan paytda harf bosilsa — belgilash so'z
@@ -1399,6 +1399,24 @@ Qo'shimcha qo'lda (tester, 2.0 F1 kod o'qishidan):
 - [ ] Xato belgilangandan keyin 0.7 s ichida matnning boshqa joyiga bosish — sessiya yopilmasligi mumkin; keyin o'rta bosilsa, tuzatish baribir
       to'g'ri joyga qo'llanadi (yoki "Matn özgargan"), boshqa joy buzilmaydi.
 - [ ] Yakun (`Tayyor: …`) ko'rsatilgan holda boshqa joyga bosish — sessiya yopiladi; `Tayyor` yozuvi qancha turishini tekshiring.
+
+### 2.0 integratsiya: Tekşiriş + surib yoziş + xato modeli birga (tester, 2026-10-28)
+Avtomatik: `tests/Release200Test.java` (AlifboIME manba-qo'riqchisi — proof → gesture tartibi, ⌫ guardlari undoProof → undoConvert →
+undoGesture, maydon boshlanishi/yopilishida tozalash, onGesture'da endProof; "Aa" CONV_SAME; Tekşiriş ↔ WordAtCursor/PunctHints;
+GestureDecoder S–XL / bir qo'l / raqamlar qatori; F3 + DiffMarks). Qo'lda ("Surib yoziş (beta)" yoqiq):
+- [ ] Tekşiriş ochiq, xato so'z belgilangan → harflar ustidan surish: belgilangan so'z **o'chmaydi**, belgilash so'z oxiriga yig'iladi,
+      surilgan so'z undan keyin (bo'sh joy bilan) yoziladi, Tekşiriş qatori yopiladi, surish muqobillari chiqadi.
+- [ ] Tuzatish qo'llangandan keyin (`⌫ — qaytariş` ko'rinib turganda) surish → so'z kursorda yoziladi; darhol ⌫ — **surilgan so'z** o'chadi
+      (Tekşiriş tuzatishi emas).
+- [ ] `Tekşirilmoqda…` paytida surish — tahlil bekor, maslahat yo'qoladi, natija kech kelib chiqmaydi.
+- [ ] Surilgan so'z muqobillari ko'rinib turganda "Aa" ni bosib turish → Tekşiriş: muqobillar o'rnida Tekşiriş qatori; `✕` dan keyin eski
+      muqobillar qaytmaydi (yoki qaytsa — bosilganda to'g'ri so'z almashadi, boshqa joy buzilmaydi).
+- [ ] Surishdan keyin "Aa" qisqa bosish (eski alifbo bor matn) → darhol ⌫ — "Aa" o'girishi qaytadi (surilgan so'z o'chmaydi).
+- [ ] Tekşiriş ochiq paytida böşliqda kursor surish (0.7 s ichida va keyin) — sessiya yopiladi yoki tuzatish baribir to'g'ri joyga qo'llanadi.
+- [ ] ROADMAP misoli (`togri` bor) — "Aa" **qisqa** bosish `1 söz tiklandi` deydi va tanlov chiqmaydi (yuqoridagi Telegram qadamidagi
+      "tanlov chiqadi" faqat ikkinchi qisqa bosishda yoki bosib turishda to'g'ri); ikkinchi qisqa bosish — `[Tekşiriş] [Ўзбекча] [Eski]`,
+      Tekşiriş 4 masala topadi.
+- [ ] Bir qo'l rejimi (chap/o'ng) va S/XL o'lchamda surish — `salom`, `rahmat`, `yaxşi` tanilishi M dagidek.
 
 **Oflayn baholash** — `tests/ProofEval.java` (`run_tests.sh` ga kirmaydi; D-041):
 ```

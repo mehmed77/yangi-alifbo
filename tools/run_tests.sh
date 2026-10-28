@@ -183,4 +183,10 @@ javac -encoding UTF-8 -d "$OUT" $CORE $K/SpellLogic.java $K/TextRestorer.java $K
       tests/ProofreaderTest.java tests/Release200ProofTest.java
 java -Dstdout.encoding=UTF-8 -cp "$OUT" uz.yangialifbo.keyboard.Release200ProofTest $A
 
+# 2.0 yakuniy integratsiya (tester): F1+F2 AlifboIME holatlari (manba-qo'riqchi: proof → gesture tartibi, ⌫ guardlari, tozalash,
+# surish Tekşiriş ochiq paytida), "Aa" CONV_SAME (ROADMAP misoli qisqa bosishda tiklanadi), Tekşiriş ↔ WordAtCursor/PunctHints,
+# GestureDecoder + KeySize S–XL / bir qo'l / raqamlar qatori, F3 + DiffMarks, verguldan keyin, tezlik
+javac -encoding UTF-8 -d "$OUT" $CORE $K/Layouts.java $K/Lang.java $K/GestureDecoder.java $K/SpellLogic.java $K/TextRestorer.java       $K/PunctHints.java $K/Proofreader.java $K/ProofSession.java $K/WordAtCursor.java $K/DiffMarks.java $K/Theme.java $K/KeySize.java       tests/GestureDecoderTest.java tests/Release200Test.java
+java -Dstdout.encoding=UTF-8 -cp "$OUT" uz.yangialifbo.keyboard.Release200Test $A $K
+
 echo "OK: barcha testlar o'tdi"
