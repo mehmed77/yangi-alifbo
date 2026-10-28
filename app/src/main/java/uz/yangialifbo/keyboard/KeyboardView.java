@@ -38,6 +38,7 @@ final class KeyboardView extends View {
         void onCursor(int steps);                     // bo'sh joyda barmoq surildi: kursor chapga (−) / o'ngga (+)
         void onCursorDrag(boolean active);            // bo'sh joyda surish rejimi yoqildi / tugadi ("◀ ▶" ko'rinishi)
         void onDeleteSwipe(int words, boolean done);  // ⌫ dan chapga surish: nechta so'z belgilangan; done — qo'yib yuborildi (0 — bekor)
+        void onGesture(float[] xs, float[] ys, int n); // surib yoziş (2.0 F2): iz tugadi — nuqtalar nusxasi (piksel, shu View'da)
     }
 
     static final int SHIFT_OFF = 0, SHIFT_ONCE = 1, SHIFT_LOCK = 2;
@@ -105,6 +106,20 @@ final class KeyboardView extends View {
     private boolean sound;                    // tugma ovozi (ruxsatsiz AudioManager.playSoundEffect)
     private AudioManager audio;
     private final Paint outlinePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    // Surib yoziş (2.0 F2, beta): iz nuqtalari FAQAT xotirada — qo'yib yuborilgach nusxasi dekoderga, o'zi iz so'nishi bilan (200 ms)
+    // tozalanadi. Sozlama o'chiq (standart) — hech narsa yig'ilmaydi, xulq avvalgidek. Mantiq — GestureDecoder (sof, test qilinadi).
+    private final GestureDecoder gesture = new GestureDecoder();
+    private boolean gestureOn;                // sozlama + maydon (AlifboIME: parol/texnik/TalkBack — o'chiq)
+    private final float[] gx = new float[GestureDecoder.MAX_POINTS], gy = new float[GestureDecoder.MAX_POINTS];
+    private int gn;                           // yig'ilgan nuqtalar soni
+    private boolean gestureArmed;             // harf tugmasidan boshlandi — nuqtalar yig'ilmoqda (hali oddiy bosish)
+    private boolean gestureActive;            // surish rejimi: uzoq bosish, ko'rinish, sirpanish, TouchDecoder, TapFilter — chetda
+    private long trailUp;                     // iz qo'yib yuborilgan vaqt (so'nish uchun; 0 — yo'q)
+    private static final int TRAIL_POINTS = 48, TRAIL_FADE_MS = 200, TRAIL_CLEAR_MS = TRAIL_FADE_MS + 20;
+    private final Paint trailPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Runnable clearTrail = new Runnable() {
+        @Override public void run() { dropGesture(); invalidate(); }
+    };
 
     KeyboardView(Context ctx, Listener l) {
         super(ctx);
@@ -119,6 +134,9 @@ final class KeyboardView extends View {
         hintPaint.setTypeface(regular);
         outlinePaint.setStyle(Paint.Style.STROKE);
         outlinePaint.setStrokeWidth(1.5f * dp);
+        trailPaint.setStyle(Paint.Style.STROKE);
+        trailPaint.setStrokeWidth(3 * dp);
+        trailPaint.setStrokeCap(Paint.Cap.ROUND);
         handKeys.add(new Layouts.Key(Layouts.HAND_SWAP, null, null, 1f));
         handKeys.add(new Layouts.Key(Layouts.HAND_FULL, null, null, 1f));
         boolean night = (ctx.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK)
@@ -176,6 +194,15 @@ final class KeyboardView extends View {
         tapFilter.reset();
         tapFilter.setLang(layout == null ? null : Lang.byId(layout.id));
     }
+
+    /** Surib yoziş (beta): AlifboIME sozlama va maydon bo'yicha beradi. Lug'at tayyor bo'lmasa (readyFor) — baribir oddiy bosish. */
+    void setGesture(boolean on) {
+        if (!on) dropGesture();
+        gestureOn = on;
+    }
+
+    /** Dekoder: AlifboIME fonda lug'atni beradi (setLexicon) va iz tugaganda decode qiladi; geometriya — shu View'dan. */
+    GestureDecoder gestureDecoder() { return gesture; }
 
     /** Uzoq bosish (ms, TapFilter.longPressMs bilan hisoblangan) — ⌫ takrori shunga moslashadi. */
     void setLongPress(int ms) {
@@ -283,6 +310,7 @@ final class KeyboardView extends View {
 
     /** Harf tugmalari geometriyasi → TouchDecoder (bir qo'l rejimi va KeySize bilan ham — joylar shu yerda hisoblangan). */
     private void updateDecoderKeys() {
+        updateGestureKeys();
         if (!layout.letters()) {
             decLayout = layout;
             decKeys = new Layouts.Key[0];
@@ -318,6 +346,22 @@ final class KeyboardView extends View {
             decoder.resetOffsets();
             decGeom = g;
         }
+    }
+
+    /** Surish tugmalari (harflar va tutuq/apostrof) geometriyasi → GestureDecoder; harflar sahifasi emas — bo'sh. */
+    private void updateGestureKeys() {
+        List<Layouts.Key> keys = new ArrayList<>();
+        if (layout.letters())
+            for (List<Layouts.Key> row : layout.rows) for (Layouts.Key k : row) if (GestureDecoder.gestureKey(k)) keys.add(k);
+        int n = keys.size();
+        float[] cx = new float[n], cy = new float[n], w = new float[n], h = new float[n];
+        char[] ch = new char[n];
+        for (int i = 0; i < n; i++) {
+            Layouts.Key k = keys.get(i);
+            cx[i] = k.x + k.w / 2; cy[i] = k.y + k.h / 2; w[i] = k.w; h[i] = k.h;
+            ch[i] = Suggester.norm(k.text.charAt(0));
+        }
+        gesture.setKeys(cx, cy, w, h, ch);
     }
 
     /** Aqlli tegish yoqiqmi (sozlama va maydon) va siljish o'rganiladimi (parol/inkognito/o'rganilmaydigan maydonda — yo'q). */
@@ -383,6 +427,22 @@ final class KeyboardView extends View {
             for (Layouts.Key k : row) drawKey(c, k);
         if (oneHand != HAND_OFF)
             for (Layouts.Key k : handKeys) drawKey(c, k);
+        drawTrail(c);
+    }
+
+    /** Surish izi: oxirgi 48 nuqta, 3dp, theme.accent; qo'yib yuborilgach 200 ms da so'nadi. */
+    private void drawTrail(Canvas c) {
+        if (gn < 2 || (!gestureActive && trailUp == 0)) return;
+        float alpha = 1f;
+        if (!gestureActive) {
+            long dt = SystemClock.uptimeMillis() - trailUp;
+            if (dt >= TRAIL_FADE_MS) { dropGesture(); return; }
+            alpha = 1f - dt / (float) TRAIL_FADE_MS;
+            postInvalidateOnAnimation();
+        }
+        trailPaint.setColor(theme.accent);
+        trailPaint.setAlpha((int) (255 * alpha));
+        for (int i = Math.max(1, gn - TRAIL_POINTS); i < gn; i++) c.drawLine(gx[i - 1], gy[i - 1], gx[i], gy[i], trailPaint);
     }
 
     private static boolean plainKey(int code) {
@@ -398,7 +458,7 @@ final class KeyboardView extends View {
             rect.set(rect.centerX() - s / 2, rect.centerY() - s / 2, rect.centerX() + s / 2, rect.centerY() + s / 2);
         }
         int fill;
-        if (k == pressed && moreKey == null) fill = theme.keyPressed;
+        if (k == pressed && moreKey == null && !gestureActive) fill = theme.keyPressed;
         else if (k.code == Layouts.ENTER || (k.code == Layouts.SHIFT && shift == SHIFT_LOCK)
                 || (k.code == Layouts.SELECT && selectMode)) fill = theme.accent;
         else if (plainKey(k.code)) fill = theme.key;
@@ -663,6 +723,7 @@ final class KeyboardView extends View {
 
     void cancelPress() {
         handler.removeCallbacks(longPressTask);
+        dropGesture();
         bounce = false;
         pressed = null;
         pressedPointer = -1;
@@ -692,6 +753,87 @@ final class KeyboardView extends View {
         }
     }
 
+    // ---------- surib yoziş (2.0 F2) ----------
+    /** Iz va holat tozalanadi (nuqtalar nolga — xotirada ham qolmasin). */
+    private void dropGesture() {
+        handler.removeCallbacks(clearTrail);
+        if (gn > 0) { java.util.Arrays.fill(gx, 0, gn, 0f); java.util.Arrays.fill(gy, 0, gn, 0f); }
+        gn = 0;
+        gestureArmed = false;
+        gestureActive = false;
+        trailUp = 0;
+    }
+
+    /** Bosish harf tugmasidan boshlandimi: sozlama, harflar sahifasi, parol emas, TalkBack o'chiq, shu til lug'ati tayyor. */
+    private void armGesture(Layouts.Key k, float x, float y) {
+        dropGesture();
+        if (!gestureOn || k == null || !k.isLetter() || password || layout == null || !layout.letters()
+                || !gesture.readyFor(layout.id) || touchExploration()) return;
+        gestureArmed = true;
+        gx[0] = x; gy[0] = y; gn = 1;
+    }
+
+    private boolean touchExploration() {
+        AccessibilityManager am = (AccessibilityManager) getContext().getSystemService(Context.ACCESSIBILITY_SERVICE);
+        return am != null && am.isTouchExplorationEnabled();
+    }
+
+    private void addGesturePoint(float x, float y) {
+        if (gn == gx.length) {                // juda uzun iz — har ikkinchi nuqta qoladi (shakl saqlanadi)
+            int h = 0;
+            for (int i = 0; i < gn; i += 2) { gx[h] = gx[i]; gy[h] = gy[i]; h++; }
+            java.util.Arrays.fill(gx, h, gn, 0f);
+            java.util.Arrays.fill(gy, h, gn, 0f);
+            gn = h;
+        }
+        gx[gn] = x; gy[gn] = y; gn++;
+    }
+
+    /**
+     * ACTION_MOVE (harf tugmasi bosilgan): nuqtalar yig'iladi; barmoq ≥ 0.8 tugma eni uzoqlashgach — isGesture. Surish rejimi
+     * yoqilgach true (⌫, böşliq va sirpanish tarmoqlari ishlamaydi); variantlar oynasi ochilgan yoki uzoq bosish ishlagan — iz tashlanadi.
+     */
+    private boolean moveGesture(MotionEvent e, int pi) {
+        if (!gestureArmed) return false;
+        if (longFired || moreKey != null) { dropGesture(); return false; }
+        for (int h = 0; h < e.getHistorySize(); h++) addGesturePoint(e.getHistoricalX(pi, h), e.getHistoricalY(pi, h));
+        addGesturePoint(e.getX(pi), e.getY(pi));
+        if (!gestureActive) {
+            float unit = pressed != null && pressed.w > 0 ? pressed.w : 1;
+            if (Math.hypot(gx[gn - 1] - gx[0], gy[gn - 1] - gy[0]) < GestureDecoder.MIN_SPAN * unit
+                    || !gesture.isGesture(gx, gy, gn)) return false;
+            gestureActive = true;
+            handler.removeCallbacks(longPressTask);
+            bounce = false;
+            if (popup != null) popup.hidePreview();
+        }
+        invalidate();
+        return true;
+    }
+
+    /** Surish tugadi: nusxa dekoderga (AlifboIME), iz 200 ms da so'nadi, so'ng nuqtalar tozalanadi. TouchDecoder/TapFilter chetda. */
+    private void finishGesture() {
+        handler.removeCallbacks(longPressTask);
+        int n = gn;
+        float[] xs = java.util.Arrays.copyOf(gx, n), ys = java.util.Arrays.copyOf(gy, n);
+        gestureActive = false;
+        gestureArmed = false;
+        pressed = null;
+        pressedPointer = -1;
+        bounce = false;
+        rawDown = null;
+        if (tapFilter != null) tapFilter.up((char) 0, SystemClock.uptimeMillis());   // keyingi tegish sakrash emas
+        decoder.dropPending();                // so'z chegarasi: surilgan so'z siljish o'rganishiga kirmaydi
+        endCursorDrag();
+        if (popup != null) popup.hidePreview();
+        trailUp = SystemClock.uptimeMillis();
+        handler.postDelayed(clearTrail, TRAIL_CLEAR_MS);
+        invalidate();
+        listener.onGesture(xs, ys, n);
+        java.util.Arrays.fill(xs, 0f);
+        java.util.Arrays.fill(ys, 0f);
+    }
+
     @Override
     public boolean onTouchEvent(MotionEvent e) {
         int action = e.getActionMasked();
@@ -701,8 +843,19 @@ final class KeyboardView extends View {
             case MotionEvent.ACTION_DOWN:
                 endShiftChord();
                 startPress(keyAtDown(e.getX(idx), e.getY(idx)), id, e.getX(idx));
+                armGesture(pressed, e.getX(idx), e.getY(idx));
                 return true;
             case MotionEvent.ACTION_POINTER_DOWN:
+                if (gestureActive) {
+                    // Surish paytida ikkinchi barmoq — surish bekor, hech narsa yozilmaydi
+                    handler.removeCallbacks(longPressTask);
+                    dropGesture();
+                    pressed = null;
+                    pressedPointer = -1;
+                    invalidate();
+                    return true;
+                }
+                dropGesture();
                 if (pressed != null && pressed.code == Layouts.SHIFT && !longFired && shiftPointer < 0) {
                     // Shift ushlab turilibdi, boshqa barmoq harf bosdi — shift modifikator sifatida ishlaydi
                     handler.removeCallbacks(longPressTask);
@@ -723,6 +876,9 @@ final class KeyboardView extends View {
                 if (pi < 0) return true;
                 float x = e.getX(pi);
                 if (moreKey != null) { popup.selectAt(x + offX()); return true; }
+                // Surib yoziş: faqat harf tugmasidan boshlangan va surish deb tanilgan iz (sozlama o'chiq — hech qachon); tanilmaguncha
+                // pastdagi tarmoqlar (⌫ dan surish, böşliqda kursor, sirpanish) avvalgidek — ular longFired qo'ysa iz tashlanadi
+                if (moveGesture(e, pi)) return true;
                 if (pressed.code == Layouts.DEL && (delSwipe || !longFired)) {
                     // ⌫ dan chapga surish — so'zma-so'z belgilanadi, qo'yib yuborilganda o'chadi; o'ngga qaytsa — bekor
                     float dx = downX - x;
@@ -779,11 +935,16 @@ final class KeyboardView extends View {
                     // Tez yozishda Shift ko'pincha harfdan oldin qo'yib yuboriladi — harf bosh harf bo'lib yozilsin
                     if (pressed != null) releasePress();
                     endShiftChord();
-                } else if (id == pressedPointer) releasePress();
+                } else if (id == pressedPointer) {
+                    if (gestureActive) finishGesture(); else releasePress();
+                }
                 return true;
             case MotionEvent.ACTION_UP:
                 if (id == shiftPointer) {
                     if (pressed != null) releasePress();
+                    endShiftChord();
+                } else if (gestureActive && id == pressedPointer) {
+                    finishGesture();
                     endShiftChord();
                 } else if (pressedPointer < 0 || id == pressedPointer) {
                     releasePress();

@@ -632,7 +632,8 @@ public class Release190Test {
         for (String l : imeMarks) expect(imeS.contains(l), "AlifboIME manbasida nusxa satri yo'q (marksFor eskirgan): " + l);
         Matcher two = Pattern.compile("candidates\\.setSuggestions\\(([^;]*)\\);").matcher(ime);
         int twoArg = 0, oneArg = 0;
-        while (two.find()) { if (two.group(1).contains(",")) twoArg++; else { oneArg++; expect("NONE".equals(two.group(1).trim()), "bir argumentli setSuggestions faqat NONE bilan: " + two.group(1)); } }
+        // 2.0 F2: surilgan so'z muqobillari — setSuggestions(gestureAlts, null): null ham belgilarni tozalaydi
+        while (two.find()) { if (two.group(1).trim().endsWith(", null")) continue; if (two.group(1).contains(",")) twoArg++; else { oneArg++; expect("NONE".equals(two.group(1).trim()), "bir argumentli setSuggestions faqat NONE bilan: " + two.group(1)); } }
         expect(twoArg == 1 && oneArg >= 1, "setSuggestions(s, marks) bitta joyda, qolgani setSuggestions(NONE) (belgilar tozalanadi)");
 
         LanguagePack uz = LanguagePack.load(Lang.UZ, op), uzc = LanguagePack.load(Lang.UZ_CYRL, op);

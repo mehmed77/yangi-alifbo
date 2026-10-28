@@ -68,6 +68,19 @@ Boşqalar: ?123 , . [   böşliq 🌐   ] extra ⏎
 ```
 🌐 — böşliqning o'ng yuqori burchagida (bir nechta til yoqilgan bo'lsa); böşliqni bosib turish — keyingi til.
 
+### Surib yoziş (2.0 F2, beta, `GestureDecoder`; standart o'chiq — D-058)
+- Sozlamalar → Yozish: **"Surib yoziş (beta)"**, ostida izoh `Barmoqni harflar ustidan suring. Hech narsa saqlanmaydi.`
+- Harf tugmasidan boshlangan barmoq boshlang'ich nuqtadan ≥ 0.8 tugma eni uzoqlashsa va `isGesture` (≥ 8 nuqta, yo'l ≥ 1.5 eni,
+  boshlang'ichdan keyin ≥ 2 boshqa harf tugmasi) — surish rejimi: bosilgan tugma rangi, kattalashgan harf va uzoq bosish yo'qoladi,
+  barmoq ortidan **iz** — oxirgi 48 nuqta, **3dp**, yumaloq uchli chiziq, `theme.accent`; qo'yib yuborilgach **200 ms** da so'nadi.
+- Qo'yib yuborilganda eng ehtimolli so'z yoziladi (oldingi belgi harf/raqam/apostrof bo'lsa oldiga bo'sh joy; keyin bo'sh joy
+  qo'yilmaydi — keyingi surish o'zi qo'yadi, tinish belgisi yopishadi). Bosh harf — Shift holati (bir marta — birinchi harf, qulf —
+  hammasi; gap boshida avto Shift). Takliflar qatorida ≤ 3 muqobil ([2] [1 — qalin] [3] tartibida) — bosilsa so'z almashadi, eski so'z
+  muqobillarga o'tadi. Darhol ⌫ — butun so'z (va oldidagi avto bo'sh joy) o'chadi. Tanilmasa — maslahat `Tanilmadi — tegib yozing`.
+- O'zgarmaydi: tugma ichida qimirlash, qo'shni tugmaga sirpanish (eski xulq), uzoq bosish variantlari, böşliqda kursor, ⌫ dan surish.
+  Ishlamaydi: parol/email/URL/"takliflarsiz" maydonlar, raqamlar paneli, belgilar/emoji/tahrirlash sahifalari, "Kirillda yozing —
+  lotinda chiqsin" rejimi, TalkBack yoqiq, lug'at yuklanguncha; ikkinchi barmoq tegsa surish bekor (hech narsa yozilmaydi).
+
 ## Panellar
 - **Harflar** — uz / uzc / ru / en, raqamlar qatori bilan yoki usiz.
 - **Belgilar** — sym, sym2. **Raqamlar paneli** — telefon / raqam / sana maydonlari (3×4, `Layouts.numpad`).
@@ -85,7 +98,8 @@ Boşqalar: ?123 , . [   böşliq 🌐   ] extra ⏎
 ## Takliflar qatori holatlari (ustuvorlik tartibida)
 0. **Emoji qidiruvi** (1.6.0 F3) — eng ustun; pastdagi "Emoji qidiruvi" bo'limi.
 1. Tanlov ("Aa" bosib turilganda): `Ўзбекча · Yangi lotin · Eski: oʻ sh`.
-2. Maslahat: `sh → ş · ⌫ — bekor`, `⌫ — asl holiga qaytariş`, bo'sh joyda surish paytida `◀ ▶`.
+2. Maslahat: `sh → ş · ⌫ — bekor`, `⌫ — asl holiga qaytariş`, bo'sh joyda surish paytida `◀ ▶`, surib yozilgan iz tanilmasa
+   `Tanilmadi — tegib yozing` (2.0 F2). Surilgan so'z oxirida — uning muqobillari (oddiy takliflar o'rnida).
 3. Raqam (kursor `1250000|` dan keyin, 1.4.0): [so'z bilan, qalin, 72% — 17→11dp, sig'masa `…`] [`(…) söm` — `keySpecial` fonli
    tugma, 28%]. Kasrda (`350000,50`) — faqat o'ng tugma, butun qator. ru: `(…) сум`, uzc: `(…) сўм`, en: `( … )`.
    TalkBack: chap — so'zlarning o'zi, o'ng — "Söm bilan qöşiş". Bosib turish yo'q.

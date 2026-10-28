@@ -12,7 +12,7 @@ bo'lgan oddiy foydalanuvchilar — maxfiylik birinchi o'rinda (internetsiz, hech
 | Fayl | Nima qiladi | Bog'liqlik |
 |---|---|---|
 | `AlifboIME` | InputMethodService: tugmalar, maydon turi, o'rganish, takliflar, emoji paneli | hammasini boshqaradi |
-| `KeyboardView` | Tugmalarni chizadi (soya, ikonkalar), bosish/variantlar oynasi/⌫ takrori, ⌫ dan surib so'z o'chirish, bo'sh joyda kursor surish, bir qo'l rejimi, shift-chord | `Layouts`, `Icons`, `Theme`, `KeyPopupView`, → `AlifboIME` |
+| `KeyboardView` | Tugmalarni chizadi (soya, ikonkalar), bosish/variantlar oynasi/⌫ takrori, ⌫ dan surib so'z o'chirish, bo'sh joyda kursor surish, bir qo'l rejimi, shift-chord, surib yoziş izi (yig'ish, chizish — faqat xotirada) | `Layouts`, `Icons`, `Theme`, `KeyPopupView`, → `AlifboIME` |
 | `CursorDrag` | Bo'sh joyda surish → kursor qadamlari (14dp chegara, 9dp qadam; Android'siz) | → `KeyboardView` |
 | `KeyPopupView` | Shaffof qatlam: bosilgan harf ko'rinishi, uzoq bosish variantlari | `KeyboardView` boshqaradi |
 | `Layouts` | uz/uzc/ru/en (raqamlar qatori bilan/usiz), sym, sym2, tahrirlash, raqamlar paneli (telefon/raqam/sana) sahifalari; tugma kodlari; variantlar (`more`) | `KeyboardView` |
@@ -56,6 +56,7 @@ bo'lgan oddiy foydalanuvchilar — maxfiylik birinchi o'rinda (internetsiz, hech
 | `WordAtCursor` | Söz ustida tuzatiş (1.7.0 F3): kursor so'z ichida — chap/o'ng bo'lak, keyingi belgi, `contextText` (butun so'z bo'yicha takliflar), `skipAfter` (Android'siz) | `Suggester` → `AlifboIME.updateSuggestions/pickRecorrect` |
 | `LearnedList` | "Klaviatura nimani biladi" (1.8.0 F3): eslab qolingan so'zlar (soni ↓), iboralar (≤ 1000), yashirilganlar — ro'yxat, qidiruv (`canonical`, ichida), yozuvlar (`▸` — gap boshi) (Android'siz) | `PersonalWords.items/hiddenList/remove/unhide`, `PersonalPhrases.items/remove`, `Lang` → `SetupActivity` |
 | `DiffMarks` | 1.9.0 F3: taklifdagi o'zgargan harflar (`togri` → t**ö****ğ**ri): yarim-global Damerau-Levenshtein, `o'`→`ö` bitta almashtirish; TalkBack matni (`spoken`), belgi rangi kontrasti (`color`) (Android'siz) | `Suggester`, `Engine`, `Theme` → `AlifboIME`, `CandidateView` |
+| `GestureDecoder` | Surib yoziş (2.0 F2, beta, standart o'chiq): SHARK2 uslubidagi shablon dekoder — shakl + joylashuv + boshi/oxiri kanali, bigram LM; shablonlar ish vaqtida, (birinchi, oxirgi harf) chelaklari; uz — ş ç ö ğ ga ikki yo'l (tugma va s+h/o+'); `isGesture`; `fromPack` (VOCAB 20k, blocklist'siz) (Android'siz) | `Suggester`, `NgramModel`, `Blocklist`, `Layouts` → `KeyboardView`, `AlifboIME` |
 | `KeySize` | Klaviatura o'lchami S/M/L/XL: qator balandligi, harf masshtabi, ekran cheklovi (Android'siz) | → `KeyboardView`, `KeyPopupView` |
 | `TapFilter` | Oson yoziş (1.9.0): sakrovchi tegish filtri (oyna 150 ms + harf modeli, qo'shaloq harf saqlanadi), uzoq bosish "Avto" (tizim "Touch & hold delay"), ⌫ takrori vaqtlari (Android'siz) | `Lang`, → `KeyboardView`, `AlifboIME`, `SetupActivity` |
 | `TouchDecoder` | Ehtimoliy tegish: langar (markaz 70%) — o'sha harf, chetda Gauss × harf ehtimoli; ⌫ qoidasi; qator siljishi faqat xotirada (Android'siz) | → `KeyboardView` |

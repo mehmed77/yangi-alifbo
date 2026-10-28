@@ -47,6 +47,8 @@ final class Settings {
     static final String LONG_PRESS = "long_press";
     /** Takroriy tegişni e'tiborsiz qoldiriş (TapFilter), standart o'chiq. Faqat ha/yo'q — harflar va vaqtlar saqlanmaydi. */
     static final String TAP_FILTER = "tap_filter";
+    /** Surib yoziş (2.0 F2, beta), standart o'chiq (D-058). Faqat ha/yo'q — iz nuqtalari hech qayerga yozilmaydi. */
+    static final String GESTURE = "gesture";
     /** Tugma ovozi (AudioManager.playSoundEffect — ruxsatsiz), standart o'chiq. Faqat ha/yo'q. */
     static final String KEY_SOUND = "key_sound";
     /** O'rgatuvchi maslahatlar ("sh → ş · ⌫ — bekor") yana nechta ko'rsatiladi — faqat son, matn emas */

@@ -292,6 +292,29 @@ Takliflar faqat: o'zbekcha klaviatura, `fieldSuggest`, sozlama yoqilgan, tanlov 
   o'zgarmaydi. `predict` da `prev1 == null && commaPrev != null && afterComma && commaBigrams()` — shaxsiy, keyin umumiy bigram
   (`take` — prefiks, qo'pol/yashirilgan filtri), keyin mavjud gap boshi ro'yxati. ru/en — o'chiq (n-gramida har bo'lak boshi `<s>`).
 
+### Surib yoziş — 1-bosqich, beta (2.0 F2, `GestureDecoder`, D-058)
+- `KeyboardView`: `ACTION_DOWN` harf tugmasida (sozlama, harflar sahifasi, parol emas, TalkBack o'chiq, `gesture.readyFor(layout.id)`)
+  — nuqtalar `float[512]` ga (tarixiy nuqtalar bilan; to'lsa — har ikkinchisi). `ACTION_MOVE` da variantlar oynasidan keyin, ⌫/böşliq
+  tarmoqlaridan oldin `moveGesture`: barmoq ≥ 0.8 eni uzoqlashgach `isGesture` → `gestureActive` (uzoq bosish bekor, ko'rinish yashiriladi,
+  sirpanish/TouchDecoder/TapFilter chetda). `ACTION_UP` → `finishGesture` → `Listener.onGesture(xs, ys, n)` (nusxa; keyin nolga), iz
+  200 ms so'nadi, so'ng `dropGesture` massivni nolga to'ldiradi. `POINTER_DOWN` surish paytida — bekor. Uzoq bosish/⌫ dan surish/böşliqda
+  kursor `longFired` qo'ysa — iz tashlanadi. Sozlama o'chiq — barcha yangi tarmoqlar no-op. Geometriya: `positionKeys` → `updateGestureKeys`
+  (harflar + tutuq/apostrof tugmasi, `GestureDecoder.gestureKey`).
+- `GestureDecoder` (Android'siz): `setKeys` (o'zgarmas nusxa, `volatile`), `setLexicon(Lexicon, Lang)` fonda — so'z → harf ketma-ketligi
+  (qo'shni bir xil harf bitta; uz — ş/ç/ö/ğ li so'zga ikkinchi yozuv s+h, c+h, o+', g+'), `(birinchi << 16 | oxirgi harf)` → `int[]`
+  chelaklari (geometriyaga bog'liq emas). `decode`: iz tugma eni birligida, N = 32 nuqta; boshi (`START_R` 1.0) va oxiri (`END_R` 1.2)
+  yaqinidagi ≤ 4 tugma × ≤ 4 → chelaklar; shablon ish vaqtida (tugmasi yo'q harf — nomzod emas; ъ → ь tugmasi), uzunlik ±45% + 1 eni;
+  joylashuv `d_l` (> `MAX_LOC` 1.6 — rad), shakl `d_s` (markaz + max(en, bo'y)), boshi/oxiri `d₀, d₁`; ball =
+  `−d_s²/2σs² − d_l²/2σl² − (d₀² + d₁²)/2σe² + LM_W · logPrior` (σs 0.20, σl 0.35, σe 0.60, LM_W 0.35 — `GestureEval` dev); geometriya
+  balli eng yomon top-k dan past bo'lsa LM chaqirilmaydi (logPrior ≤ 0). Top-k so'z bo'yicha takrorsiz.
+- `GestureDecoder.fromPack(dict, ngrams, block, VOCAB)` — `Suggester.topByFreq` (yangi, faqat qo'shish; `wordAt`), qo'pol so'zlar
+  sozlamadan qat'i nazar va < 2 harfli — yo'q; `logPrior` = ln(count/total) bigram, yo'q — ln(0.4 · freq/jami) (stupid backoff).
+- `AlifboIME`: `startGesture` (`onStartInputView`: `Settings.GESTURE && fieldSuggest && !TalkBack`; o'chiq — lug'at tashlanadi),
+  `gestureLexicon` (paket yuklanganda, fon oqimi), `onGesture` (kontekst — o'sha `Predictor.WINDOW`; `learnCurrentWord` — oldingi so'z;
+  commit; `ownStart` — so'z chegarasida odatdagi `learnCurrentWord` o'rganadi), `pickGesture` (muqobil), `undoGesture` (`onKey` ⌫,
+  `undoConvert` dan keyin), `updateSuggestions` boshida surilgan so'z oxirida — muqobillar. Holat (`gestureWord/Lead/Top/End/Alts`) —
+  faqat xotirada, kursor ketganda, maydon almashganda tashlanadi.
+
 ### Tushib qolgan bo'sh joy (1.7.0 F2, `SpaceSplit`)
 - `salomqalaysan` → `salom qalaysan`, böşliq o'rniga qo'shni harf ham (`salombqalaysan`; uz/en `cvbnm`, ru `смитьб`, uzc `смить` —
   `Layouts` dagi böşliq oralig'i, test bilan). Faqat taklif (D-013): tanlansa `onPick` "salom qalaysan " yozadi; ikki so'zli
