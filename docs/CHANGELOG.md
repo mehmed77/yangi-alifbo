@@ -7,6 +7,20 @@ Format: eng yangisi tepada. Har vazifa oxirida "Chiqarilmagan" bo'limiga yozing;
 
 ## Chiqarilmagan
 ### Qo'shildi
+- **Surib yoziş — 1-bosqich, beta (2.0 F2, `GestureDecoder`; standart o'chiq — D-058):** Sozlamalar → Yozish → "Surib yoziş (beta)".
+  Barmoq harflar ustidan surilsa — iz chiziladi, qo'yib yuborilganda eng ehtimolli so'z yoziladi, takliflar qatorida ≤ 3 muqobil
+  (bosilsa almashadi), darhol ⌫ — butun so'z o'chadi. Kutubxonasiz SHARK2 uslubidagi shablon dekoder (Kristensson & Zhai 2004):
+  shakl + joylashuv + boshi/oxiri kanali + bigram (stupid backoff); shablonlar ish vaqtida, (birinchi, oxirgi harf) chelaklari, 20 000
+  so'zlik lug'at (qo'pol so'zlar — hech qachon); APK +0, model yo'q, har joylashuvga mos (11 ustunli uz, ЙЦУКЕН, Ўзбекча). O'zbek
+  lotinda ş ç ö ğ li so'zga ikki yo'l: yangi tugma **yoki** odatdagi `s→h`, `c→h`, `o→'`, `g→'`. Oddiy tegish, qo'shni tugmaga sirpanish,
+  uzoq bosish, böşliqda kursor (14/9 dp — o'zgarmagan), ⌫ dan surish — avvalgidek; sozlama o'chiq bo'lsa xulq o'zgarmaydi.
+  Parol/email/URL/raqam maydonlarida, "Kirillda yozing — lotinda chiqsin" rejimida va TalkBack yoqiq bo'lsa — o'chiq. Iz nuqtalari
+  faqat xotirada (qo'yib yuborilgach nolga), yangi o'qish yo'q (o'sha `Predictor.WINDOW`); surilgan so'z keyingi so'z chegarasida
+  odatdagi qoida bilan o'rganiladi (⌫ bilan o'chirilgani — yo'q). Oflayn (`tests/GestureEval.java`, test qismi): sintetik σ 0.25
+  top-1 uz 94.7 / uzc 96.4 / ru 97.5 / en 94.4% (eski yo'l uz 96.3%), σ 0.40 — 82–87%; **haqiqiy inglizcha izlar** (FUTO Swipe, MIT,
+  10 000 iz) top-1 83.8% / top-3 91.1% (VOCAB ichida; barcha izlar — 66.7%); tegish surish deb tushunilishi 0 / 200 000; decode p95
+  < 1 ms (JDK). Cheklov (beta): lug'atda yo'q qo'shimchali shakllar surib yozilmaydi (uz 8+ harfli so'zlarning 56% i) — 2-bosqich.
+  Testlar: `tests/GestureDecoderTest.java` (49), `Suggester.topByFreq`/`wordAt` (faqat qo'shish).
 - **Aqlli tuzatish tartibi (2.0 F3, `ErrorModel`):** tuzatish nomzodlari endi odamlar tushunib adashadigan juftlarni ham hisobga oladi
   (noisy channel kanal modelining sodda, qo'lda tuzilgan shakli — Kernighan va b. 1990, Brill & Moore 2000): Özbekça/Ўзбекча
   q↔k, i↔e, o↔u, qo'shaloq harf (`xudi` → `xuddi`, `tallab` → `talab`), ng↔n; Русский urg'usiz е↔и, а↔о, qo'shaloq undosh, ь;

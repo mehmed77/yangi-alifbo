@@ -133,6 +133,13 @@ public final class AlifboIME extends InputMethodService
     // Tinish va imlo maslahati (1.8.0 F2, PunctHints): ko'rsatilgan maslahat va sessiyada o'chirilgan turlar — faqat xotirada
     private PunctHints.Hint punctShown;
     private int punctMuted;
+    // Surib yoziş (2.0 F2, beta): oxirgi surilgan so'z (ko'rinishi, oldidagi avto bo'sh joy, oxiri) va muqobillar — faqat xotirada,
+    // kursor so'z oxiridan ketguncha (⌫ — butun so'z o'chadi, taklif — almashadi). Iz nuqtalari bu yerga kelmaydi (decode — darhol).
+    private boolean gestureOn;
+    private String gestureWord, gestureLead, gestureTop;
+    private int gestureEnd = -1;
+    private String[] gestureAlts;
+    private volatile LanguagePack gesturePack;   // lug'at shu paketdan qurilgan / qurilmoqda
 
     /** Inglizcha klaviaturada almashtirish o'chadi (show, check to'g'ri yoziladi). */
     /** sh → ş almashtirish faqat o'zbek lotin klaviaturasida (rus, ingliz, kirillda — yo'q). */
@@ -226,7 +233,7 @@ public final class AlifboIME extends InputMethodService
                         personal = pw;
                         phrases = ph;
                         pack = p;
-                        if (view != null) updateSuggestions();
+                        if (view != null) { gestureLexicon(); updateSuggestions(); }
                     }
                 });
             }
@@ -452,6 +459,7 @@ public final class AlifboIME extends InputMethodService
         cyrToLat = prefs.getBoolean(Settings.CYR_TO_LAT, false);
         loadLanguage(currentLang());
         loadSwapWords();
+        startGesture();
         view.setNumberRow(numberRow);
         int ks = prefs.getInt(Settings.KEY_SIZE, KeySize.DEFAULT);   // klaviatura o'lchami — ekranga qarab cheklanadi
         android.util.DisplayMetrics dm = getResources().getDisplayMetrics();
@@ -503,6 +511,7 @@ public final class AlifboIME extends InputMethodService
         rec = null; afterEmpty = false;
         swapMuted.clear(); swapShown = null;
         punctShown = null;                 // tinish maslahati (yozilgan bo'lak) xotirada qolmasin
+        gestureWord = null; gestureAlts = null;
         // Ehtimoliy tegish: kutilayotgan bosishlar va so'z boshi tashlanadi (qator yig'indisi — faqat sonlar, keyingi maydonda tozalanadi)
         touchPrefix = null;
         if (view != null) view.touchWordStart();
@@ -561,6 +570,15 @@ public final class AlifboIME extends InputMethodService
         punctShown = null;                 // tinish maslahati ham
         rec = null;                        // söz ustida tuzatiş holati ham (F3)
         if (emojiQuery != null) { refreshEmojiSearch(); return; }   // qidiruvda maydon matni o'qilmaydi, takliflar yo'q
+        if (gestureWord != null) {         // surilgan so'z oxirida — uning muqobillari; kursor ketdi — holat tashlanadi
+            if (selStart == selEnd && selEnd == gestureEnd) {
+                view.setTouchPrior(null, null);
+                touchPack = null;
+                candidates.setSuggestions(gestureAlts, null);    // muqobillar — yozilganning tuzatishi emas, belgisiz
+                return;
+            }
+            gestureWord = null; gestureAlts = null;
+        }
         view.setTouchPrior(null, null);
         touchPack = null;
         if (showNumberWords()) return;
@@ -1125,6 +1143,7 @@ public final class AlifboIME extends InputMethodService
 
     @Override
     public void onPick(String word) {
+        if (gestureWord != null && contains(gestureAlts, word)) { if (!pickGesture(word)) { gestureWord = null; updateSuggestions(); } return; }
         // Boshqa joylashuvdagi so'z taklifi: oddiy taklif yo'liga HECH QACHON tushmaydi (o'rganilmasin — privacy-guard)
         if (swapShown != null && word.equals(swapShown)) { if (!pickSwap()) updateSuggestions(); return; }
         // Tinish maslahati — oddiy taklif yo'liga tushmaydi (o'zi yozgan bog'lovchi — pickPunct ichida o'rganiladi)
@@ -1299,6 +1318,120 @@ public final class AlifboIME extends InputMethodService
         }
     }
 
+    // ---------- surib yoziş (2.0 F2, beta) ----------
+    /**
+     * Sozlama + maydon: parol/email/URL/"takliflarsiz" (fieldSuggest) va TalkBack'da — yo'q. Kirill → lotin rejimida lug'at lotin, joylashuv
+     * kirill — KeyboardView readyFor(til) bilan o'zi o'chadi. O'chiq bo'lsa lug'at xotiradan tashlanadi.
+     */
+    private void startGesture() {
+        gestureWord = null; gestureAlts = null;
+        android.view.accessibility.AccessibilityManager am =
+                (android.view.accessibility.AccessibilityManager) getSystemService(ACCESSIBILITY_SERVICE);
+        gestureOn = prefs.getBoolean(Settings.GESTURE, false) && fieldSuggest && !(am != null && am.isTouchExplorationEnabled());
+        view.setGesture(gestureOn);
+        if (!prefs.getBoolean(Settings.GESTURE, false)) { gesturePack = null; view.gestureDecoder().clearLexicon(); }
+        gestureLexicon();
+    }
+
+    /** Faol paketdan surish lug'ati — fonda (~20–40 ms); qo'pol so'zlar filtri yuklanmagan paketda — yo'q. */
+    private void gestureLexicon() {
+        final LanguagePack p = pack;
+        if (!gestureOn || view == null || p == null || p.dict == null || p.block == null || p == gesturePack) return;
+        gesturePack = p;
+        final GestureDecoder d = view.gestureDecoder();
+        new Thread(new Runnable() {
+            @Override public void run() {
+                GestureDecoder.Lexicon lx = GestureDecoder.fromPack(p.dict, p.ngrams, p.block, GestureDecoder.VOCAB);
+                if (gesturePack == p) d.setLexicon(lx, p.lang);      // bu orada til almashgan bo'lsa — yangisi o'zi quriladi
+            }
+        }, "surish-" + p.lang.id).start();
+    }
+
+    private static boolean contains(String[] a, String w) {
+        if (a != null) for (String s : a) if (w.equals(s)) return true;
+        return false;
+    }
+
+    @Override
+    public void onGesture(float[] xs, float[] ys, int n) {
+        InputConnection ic = getCurrentInputConnection();
+        candidates.setHint(null);
+        candidates.setChoices(null);
+        LanguagePack lp = activePack();
+        if (ic == null || !gestureOn || lp == null || emojiQuery != null || view.getKeyboardLayout() != letters) return;
+        convOrig = null;
+        // Kontekst — o'sha ≤ 100 belgi (Predictor.WINDOW); so'z o'rtasida surilsa — yozilgan bo'lak oldingi so'z hisoblanadi
+        CharSequence before = ic.getTextBeforeCursor(Predictor.WINDOW, 0);
+        Predictor.Context c = Predictor.context(before);
+        String prev = c.prefix.isEmpty() ? c.prev1 : PersonalWords.key(Suggester.trimApostrophes(c.prefix));
+        java.util.List<String> r = view.gestureDecoder().decode(xs, ys, n, prev, 4);
+        if (r.isEmpty()) { candidates.setHint("Tanilmadi — tegib yozing"); return; }
+        learnCurrentWord();                // oldingi so'z (tegib yozilgan) — so'z chegarasi, odatdagi qoida bilan
+        int sel = Math.min(selStart, selEnd);
+        char last = before != null && before.length() > 0 ? before.charAt(before.length() - 1) : ' ';
+        String lead = selStart == selEnd && (Character.isLetterOrDigit(last) || Engine.isApostrophe(last)) ? " " : "";
+        int shift = view.getShift();
+        String w = r.get(0);
+        String shown = shift == KeyboardView.SHIFT_LOCK ? w.toUpperCase(Locale.ROOT)
+                : shift == KeyboardView.SHIFT_ONCE ? Character.toUpperCase(w.charAt(0)) + w.substring(1) : w;
+        ic.beginBatchEdit();
+        ic.commitText(lead + shown, 1);
+        ic.endBatchEdit();
+        gestureTop = w;
+        gestureWord = shown;
+        gestureLead = lead;
+        gestureEnd = sel + lead.length() + shown.length();
+        gestureAlts = r.subList(1, r.size()).toArray(new String[0]);
+        // O'rganish: so'z chegarasida (bo'sh joy, tinish, Enter) learnCurrentWord — onPick kabi "o'zi tanlagan" so'z; ⌫ — yo'q
+        ownStart = sel + lead.length();
+        tainted = false;
+        autoSpace = false;
+        logic.reset();
+        expectJump = true;
+        lastKeyTime = SystemClock.uptimeMillis();
+        afterCharTyped();
+        candidates.setSuggestions(gestureAlts, null);   // muqobillar — yozilganning tuzatishi emas, belgisiz
+    }
+
+    /** Muqobil tanlandi: surilgan so'z (hali o'sha joyda bo'lsa) almashadi; eski so'z muqobillar ro'yxatiga o'tadi. */
+    private boolean pickGesture(String word) {
+        InputConnection ic = getCurrentInputConnection();
+        if (ic == null || selStart != selEnd || selEnd != gestureEnd) return false;
+        CharSequence b = ic.getTextBeforeCursor(gestureWord.length(), 0);
+        if (b == null || !b.toString().equals(gestureWord)) return false;
+        String shown = Suggester.matchCase(word, gestureWord);
+        ic.beginBatchEdit();
+        ic.deleteSurroundingText(gestureWord.length(), 0);
+        ic.commitText(shown, 1);
+        ic.endBatchEdit();
+        for (int i = 0; i < gestureAlts.length; i++) if (word.equals(gestureAlts[i])) gestureAlts[i] = gestureTop;
+        gestureTop = word;
+        gestureEnd += shown.length() - gestureWord.length();
+        gestureWord = shown;
+        expectJump = true;
+        lastKeyTime = SystemClock.uptimeMillis();
+        candidates.setSuggestions(gestureAlts, null);   // muqobillar — yozilganning tuzatishi emas, belgisiz
+        return true;
+    }
+
+    /** Surishdan keyin darhol ⌫ — butun so'z va oldidagi avto bo'sh joy o'chadi; o'rganilmaydi. */
+    private boolean undoGesture(InputConnection ic) {
+        String all = gestureWord == null ? null : gestureLead + gestureWord;
+        boolean at = all != null && ic != null && selStart == selEnd && selEnd == gestureEnd;
+        gestureWord = null;
+        gestureAlts = null;
+        if (!at) return false;
+        CharSequence b = ic.getTextBeforeCursor(all.length(), 0);
+        if (b == null || !b.toString().equals(all)) return false;
+        ic.deleteSurroundingText(all.length(), 0);
+        ownStart = -1;
+        tainted = false;
+        lastKeyTime = SystemClock.uptimeMillis();
+        candidates.setSuggestions(NONE);
+        updateAutoShift();
+        return true;
+    }
+
     @Override
     public void onKey(Layouts.Key key) {
         InputConnection ic = getCurrentInputConnection();
@@ -1308,6 +1441,7 @@ public final class AlifboIME extends InputMethodService
         if (Layouts.disabled(key.code, sensitiveField)) return;
         if (emojiQuery != null) { emojiSearchKey(key); return; }    // emoji qidiruvi: tugma so'zga, ilovaga hech narsa
         if (key.code == Layouts.DEL && undoConvert(ic)) return;
+        if (key.code == Layouts.DEL && undoGesture(ic)) return;
         convOrig = null;
         switch (key.code) {
             case Layouts.CHAR: {

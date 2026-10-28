@@ -121,6 +121,8 @@ public final class SetupActivity extends Activity {
         typing.addView(toggle(prefs, Settings.DOUBLE_SPACE, true, "Ikki böşliq — nuqta"));
         typing.addView(toggle(prefs, Settings.SPACE_CURSOR, true, "Böşliqni surib kursorni siljitiş"));
         typing.addView(toggle(prefs, Settings.TOUCH_MODEL, true, "Aqlli tegiş"));
+        typing.addView(toggle(prefs, Settings.GESTURE, false, "Surib yoziş (beta)"));
+        typing.addView(text("Barmoqni harflar ustidan suring. Hech narsa saqlanmaydi.", 13, false, mutedColor));
         typing.addView(toggle(prefs, Settings.BACKSPACE_UNDO, true, "⌫ bilan almaştirişni bekor qiliş"));
         typing.addView(toggle(prefs, Settings.BLOCK_RUDE, true, "Qöpol sözlarni taklif qilmaslik"));
 

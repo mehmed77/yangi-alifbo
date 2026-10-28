@@ -895,6 +895,69 @@ Qo'lda (telefon, "Keksalar uçun" yoqiq): tugmaning chetiga tez ikki marta tegis
 `salom` dan keyin darhol Shift ushlab `M` — `M` yoziladi; yuqori kontrastda emoji paneli pastki tugmalari va tablar chizig'i ko'rinadi;
 "Uzun (0,9 s)" da emoji ⌫ takrori klaviaturadagi kabi sekin, taklifni yashirish uchun ≥ 0,9 s bosib turiladi.
 
+### Surib yoziş: oflayn baholash (2.0 F2, `GestureDecoder`, 2026-10-28)
+`tests/GestureEval.java` (run_tests.sh ga kirmaydi; korpuslar repoda yo'q). Geometriya — `GestureDecoderTest.geom` (Layouts qatorlari,
+360 × 52 dp, KeyboardView.positionKeys kabi), lug'at — `GestureDecoder.fromPack` (VOCAB 20 000, blocklist'siz).
+- **Sintetik:** D-041 bo'linmasi — uz/uzc Leipzig `% 25 == 0` (uz — kirill → yangi lotin), ru/en Tatoeba `% 50 == 0`. Gaplar urug' 42 bilan
+  aralashtirilgan; **dev** — juft o'rindagi gaplar (urug' 1, ~1000–1500 so'z), **test** — toq (urug' 2, 3000 so'z, faqat oxirida bir marta).
+  Iz: so'z yo'li tugma markazlari + har tugmaga N(0, σ) (tugma eni), boshi/oxiri qo'shimcha U(±0.2), tezlik U(5, 10) eni/s, U(60, 120) Hz,
+  5 nuqtali siljuvchi o'rtacha. Faqat VOCAB ichidagi so'zlar (tashqarisi — alohida ustun). uz — yangi tugma yo'li va eski yo'l (s+h, o+').
+- **Haqiqiy (en):** FUTO Swipe swipe-1 `test.jsonl` (quyida), sessiya xeshi juft — dev (2000 iz), toq — test (10 000 iz, urug' 2606).
+  Koordinatalar [0,1]² × canvas, tugmalar `qwerty.json` (markaz, rx/ry) — FUTO joylashuvi bizning en harf qatorlari bilan bir xil
+  (10 / 9 +0.5 / 7 +1.5). FUTO klaviaturasida apostrof tugmasi yo'q — `don't` kabi so'zlar shablonsiz (VOCAB ichida bo'lsa ham xato).
+- **Tegish regressiyasi:** 4 til × 50 000 bosish: markaz + N(0, 0.40 eni), sirpanish ≤ 0.5 eni tasodifiy yo'nalishda, 2–30 nuqta,
+  har nuqtada N(0, 0.03 eni) titrash — `isGesture` true ulushi.
+```sh
+# gaplar: ru/en — python -I: <til>_tatoeba.tsv.bz2 dan raqam%50==0 → "raqam<TAB>gap" (ru_hold.txt, en_hold.txt)
+javac -encoding UTF-8 -d /tmp/ge <CORE> $K/Layouts.java $K/GestureDecoder.java tests/GestureDecoderTest.java tests/GestureEval.java
+java -Xmx2g -cp /tmp/ge -Dleipzig=E:/lz/uzb_community_2017/uzb_community_2017-sentences.txt -Dru=ru_hold.txt -Den=en_hold.txt \
+     -Dfuto=tools/.cache/futo_swipe_test/test.jsonl -Dlayout=tools/.cache/futo_swipe/swipe-5_layouts_qwerty.json \
+     -Dtap=1 [-Dpart=test] [-Dwords=3000] [-Dgrid=1 -Dgss=… -Dgsl=… -Dglm=… -Dgse=…] uz.yangialifbo.keyboard.GestureEval app/src/main/assets
+```
+**Parametrlar (dev):** setka σs {0.10, 0.15, 0.20, 0.30} × σl {0.15, 0.25, 0.35, 0.55} × LM_W {0.1, 0.2, 0.35, 0.6} — tekis optimum
+(σs 0.15–0.30, σl 0.25–0.35, LM_W 0.25–0.6 — yig'indi farqi ≤ 1 pp). Ideal izda `hello` → `help` (oxirgi tugma qo'shni, LM kuchli) —
+alohida **boshi/oxiri kanali** qo'shildi (SHARK2 da uchlar og'irroq): σe {0.3, 0.45, 0.6} × LM_W {0.25, 0.35, 0.5}; σe 0.60, LM_W 0.35
+(sintetik σ 0.25 o'rtacha 94.8 → 95.9%, FUTO dev 85.1 → 86.4%). Yakuniy: σs 0.20, σl 0.35, σe 0.60, LM_W 0.35.
+
+**Test qismi (bir marta, 2026-10-28):**
+
+| til | σ | n (VOCAB tashqarisi) | **top-1** | top-3 | LM'siz top-1 / top-3 | tanilmadi | p95 (JDK) |
+|---|---|---|---|---|---|---|---|
+| uz | 0.25 | 2119 (29.4%) | **94.7** | 99.7 | 91.7 / 99.2 | 0.0% | 0.87 ms |
+| uz eski yo'l (s+h, o+') | 0.25 | 588 (32.5%) | **96.3** | 99.7 | 92.0 / 99.3 | 0.2% | 0.94 ms |
+| uzc | 0.25 | 2529 (15.7%) | **96.4** | 99.4 | 94.4 / 99.2 | 0.1% | 0.66 ms |
+| ru | 0.25 | 2635 (12.1%) | **97.5** | 100.0 | 94.3 / 99.6 | 0.0% | 0.44 ms |
+| en | 0.25 | 2897 (3.4%) | **94.4** | 99.5 | 87.2 / 97.8 | 0.0% | 0.62 ms |
+| uz | 0.40 | 2119 | **82.2** | 90.8 | 76.8 / 89.5 | 2.7% | 0.78 ms |
+| uz eski yo'l | 0.40 | 588 | **83.7** | 92.2 | 77.7 / 90.3 | 2.6% | 0.80 ms |
+| uzc | 0.40 | 2529 | **87.0** | 92.4 | 79.9 / 90.9 | 2.2% | 0.60 ms |
+| ru | 0.40 | 2635 | **85.5** | 91.3 | 74.8 / 88.9 | 1.4% | 0.41 ms |
+| en | 0.40 | 2897 | **81.9** | 89.7 | 63.1 / 81.9 | 1.8% | 0.56 ms |
+| **FUTO en (haqiqiy)** | — | 7958 (20.4%) | **83.8** | 91.1 | 69.1 / 85.6 | 0.9% | 0.73 ms |
+
+- So'z uzunligi bo'yicha (σ 0.25, top-1): uz 2–3: 98.5, 4–5: 94.1, 6–7: 93.4, 8+: 93.0 (8+ harflilarning **56%** i VOCAB tashqarisida —
+  qo'shimchali shakllar, 2-bosqich uchun dalil); uzc 98.9 / 97.5 / 96.7 / 94.1; ru 98.5 / 96.9 / 96.6 / 94.6; en 96.4 / 92.1 / 92.9 / 97.1.
+- FUTO barcha izlar (VOCAB tashqarisi — xato deb): top-1 **66.7%**; `isGesture` false (ilovada surish deb tanilmaydi) — 1.7%,
+  `< MIN_POINTS` (8) nuqtali — 1.9%.
+- **Tegish regressiyasi: 0 / 200 000 (0.000%)**. Dev'da `MIN_SPAN` siz 0.114% edi (titrash yo'l uzunligini oshiradi) — barmoq
+  boshlang'ich nuqtadan ≥ 0.8 eni uzoqlashishi sharti qo'shildi.
+- Mezonlar: tegish ≤ 0.1% ✓; sintetik σ 0.25 top-1 ≥ 85% ✓ (4 til), top-3 ≥ 95% ✓; σ 0.40 top-1 ≥ 70% ✓, top-3 ≥ 85% ✓; LM hissasi ≥ +3 pp ✓
+  (uz σ 0.25 — aynan +3.0, en +7.2; σ 0.40 — +5.4…+18.8); haqiqiy en top-1 ≥ 60% ✓ (83.8% VOCAB ichida), top-3 ≥ 80% ✓; p95 ≤ 20 ms ✓.
+- Tezlik (`GestureDecoderTest`, 1000 tasodifiy iz, JDK 21): o'rtacha 0.2–0.5 ms, maksimum 1.4–5 ms; lug'at qurish (`setLexicon`) 3–75 ms,
+  `fromPack` + `topByFreq` — fon oqimida. **Android 5 telefonda o'lchanmadi** (qo'lda — pastda).
+
+**FUTO Swipe korpusi (yuklangan, 2026-10-28):** rasmiy HuggingFace repo `futo-org/swipe.futo.org` (arXiv 2606.25247 HTML sahifasidagi
+havola), litsenziya **MIT** (`LICENSE`: "Copyright (c) 2025 FUTO", dataset kartasida `license: mit`). Faqat test bo'lagi va kichik
+fayllar (`train.jsonl` 5.2 GB — yuklanmadi). `tools/.cache/` gitignore'da, APK'ga kirmaydi; SHA-256 — `tools/.cache/SOURCES.sha256`:
+
+| fayl | URL (`https://huggingface.co/datasets/futo-org/swipe.futo.org/resolve/main/…`) | hajm | SHA-256 |
+|---|---|---|---|
+| `futo_swipe_test/test.jsonl` | `test.jsonl` | 269 612 671 B | `d4e42e34ced1cae925a5ec94672bdaf48b4532598a1e39d72884f9c7b588721e` (= HF LFS oid) |
+| `futo_swipe/LICENSE` | `LICENSE` | 1 060 B | `60968505ce2909b45997d104b678eb42474d47174924338cd0fa652abe0fff60` |
+| `futo_swipe/README.md` | `README.md` | 2 813 B | `a201a99869afbdffded1e4fe4c8fdbe54d8f5debef77043050ea0bde8c944d40` |
+| `futo_swipe/swipe-5_README.md` | `swipe-5/README.md` | 2 672 B | `92d7eb461df9575b830a815f8e9af80dde74f6860c3ff39459150c8c8f9406f3` |
+| `futo_swipe/swipe-5_layouts_qwerty.json` | `swipe-5/layouts/qwerty.json` | 4 667 B | `1965ecd59c9e4bff89446bb56ff3a2d0070b16eeae4ce424ce08b06ed6864632` |
+
 ### Imlo tekshiruvi — telefonda (1.3.0)
 - [ ] Sozlash ekrani → "Imlo tekşiruvini yoqiş" → tizim ekrani ochiladi (yoki til va kiritish); "Yangi Alifbo" tanlanadi;
       qaytganda holat "✓ Yoqilgan".
@@ -1204,6 +1267,20 @@ java -cp /tmp/de uz.yangialifbo.keyboard.DiffEval app/src/main/assets E:/lz/uzb_
 2026-10-27 (3 × 1000 gap, D-041 %25): (i) apostrofsiz 4764 holat, (ii) opechatka 26 824 — belgilangan 100%, belgilar aynan kutilgan
 o'rinda 100%; (iii) toza prefiks 266 571 taklif — yolg'on belgi 0, belgili 1.42% (`sar → şar`, `xod → hodisa` — haqiqiy farq);
 0.002 ms/chaqiriq.
+
+### Surib yoziş (2.0 F2, beta, `GestureDecoder`)
+- [ ] Sozlama o'chiq (standart): harflar ustidan surish — avvalgidek (sirpanish: oxirgi tugma harfi), iz chizilmaydi.
+- [ ] Yoqilgach (Sozlamalar → Yozish → "Surib yoziş (beta)"): Özbekça `salom`, `rahmat`, `qalaysiz`; `yaxşi` — `ş` tugmasi orqali **va**
+      `s→h` yo'li (ikkalasi `yaxşi`); `töğri` — `ö`/`ğ` tugmalari va `o→'`, `g→'`; English `hello`; Русский `привет`; Ўзбекча `раҳмат`.
+- [ ] Iz: 3dp urug' rangida, barmoq ortidan; qo'yib yuborilgach ~0.2 s da so'nadi. Muqobillar takliflar qatorida, bosilsa so'z almashadi;
+      darhol ⌫ — butun so'z (va avto bo'sh joy) o'chadi. Ikkinchi surish oldiga bo'sh joy qo'yadi; `,` yopishadi. Gap boshida bosh harf.
+- [ ] O'zgarmagan: tez tegib yozish (5 kishi × 50 so'z, surish deb tushunilgan bosish yo'q), uzoq bosish variantlari (`s` → ş), böşliqda kursor,
+      ⌫ dan surish, Shift ushlab harf, ikki barmoqli tez yozish. Surish paytida ikkinchi barmoq — hech narsa yozilmaydi.
+- [ ] Ishlamaydi: parol, email/URL, raqam/telefon maydoni, belgilar/emoji sahifasi, "Kirillda yozing — lotinda chiqsin", TalkBack yoqiq.
+- [ ] Lug'atda yo'q so'z — `Tanilmadi — tegib yozing` yoki boshqa so'z (tegib yoziladi).
+- [ ] O'rganish: surilgan so'zdan keyin bo'sh joy — "Klaviatura nimani biladi" da so'z +1; ⌫ bilan o'chirilgani — yo'q; inkognito — yo'q.
+- [ ] Qo'lda sifat: 5 kishi × 50 so'z (uz yangi alifbo, `ş` tugmasi va `s→h`), top-1 ≥ 70%; Android 5 telefonda kechikish ≤ 100 ms
+      (qo'yib yuborishdan so'z chiqishigacha); bir qo'l rejimi va S–XL o'lchamlarda; landshaft.
 
 ### Aqlli tuzatish tartibi va verguldan keyin (2.0 F3, `ErrorModel`)
 - [ ] Özbekça: `xudi` → o'rtada `xuddi`, `tallab` → `talab`, `noziq` → `nozik`, `biradi` → `beradi`, `direktore` → `direktori`

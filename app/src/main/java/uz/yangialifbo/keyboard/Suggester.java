@@ -373,6 +373,31 @@ public final class Suggester {
 
     char normAt(int i, int k) { return norm(data[start[i] + k]); }
 
+    /** i-so'zning ko'rinish shakli (lug'atdagidek: atoqli ot bosh harf bilan). */
+    String wordAt(int i) { return word(i); }
+
+    /**
+     * 2.0 F2 (surib yoziş): chastotasi eng katta ≤ n so'z indeksi, chastota kamayishi tartibida (teng — qisqasi oldin, keyin
+     * lug'at tartibi). Chastotasi 0 (faqat imlo lug'atidan) so'zlar kirmaydi.
+     */
+    int[] topByFreq(int n) {
+        int pos = 0;
+        for (int i = 0; i < count; i++) if (freq[i] > 0) pos++;
+        long[] keys = new long[pos];
+        pos = 0;
+        for (int i = 0; i < count; i++) {
+            if (freq[i] <= 0) continue;
+            int len = Math.min(start[i + 1] - start[i], 255);
+            // kamayish: −freq, keyin uzunlik, keyin indeks — bitta long'da (freq < 2^31, indeks < 2^24)
+            keys[pos++] = ((long) (Integer.MAX_VALUE - freq[i]) << 32) | ((long) len << 24) | i;
+        }
+        java.util.Arrays.sort(keys);
+        int m = Math.min(n, pos);
+        int[] out = new int[m];
+        for (int k = 0; k < m; k++) out[k] = (int) (keys[k] & 0xFFFFFF);
+        return out;
+    }
+
     private volatile long totalFreq = -1;
 
     /** Barcha so'zlar chastotasi yig'indisi (unigram maxraji — ContextRanker). Birinchi chaqiruvda hisoblanadi. */

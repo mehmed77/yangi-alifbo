@@ -166,4 +166,9 @@ java -Dstdout.encoding=UTF-8 -cp "$OUT" uz.yangialifbo.keyboard.Release190MorphT
 javac -encoding UTF-8 -d "$OUT" $CORE tests/ErrorModelTest.java
 java -Dstdout.encoding=UTF-8 -cp "$OUT" uz.yangialifbo.keyboard.ErrorModelTest $A
 
+# 2.0 F2: surib yoziş (beta) — shablon dekoder: ideal iz top-1 (4 til, 200 so'z), ş tugmasi va s+h yo'li (yaxşi, töğri), katta/kata — LM,
+# isGesture (titrash, qo'shni tugmaga sirpanish — yo'q), klaviaturadan tashqari iz, blocklist, deterministik, tezlik (geometriya Layouts dan)
+javac -encoding UTF-8 -d "$OUT" $CORE $K/Layouts.java $K/Lang.java $K/GestureDecoder.java tests/GestureDecoderTest.java
+java -Dstdout.encoding=UTF-8 -cp "$OUT" uz.yangialifbo.keyboard.GestureDecoderTest $A
+
 echo "OK: barcha testlar o'tdi"
