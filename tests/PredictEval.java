@@ -26,6 +26,8 @@ import java.util.Random;
  *
  * "Oldin" = joriy Predictor (contextRank=false — 1.4.0 tartibi; yoki 1.4.0 Predictor.java bilan kompilyatsiya), "keyin" —
  * java -Df3=1 ... (ContextRanker); eski/yangi n-gram fayli — boshqa assets papkasi bilan (YA_NGRAM_OLD=1 bilan qurilgan).
+ * 2.0 F3: ikkinchi qator — faqat verguldan keyingi so'zlar (keyingi so'z va 1 harf top-3); -Dcomma=0 — Predictor.afterComma o'chiq
+ * ("oldin"), -Dem=0 — ErrorModel.ON = false (eski Predictor bilan kompilyatsiyada bu maydonlar yo'q — e'tiborsiz).
  */
 public class PredictEval {
     static final String[][] LINGUIST = {
@@ -146,6 +148,12 @@ public class PredictEval {
         p.use(pack);
         // -Dsplit=0 — tushib qolgan bo'sh joy taklifi o'chiq (1.7.0 F2 regressiya o'lchovi; 1.6.0 Predictor'da maydon yo'q)
         if ("0".equals(System.getProperty("split"))) Predictor.class.getField("spaceSplit").setBoolean(p, false);
+        if ("0".equals(System.getProperty("comma"))) {
+            try { Predictor.class.getField("afterComma").setBoolean(p, false); } catch (NoSuchFieldException e) { /* 2.0 gacha */ }
+        }
+        if ("0".equals(System.getProperty("em"))) {
+            try { Class.forName("uz.yangialifbo.keyboard.ErrorModel").getDeclaredField("ON").setBoolean(null, false); } catch (Exception e) { /* yo'q */ }
+        }
         p.words = PersonalWords.inMemory();
         p.phrases = PersonalPhrases.inMemory();
 
@@ -165,6 +173,7 @@ public class PredictEval {
         warm = 300;
         int words = 0, next = 0, nextHit = 0;
         int[] cN = new int[4], cHit = new int[4];
+        int commaN = 0, commaHit = 0, comma1N = 0, comma1Hit = 0;      // verguldan keyingi so'zlar (2.0 F3)
         long keys = 0, base = 0;
         List<String> examples = new ArrayList<>();
         for (String raw : sample) {
@@ -176,6 +185,12 @@ public class PredictEval {
                 words++;
                 base += len + 1;
                 int cost = -1;
+                boolean comma = afterComma(before);
+                if (comma) {
+                    commaN++;
+                    if (hit(predict(before), w)) commaHit++;
+                    if (len > 1) { comma1N++; if (hit(predict(before + w.substring(0, 1)), w)) comma1Hit++; }
+                }
                 for (int j = 0; j <= len; j++) {
                     if (j == len) { cost = len + 1; break; }                     // to'liq yozildi + bo'sh joy
                     String[] r = predict(before + w.substring(0, j));
@@ -197,6 +212,15 @@ public class PredictEval {
                 lang.id, a.length > 7 ? a[7] : "", sample.size(), words, 100.0 * nextHit / Math.max(1, next),
                 100.0 * cHit[1] / Math.max(1, cN[1]), 100.0 * cHit[2] / Math.max(1, cN[2]), 100.0 * cHit[3] / Math.max(1, cN[3]),
                 100.0 * (1 - (double) keys / Math.max(1, base)), nanos / 1e6 / Math.max(1, calls), maxNanos / 1e6);
+        System.out.printf("%s | verguldan keyin | so'zlar %d | keyingi top-3 %.1f%% | 1 harf %.1f%% (%d)%n", lang.id, commaN,
+                100.0 * commaHit / Math.max(1, commaN), 100.0 * comma1Hit / Math.max(1, comma1N), comma1N);
         for (String e : examples) System.out.println("  " + e);
+    }
+
+    /** Matn oxiri (bo'sh joylarsiz) vergulmi — so'z verguldan keyin yoziladi. */
+    static boolean afterComma(String before) {
+        int i = before.length() - 1;
+        while (i >= 0 && before.charAt(i) == ' ') i--;
+        return i >= 0 && before.charAt(i) == ',';
     }
 }

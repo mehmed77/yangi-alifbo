@@ -1205,6 +1205,81 @@ java -cp /tmp/de uz.yangialifbo.keyboard.DiffEval app/src/main/assets E:/lz/uzb_
 o'rinda 100%; (iii) toza prefiks 266 571 taklif — yolg'on belgi 0, belgili 1.42% (`sar → şar`, `xod → hodisa` — haqiqiy farq);
 0.002 ms/chaqiriq.
 
+### Aqlli tuzatish tartibi va verguldan keyin (2.0 F3, `ErrorModel`)
+- [ ] Özbekça: `xudi` → o'rtada `xuddi`, `tallab` → `talab`, `noziq` → `nozik`, `biradi` → `beradi`, `direktore` → `direktori`
+      (avval o'rtada `Xudo`, `taşlab`, `oziq`, `biladi`, `direktor` edi); lug'atdagi so'z (`maktab`, `yaxşi`) — tuzatish yo'q, avvalgidek.
+- [ ] Qo'shni tugma opechatkasi (`maktsb`, `kitpb`) — tuzatish avvalgidek o'rtada.
+- [ ] `Assalomu alaykum, ` → [yaxşimisiz, qalaysiz, işlaringiz] (avval [men, bu, siz]); `Rahmat, ` → [sizga, yaxşiman, hammasi];
+      `Salom, qa` → `qa…` bigram davomlari; `1, 2, ` va `Qwxzyq, ` — gap boshi ro'yxati (avvalgidek); Ўзбекча `Ассалому алайкум, ` →
+      [яхшимисиз, қалайсиз, ишларингиз]; Русский `Привет, ` va English `Hello, ` — o'zgarmagan ([я, что, ты], [I, the, you]).
+- [ ] Vergul maslahati: `bordim lekin` → `, lekin` maslahati chiqadi; tanlangach `bordim, lekin ` dan keyingi takliflar o'zgarmagan.
+
+Oflayn: `tests/ErrorEval.java` (`run_tests.sh` ga kirmaydi). D-041 havzasi (uz — Leipzig %25 kirill → yangi lotin, uzc — kirill
+qatorlari, ru/en — Tatoeba %50) qat'iy urug' bilan aralashtirilib dev (juft) / test (toq) ga bo'linadi; konstantalar faqat dev'da
+tanlandi (`-Dgrid=0.2,0.35,0.5,0.7`), test — bir marta. Har gapdan lug'atdagi ≥ 4 harfli so'z: **slip** (qo'shni tugma, `RecorrectEval`
+generatori) va **mistake** (ErrorModel juftlari; tur — qo'llanadiganlar ichidan tasodifiy: `sub` — almashtirish juftlari, `double-` —
+qo'shaloq harf tushishi, `double+` — undoshni qo'shaloqlash, `ng` — ng → n, `soft` — ru ь), kursor so'z oxirida; har misol `ErrorModel.ON`
+false/true bilan juft o'lchanadi.
+```
+javac -encoding UTF-8 -d /tmp/ev <CORE, ErrorModel bilan> $K/WordAtCursor.java tests/RecorrectEval.java tests/ErrorEval.java
+java -cp /tmp/ev uz.yangialifbo.keyboard.ErrorEval app/src/main/assets uz leipzig_holdout.txt 2000 1,2,3 test [misollar]
+java -cp <CORE> uz.yangialifbo.keyboard.PredictEval app/src/main/assets uz tests/data/chat_uz_comma.txt 200 1   # -Dcomma=0 -Dem=0 — "oldin"
+```
+Dev panjarasi (3 urug'): bonus 0.2 → 0.7 bilan "mistake" top-1 bir tekis oshadi (uz +0.7 → +1.8, ru +0.9 → +3.1 pp), slip buzilishi
+0–2 / ~1800 — chegara 0.7 (qo'shni tugma bonusi) dan oshirilmaydi (spetsifikatsiya), shuning uchun barcha 6 konstanta 0.7
+(MorphFix `PHONETIC_BONUS` bilan bir xil). `NG`, `RU_SOFT` ta'siri kichik (misollar kam). **Test qismi (3 × 2000, bir marta):**
+
+| Til | slip top-1 oldin → keyin | **mistake top-1** | mistake top-3 | buzilgan (avval top-1 to'g'ri) | toza so'z: tuzatish / natija farqi | mezon |
+|---|---|---|---|---|---|---|
+| uz | 90.1 → 90.1% | 85.2 → 87.1% (**+1.9 pp**) | 91.2 → 91.7% | 0.01% | 2.82/2.44/3.20% — o'zgarmadi / 1 | slip ✔, +5 pp ✘ |
+| uzc | 93.5 → 93.5% | 88.7 → 90.5% (**+1.8 pp**) | 93.8 → 93.9% | 0.02% | o'zgarmadi / 1 | slip ✔ |
+| ru | 91.8 → 91.6% (−0.2) | 88.7 → 91.8% (**+3.1 pp**) | 95.5 → 95.9% | 0.10% | o'zgarmadi / 1 | ✔ (+3 pp, slip ≥ −0.3) |
+| en | 89.9 → 89.8% (−0.1) | 87.2 → 89.9% (**+2.6 pp**) | 94.7 → 95.1% | 0.05% | o'zgarmadi / 0 | slip ✔, +3 pp ✘ |
+
+Turlar bo'yicha (uz, urug' 1/2/3): `sub` 81.4/83.4/84.2 → 84.3/86.2/86.8%, `double-` 80.3/75.0/60.9 → 85.2/75.0/65.2%, `double+`
+89.0/87.9/86.7 → 90.1/89.0/88.0%, `ng` 86.7/65.0/65.5 → 86.7/70.0/69.0%. ru `sub` 79–80 → 84–86%, en `sub` 77–79 → 82–83.5%.
+- **+5 pp (uz) bajarilmadi — ma'lumot chegarasi:** "mistake" da oldin ham top-1 85% (lug'atdagi so'z, raqobatchi kam); keyin top-3 dan
+  tashqarida 8.3% (bularni hech qanday tartib tiklamaydi: `tumann` → `tumanni` — lug'atda davomi bor, D-015 bo'yicha tuzatish yo'q;
+  `borliginni` — nomzod yo'q) — top-1 ning yuqori chegarasi ~+6.5 pp. Qolgan qismida raqobatchi ln-chastotada 0.7 dan ko'p
+  oldinda (`yile` → `yil` > `yili`, `kadam` → `dadam` > `qadam`) — buni faqat 0.7 dan katta bonus o'zgartiradi (opechatka ustunligi
+  buziladi — rad etilgan).
+- **Toza so'z:** lug'atdagi so'zga tuzatish tuzilishi bo'yicha chiqmaydi (`corrections()` `ErrorModel` dan oldin qaytadi); lug'atda yo'q
+  toza so'zlarda (ismlar) tuzatish chiqqan ulush **aynan bir xil**, faqat 0–1 holatda nomzodlar tartibi o'zgardi. `ErrorModelTest`:
+  `ON = false` — 2.0 gacha bo'lgan algoritm (testdagi nusxa) bilan 4 tilda ~380 kalitda bayt-bayt bir xil, nomzodlar to'plami o'zgarmaydi.
+- **MorphFix** — oraliqli `Corrector.candidates(…, from, to)` ErrorModel'siz (MorphFix.Window yakuniy ballni o'zi takrorlab kesadi):
+  `MorphFixEval` R-list 73.5%, lug'atda yo'q 16.5%, aniqlik, yolg'on 0.195%, chat 0.16% — aynan bir xil (faqat qavsdagi "lug'atda bor"
+  top-1 87.0 → 87.2%).
+- F1 ning B ro'yxatidagi TYPO qatorlari (`proof_uz.tsv`) hali yo'q — F1 bilan birga o'lchanadi.
+
+**Verguldan keyin** (`PredictEval` ikkinchi qatori — faqat verguldan keyingi so'zlar; seed 1). Chat to'plamida vergul yo'q edi —
+`tests/data/chat_uz_comma.txt` (o'sha 200 gap, imlo qoidasi bo'yicha 50 vergul qo'lda qo'yilgan: undov/murojaat/kirish so'zidan keyin,
+bog'lovchisiz qo'shma gap; vergulsiz shakli `chat_uz.txt` bilan aynan bir xil) va `chat_uzc_comma.txt` (`Transliterator.toCyrillic`,
+vergulsiz shakli `chat_uzc.txt` bilan aynan bir xil). Linguist ko'rib chiqishi kerak.
+
+| To'plam | keyingi so'z top-3 oldin → keyin | 1 harf top-3 | butun to'plam (keyingi/1/2/3 harf/KSR) |
+|---|---|---|---|
+| uz chat_uz_comma (50) | 2.0 → 2.0% | 26.0 → **30.0%** | 15.5/27.9/42.9/60.8/43.8 → 15.5/28.3/43.2/60.8/43.8% |
+| uzc chat_uzc_comma (50) | 2.0 → 2.0% | 24.0 → **30.0%** | 14.8/26.1/38.6/56.2/38.9 → 14.8/26.5/39.0/56.3/39.0% |
+| uz Leipzig (1265) | 2.8 → 2.7% | 14.1 → 14.4% | 5.8/16.5/23.8/39.3/30.1 — o'zgarmadi |
+| uzc Leipzig (1265) | 2.8 → 3.2% | 19.0 → 19.7% | 16.8/32.7/42.7/56.2/44.2 → 16.8/32.8/42.7/56.2/44.2% |
+| ru Tatoeba (624) / en (251) | 26.3% / 11.2% — o'zgarmadi (yoqilmagan) | 63.0% / 47.7% | o'zgarmadi |
+
+- Chat "keyingi so'z top-3 +3 pp" **bajarilmadi**: verguldan keyingi takliflar endi vergulsiz matndagi bigram bilan aynan bir xil
+  (`CommaProbe`: 50 joyda vergulsiz matn ham 1/50 topadi) — bu joylardagi chat davomlari (`Salom, bugun`, `Rahmat, oğaynim`) n-gramda
+  yo'q; 1 harfdan to'ldirish esa +4…+6 pp. Bigram vergul ichi va orti davomlarini ajratmaydi (`Salom, ` → [yaxşimisan, aytdi, ayt]).
+- ru/en da yoqilmadi: ularning n-gramida har bo'lak boshi `<s>` (`что`, `который`, `and`) — gap boshi ro'yxati kuchliroq; yoqilganda
+  verguldan keyingi so'z ru 26.3 → 6.9%, en 11.2 → 4.8%, ru butun to'plam keyingi so'z 24.3 → 23.2% tushardi (`Predictor.commaBigrams`).
+- PunctHints bilan to'qnashuv yo'q: `, lekin` maslahati chiqadigan joy (`bordim lekin`) va tanlangandan keyingi `bordim, lekin ` — kontekst
+  `prev1 = lekin`, natija bayt-bayt bir xil (`PredictorTest`); `PunctEval` `Predictor`ni ishlatmaydi.
+
+Boshqa o'lchovlar (oldin → keyin): `SpellEval` 168 so'z (0.57%) — o'zgarmadi (faqat takliflar tartibi: `burganingiz` →
+[borganingiz, berganingiz]); `SpaceEval` (4 til × 3 urug') R/FP — aynan bir xil; `SuffixEval` M2/M4/M5 o'zgarmadi, M3 KSR 28.99 → 29.00%;
+`RestoreEval` "keyin" (tiklash yoqiq) a 93.5% / b 96.1 → 96.0% / c 98.6% (tiklashsiz "oldin" uzc c 68.0 → 66.1% — tiklash yo'lida
+ko'rinmaydi); `RecorrectEval` (a) opechatka top-1 uz 73.9/75.5/77.5 → 73.9/75.5/77.4, uzc 85.9/85.9/85.6 → …/85.5, ru 84.1/85.8/84.9 →
+83.5/85.8/84.7 (o'rtacha −0.27 pp), en 87.4 → 87.2%; top-3 — barcha tillarda o'zgarmadi. Tezlik: `ErrorEval` predict (tuzatish
+holatlari) o'rtacha/p95 ON va OFF farqi ≤ 0.01 ms (uz p95 0.231–0.446 ms; OFF birinchi o'lchangani uchun ON biroz tezroq chiqadi —
+o'lchash tartibi), `PredictEval` o'rtacha 4 tilda o'zgarmadi; APK: `ErrorModel` ~1.5 KB.
+
 ### 1.8.0 integratsiya: F1 + F2 + F3 (tester, 2026-10-27)
 - [ ] English + Özbekça: `bordim lekin` → o'rtada faqat `lekin` (CrossLang), vergul maslahati yo'q; bosilgach `bordim lekin ` + Özbekça —
       vergul maslahati qaytmaydi (hozirgi xulq; vergul kerak bo'lsa foydalanuvchi qo'lda qo'yadi).

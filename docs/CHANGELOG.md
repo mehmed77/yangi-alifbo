@@ -6,6 +6,22 @@ Format: eng yangisi tepada. Har vazifa oxirida "Chiqarilmagan" bo'limiga yozing;
 (`app/build.gradle.kts` va `build-apk.sh` dagi versiya bilan bir xil).
 
 ## Chiqarilmagan
+### Qo'shildi
+- **Aqlli tuzatish tartibi (2.0 F3, `ErrorModel`):** tuzatish nomzodlari endi odamlar tushunib adashadigan juftlarni ham hisobga oladi
+  (noisy channel kanal modelining sodda, qo'lda tuzilgan shakli — Kernighan va b. 1990, Brill & Moore 2000): Özbekça/Ўзбекча
+  q↔k, i↔e, o↔u, qo'shaloq harf (`xudi` → `xuddi`, `tallab` → `talab`), ng↔n; Русский urg'usiz е↔и, а↔о, qo'shaloq undosh, ь;
+  English qo'shaloq harf, a/e/i. Bonus qo'shni tugma bonusidan (0.7) oshmaydi, faqat **tartib** o'zgaradi: tuzatish qachon chiqishi
+  (D-015) va lug'atdagi so'z tuzatilmasligi — o'zgarmagan; `ErrorModel.ON = false` — natija bayt-bayt avvalgidek; MorphFix o'z
+  bonuslari bilan. Oflayn (`tests/ErrorEval.java`, D-041 dev/test, test 3 × 2000): "tushunib qilingan xato" top-1 uz 85.2 → 87.1%,
+  uzc 88.7 → 90.5%, ru 88.7 → 91.8%, en 87.2 → 89.9% (mezon uz +5 / ru, en +3 pp — faqat ru bajarildi: top-3 chegarasi va 0.7
+  cheklovi, TESTING.md); qo'shni tugma opechatkasi top-1 −0.0…−0.2 pp, avval to'g'ri bo'lganlarning ≤ 0.10% i buzildi.
+- **Verguldan keyingi bashorat (2.0 F3, `Predictor.Context.commaPrev`):** `Assalomu alaykum, ` → [yaxşimisiz, qalaysiz, işlaringiz]
+  (avval gap boshi ro'yxati [men, bu, siz]), `Rahmat, ` → [sizga, yaxşiman, hammasi]: verguldan oldingi so'zning shaxsiy (≥ 2 marta),
+  keyin umumiy bigram davomlari, keyin gap boshi ro'yxati (trigram vergul orqali — yo'q; sanoq `1, 2, ` va bigrami yo'q so'z —
+  avvalgidek). Faqat Özbekça va Ўзбекча; Русский/English — o'zgarmagan (ularning n-gramida bo'lak boshi kuchliroq). Verguldan keyin
+  1 harfdan to'ldirish chat uz 26 → 30%, uzc 24 → 30%; Leipzig uzc keyingi so'z 2.8 → 3.2%; butun to'plam o'lchovlari o'zgarmadi.
+  Yangi o'qish/saqlash yo'q (o'sha `Predictor.WINDOW`). Testlar: `tests/ErrorModelTest.java` (46), `PredictorTest` vergul bloki,
+  `tests/data/chat_uz_comma.txt` / `chat_uzc_comma.txt` (o'lchov uchun, 50 vergul).
 
 ## 1.9.0 — 2026-10-27 (versionCode 19)
 Strategik tadqiqot (`product-ideas`) asosida: til zakovati, qulaylik, o'quvchilar uchun. `tester`, `privacy-guard` tekshirdi,
