@@ -31,8 +31,8 @@ final class Proofreader {
     static final int MAX_CHARS = TextRestorer.MAX_CHARS;    // uzunroq — kursor atrofidagi oyna (window, IME)
     static final int MAX_ISSUES = 200, MAX_FIXES = 3, WINDOW = Predictor.WINDOW;   // WINDOW — PunctHints oynasi
     static final int TYPO = 1, MORPH = 2, RESTORE = 3, SPLIT = 4, JOIN = 5, PUNCT = 6, MIXED = 7;
-    /** Tur yoqiqmi — ProofEval natijasi bo'yicha o'chirilishi mumkin (D-050 tamoyili: yolg'on chegaradan oshsa — false). */
-    static final boolean[] KIND_ON = {false, true, true, true, true, true, true, true};
+    /** Tur yoqiqmi — ProofEval natijasi bo'yicha (D-050 tamoyili). MORPH (indeks 2) — o'chiq: aniqlik 52% < 70% mezon, linguist B/C bahosigacha (D-059). */
+    static final boolean[] KIND_ON = {false, true, false, true, true, true, true, true};
     /** Ustma-ust tushganda ustunlik (katta — ustun): MIXED > RESTORE > TYPO > MORPH > PUNCT > JOIN > SPLIT. Indeks — tur. */
     private static final int[] RANK = {0, 5, 4, 6, 1, 2, 3, 7};
     /** Bekor qilish shuncha tokenda bir tekshiriladi. */

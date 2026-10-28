@@ -70,6 +70,10 @@ public class ProofreaderTest {
 
     public static void main(String[] a) throws Exception {
         boolean[] saved = Proofreader.KIND_ON.clone();
+        // D-059: ilovada MORPH o'chiq (linguist B/C); bu test mexanizmni MORPH yoqiq holatda ham tekshiradi
+        expect(!Proofreader.KIND_ON[Proofreader.MORPH], "standart: KIND_ON[MORPH] = false (D-059)");
+        saved[Proofreader.MORPH] = true;
+        System.arraycopy(saved, 0, Proofreader.KIND_ON, 0, saved.length);
         // ---------- 1. Xarita Source: tuzilma ----------
         MapSource ms = new MapSource(Lang.UZ);
         ms.typo.put("iltmos", new String[]{"iltimos", "iltimos", "iltmos", "sik"});

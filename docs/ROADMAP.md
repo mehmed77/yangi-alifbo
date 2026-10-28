@@ -192,6 +192,92 @@ CrossLang — slang/inglizcha/ruscha so'zlarda qabul, atoqli otlarda tuzatish ke
   yuklama, ko'makchi: `lekin ammo biroq çunki balki va yoki ham hamda uçun bilan keyin`) qo'shimcha olmasin. **Bu agentda tuzatilmadi** —
   parallel lug'at agenti `UzMorph`/`Suffixes` ni o'zgartirmoqda; ular tugagach — foyda 2/5, murakkablik 1/5
 
+**2026-10-28 · 2.0 F1 Tekşiriş — B (qo'lda) va C (haqiqiy sharhlar) baholash.** B: `tests/data/proof_uz.tsv` — 300 xatoli gap
+(15 tur, `# @tur` sarlavhalari bilan: qo'shni tugma 30, tushish 30, qo'shaloq 15, o'rin 15, apostrofsiz/diakritikasiz 40, x↔h q↔k 22, eski alifbo
+qoldig'i 10, qo'shimcha 25, yopishgan 20, ajralgan qo'shimcha 20, vergul 20, so'roq 10, defis 10, gomoglif 10, 2–3 xatoli 23; jami 316 xato) +
+200 "qiyin to'g'ri" (ismlar 33, o'zlashmalar 27, qo'shma/juft 21, kam uchraydigan shakl 30, tutuqli 25, so'zlashuv 18, inglizcha 12, raqam 12,
+to'liq eski alifbo 10, ko'p ma'noli 12; 705 token). C: `build/proof_c_review.tsv` 200 belgi qo'lda baholandi (6-ustun — izoh).
+
+| | rasmiy `ProofEval B` | tuzatilgan o'lchov (vergul tegishi + muvozanatli bo'linma, pastda B1/B2) |
+|---|---|---|
+| dev | 111 qator, topish 88.4%, top-1 90.7%, top-3 93.5%; qiyin to'g'ri — **0 token** | 135 xatoli + 99 qiyin; topish 86.7%, top-1 94.4%, aniqlik 100%; qiyin 0/341 |
+| test | 389 qator, topish **74.4%**, top-1 91.7%, top-3 93.1%; PUNCT aniqlik 4.2%; qiyin **0.57%** (4/705) | 165 + 101; topish 86.1%, top-1 89.9%, aniqlik 98.7%; qiyin 1.10% (4/364) |
+| hammasi (500) | — | topish 86.4%, top-1 91.9%, aniqlik 99.3%; **gap to'liq tuzaldi (barcha fixes[0] → oltin) 242/300 = 80.7%** |
+
+Mezon (test: topish ≥ 55%, aniqlik ≥ 75%, qiyin ≤ 2%) — rasmiy va tuzatilgan o'lchovda ham **bajarildi**. Tur kesimi (500, tuzatilgan): qo'shni
+90% (top-1 96%), tushish 80% (83%), qo'shaloq 80%, o'rin 100%, apostrofsiz 95%, x↔h q↔k 95.5%, **qo'shimcha 48%** (top-1 75%), yopishgan 95%,
+ajralgan 95%, vergul 100%, so'roq 90%, defis 90%, gomoglif 100%, **eski alifbo qoldig'i 0%** (dizayn bo'yicha). B gaplari xatodan tashqari toza,
+shuning uchun "aniqlik" ~99% — haqiqiy aniqlik C da. **C (Cscore): 72.4% (142/196, mezon ≥ 70% ✔)**; belgi to'g'ri, lekin taklif noto'g'ri — 35,
+yolg'on belgi — 19, noaniq — 4; aniqlash aniqligi (taklifdan qat'i nazar) 90.3%. Tur: TYPO 71.3% (102/143; aniqlash 94.4%), RESTORE 100% (18),
+PUNCT 100% (8), JOIN 100% (3), **SPLIT 52.4%** (11/21), **MORPH 0%** (0/3, 2 noaniq).
+
+- 2026-10-28 · **B1 [ProofEval] dev/test bo'linmasi buzuq — `line.hashCode() & 1` juftligi xato turiga bog'liq** — Java satr xeshining juftligi
+  = belgi kodlari yig'indisining juftligi; `X\tX` qatorida `2·h(X) + 9` — **doim toq**, ya'ni 200 "qiyin to'g'ri" gapning hammasi test'ga
+  (dev'da 0 token); xatoli qatorda juftlik oltin bilan farqqa bog'liq: vergul (`,` = 44, juft) — 20/20 test, yopishgan/ajralgan (bo'sh joy 32) —
+  20/20 test, `x↔h q↔k` — 22/22 test, `-mi.` → `?` va defis — 10/10 dev, tushish — 29/1 dev — misol: rasmiy dev 111 / test 389 qator, test PUNCT
+  aniqligi 4.2% — taklif: `int h = line.hashCode(); h ^= h >>> 16; test = (h & 1) == 1` (har tur ~50/50: vergul 10/10, qiyin 99/101, yopishgan
+  6/14) — bo'linma o'zgargani DECISIONS ga (D-041 B) yozilsin; test qismi yangi bo'linmada bir marta — foyda 4/5, murakkablik 1/5
+- 2026-10-28 · **B2 [ProofEval] vergul topilsa ham "topilmadi" deb sanaladi** — PUNCT masalasi `[" lekin"]` xato bo'lagi (`Bordim` → `Bordim,`)
+  tugagan joydan boshlanadi, kesishma sharti `i.start < max(d[1], d[0]+1)` uni o'tkazib yuboradi — misol: 20/20 vergul qatorida masala bor va
+  `fixes[0]` qo'llansa aynan oltin, lekin hisobot 0% topish, PUNCT aniqligi 46.7% (21/45) — taklif: `evalB` da `i.kind == PUNCT && i.start == d[1]`
+  ham kesishma; qo'shni ikki xato bitta diff bo'lagiga qo'shilib top-1 yo'qolishi (`kop boldi` → `köp böldi`, `Kitob ni oqib`) uchun —
+  gap darajasidagi o'lchov "barcha fixes[0] qo'llansa = oltin" qo'shilsin (tuzatilgan raqamlar yuqorida) — foyda 4/5, murakkablik 1/5
+- 2026-10-28 · **M [MORPH] `KIND_ON[MORPH] = false` — o'chirilsin** (hozirgi `MORPH_LAST = 2` bilan) — dalil: B da 8 masala, hammasi haqiqiy xatoda,
+  lekin to'g'ri `fixes[0]` faqat 3 (`Kitobimdq` ×2 → `Kitobimda`, `Darslarimizno` → `Darslarimizni`); 5 tasi so'z bo'lmagan taklif: `Birliq` →
+  [Birli, Birlig, Birlim], `Döstlarimgq` → [Döstlarimgi], `Mehmonlarnu` → [Mehmonlaru, Mehmonlaryu], va SPLIT ni **to'sadi**: `Yaxşidam` →
+  [Yaxşidan…] (o'chirilsa SPLIT `Yaxşi dam` ✔), `Bugunkun` → [Bugunkum…] (`Bugun kun` ✔). C da 5 belgi: 0 to'g'ri, `jalka` → jalbka, `hecham` →
+  heçim (yolg'on), `ochirip` → oçirim (xato, taklif noto'g'ri). MORPH top-1 jami 3/11 = 27% (mezon 70%); o'chirilsa B topish 86.4 → 84.5%, gap
+  darajasi 242 → 241/300 (−1), top-1 91.9 → 93.6% — yo'qotish sezilmaydi, foydalanuvchi axlat taklifni ko'rmaydi. Qayta yoqish sharti: nomzod
+  lug'atda f > 0 yoki (`wellFormed` va tahrir faqat oxirgi kelishik qo'shimchasida: `-da -ga -ni -ning -dan`), SPLIT ikki f > 0 so'z + bigram
+  bersa MORPH dan oldin; MorphFix generatori egalik zanjiridan keyingi kelishikni ham yaratsin (hozir `maktabimizds, bayramds, musobaqads,
+  farzandlarimizgs, uyimizninh` — `MorphFix.candidates` bo'sh, `mehmonlarnu` da `mehmonlarni` yo'q) — B dev + C da ≥ 70% bo'lsa — foyda 3/5, murakkablik 1/5
+- 2026-10-28 · **P [PUNCT] yoqiq qolsin** — B: 45/45 masala to'g'ri (vergul 20/20 `lekin/ammo/biroq/çunki`, so'roq 9/10 — `kelasizmi.`,
+  `bormi.`, `körganmisiz.`, `mumkinmi.`…; defis 9/10 — `3-sinfda, 2025-yil, 21-asrning, 5-moddasiga, 12-sentyabr`; `4 qavatda` — `qavat`
+  ro'yxatda yo'q, P3 qarori bo'yicha to'g'ri); C: 8/8 (`so'rasin, ammo`, `reklamadan, lekin`, `Zo'r, ammo`). Agentning 81.8% (n=22) dagi
+  4 "yolg'on" — Leipzig'da tushib qolgan vergul; B/C da haqiqiy yolg'on PUNCT 0 — taklif: o'zgartirish yo'q — foyda —, murakkablik —
+- 2026-10-28 · **T1 [TYPO tartibi] h→x va apostrofsiz tiklash DL-1 dan past** — C da noto'g'ri taklifli 33 TYPO ning ~15 tasi: `hato` → **hatto** ×4
+  (kontekst: `hato ko'd kelyabdi`, `hato tarjima` — `xato` kerak), `bolmaydi` → **bilmaydi** ×4, `busa` → bosa ×2, `bolibdi` → qolibdi,
+  `bolar` → bola (`böl-` kerak) — bu gaplarda eski alifboli so'z bor (`ko'rinishi`), `restorable` = false, RESTORE ishlamaydi va TYPO skelet
+  tiklashini bilmaydi; B da `qilinsdi` → [qilindi, **qilinadi**], `keldm` → [keldi, **keldim**], `kutubxonga` → [kutubxona, **kutubxonaga**],
+  `Hisobt` → [Hisob, **Hisobot**], `Telefonm` → [Telefon, **Telefonim**] (yozilgan harfni o'chiradigan nomzod qo'shadigandan ustun) — taklif:
+  TYPO nomzodlarida (1) `SkeletonIndex` tiklashi (ö ğ ʼ ş ç qo'shish — 0 narx) birinchi, eski alifboli matnda ham; (2) 2.0 F3 `ErrorModel`
+  (h↔x, q↔k, unli qo'shish) TYPO tartibiga ham qo'llansin; (3) teng chastotada yozilgan barcha harfni saqlaydigan (qo'shish) nomzod ustun —
+  foyda 4/5, murakkablik 2/5
+- 2026-10-28 · **T2 [TYPO qamrovi] to'g'ri shakl f < 10 bo'lsa tuzatilmaydi (`SpellLogic.MIN_FREQ = 10`)** — B tushish turi 80%: `röyxti`
+  (röyxati f=4), `jadvli` (jadvali 5), `Bolalrim` (bolalarim 7), `tekşirvdan` (tekşiruvdan 5), `qabliga`, `Mutaxasislar`, `qaytisdi`, `körgni`
+  — taklif: faqat Tekşiriş (foydalanuvchi o'zi bosgan) uchun yagona DL-1 nomzod f ≥ 3 va o'zagi (`UzMorph`) f ≥ 100 bo'lsa ruxsat; ProofEval A
+  toza matnda yolg'on ≤ 1% sharti bilan o'lchansin — foyda 3/5, murakkablik 2/5
+- 2026-10-28 · **T3 [TYPO yolg'on] texnik bo'lak va jargon** — C: `network_fwd_opp` → opp → **opa**, `prog uzb` → uzr, `9.3 k/metni` → meni,
+  `13k/mett` → metr, `Tufta` → Tuta, `buglar` → bular, `telga` → elga, `bo'p` → köp — taklif: `SpellLogic.skip` — `_` yoki `/` ga yopishgan, raqam
+  bilan bir bo'lakdagi tokenlar tekshirilmasin; ≤ 3 harfli lotin qisqartma (`uzb`, `prog`) o'tkazilsin — foyda 2/5, murakkablik 1/5
+- 2026-10-28 · **S1 [SPLIT] C da aniqlik 52% — so'zlashuv `-vot-`, yozilishi qo'shma o'zlashma, jargon** — misol: `bervotti` → ber otti,
+  `qaravotti` → qara otti, `yozotti` → yoz otti, `yoqotiladi` → yoq otiladi (T8 davomi), `videofayl` → video fayl (rasmiy imloda qo'shib
+  yoziladi), `mediabaydan` → media baydan (nom), `alfabet` → alfa **Bet**, `karochi` → kar oçi, `Rostanam` → Rost anam; B qiyin: `Şohruxning`
+  → Şoh ruxning — taklif: (a) o'ng bo'lak `ot`/`vot` + shaxs qo'shimchasi (`otti, otman, ossan, otsiz`) bo'lsa rad; (b) `video audio foto avto
+  media radio tele mikro makro mini` dan keyin bo'linmasin; (c) bo'laklar faqat kichik harfli lug'at yozuvi (f > 0, `Bet` emas); (d) gap
+  boshidagi bosh harfli so'z ham gap o'rtasidagi kabi (atoqli ot ehtimoli) — ikkala bo'lak f ≥ 100 bo'lmasa bo'linmasin — foyda 3/5, murakkablik 2/5
+- 2026-10-28 · **U1 [UzMorph/SpellLogic] moslashuv buzilgan shakllar "to'g'ri" deb o'tadi** — `WProbe`: `yurakga, qişloqga, sizlarka, keçaki,
+  ertalabgi, bogçada` — `wellFormed = true` yoki `spell.known = true`; morfologik bo'linish orqali real-word: `kata` (katta), `matta` (marta),
+  `yetida` (yettida), `körgni`, `qilasab`, `olmoqçimam` — `known = true`, shuning uchun B qo'shimcha turi 48%, qo'shaloq 80% — taklif: UzMorph da
+  `-ga/-ka/-qa` qoidasi (k bilan tugasa faqat `-ka`, q — faqat `-qa`, boshqa — faqat `-ga`; `toğga`, `bargga` ✓), `-gi/-ki` — lug'atdagi shakl
+  bilan zid bo'lsa (`keçagi`, `ertalabki`) noto'g'ri; o'zak ≤ 3 harf va f < 20 bo'lsa zanjir "ma'lum" demasin — Suggester/Suffixes ham shu qoidadan
+  foyda oladi — foyda 4/5, murakkablik 2/5
+- 2026-10-28 · **O1 [eski alifbo qoldig'i] yangi alifboli gapdagi 1–2 eski so'z belgilanmaydi (B 0/10)** — misol: `…gaplaşdik, shu sababli…`,
+  `o'qituvçi`, `sovg'alar`, ``to`liq``, `boʻldi`, `Gʻalaba`, `ish joyim`, `Kecha` — D-057 bo'yicha xato emas ("Aa" o'giradi), lekin bunday gapda
+  `restorable = false` bo'lgani uchun RESTORE ham butun gapda o'chadi (T1 dagi `bolmaydi` → bilmaydi shundan) — taklif: matnda eski so'zlar
+  lotin so'zlarning ≤ 20% bo'lsa — har eski so'zga bitta yangi tur (yoki MIXED) masala `shu` → `şu`; ≥ 20% — hozirgicha "Aa" ga qoldirish;
+  RESTORE `restorable` tekshiruvi butun matn emas, gap bo'yicha — foyda 3/5, murakkablik 2/5
+- 2026-10-28 · **R1 [RESTORE] ko'p ma'noli juftlarda kontekst yetmaydi (kam)** — B qiyin: `Biyaning toyi bor` → töyi, `Sahar turib namoz öqidi`
+  → Şahar; ijobiy: `Ertaga toyga boramiz` → töyga ✔, `Sahar markazida` → Şahar ✔, `On daqiqadan` → Ön ✔ — taklif: hozircha o'zgartirmaslik;
+  TextRestorer da `sahar ` + `turib/payti/vaqti` bigramlari bo'lsa o'zgarishsiz — foyda 1/5, murakkablik 1/5
+- 2026-10-28 · **D1 [tests/data] `chat_uz_comma.txt` — 50 vergul tekshirildi, hammasi imlo qoidasiga mos** (undov/salom: `Salom,` `Uzr,`
+  `Rahmat,`; murojaat: `Qalaysan, oğaynim`, `Salomatmisiz, domla`, `Tuğilgan kuning bilan, döstim`; kirish: `Inşaalloh,`, `Keç qolma, iltimos`;
+  bog'lovchisiz qo'shma: `Yaxşi uxla, erta turamiz`, `Taksi çaqirdim, yöldaman`; ergash: `Xudo xohlasa,` `Bandalik ekan,`); tushib qolgan
+  majburiy vergul topilmadi. **Imlo xatolari (vergul emas, ikkala faylda):** `sağindim` (108) → soğindim, `sağayib` (181) → soğayib,
+  `qöngiroq` (112, 188, 190, 196) → qönğiroq, `Oğlingiz` (103) → Öğlingiz, `bağçadan` (99) → boğçadan — taklif: `chat_uz.txt`,
+  `chat_uz_comma.txt` va `chat_uzc*.txt` da birga tuzatilsin (PredictEval asosiy raqamlari biroz o'zgaradi — TESTING'da qayta o'lchansin) —
+  foyda 2/5, murakkablik 1/5
+
 ## Mahsulot g'oyalari (product-ideas)
 <!-- product-ideas agenti shu yerga yozadi: sana, g'oya, raqobatchilar bilan solishtirish, foyda/murakkablik -->
 

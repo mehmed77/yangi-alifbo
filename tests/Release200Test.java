@@ -125,7 +125,7 @@ public class Release200Test {
         List<Proofreader.Issue> r = Proofreader.check(once, src, null);
         boolean restoreLeft = false;
         for (Proofreader.Issue i : r) if (i.kind == Proofreader.RESTORE) restoreLeft = true;
-        expect(r.size() == 4 && !restoreLeft, "tiklangandan keyin Tekşiriş: 4 masala (togri yo'q): " + r);
+        expect(r.size() == (Proofreader.KIND_ON[Proofreader.MORPH] ? 4 : 3) && !restoreLeft, "tiklangandan keyin Tekşiriş: 4 masala (MORPH o'chiq — 3; togri yo'q): " + r);
 
         // ---------- 3. F1 + WordAtCursor, F1 + PunctHints ----------
         List<Proofreader.Issue> rr = Proofreader.check(road, src, null);

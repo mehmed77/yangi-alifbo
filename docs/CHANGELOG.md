@@ -6,6 +6,10 @@ Format: eng yangisi tepada. Har vazifa oxirida "Chiqarilmagan" bo'limiga yozing;
 (`app/build.gradle.kts` va `build-apk.sh` dagi versiya bilan bir xil).
 
 ## Chiqarilmagan
+
+## 2.0.0 — 2026-10-28 (versionCode 20)
+Foydalanuvchi tasdiqlagan "Aa" → Tekşiriş (D-057, D-058), surib yoziş beta, xato modeli. `tester`, `privacy-guard`, `linguist`
+tekshirdi, topilmalar asl sababi bilan tuzatildi (D-059).
 ### Qo'shildi
 - **Surib yoziş — 1-bosqich, beta (2.0 F2, `GestureDecoder`; standart o'chiq — D-058):** Sozlamalar → Yozish → "Surib yoziş (beta)".
   Barmoq harflar ustidan surilsa — iz chiziladi, qo'yib yuborilganda eng ehtimolli so'z yoziladi, takliflar qatorida ≤ 3 muqobil
@@ -56,6 +60,8 @@ Format: eng yangisi tepada. Har vazifa oxirida "Chiqarilmagan" bo'limiga yozing;
   1 harfdan to'ldirish chat uz 26 → 30%, uzc 24 → 30%; Leipzig uzc keyingi so'z 2.8 → 3.2%; butun to'plam o'lchovlari o'zgarmadi.
   Yangi o'qish/saqlash yo'q (o'sha `Predictor.WINDOW`). Testlar: `tests/ErrorModelTest.java` (46), `PredictorTest` vergul bloki,
   `tests/data/chat_uz_comma.txt` / `chat_uzc_comma.txt` (o'lchov uchun, 50 vergul).
+### O'zgardi
+- **Tekşirişda morfologik tuzatish (MORPH) o'chiq** — linguist B/C bahosi: aniqlik past, to'g'ri bo'linishni to'sadi (D-059).
 
 ## 1.9.0 — 2026-10-27 (versionCode 19)
 Strategik tadqiqot (`product-ideas`) asosida: til zakovati, qulaylik, o'quvchilar uchun. `tester`, `privacy-guard` tekshirdi,

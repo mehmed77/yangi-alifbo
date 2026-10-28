@@ -1,4 +1,4 @@
-# Tekşiriş (2.0 F1) — B qism: linguist qo'lda tuzadigan baholash ro'yxati (ProofEval B). HOZIRCHA BO'SH — linguist to'ldiradi.
+# Tekşiriş (2.0 F1) — B qism: linguist tuzgan baholash ro'yxati (ProofEval B). 2026-10-28: 300 xatoli + 200 "qiyin to'g'ri" gap.
 # Format: har qatorda  xato_gap<TAB>töğri_gap  (UTF-8, LF). "#" bilan boshlangan va bo'sh qatorlar o'tkaziladi.
 #   - Xatoli gap: 300 ta — bir gapda 1–3 xato (qo'shni tugma, harf tushishi, o' ' ʻ ` variantlari, x/h, q/k, ajralgan qo'shimcha
 #     "kitob ni", yopishgan so'z, vergul bog'lovchi oldida, "3 sinf", "-mi." savol, kirill so'zda lotin harf; ism + xato, inglizcha so'z).
@@ -12,3 +12,558 @@
 # Misol (izoh sifatida, baholanmaydi):
 # Ertaga kitob ni olib kelaman çunki kerak böladi	Ertaga kitobni olib kelaman, çunki kerak böladi
 # Dilnoza bilan Toşkentda uçraşdik.	Dilnoza bilan Toşkentda uçraşdik.
+# Tur sarlavhalari ("# @tur X — ...") — izoh, ProofEval ularni o'tkazadi; tur kesimidagi tahlil uchun.
+
+# ===== XATOLI GAPLAR =====
+
+# @tur ADJ — qo'shni tugma
+Bugun havo juda iasiq, suv içib turing.	Bugun havo juda issiq, suv içib turing.
+Iltimos, menga qönğiroq qilinf.	Iltimos, menga qönğiroq qiling.
+Hurmatli mijoz, buyurtmangiz tayyot.	Hurmatli mijoz, buyurtmangiz tayyor.
+Men hozir yöldaman, ön daqiqada yetib bpraman.	Men hozir yöldaman, ön daqiqada yetib boraman.
+Dökondan non va sut olib kwl.	Dökondan non va sut olib kel.
+Rahmat, katta yordam berdingis.	Rahmat, katta yordam berdingiz.
+Bolalar maktabga ketişdu.	Bolalar maktabga ketişdi.
+Keçqurun uyga boramix.	Keçqurun uyga boramiz.
+Telefon qilsangiz yaxşi bölarsi.	Telefon qilsangiz yaxşi bölardi.
+Iltimos, hujjatlarno ertagaça topşiring.	Iltimos, hujjatlarni ertagaça topşiring.
+Majlis soat önda boşlanafi.	Majlis soat önda boşlanadi.
+Sizni juda soğindim, qaçon kelasix?	Sizni juda soğindim, qaçon kelasiz?
+Onam sizga salom aytsi.	Onam sizga salom aytdi.
+Bu hafta dam oliş kuni nima qilasab?	Bu hafta dam oliş kuni nima qilasan?
+Ariza namunasi ilova qilinafi.	Ariza namunasi ilova qilinadi.
+Biz yangi lpyiha ustida işlayapmiz.	Biz yangi loyiha ustida işlayapmiz.
+Kutubxona şanba kuni yopiw.	Kutubxona şanba kuni yopiq.
+Imtihon natijalari juma kuni eʼlon qilinsdi.	Imtihon natijalari juma kuni eʼlon qilinadi.
+Xayrli tun, şirin tuşlaf!	Xayrli tun, şirin tuşlar!
+Mehmonlar keçqurun keladu.	Mehmonlar keçqurun keladi.
+Şifokor dorini kuniga ikki matta içing dedi.	Şifokor dorini kuniga ikki marta içing dedi.
+Yangi telefonim juda tez işlaysi.	Yangi telefonim juda tez işlaydi.
+Avtobus bekatda kutib turibsi.	Avtobus bekatda kutib turibdi.
+Men bu kitobni ikki marta öqifim.	Men bu kitobni ikki marta öqidim.
+Ota-onamga sovğa olmoqçimam.	Ota-onamga sovğa olmoqçiman.
+Bugun işda juda çarçafim.	Bugun işda juda çarçadim.
+Xabaringizni oldim, javob yozanan.	Xabaringizni oldim, javob yozaman.
+Uşbu xat bilan sizni tadbirga taklif qilamuz.	Uşbu xat bilan sizni tadbirga taklif qilamiz.
+Narxi qança turafi?	Narxi qança turadi?
+Bu masala yuzasidan bölim boşliğiga murojaar qiling.	Bu masala yuzasidan bölim boşliğiga murojaat qiling.
+
+# @tur DEL — harf tushishi
+Assalomu alaykum, qalaysz?	Assalomu alaykum, qalaysiz?
+Iltmos, menga xabar yozing.	Iltimos, menga xabar yozing.
+Hozir band edim, keyinroq gaplaşmiz.	Hozir band edim, keyinroq gaplaşamiz.
+Ertga kutubxonaga boraman.	Ertaga kutubxonaga boraman.
+Tuğilgan kuningiz bilan tabriklaymn!	Tuğilgan kuningiz bilan tabriklayman!
+Bugun dars bölmayd.	Bugun dars bölmaydi.
+Mahalla yiğilşi yakşanba kuni böladi.	Mahalla yiğilişi yakşanba kuni böladi.
+Yangi yil bayramingz muborak bölsin!	Yangi yil bayramingiz muborak bölsin!
+Men sizga ertalab qönğiroq qilamn.	Men sizga ertalab qönğiroq qilaman.
+Uyga qaytayotib non olib keldm.	Uyga qaytayotib non olib keldim.
+Hujjatlar tekşirvdan ötdi.	Hujjatlar tekşiruvdan ötdi.
+Iştirokçilar röyxti ilova qilingan.	Iştirokçilar röyxati ilova qilingan.
+Bizning kompaniymiz yangi xodimlarni qabul qiladi.	Bizning kompaniyamiz yangi xodimlarni qabul qiladi.
+Keça kino körgni bordik.	Keça kino körgani bordik.
+Bolalrim maktabdan qaytişdi.	Bolalarim maktabdan qaytişdi.
+Iltimos, parolni heç kimga aytmng.	Iltimos, parolni heç kimga aytmang.
+Sinfdoşlar bilan uçraşv şanba kuni.	Sinfdoşlar bilan uçraşuv şanba kuni.
+Oylik maoş har oyning beşinçi kuni berilad.	Oylik maoş har oyning beşinçi kuni beriladi.
+Kitobni kutubxonga qaytarib berdim.	Kitobni kutubxonaga qaytarib berdim.
+Siz bilan tanişganimdan xursndman.	Siz bilan tanişganimdan xursandman.
+Yomğir yoğayapti, soybon olib ol.	Yomğir yoğayapti, soyabon olib ol.
+Doktor qabliga yozilmoqçiman.	Doktor qabuliga yozilmoqçiman.
+Uşbu taklifni körib çiqişingizni sraymiz.	Uşbu taklifni körib çiqişingizni söraymiz.
+Dars jadvli özgardi.	Dars jadvali özgardi.
+Kompyterim yana işlamay qoldi.	Kompyuterim yana işlamay qoldi.
+Bayram dastri tayyor böldi.	Bayram dasturi tayyor böldi.
+Sizga omad va sabr tilaymn.	Sizga omad va sabr tilayman.
+Hisobt ertagaça tayyor böladi.	Hisobot ertagaça tayyor böladi.
+Maʼlumt uçun rahmat.	Maʼlumot uçun rahmat.
+Hamkorlik uçun minnatdorçilk bildiramiz.	Hamkorlik uçun minnatdorçilik bildiramiz.
+
+# @tur DBL — qo'shaloq/ortiqcha harf
+Bu juda kata yangilik!	Bu juda katta yangilik!
+Ertaga ertalab sakizda keling.	Ertaga ertalab sakkizda keling.
+Bu işni albata bajaraman.	Bu işni albatta bajaraman.
+Assalomu alaykum, yaxşimissiz?	Assalomu alaykum, yaxşimisiz?
+Iltimos, ovozli xabar yuborrmang.	Iltimos, ovozli xabar yubormang.
+Kitobni öqiib çiqdim.	Kitobni öqib çiqdim.
+Mehmonlar soat yetida keladi.	Mehmonlar soat yettida keladi.
+Ammo bu masalla hali hal bölmagan.	Ammo bu masala hali hal bölmagan.
+Hozirr dars tayyorlayapman.	Hozir dars tayyorlayapman.
+Ularning uyi şahar markkazida.	Ularning uyi şahar markazida.
+Tabriklaymiz, siz ğolib bölldingiz!	Tabriklaymiz, siz ğolib böldingiz!
+Yangi ofisimiz ikinçi qavatda.	Yangi ofisimiz ikkinçi qavatda.
+Sizga muvafaqiyat tilayman.	Sizga muvaffaqiyat tilayman.
+Mutaxasislar bilan maslahatlaşdik.	Mutaxassislar bilan maslahatlaşdik.
+Ğalaba bilan tabrikklayman!	Ğalaba bilan tabriklayman!
+
+# @tur SWP — o'rin almashuvi
+Ertaga dam oliş knui.	Ertaga dam oliş kuni.
+Iltimos, kutib tuirng.	Iltimos, kutib turing.
+Bugun yiğilişda qatnaşdmi.	Bugun yiğilişda qatnaşdim.
+Rahmat, hamamsi yaxşi.	Rahmat, hammasi yaxşi.
+Ovqat juda mazlai böldi.	Ovqat juda mazali böldi.
+Darsni ötkazib yubrodim.	Darsni ötkazib yubordim.
+Biz bu masalani muhokama qilidk.	Biz bu masalani muhokama qildik.
+Telefoningiz öçiq eakn.	Telefoningiz öçiq ekan.
+Sizdan javob kutyapamn.	Sizdan javob kutyapman.
+Tadbir rejaga muvofqi ötdi.	Tadbir rejaga muvofiq ötdi.
+Bayarmingiz bilan!	Bayramingiz bilan!
+Hisobotni elektron poçtaga yubodrim.	Hisobotni elektron poçtaga yubordim.
+Mehmonxonada joy band qidlim.	Mehmonxonada joy band qildim.
+Bu yil kuz etra keldi.	Bu yil kuz erta keldi.
+Kitoblarni stol ustiga qöyidm.	Kitoblarni stol ustiga qöydim.
+
+# @tur DIA — apostrofsiz/diakritikasiz (ö ğ ʼ ş ç)
+Bu togri javob.	Bu töğri javob.
+Bugun kop işim bor.	Bugun köp işim bor.
+Uyda heç kim yoq.	Uyda heç kim yöq.
+Sizni juda sogindim.	Sizni juda soğindim.
+Malumot uçun rahmat.	Maʼlumot uçun rahmat.
+Ertaga kelsangiz bolardi.	Ertaga kelsangiz bölardi.
+Ozbekiston — mening Vatanim.	Özbekiston — mening Vatanim.
+Bu soz nimani anglatadi?	Bu söz nimani anglatadi?
+Mening dostim şifokor.	Mening döstim şifokor.
+Tatil qaçon boşlanadi?	Taʼtil qaçon boşlanadi?
+Bu kitob juda qiziqarli ekan, oqib çiq.	Bu kitob juda qiziqarli ekan, öqib çiq.
+Iltimos, qongiroq qiling.	Iltimos, qönğiroq qiling.
+Ertaga toyga boramiz.	Ertaga töyga boramiz.
+Yol yopiq, boşqa tomondan aylanib öting.	Yöl yopiq, boşqa tomondan aylanib öting.
+Ogir kunlar ortda qoldi.	Oğir kunlar ortda qoldi.
+Mening oglim beşinçi sinfda öqiydi.	Mening öğlim beşinçi sinfda öqiydi.
+Sanat muzeyi dam oliş kunlari ham oçiq.	Sanʼat muzeyi dam oliş kunlari ham oçiq.
+Bu goya menga yoqdi.	Bu ğoya menga yoqdi.
+Ortaça narx qança?	Örtaça narx qança?
+On daqiqadan keyin çiqaman.	Ön daqiqadan keyin çiqaman.
+Bugun songi kun.	Bugun söngi kun.
+Qoşni bizga yordam berdi.	Qöşni bizga yordam berdi.
+Talim sifati yaxşilanmoqda.	Taʼlim sifati yaxşilanmoqda.
+Mehmonlar kop boldi.	Mehmonlar köp böldi.
+Bogçada gullar oçildi.	Boğçada gullar oçildi.
+Kitobni stolga qoydim.	Kitobni stolga qöydim.
+Şer kitobini sovğa qildim.	Şeʼr kitobini sovğa qildim.
+Bugun yaxsi kun.	Bugun yaxşi kun.
+Men isga ketyapman.	Men işga ketyapman.
+Kecirasiz, keç qoldim.	Keçirasiz, keç qoldim.
+Coy içamizmi?	Çoy içamizmi?
+Sahar markazida tirbandlik bor.	Şahar markazida tirbandlik bor.
+Ucraşuv soat uçda.	Uçraşuv soat uçda.
+Kicik bolalar parkda öynayapti.	Kiçik bolalar parkda öynayapti.
+Tusundim, rahmat.	Tuşundim, rahmat.
+Esikni yopib qöying.	Eşikni yopib qöying.
+Qancaga oldingiz?	Qançaga oldingiz?
+Isonçim komil.	Işonçim komil.
+Ertaga dusanba.	Ertaga duşanba.
+Osxonada ovqat tayyor.	Oşxonada ovqat tayyor.
+
+# @tur PHN — fonetik x↔h q↔k
+Hayrli tong!	Xayrli tong!
+Xamma narsa joyida.	Hamma narsa joyida.
+Iltimos, habar yuboring.	Iltimos, xabar yuboring.
+Xozir kelaman.	Hozir kelaman.
+Bu xam yaxşi.	Bu ham yaxşi.
+Hato qildim, keçiring.	Xato qildim, keçiring.
+Kayerdasan?	Qayerdasan?
+Kança vaqt kerak?	Qança vaqt kerak?
+Bu iş kiyin emas.	Bu iş qiyin emas.
+Kitob kiziqarli ekan.	Kitob qiziqarli ekan.
+Iltimos, tezrok javob bering.	Iltimos, tezroq javob bering.
+Sizni körganimdan hursandman.	Sizni körganimdan xursandman.
+Ohirgi avtobus soat ön birda.	Oxirgi avtobus soat ön birda.
+Hohlasangiz, birga boramiz.	Xohlasangiz, birga boramiz.
+Maxalla qöşnilari yordam berişdi.	Mahalla qöşnilari yordam berişdi.
+Xaqiqatan ham şundaymi?	Haqiqatan ham şundaymi?
+Yakinda uylanyapman.	Yaqinda uylanyapman.
+Kizim kasal bölib qoldi.	Qizim kasal bölib qoldi.
+Uşbu hizmat bepul.	Uşbu xizmat bepul.
+Hullas, ertaga gaplaşamiz.	Xullas, ertaga gaplaşamiz.
+Bu qaror xaqida xabardormisiz?	Bu qaror haqida xabardormisiz?
+Yaxşi dam oling, hayr!	Yaxşi dam oling, xayr!
+
+# @tur OLD — eski alifbo qoldig'i yangi alifboli gapda (sh o' ` ʻ)
+Bugun işda köp gaplaşdik, shu sababli keç qoldim.	Bugun işda köp gaplaşdik, şu sababli keç qoldim.
+Ertaga maktabga boraman, o'qituvçi çaqirdi.	Ertaga maktabga boraman, öqituvçi çaqirdi.
+Toğamiz Samarqanddan keldi, sovg'alar olib keldi.	Toğamiz Samarqanddan keldi, sovğalar olib keldi.
+Bolalar köçada öynayapti, ular juda xursand, chunki bayram.	Bolalar köçada öynayapti, ular juda xursand, çunki bayram.
+Iltimos, menga to`liq maʼlumot yuboring.	Iltimos, menga töliq maʼlumot yuboring.
+Bu juda yaxşi boʻldi, rahmat.	Bu juda yaxşi böldi, rahmat.
+Gʻalaba kuni bilan tabriklayman!	Ğalaba kuni bilan tabriklayman!
+Yangi ish joyim uyga yaqin.	Yangi iş joyim uyga yaqin.
+Kecha kino körgani bordik.	Keça kino körgani bordik.
+Siz bilan tanishganimdan xursandman.	Siz bilan tanişganimdan xursandman.
+
+# @tur SFX — qo'shimcha xatosi (moslashuv, dumdagi opechatka)
+Kitobimdq vazifa qolgan.	Kitobimda vazifa qolgan.
+Ertaga uyka kelaman.	Ertaga uyga kelaman.
+Qişloqga boramiz.	Qişloqqa boramiz.
+Yurakga yaqin qöşiq.	Yurakka yaqin qöşiq.
+Toğqa çiqdik.	Toğga çiqdik.
+Yaxşiliq qiling, yaxşilik qaytadi.	Yaxşilik qiling, yaxşilik qaytadi.
+Birliq va hamjihatlik muhim.	Birlik va hamjihatlik muhim.
+Sizlarka rahmat.	Sizlarga rahmat.
+Kitoblarimi olib keldingmi?	Kitoblarimni olib keldingmi?
+Döstlarimgq salom ayt.	Döstlarimga salom ayt.
+Maktabimizds yangi kutubxona oçildi.	Maktabimizda yangi kutubxona oçildi.
+Ertaga işxonaga borqman.	Ertaga işxonaga boraman.
+Bayramds hammamiz yiğilamiz.	Bayramda hammamiz yiğilamiz.
+Arizangis qabul qilindi.	Arizangiz qabul qilindi.
+Uyimizninh oldida boğ bor.	Uyimizning oldida boğ bor.
+Telefonimnu unutib qoldirdim.	Telefonimni unutib qoldirdim.
+Farzandlarimizgs yaxşi taʼlim beraylik.	Farzandlarimizga yaxşi taʼlim beraylik.
+Mehmonlarnu kutib oldik.	Mehmonlarni kutib oldik.
+Darslarimizno tayyorladik.	Darslarimizni tayyorladik.
+Qizlarimiz musobaqads ğolib çiqişdi.	Qizlarimiz musobaqada ğolib çiqişdi.
+Ertalabgi yiğilişga keç qoldim.	Ertalabki yiğilişga keç qoldim.
+Keçaki voqea haqida eşitdingizmi?	Keçagi voqea haqida eşitdingizmi?
+Yoşliq qaytib kelmaydi.	Yoşlik qaytib kelmaydi.
+Bolaliqda köp öynardik.	Bolalikda köp öynardik.
+Bu yilgu hosil yaxşi.	Bu yilgi hosil yaxşi.
+
+# @tur GLU — yopishgan so'z
+Salomqalaysan?	Salom qalaysan?
+Bugunkelasizmi?	Bugun kelasizmi?
+Men hoziruydaman.	Men hozir uydaman.
+Iltimos, tezroqjavob bering.	Iltimos, tezroq javob bering.
+Kattarahmat sizga.	Katta rahmat sizga.
+Ertaga ertalabuçraşamiz.	Ertaga ertalab uçraşamiz.
+Yaxşidam oling.	Yaxşi dam oling.
+Bu kitobjuda qiziqarli.	Bu kitob juda qiziqarli.
+Telefonimzaryadsiz qoldi.	Telefonim zaryadsiz qoldi.
+Uygakeç qaytaman.	Uyga keç qaytaman.
+Bizningoila katta.	Bizning oila katta.
+Iş vaqtitugadi.	Iş vaqti tugadi.
+Hammasijoyida, xavotir olmang.	Hammasi joyida, xavotir olmang.
+Darsdankeyin kutubxonaga boramiz.	Darsdan keyin kutubxonaga boramiz.
+Sizgaomad tilayman.	Sizga omad tilayman.
+Hujjatlarni ertagaolib kelaman.	Hujjatlarni ertaga olib kelaman.
+Ota-onangizga salomayting.	Ota-onangizga salom ayting.
+Men siznituşunmadim.	Men sizni tuşunmadim.
+Yangiyil muborak!	Yangi yil muborak!
+Bu yerdakutib turing.	Bu yerda kutib turing.
+
+# @tur DET — ajralgan qo'shimcha
+Ertaga kitob ni olib kelaman.	Ertaga kitobni olib kelaman.
+Toşkent da havo issiq.	Toşkentda havo issiq.
+Bugun maktab ga bordim.	Bugun maktabga bordim.
+Döst lar bilan uçraşdim.	Döstlar bilan uçraşdim.
+Uy ning oldida maşina turibdi.	Uyning oldida maşina turibdi.
+Samarqand dan mehmonlar keldi.	Samarqanddan mehmonlar keldi.
+Telegram dagi guruhga qöşiling.	Telegramdagi guruhga qöşiling.
+Bolalar ni boğçaga olib bordim.	Bolalarni boğçaga olib bordim.
+Ofis da heç kim yöq.	Ofisda heç kim yöq.
+Kompyuter ning ekrani singan.	Kompyuterning ekrani singan.
+Ertaga imtihon ga tayyorlanaman.	Ertaga imtihonga tayyorlanaman.
+Bozor dan meva oldim.	Bozordan meva oldim.
+Kitoblar ni javonga qöydim.	Kitoblarni javonga qöydim.
+Andijon dagi qarindoşlarimiz keldi.	Andijondagi qarindoşlarimiz keldi.
+Universitet ning kutubxonasi katta.	Universitetning kutubxonasi katta.
+Mehmon larga çoy berdik.	Mehmonlarga çoy berdik.
+Instagram da yangi rasm qöydim.	Instagramda yangi rasm qöydim.
+Prezident ning farmoni eʼlon qilindi.	Prezidentning farmoni eʼlon qilindi.
+Mening akam ning töyi şanba kuni.	Mening akamning töyi şanba kuni.
+Dökon larda narxlar oşdi.	Dökonlarda narxlar oşdi.
+
+# @tur COM — vergul bog'lovchi oldida
+Bordim lekin u yöq ekan.	Bordim, lekin u yöq ekan.
+Kelolmayman çunki kasalman.	Kelolmayman, çunki kasalman.
+Narxi qimmat ammo sifati yaxşi.	Narxi qimmat, ammo sifati yaxşi.
+Harakat qildim biroq ulgurmadim.	Harakat qildim, biroq ulgurmadim.
+Uni çaqirdik lekin kelmadi.	Uni çaqirdik, lekin kelmadi.
+Ertaga boraman çunki vaʼda bergandim.	Ertaga boraman, çunki vaʼda bergandim.
+Kitob qiziq ammo juda uzun.	Kitob qiziq, ammo juda uzun.
+Havo sovuq lekin quyoşli.	Havo sovuq, lekin quyoşli.
+Telefon qildim lekin javob bermadi.	Telefon qildim, lekin javob bermadi.
+Dars qoldirmadim çunki imtihon yaqin.	Dars qoldirmadim, çunki imtihon yaqin.
+Ertaga darsga kelolmayman çunki betobman.	Ertaga darsga kelolmayman, çunki betobman.
+Ovqat mazali ekan lekin biroz şör.	Ovqat mazali ekan, lekin biroz şör.
+Iş köp edi biroq hammasini bajardik.	Iş köp edi, biroq hammasini bajardik.
+Uzoq kutdim lekin u kelmadi.	Uzoq kutdim, lekin u kelmadi.
+Biz kelişdik ammo hali imzolanmagan.	Biz kelişdik, ammo hali imzolanmagan.
+Sizni tabriklamoqçi edim lekin vaqt bölmadi.	Sizni tabriklamoqçi edim, lekin vaqt bölmadi.
+Arzon emas ammo sifatli.	Arzon emas, ammo sifatli.
+Bu yil hosil köp böldi çunki yomğir yaxşi yoğdi.	Bu yil hosil köp böldi, çunki yomğir yaxşi yoğdi.
+Taklifingiz uçun rahmat biroq hozirça kerak emas.	Taklifingiz uçun rahmat, biroq hozirça kerak emas.
+Uyda edim lekin eşikni oçmadim.	Uyda edim, lekin eşikni oçmadim.
+
+# @tur QST — so'roq -mi. → ?
+Ertaga darsga kelasizmi.	Ertaga darsga kelasizmi?
+Bu yerda internet bormi.	Bu yerda internet bormi?
+Siz uni körganmisiz.	Siz uni körganmisiz?
+Ertaga uçraşsak böladimi.	Ertaga uçraşsak böladimi?
+Hujjatlar tayyormi.	Hujjatlar tayyormi?
+Sizga qönğiroq qilsam mumkinmi.	Sizga qönğiroq qilsam mumkinmi?
+U bugun kelmaganmi.	U bugun kelmaganmi?
+Bu sizning kitobingiz emasmi.	Bu sizning kitobingiz emasmi?
+Çoy içasizmi.	Çoy içasizmi?
+Imtihon natijalari çiqdimi.	Imtihon natijalari çiqdimi?
+
+# @tur HYP — defis tartib son
+Bizning öğlimiz 3 sinfda öqiydi.	Bizning öğlimiz 3-sinfda öqiydi.
+Tadbir 2025 yil may oyida böladi.	Tadbir 2025-yil may oyida böladi.
+Men 2 kursda öqiyman.	Men 2-kursda öqiyman.
+Bu 21 asrning eng yaxşi kitobi.	Bu 21-asrning eng yaxşi kitobi.
+Qonunning 5 moddasiga muvofiq iş köriladi.	Qonunning 5-moddasiga muvofiq iş köriladi.
+Yiğiliş 12 sentyabr kuni böladi.	Yiğiliş 12-sentyabr kuni böladi.
+Biz 1998 yilda tanişganmiz.	Biz 1998-yilda tanişganmiz.
+Mening qizim 10 sinfni bitiradi.	Mening qizim 10-sinfni bitiradi.
+Ariza 3 bandga asosan rad etildi.	Ariza 3-bandga asosan rad etildi.
+Xona 4 qavatda joylaşgan.	Xona 4-qavatda joylaşgan.
+
+# @tur MIX — aralash yozuv (lotin so'zda kirill harf)
+Ertaga kitоb olib kelaman.	Ertaga kitob olib kelaman.
+Assаlomu alaykum!	Assalomu alaykum!
+Bugun hаvo yaxşi.	Bugun havo yaxşi.
+Rаhmat, yordam berdingiz.	Rahmat, yordam berdingiz.
+Telеfon raqamingizni yozing.	Telefon raqamingizni yozing.
+Uyda mеhmonlar bor.	Uyda mehmonlar bor.
+Оnam sizga salom aytdi.	Onam sizga salom aytdi.
+Iltimоs, kuting.	Iltimos, kuting.
+Kanal nomi Тoшкент 24.	Kanal nomi Тошкент 24.
+Bu yangi аvtobus bekati.	Bu yangi avtobus bekati.
+
+# @tur MUL — bir gapda 2–3 xato (aralash)
+Hurmatli ustoz, ertaga darsga kelolmayman çunki kitobimdq vazifa qolgan.	Hurmatli ustoz, ertaga darsga kelolmayman, çunki kitobimda vazifa qolgan.
+Asalomu alaykum, yaxsimisiz? Hammasi joyidami?	Assalomu alaykum, yaxşimisiz? Hammasi joyidami?
+Bugun kop isim bor, keyinroq gaplasamiz.	Bugun köp işim bor, keyinroq gaplaşamiz.
+Iltmos, hujjatlar ni ertaga olib keling.	Iltimos, hujjatlarni ertaga olib keling.
+Men 2 kursda oqiyman lekin hozir işlayman.	Men 2-kursda öqiyman, lekin hozir işlayman.
+Toşkent ga kelganingizda menga qongiroq qiling.	Toşkentga kelganingizda menga qönğiroq qiling.
+Malumot uçun katta rahmat, hammasi tusunarli.	Maʼlumot uçun katta rahmat, hammasi tuşunarli.
+Hayrli tong, bugun havo yaxsi ekan.	Xayrli tong, bugun havo yaxşi ekan.
+Sizni juda sogindim, qaçon kelasz?	Sizni juda soğindim, qaçon kelasiz?
+Kitob ni oqib çiqdim, juda yoqdi.	Kitobni öqib çiqdim, juda yoqdi.
+Bugunkun juda issiq, suv icib turing.	Bugun kun juda issiq, suv içib turing.
+Ertaga tugilgan kunim, sizni ham taklif qilamn.	Ertaga tuğilgan kunim, sizni ham taklif qilaman.
+Telefonm işlamayapti, keyn yozaman.	Telefonim işlamayapti, keyin yozaman.
+Uyga kec qaytaman çunki majlis bor.	Uyga keç qaytaman, çunki majlis bor.
+Hurmatli mijoz, buyurtmangz 3 kun icida yetkaziladi.	Hurmatli mijoz, buyurtmangiz 3 kun içida yetkaziladi.
+Bolalr maktabdan qaytisdi.	Bolalar maktabdan qaytişdi.
+Ozbekiston ning poytaxti Toşkent.	Özbekistonning poytaxti Toşkent.
+Ertaga yigilis bormi.	Ertaga yiğiliş bormi?
+Rahmt, hammasi yaxsi boldi.	Rahmat, hammasi yaxşi böldi.
+Bu yil 1 kursga kirdim, juda hursandman.	Bu yil 1-kursga kirdim, juda xursandman.
+Maktab da yangi oqituvci keldi.	Maktabda yangi öqituvçi keldi.
+Sizga qongiroq qildim lekin olmadingiz.	Sizga qönğiroq qildim, lekin olmadingiz.
+Yangi yilingz bilan, baxt va sogliq tilayman!	Yangi yilingiz bilan, baxt va soğliq tilayman!
+
+# ===== QIYIN, LEKIN TO'G'RI GAPLAR (ikkala ustun bir xil) =====
+
+# @tur ISM — ismlar, joy nomlari
+Dilnoza bilan Toşkentda uçraşdik.	Dilnoza bilan Toşkentda uçraşdik.
+Bugun Sardor akam Andijondan keldi.	Bugun Sardor akam Andijondan keldi.
+Gulnora opa Farğonada yaşaydi.	Gulnora opa Farğonada yaşaydi.
+Javohir bilan Bekzod futbol öynaşdi.	Javohir bilan Bekzod futbol öynaşdi.
+Nodira Samarqanddagi universitetda öqiydi.	Nodira Samarqanddagi universitetda öqiydi.
+Biz Buxoro va Xivaga sayohat qildik.	Biz Buxoro va Xivaga sayohat qildik.
+Muhammadali Qarşidan qaytdi.	Muhammadali Qarşidan qaytdi.
+Ertaga Şahnozaning töyi.	Ertaga Şahnozaning töyi.
+Mirzo Uluğbek nomidagi universitetda öqiyman.	Mirzo Uluğbek nomidagi universitetda öqiyman.
+Alisher Navoiy asarlarini öqiyapmiz.	Alisher Navoiy asarlarini öqiyapmiz.
+Abdulla Qodiriyning "Ötgan kunlar" romani.	Abdulla Qodiriyning "Ötgan kunlar" romani.
+Termizda havo juda issiq.	Termizda havo juda issiq.
+Namangan viloyatidan mehmonlar keldi.	Namangan viloyatidan mehmonlar keldi.
+Zarina va Malika birga işlaydi.	Zarina va Malika birga işlaydi.
+Ustozimiz Rustam Karimoviç darsni boşladi.	Ustozimiz Rustam Karimoviç darsni boşladi.
+Bobur haqida kitob öqidim.	Bobur haqida kitob öqidim.
+Nukusdan Urgançgaça poyezdda bordik.	Nukusdan Urgançgaça poyezdda bordik.
+Jizzax va Guliston yaqin şaharlar.	Jizzax va Guliston yaqin şaharlar.
+Muxlisa Moskvada öqiydi.	Muxlisa Moskvada öqiydi.
+Diyorbek Londonga ketdi.	Diyorbek Londonga ketdi.
+Dam oliş uçun Çorvoqqa bordik.	Dam oliş uçun Çorvoqqa bordik.
+Şohruxning dadasi şifokor.	Şohruxning dadasi şifokor.
+Oybek akaning dökoni Çilonzorda.	Oybek akaning dökoni Çilonzorda.
+Yunusoboddagi maktabda öqiyman.	Yunusoboddagi maktabda öqiyman.
+Kamola Germaniyadan qaytdi.	Kamola Germaniyadan qaytdi.
+Ahmad Yassaviy maqbarasi Turkistonda.	Ahmad Yassaviy maqbarasi Turkistonda.
+Feruza, Laylo va Sevara kelişdi.	Feruza, Laylo va Sevara kelişdi.
+Azizbek Istanbulda işlaydi.	Azizbek Istanbulda işlaydi.
+Bugun Madina opaning tuğilgan kuni.	Bugun Madina opaning tuğilgan kuni.
+Qöqondagi bozor juda katta.	Qöqondagi bozor juda katta.
+Sirdaryo viloyatida paxta terimi boşlandi.	Sirdaryo viloyatida paxta terimi boşlandi.
+Elyor Seulda dasturçi bölib işlaydi.	Elyor Seulda dasturçi bölib işlaydi.
+Behruz bilan Nilufar Parijga uçişdi.	Behruz bilan Nilufar Parijga uçişdi.
+
+# @tur OZL — o'zlashmalar, texnik so'zlar
+Kompyuterni qayta yoqdim.	Kompyuterni qayta yoqdim.
+Printer qoğozi tugadi.	Printer qoğozi tugadi.
+Smartfonga yangi ilova örnatdim.	Smartfonga yangi ilova örnatdim.
+Prezentatsiya slaydlarini tayyorladim.	Prezentatsiya slaydlarini tayyorladim.
+Supermarketdan banan va kivi oldim.	Supermarketdan banan va kivi oldim.
+Bu restoranda pitsa mazali.	Bu restoranda pitsa mazali.
+Avtomobilga benzin quydim.	Avtomobilga benzin quydim.
+Çempionat finalida "Paxtakor" ğolib böldi.	Çempionat finalida "Paxtakor" ğolib böldi.
+Kardiolog qabuliga yozildim.	Kardiolog qabuliga yozildim.
+Konsert soat yettida boşlanadi.	Konsert soat yettida boşlanadi.
+Universitetda magistratura bölimi bor.	Universitetda magistratura bölimi bor.
+Infratuzilma loyihasi tasdiqlandi.	Infratuzilma loyihasi tasdiqlandi.
+Investitsiya hajmi oşdi.	Investitsiya hajmi oşdi.
+Bankomatdan pul yeçdim.	Bankomatdan pul yeçdim.
+Planşetimning zaryadi tugadi.	Planşetimning zaryadi tugadi.
+Bu fayl PDF formatida.	Bu fayl PDF formatida.
+Telegram kanalimizga obuna böling.	Telegram kanalimizga obuna böling.
+Instagram sahifamizda aksiya bor.	Instagram sahifamizda aksiya bor.
+Kofe va kruassan buyurtma qildim.	Kofe va kruassan buyurtma qildim.
+Fizika va kimyo fanlaridan imtihon.	Fizika va kimyo fanlaridan imtihon.
+Ekskursiya avtobusi soat sakkizda jönaydi.	Ekskursiya avtobusi soat sakkizda jönaydi.
+Ofisda konditsioner işlamayapti.	Ofisda konditsioner işlamayapti.
+Mikroavtobus bekatda turibdi.	Mikroavtobus bekatda turibdi.
+Departament direktori buyruq imzoladi.	Departament direktori buyruq imzoladi.
+Startap loyihamiz grant yutdi.	Startap loyihamiz grant yutdi.
+Psixolog maslahatini oldim.	Psixolog maslahatini oldim.
+Stadionda futbol matçi böladi.	Stadionda futbol matçi böladi.
+
+# @tur QOS — qo'shma va juft so'zlar
+Ota-onam qişloqda yaşaydi.	Ota-onam qişloqda yaşaydi.
+Aka-ukalar birga işlaydi.	Aka-ukalar birga işlaydi.
+Opa-singillar uçraşdi.	Opa-singillar uçraşdi.
+Bu ilmiy-tadqiqot instituti.	Bu ilmiy-tadqiqot instituti.
+Oziq-ovqat narxlari oşdi.	Oziq-ovqat narxlari oşdi.
+Kiyim-keçak dökoni oçildi.	Kiyim-keçak dökoni oçildi.
+Hamkasblarim bilan tuşlik qildik.	Hamkasblarim bilan tuşlik qildik.
+Belgilab qöyilgan muddatda topşiring.	Belgilab qöyilgan muddatda topşiring.
+Ijtimoiy-iqtisodiy rivojlaniş dasturi qabul qilindi.	Ijtimoiy-iqtisodiy rivojlaniş dasturi qabul qilindi.
+Uy-joy masalasi hal böldi.	Uy-joy masalasi hal böldi.
+Baxt-saodat tilayman.	Baxt-saodat tilayman.
+Sekin-asta hammasi joyiga tuşadi.	Sekin-asta hammasi joyiga tuşadi.
+Gap-söz qilmang.	Gap-söz qilmang.
+Kattakon rahmat sizga.	Kattakon rahmat sizga.
+Davlat xizmatlari markaziga murojaat qiling.	Davlat xizmatlari markaziga murojaat qiling.
+Toğ-toşlar orasida dam oldik.	Toğ-toşlar orasida dam oldik.
+Heç narsa demadi.	Heç narsa demadi.
+Qayta-qayta tekşirdim.	Qayta-qayta tekşirdim.
+Yöl-yöriq körsatdi.	Yöl-yöriq körsatdi.
+Asta-sekin örganib olasiz.	Asta-sekin örganib olasiz.
+Qöl-oyoğingiz dard körmasin.	Qöl-oyoğingiz dard körmasin.
+
+# @tur KAM — kam uchraydigan to'g'ri qo'shimchali shakllar
+Telegramdagilarga xabar yuborildi.	Telegramdagilarga xabar yuborildi.
+Kitoblarimizdagi rasmlar çiroyli.	Kitoblarimizdagi rasmlar çiroyli.
+Uçraşolmaganimizdan afsusdaman.	Uçraşolmaganimizdan afsusdaman.
+Kelganlarning hammasi röyxatdan ötdi.	Kelganlarning hammasi röyxatdan ötdi.
+Öqituvçilarimizga minnatdorçilik bildiramiz.	Öqituvçilarimizga minnatdorçilik bildiramiz.
+Bajarilmaganlarini ertaga tugatamiz.	Bajarilmaganlarini ertaga tugatamiz.
+Sinfdoşlarimdan biri şifokor böldi.	Sinfdoşlarimdan biri şifokor böldi.
+Yozganlaringizni öqib çiqdim.	Yozganlaringizni öqib çiqdim.
+Tuşunmaganlaringizni söranglar.	Tuşunmaganlaringizni söranglar.
+Uylanmoqçimisan?	Uylanmoqçimisan?
+Körişgunça xayr!	Körişgunça xayr!
+Kelişganimizdek ertaga boşlaymiz.	Kelişganimizdek ertaga boşlaymiz.
+Ayniqsa bolalarga yoqdi.	Ayniqsa bolalarga yoqdi.
+Yoşligimda şu yerda yaşaganman.	Yoşligimda şu yerda yaşaganman.
+Imkoniyatlarimizdan foydalanaylik.	Imkoniyatlarimizdan foydalanaylik.
+Sizlarnikiga boramizmi?	Sizlarnikiga boramizmi?
+Javobgarlikka tortilganlar soni kamaydi.	Javobgarlikka tortilganlar soni kamaydi.
+Hukumatimizning qarori bilan.	Hukumatimizning qarori bilan.
+Ertangi kunga işonç bilan qaraymiz.	Ertangi kunga işonç bilan qaraymiz.
+Kutilmaganda yomğir yoğdi.	Kutilmaganda yomğir yoğdi.
+Bilmaganimdan söradim.	Bilmaganimdan söradim.
+Yuborganingiz yetib keldi.	Yuborganingiz yetib keldi.
+Topşirilmagan hujjatlar röyxati.	Topşirilmagan hujjatlar röyxati.
+Uçraşuvimizni keyinga qoldirdik.	Uçraşuvimizni keyinga qoldirdik.
+Tavsiyalaringiz uçun rahmat.	Tavsiyalaringiz uçun rahmat.
+Qatnaşuvçilarga sertifikat berildi.	Qatnaşuvçilarga sertifikat berildi.
+Mustaqillik bayrami bilan!	Mustaqillik bayrami bilan!
+Qaytarilmaydigan imkoniyat.	Qaytarilmaydigan imkoniyat.
+Söraganlarga javob berdik.	Söraganlarga javob berdik.
+Tayyorlanganlar söz oldi.	Tayyorlanganlar söz oldi.
+
+# @tur TUT — tutuqli so'zlar
+Bu söz qanday maʼnoni bildiradi?	Bu söz qanday maʼnoni bildiradi?
+Imtihondan aʼlo baho oldim.	Imtihondan aʼlo baho oldim.
+Taʼlim sifati muhim.	Taʼlim sifati muhim.
+Sanʼat asarlari körgazmasi oçildi.	Sanʼat asarlari körgazmasi oçildi.
+Uning jurʼati yetmadi.	Uning jurʼati yetmadi.
+Baʼzi odamlar keç qolişdi.	Baʼzi odamlar keç qolişdi.
+Maʼlumotlar bazasi yangilandi.	Maʼlumotlar bazasi yangilandi.
+Eʼlonlar taxtasiga qarang.	Eʼlonlar taxtasiga qarang.
+Maʼqul, şunday qilamiz.	Maʼqul, şunday qilamiz.
+Taʼtilga çiqdim.	Taʼtilga çiqdim.
+Meʼmoriy yodgorliklar taʼmirlandi.	Meʼmoriy yodgorliklar taʼmirlandi.
+Eʼtiboringiz uçun rahmat.	Eʼtiboringiz uçun rahmat.
+Musiqa insonga taʼsir qiladi.	Musiqa insonga taʼsir qiladi.
+Şeʼrlar kitobini öqidim.	Şeʼrlar kitobini öqidim.
+Mamlakatimiz sanʼatkorlari çiqiş qildi.	Mamlakatimiz sanʼatkorlari çiqiş qildi.
+Isʼhoq akam keldi.	Isʼhoq akam keldi.
+Masʼul xodim bilan gaplaşing.	Masʼul xodim bilan gaplaşing.
+Bu sizga kiçik inʼom.	Bu sizga kiçik inʼom.
+Vaʼda berdim, albatta kelaman.	Vaʼda berdim, albatta kelaman.
+Daʼvo arizasi sudga topşirildi.	Daʼvo arizasi sudga topşirildi.
+Afrika qitʼasi juda katta.	Afrika qitʼasi juda katta.
+Quyoş şuʼlasi derazadan tuşdi.	Quyoş şuʼlasi derazadan tuşdi.
+Saʼy-harakatlaringiz uçun rahmat.	Saʼy-harakatlaringiz uçun rahmat.
+Taʼkidlaş joizki, natija yaxşi.	Taʼkidlaş joizki, natija yaxşi.
+Uning xizmatlari eʼtirof etildi.	Uning xizmatlari eʼtirof etildi.
+
+# @tur SLG — so'zlashuv/sheva
+Kevotman, ozgina kuting.	Kevotman, ozgina kuting.
+Davay, keyin gaplaşamiz.	Davay, keyin gaplaşamiz.
+Ok, tuşundim.	Ok, tuşundim.
+Ha, mayli.	Ha, mayli.
+Nima gap, jöra?	Nima gap, jöra?
+Zör bölibdi!	Zör bölibdi!
+Qalaysan, uka?	Qalaysan, uka?
+Voy, rahmat!	Voy, rahmat!
+Xöp, hozir boraman.	Xöp, hozir boraman.
+Bilmadim-da.	Bilmadim-da.
+Mayli-da, keyin körarmiz.	Mayli-da, keyin körarmiz.
+Ketvotman hozir.	Ketvotman hozir.
+Hm, qiziq ekan.	Hm, qiziq ekan.
+Uka, bir minut kut.	Uka, bir minut kut.
+Yaxşi-da, endi nima qilamiz?	Yaxşi-da, endi nima qilamiz?
+Jonim, qayerdasan?	Jonim, qayerdasan?
+Inşaalloh, ertaga boraman.	Inşaalloh, ertaga boraman.
+Nima qilyapsan?	Nima qilyapsan?
+
+# @tur EN — inglizcha so'zlar
+Meeting soat uçda.	Meeting soat uçda.
+Deadline ertaga.	Deadline ertaga.
+Bu feedback juda foydali.	Bu feedback juda foydali.
+Online darslar boşlandi.	Online darslar boşlandi.
+Weekend rejalaring qanday?	Weekend rejalaring qanday?
+Sorry, keç qoldim.	Sorry, keç qoldim.
+Thanks, hammasi zör.	Thanks, hammasi zör.
+Zoom linkini yuboring.	Zoom linkini yuboring.
+Story qöydim, kördingmi?	Story qöydim, kördingmi?
+Email manzilingizni yozing.	Email manzilingizni yozing.
+Like bosing va obuna böling.	Like bosing va obuna böling.
+Please, tezroq javob bering.	Please, tezroq javob bering.
+
+# @tur RAQ — raqam, sana, qisqartma
+Telefon raqamim +998 90 123 45 67.	Telefon raqamim +998 90 123 45 67.
+Narxi 25 000 söm.	Narxi 25 000 söm.
+2024-yil 1-sentyabrdan boşlab.	2024-yil 1-sentyabrdan boşlab.
+3-sinf öquvçilari ekskursiyaga bordi.	3-sinf öquvçilari ekskursiyaga bordi.
+BMT Boş Assambleyasi yiğilişi.	BMT Boş Assambleyasi yiğilişi.
+Buyurtma raqami: 48213.	Buyurtma raqami: 48213.
+IT parkda işlayman.	IT parkda işlayman.
+5 kg olma oldim.	5 kg olma oldim.
+100 dan ortiq odam keldi.	100 dan ortiq odam keldi.
+1-may — Mehnat kuni.	1-may — Mehnat kuni.
+QR kodni skanerlang.	QR kodni skanerlang.
+XXI asr texnologiyalari.	XXI asr texnologiyalari.
+
+# @tur ESK — to'liq eski alifbodagi gap (o'tish davri)
+Bugun o'g'lim maktabga bordi.	Bugun o'g'lim maktabga bordi.
+Assalomu alaykum, yaxshimisiz?	Assalomu alaykum, yaxshimisiz?
+Men ishga ketyapman.	Men ishga ketyapman.
+Rahmat, hammasi yaxshi bo'ldi.	Rahmat, hammasi yaxshi bo'ldi.
+Choy ichamizmi?	Choy ichamizmi?
+O'zbekiston — mening Vatanim.	O'zbekiston — mening Vatanim.
+Sizni juda sog'indim.	Sizni juda sog'indim.
+Ertaga uchrashamiz.	Ertaga uchrashamiz.
+Kitobni o'qib chiqdim.	Kitobni o'qib chiqdim.
+Qayerdasiz, qo'ng'iroq qiling.	Qayerdasiz, qo'ng'iroq qiling.
+
+# @tur POL — ko'p ma'noli/xatoga o'xshash to'g'ri so'zlar
+Biyaning toyi bor.	Biyaning toyi bor.
+Sahar turib namoz öqidi.	Sahar turib namoz öqidi.
+Şer hayvonlar şohi.	Şer hayvonlar şohi.
+Ot çopib ketdi.	Ot çopib ketdi.
+Qornim oç.	Qornim oç.
+U öç olmoqçi.	U öç olmoqçi.
+Yoz keldi, havo isidi.	Yoz keldi, havo isidi.
+Kör, qanday çiroyli!	Kör, qanday çiroyli!
+Tuş vaqti keldi.	Tuş vaqti keldi.
+Bular hammasi yaxşi.	Bular hammasi yaxşi.
+Bola yiğladi.	Bola yiğladi.
+Tor köçada maşina siğmadi.	Tor köçada maşina siğmadi.

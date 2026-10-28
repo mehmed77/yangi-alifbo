@@ -657,3 +657,17 @@ Har yozuv: **sana**, **nima**, **nega**, **rad etilgan variantlar**. Yangi qaror
   tegish tamoyili), boshqa variantlar takliflar qatorida — D-013 ga istisno sifatida tasdiqlandi.
 - **FUTO Swipe korpusi (MIT):** bir marta yuklab olishga ruxsat — faqat `tests/` da baholash uchun, APK'ga kirmaydi, SHA-256 tekshiruvi bilan.
 - **"Tekşiriş" joyi:** "Aa" tanlovi ichida (product-ideas tavsiyasi).
+
+## D-059 · Tekşiriş (2.0): turlar, MORPH o'chiq, o'lchovlar
+- **Sana:** 2026-10-28 (2.0 F1; linguist B/C bahosi)
+- **Nima:** "Aa" → Tekşiriş butun matnni RESTORE (Viterbi), MIXED, TYPO, SPLIT, JOIN (`kitob ni` → `kitobni`), PUNCT bo'yicha tekshiradi;
+  xatolar takliflar qatorida birma-bir, xato so'z `setSelection` bilan belgilanadi, tuzatish faqat bosilganda (`found` solishtiriladi),
+  ⌫ — qaytarish. Maxfiylik — D-058. Matnda eski alifbo/apostrofsiz so'z bo'lsa "Aa" qisqa bosish avval tiklaydi, Tekşiriş —
+  ikkinchi bosishda yoki bosib turganda.
+- **O'lchov:** A (sun'iy, Leipzig) — toza matnda yolg'on 0.88% (≤ 1%), topish 61.3%, birinchi taklif 89.6%; B (linguist, 500 gap) —
+  topish ~86%, top-1 ~92%, "qiyin to'g'ri" gaplarda belgi ≤ 1.1%; C (haqiqiy sharhlar, 200 belgi) — 72.4% (≥ 70%).
+- **MORPH (MorphFix) Tekşirişda o'chiq** (`KIND_ON[MORPH]=false`): B da top-1 3/11 (27%), C da 0/3, to'g'ri SPLIT ni to'sadi
+  (`Yaxşidam`). Klaviatura takliflaridagi MorphFix (D-054) o'zgarmaydi. Qayta yoqish shartlari — ROADMAP linguist "M" yozuvi.
+- **Ochiq:** ProofEval B bo'linmasi (B1: hashCode juftligi turga bog'liq) va PUNCT kesishma sanog'i (B2) — o'lchov xatolari,
+  keyingi bosqichda tuzatiladi (D-041 B yozuvi bilan); TYPO tartibi (`hato` → hatto), UzMorph `-ga/-ka/-qa` yumshoqligi.
+- **Rad etilgan:** "hammasini tuzat" (D-013); ilova matni ustida chiziq (ruxsat kerak).
