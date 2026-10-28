@@ -28,7 +28,11 @@ Bu fayl va `windows/docs/` — faqat Windows uchun. Joriy holat — yuqoridagi `
      bo'lsa (rebase rad etadi) — `--autostash` ISHLATILMAYDI: `git fetch` → `git rev-list --count HEAD..origin/main` = 0 bo'lsa
      push; 0 bo'lmasa — to'xta va foydalanuvchiga ayt.
    - **Engine qoidasi o'zgarsa (D-011)** — `engine.c`/`Engine.java` ga tegishdan oldin foydalanuvchiga ayt.
-8. Kod uslubi: C99, izohlar o'zbekcha, UI matnlari yangi alifboda (`işlaydi`, `öçiriş`), mavjud zichlik va nomlashga mos.
+8. **Reja qoidalari ([[ROADMAP-WINDOWS]], 2026-10-28):** tarmoq-DLL darvozasi (`ws2_32 wininet winhttp urlmon dnsapi` → yig'ish
+   to'xtaydi); shaxsiy ma'lumot — DPAPI; tashqi kutubxona — W-qaror + `windows/third_party/` + LICENSE; konvertatsiya faqat
+   `engine.c`, vektorlar `shared/vectors/convert.tsv`; Java ishi — Android sessiyasi uchun alohida prompt. **Har bosqich — alohida
+   `/vazifa`, oxirida TO'XTA va "davom" ni kut;** bosqichlar birlashtirilmaydi. Noaniqlik — so'ra.
+9. Kod uslubi: C99, izohlar o'zbekcha, UI matnlari yangi alifboda (`işlaydi`, `öçiriş`), mavjud zichlik va nomlashga mos.
 
 ## Fayllar xaritasi
 | Fayl | Nima |

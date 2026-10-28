@@ -20,7 +20,7 @@ Bog'liq: [[INDEX]] · [[DECISIONS]] · [[ROADMAP-WINDOWS]] · [[STORE-READINESS]
 2. **Rozilik oynasi qo'lda sinovi** (M1–M8, M15–M17) — `dist/YangiAlifbo.exe`.
 
 ## Ochiq savollar
-1. **7 bosqichli reja** — ikki marta so'raldi, kelmadi (xabarda faqat belgi). ROADMAP va STORE-READINESS "Bosqich" ustuni shunga bog'liq.
+1. ✅ **Reja kiritildi** — [[ROADMAP-WINDOWS]] 0–7 bosqich; STORE-READINESS "Bosqich" ustuni bog'landi. Bosqichlar J1/J2 tugaguncha boshlanmaydi; har bosqich oxirida "davom" kutiladi.
 2. Siyosat matnini ko'rib chiqish → public `yangi-alifbo-site` repo yaratish va Pages (to'xtash nuqtasi).
 3. To'g'ridan-to'g'ri NSIS EXE imzosiz qoladimi (SmartScreen).
 
@@ -29,7 +29,7 @@ Bog'liq: [[INDEX]] · [[DECISIONS]] · [[ROADMAP-WINDOWS]] · [[STORE-READINESS]
 - [PAST] Rozilikdan oldin bo'sh `%APPDATA%\YangiAlifbo` papkasi yaratiladi (`settings_path`).
 
 ## Keyingi 3 qadam
-1. Foydalanuvchi: MSIX prototip va rozilik oynasi qo'lda sinov natijalari; 7 bosqichli reja.
+1. Foydalanuvchi: MSIX prototip (J2) va rozilik oynasi (J1) qo'lda sinov natijalari → keyin **0-bosqich** ("davom" bilan).
 2. `/vazifa` parol himoyasini mustahkamlash (UIA `AddFocusChangedEventHandler` yoki "noma'lum" holatda almashtirmaslik).
 3. Prototip PASS bo'lsa: Windows SDK (VS 2022) bilan `makeappx` + WACK, MSIX'da `/autostart` (`uap10:Parameters`), Store listing matni.
 
