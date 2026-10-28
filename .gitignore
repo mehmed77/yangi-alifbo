@@ -8,3 +8,16 @@ docs/.obsidian/
 tools/.cache/
 *.keystore
 .claude/worktrees/
+# IDE mahalliy fayllari (Android Studio)
+.idea/workspace.xml
+.idea/caches/
+.idea/AndroidProjectSystem.xml
+.idea/deploymentTargetSelector.xml
+.idea/deviceManager.xml
+.idea/migrations.xml
+.idea/runConfigurations.xml
+.idea/libraries/
+.idea/shelf/
+.idea/navEditor.xml
+.idea/assetWizardSettings.xml
+.claude/agent-memory/
