@@ -4,17 +4,22 @@ Obsidian'da `windows/docs/` ni vault sifatida oching. Kirish nuqtasi — [[STATE
 
 ## Asosiy
 - [[STATE]] — joriy holat (≤ 1 sahifa, har topshiriqda qayta yoziladi)
-- [[DECISIONS]] — qarorlar W-001…W-012 (Android D-raqamlariga havola)
+- [[DECISIONS]] — qarorlar W-001…W-014 (Android D-raqamlariga havola)
 - [[ROADMAP-WINDOWS]] — 0–7 bosqich (foydalanuvchi rejasi), J — joriy ishlar
 - [[CHANGELOG]] — o'zgarishlar tarixi
 - [[STORE-READINESS]] — Microsoft Store tayyorlik auditi (talab · holat · nima qilish · bosqich)
+- [[ARCHITECTURE]] — hook → engine → SendInput, UIA, sozlamalar, installer, MSIX
+- [[TESTING]] — avtomatik to'plamlar, Docker buyrug'i, vektorlar oqimi, qo'lda A1–A8
 
 ## Tadqiqot (`research/`)
 - [[research/store-readiness]] — Store siyosati, imzo, MSIX, WACK, akkaunt (27 manba, 2026-10-28)
+- [[research/bosqich-0-audit]] — 0-bosqich auditi: SDK/WACK, UIPI, UWP, o'yinlar, AV/SmartScreen, tray, ASLR, darvoza
+- [[research/vectors-linguist]] — convert.tsv lingvist xulosasi, Android Transliterator xatolari
 
 ## Dizayn (`design/`)
 - [[design/msix-prototype]] — MSIX prototipi: loose-file registratsiya, StartupTask, M0–M9
 - [[design/consent-dialog]] — rozilik oynasi (W-008), va'da matnlari, M1–M18
+- [[design/bosqich-0]] — 0-bosqich: convert.tsv v1, generator, test_vectors, check_exe darvozasi (W-013, W-014)
 
 ## Jurnal (`journal/`)
 - [[journal/2026-10-28-agentlar-tizimi]] — agentlar, /vazifa, vault, monorepo
@@ -23,6 +28,10 @@ Obsidian'da `windows/docs/` ni vault sifatida oching. Kirish nuqtasi — [[STATE
 - [[journal/2026-10-28-rozilik-oynasi]] — rozilik oynasi, 3 aylanish
 - [[journal/2026-10-28-roadmap]] — 0–7 bosqichli reja kiritildi
 - [[journal/2026-10-28-reja-savollari]] — reja savollariga javoblar (W-009…W-012)
+- [[journal/2026-10-28-bosqich-0]] — 0-bosqich: vektorlar, darvoza, audit
+
+## Android sessiyasi uchun promptlar (`android-prompts/`)
+- `android-prompts/0.md` — VectorsTest.java, D-011 kengaytmasi, lingvist topilmalari
 
 ## Sayt (public repoga ko'chiriladi)
 - `../site/privacy/index.md` (uz), `en.md` — maxfiylik siyosati loyihasi

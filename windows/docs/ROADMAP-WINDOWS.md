@@ -39,12 +39,12 @@ Manba: foydalanuvchi rejasi, 2026-10-28 (matn mazmuni o'zgartirilmagan, tuzilmag
 ---
 
 ## J · Joriy ishlar (bosqichlardan oldin)
-- **J1 Rozilik oynasi** (W-008): kod, avtomatik testlar ✅ (37/37 · 190/190 · 656/656); qo'lda M1–M8, M15–M17 — kutilmoqda ([[design/consent-dialog]]).
-- **J2 MSIX prototipi** (W-004): fayllar ✅; foydalanuvchi sinovi M0–M9 kutilmoqda ([[design/msix-prototype]]). **Hook MSIX ichida
+- **J1 Rozilik oynasi** (W-008): kod, avtomatik testlar ✅ (37/37 · 190/190 · 656/656); qo'lda — ✅ foydalanuvchi qarori 2026-10-28 (MSIX sinovidagi oyna yetarli) ([[design/consent-dialog]]).
+- **J2 MSIX prototipi** (W-004): fayllar ✅; foydalanuvchi sinovi M0–M9 ✅ (2026-10-28) ([[design/msix-prototype]]). **Hook MSIX ichida
   ishlamasa (M3/M4a/M5 FAIL) — to'xta**, 6-bosqich Store yo'li qayta ko'riladi.
 - Store: #19, #35, #36, #38, #40.
 
-## 0 · Tayyorgarlik va test vektorlari
+## 0 · Tayyorgarlik va test vektorlari — ✅ 2026-10-28 ([[journal/2026-10-28-bosqich-0]])
 - Yig'ish vositalari: Windows SDK, MSVC/mingw, NSIS — nima yetishmasa ro'yxat (hozir: SDK va VS yo'q, Docker'da mingw + NSIS bor — W-003, W-007).
 - Hozirgi holat auditi: admin oynalar, UWP, o'yinlar, antivirus/SmartScreen xavflari.
 - `shared/vectors/convert.tsv` — **≥ 300 qator** (kirish → kutilgan natija). Qamrov: sh ch o' g' va katta variantlar (SH, Sh);

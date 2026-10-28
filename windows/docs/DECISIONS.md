@@ -97,3 +97,34 @@ Format: `## W-NNN · sarlavha` → Sana, Nima, Nega, Rad etilgan. Yangi qaror ox
   skripti ham repoga qo'shiladi. Paketda: `LICENSE` (GPL-3.0), CC BY 4.0 korpuslari atributsiyasi, uz-hunspell muallifi.
 - **Nega:** GPL "afzal ko'rilgan shakl" talabi — ro'yxat va skript ochiq; atributsiya CC BY sharti.
 - **Bosqich boshida:** har manba litsenziyasi Android D-024 bilan solishtiriladi; mos kelmasa — foydalanuvchiga aytiladi.
+
+## W-013 · Vektorlar formati v1 va generator: kutilgan natija Android klasslaridan
+- **Sana:** 2026-10-28 (architect, 0-bosqich dizayni — [[design/bosqich-0]]; generator joyi foydalanuvchi tasdig'ini kutadi)
+- **Nima:** `shared/vectors/convert.tsv` — UTF-8 BOMsiz, LF, 6 ustun `mode opt cat in want note`; rejimlar: `live` (⌫/reset'siz
+  jonli yozish, orakul `Engine.convertText` = `engine.c`), `keys` (⌫ `\b`, reset `\k` — faqat Windows yadrosi semantikasi,
+  qo'lda), `text` va `cyr` (orakul `Transliterator.convert(in, opt==tutuq)`); escape `\\ \t \n \r \uXXXX \UXXXXXXXX`,
+  apostrof turlari va ko'rinmas belgilar har doim `\u` bilan. Kutilgan natijalarni `windows/tools/vectors/GenVectors.java`
+  (paket `uz.yangialifbo.keyboard`) oladi: Android `Engine.java`/`Transliterator.java` faqat o'qiladi, vaqtinchalik papkada
+  kompilyatsiya qilinadi; natija doim yangi faylga; Android manbasida commit qilinmagan o'zgarish bo'lsa — rad.
+  Qo'lda kutilgan bilan Android natijasi farq qilsa — faylga Android natijasi yoziladi, farq foydalanuvchiga aytiladi (W-010).
+  Docker: `windows` rw + `shared` ro mount.
+- **Nega:** bitta haqiqat manbai (W-010), Windows sessiyasi vektorlarni mustaqil yangilay oladi (W-009), Android jonli
+  yozishi maydondan o'qigani uchun (`TypingLogic`) ⌫/reset qatorlari ajratiladi — soxta farq bo'lmasin.
+- **Rad etilgan:** JSON (C'da parser), har rejim alohida fayl (ROADMAP — bitta fayl), faqat qo'lda kutilgan (Transliterator'dan
+  uzoqlashadi), Android sessiyasi generatsiya qilishi (har iteratsiya prompt), Python'da qayta yozish (uchinchi manba),
+  butun repo'ni Docker'ga rw mount (Android fayllari yoziladigan bo'ladi).
+
+## W-014 · Yig'ish darvozasi: `tools/check_exe.sh` (tarmoq, bufer/log, ASLR/DEP) va o'z-o'zini sinash
+- **Sana:** 2026-10-28 (architect, 0-bosqich dizayni — [[design/bosqich-0]])
+- **Nima:** `build.sh` har yig'ishda `check_exe.sh` ni chaqiradi: importlar — tarmoq DLL denylist + asosiy exe uchun
+  **allowlist** (0-bosqichdan oldingi aniq ro'yxat; yangi DLL — QAT'IY 1, foydalanuvchi roziligi); delay-import katalogi bo'sh;
+  `strings` (ASCII + UTF-16LE) tarmoq DLL nomlari va `http(s)://`/`ftp://` (oq ro'yxat — faqat aniq satr: manifest sxemalari);
+  manba grep (`LoadLibrary`, `GetProcAddress`, `ShellExecute`, `CreateProcess`, socket/WinHttp/WinINet, `OpenClipboard`,
+  `GetClipboardData`, `OutputDebugString`; `CoCreateInstance` — faqat `CUIAutomation`); `DllCharacteristics` — exe
+  `HIGH_ENTROPY_VA DYNAMIC_BASE NX_COMPAT`, setup `DYNAMIC_BASE NX_COMPAT`. Link qatoriga
+  `-Wl,--dynamicbase,--nxcompat,--high-entropy-va` aniq yoziladi. `tests/test_net_gate.sh` sun'iy exe'lar (`-lws2_32`
+  importi, LoadLibrary satri, URL satri, NX'siz) bilan darvoza yopilishini har yig'ishda isbotlaydi; ular faqat `build/net_probe/` da.
+- **Nega:** QAT'IY 1 va reja qoidasi 8 ni mexanik kafolat; research [[research/bosqich-0-audit]] §7–8 (objdump delay-load,
+  LoadLibrary, COM'ni ko'rmaydi); STORE-READINESS #23, #27 dalili.
+- **Rad etilgan:** `EXTRA_LIBS` muhit o'zgaruvchisi (mahsulot link qatori tashqaridan o'zgaruvchan bo'ladi), faqat denylist
+  (noma'lum yangi DLL o'tadi), darvoza `build.sh` ichida inline (sinab bo'lmaydi), Docker'da dinamik tarmoq tekshiruvi (Windows yo'q).

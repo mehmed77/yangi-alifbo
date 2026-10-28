@@ -1,0 +1,2 @@
+# Vektorlar doim LF (core.autocrlf=true Windows checkout'i CRLF qilmasin — test_vectors CR'ni format xatosi deydi)
+*.tsv text eol=lf

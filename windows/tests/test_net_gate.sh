@@ -1,0 +1,43 @@
+#!/bin/sh
+# Darvozaning o'zini sinash (W-014): sun'iy "yomon" exe'lar build/net_probe/ ga yig'iladi (dist/ ga emas — installer
+# faqat dist/YangiAlifbo.exe ni oladi), har biri check_exe.sh da yopilishi, haqiqiy exe esa o'tishi kerak.
+cd "$(dirname "$0")/.."
+CC=${CC_WIN:-x86_64-w64-mingw32-gcc}
+P=build/net_probe
+mkdir -p $P
+set -e
+$CC -O2 -s -o $P/probe_import.exe tests/net_probe/probe_import.c -lws2_32
+$CC -O2 -s -o $P/probe_loadlib.exe tests/net_probe/probe_loadlib.c
+$CC -O2 -s -o $P/probe_url.exe tests/net_probe/probe_url.c
+$CC -O2 -s -o $P/probe_clean.exe tests/net_probe/probe_clean.c -Wl,--disable-nxcompat,--disable-dynamicbase,--disable-high-entropy-va
+set +e
+
+ok=0; total=0
+expect() {   # <nom> <kutilgan exit> <"satr1|satr2|…" — chiqishda hammasi bo'lsin> <check_exe argumentlari…>
+    name=$1; want=$2; pats=$3; shift 3
+    total=$((total + 1))
+    out=$(sh tools/check_exe.sh "$@" 2>&1); rc=$?
+    good=1
+    [ $rc -eq "$want" ] || good=0
+    old=$IFS; IFS='|'
+    for p in $pats; do printf '%s\n' "$out" | grep -qF -- "$p" || good=0; done
+    IFS=$old
+    if [ $good -eq 1 ]; then ok=$((ok + 1)); else
+        echo "XATO $name: exit $rc (kutilgan $want), kutilgan [$pats], chiqdi:"
+        printf '%s\n' "$out" | head -8
+    fi
+}
+
+expect G1 1 "tarmoq DLL WS2_32"                      $P/probe_import.exe
+expect G2 1 "DARVOZA: satr|winhttp|DARVOZA: manba"   --src tests/net_probe $P/probe_loadlib.exe
+expect G3 1 "DARVOZA: satr|https://example.com"      $P/probe_url.exe
+expect G4 1 "NX_COMPAT yo'q"                         $P/probe_clean.exe
+expect G5 0 "darvoza OK"                             --src src dist/YangiAlifbo.exe
+# G6/G7 — faqat manba grep (yig'ilmaydi): moniker COM, bufer kuzatuvchisi; NSIS ExecShell + URL
+expect G6 1 "CoGetObject|AddClipboardFormatListener" --src tests/net_probe/src_only dist/YangiAlifbo.exe
+expect G7 1 "DARVOZA: nsi|ExecShell"                 --setup --nsi tests/net_probe/src_only/probe.nsi dist/YangiAlifbo.exe
+# G8 — ikkinchi PE argumenti jim e'tiborsiz qolmaydi (glob ikki fayl bersa)
+expect G8 1 "ortiqcha argument"                      dist/YangiAlifbo.exe $P/probe_url.exe
+
+echo "test_net_gate: $ok/$total o'tdi"
+[ $ok -eq $total ]

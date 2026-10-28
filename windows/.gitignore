@@ -9,3 +9,4 @@ signing/
 *.msix
 *.appx
 docs/.obsidian/
+docs/.claude/

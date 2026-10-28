@@ -1,0 +1,2 @@
+# Salbiy sinov fayllari bayt-bayt saqlanadi (BOM, CRLF ataylab) — git EOL o'zgartirmasin
+*.tsv -text

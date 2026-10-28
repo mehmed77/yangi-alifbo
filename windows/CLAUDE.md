@@ -44,16 +44,23 @@ Bu fayl va `windows/docs/` — faqat Windows uchun. Joriy holat — yuqoridagi `
 | `res/` | Ikonkalar, `app.rc` (versiya), `app.manifest` (asInvoker, PerMonitorV2) |
 | `installer/setup.nsi` | NSIS, per-user (`$LOCALAPPDATA\Programs`), `/S` jim o'rnatish |
 | `tests/test_engine.c` | Yadro testlari (37 ta) |
-| `docs/` | Obsidian vault: [[STATE]], [[INDEX]], [[DECISIONS]] (W-raqamlar), [[ROADMAP-WINDOWS]], journal/research/design |
+| `tests/test_vectors.c` | `../shared/vectors/convert.tsv` (W-013) bo'yicha yadro testi: format, `live`/`keys`, qamrov; `test_vectors_bad.sh` — buzuq fayllar |
+| `tools/vectors/` | Vektor generatori `gen.sh` + `GenVectors.java` (Android `Engine`/`Transliterator` faqat o'qiladi, natija — yangi faylga) |
+| `tools/check_exe.sh` | Tarmoq/maxfiylik darvozasi (W-014): importlar, delay-import, satrlar, manba, ASLR/DEP; `tests/test_net_gate.sh` — o'z-o'zini sinash |
+| `docs/` | Obsidian vault: [[STATE]], [[INDEX]], [[DECISIONS]] (W-raqamlar), [[ROADMAP-WINDOWS]], [[ARCHITECTURE]], [[TESTING]], journal/research/design, `android-prompts/` |
 
 ## Buyruqlar
-Lokal gcc/mingw/NSIS yo'q — Docker orqali (W-003). Repo ildizidan (Git Bash):
+Lokal gcc/mingw/NSIS yo'q — Docker orqali (W-003). Repo ildizidan (Git Bash); `shared/` faqat o'qish uchun mount:
 ```sh
-MSYS_NO_PATHCONV=1 docker run --rm -v "E:/Yangi-Alifbo/windows:/w" -w /w ubuntu:24.04 bash -c '
+MSYS_NO_PATHCONV=1 docker run --rm -v "E:/Yangi-Alifbo/windows:/r/windows" -v "E:/Yangi-Alifbo/shared:/r/shared:ro" \
+  -w /r/windows ubuntu:24.04 bash -c '
   apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq gcc mingw-w64 nsis >/dev/null &&
   sh build.sh && x86_64-w64-mingw32-objdump -p dist/YangiAlifbo.exe | grep "DLL Name"'
 ```
-Natija: `build/test_engine` ("N/M test o'tdi"), `dist/YangiAlifbo.exe`, `dist/YangiAlifbo-Setup-<ver>.exe`.
+Natija: test_engine/consent/consent_edge ("N/M test o'tdi"), `vektorlar: … qamrov OK`, `test_vectors_bad: 8/8`,
+`darvoza OK: …` ×2, `test_net_gate: 8/8 o'tdi`, `dist/YangiAlifbo.exe`, `dist/YangiAlifbo-Setup-<ver>.exe`. Darvoza yoki
+istalgan test yiqilsa — yig'ish to'xtaydi. Vektorlar (lokal, JDK 21): `sh windows/tools/vectors/gen.sh check` · `write <yangi.tsv>`
+— [[TESTING]] 3-bo'lim.
 
 ## Ish oqimi
 Topshiriq — `/vazifa <matn>` (`.claude/skills/vazifa/SKILL.md`): qabul → `researcher` → `architect` → `developer` →

@@ -186,7 +186,7 @@ bo'lmaydi: o'zimiz yuborgan input `LLKHF_INJECTED` bilan o'tkazib yuboriladi, `m
 | M3 | Notepad'da yozish: `shahar` → `şahar`, `o'zbek` → `özbek`, `Choy` → `Çoy`, `tog'` → `toğ` (4/4) | F | foydalanuvchi natijasi (matn ekranda, faylga saqlanmaydi) |
 | M4a | Edge, `test-fields.html` oddiy maydon va textarea: `shahar` → `şahar` (2/2) | F | — |
 | M4b | Edge, parol maydoniga sichqoncha bilan bosib, 1 s kutib `sh` yozish → `sh` (o'zgarmaydi); Tab bilan kirib ham (2/2) | F | — |
-| M5 | Notepad: `show` yozilganda `şow` → darhol ⌫ → `show` qaytadi | F | — |
+| M5 | Notepad: `s` `h` → `ş` → **darhol** ⌫ → `sh` qaytadi → `ow` → `show` (bekor qiliş faqat almaştirişdan keyingi birinchi tugma; `şow` + ⌫ → `şo` — oddiy öçiriş, to'g'ri) | F | — |
 | M6 | Ctrl+Alt+U: "Öçirildi…" balloon, `sh` → `sh`; yana Ctrl+Alt+U → "Yoqildi…", `sh` → `ş` | F | — |
 | M7 | Settings → Apps → Startup (va Task Manager → Startup apps) da "Yangi Alifbo" yoqiq holda bor; sign out → sign in dan keyin ≤ 60 s ichida tray ikonka o'zi chiqadi va M3 ning 1-holati qayta PASS | F (ko'rinish, kirish) + A (kirishdan keyin `Get-Process` Path = staging) | — |
 | M7b | (ixtiyoriy) `uap10:Parameters="/autostart"` bilan v1.0.0.1: kirishda "Işlayapti" balloon'i chiqmaydi | F | TEKSHIRILMAGAN xatti-harakatni o'lchaydi |

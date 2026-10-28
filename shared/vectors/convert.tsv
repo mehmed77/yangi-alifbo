@@ -1,0 +1,431 @@
+# Yangi Alifbo — umumiy konvertatsiya vektorlari (W-009, W-013). Egasi — Windows sessiyasi; Android faqat o'qiydi.
+# Format — shared/vectors/README.md. Qo'lda tahrirlamang: windows/tools/vectors/gen.sh write → ko'rib → nusxa.
+# format: 1
+# android: Engine.java c5d6927048a8 Transliterator.java 0ed86c6ab242
+mode	opt	cat	in	want	note
+# ---------- live: jonli yozish (⌫/reset'siz), orakul Engine.convertText = engine.c (D-011) ----------
+live	-	asosiy	shahar	şahar	
+live	-	asosiy	choy	çoy	
+live	-	asosiy	o'zbek	özbek	
+live	-	asosiy	tog'	toğ	
+live	-	asosiy	bog'cha	boğça	
+live	-	asosiy	mashhur	maşhur	
+live	-	asosiy	Takomillashtirilgan	Takomillaştirilgan	
+live	-	asosiy	o'qituvchi	öqituvçi	
+live	-	asosiy	maktab	maktab	almashadigan juftlik yo'q
+live	-	asosiy	shirin	şirin	
+live	-	asosiy	chiroyli	çiroyli	
+live	-	asosiy	qo'shiq	qöşiq	
+live	-	asosiy	g'isht	ğişt	
+live	-	asosiy	bosh	boş	
+live	-	asosiy	tush	tuş	
+live	-	asosiy	qishloq	qişloq	
+live	-	asosiy	cho'l	çöl	
+live	-	asosiy	o'rdak	ördak	
+live	-	asosiy	to'qqiz	töqqiz	
+live	-	asosiy	ko'cha	köça	
+live	-	asosiy	sharshara	şarşara	
+live	-	asosiy	chuqur	çuqur	
+live	-	asosiy	ishchi	işçi	
+live	-	asosiy	yoshlik	yoşlik	
+live	-	asosiy	ochiq	oçiq	
+live	-	asosiy	tog'li	toğli	
+live	-	asosiy	bog'bon	boğbon	
+live	-	asosiy	g'alla	ğalla	
+live	-	katta	SHAHAR	ŞAHAR	
+live	-	katta	Shahar	Şahar	
+live	-	katta	sHahar	şahar	registr birinchi harfdan
+live	-	katta	CHOY	ÇOY	
+live	-	katta	Choy	Çoy	
+live	-	katta	cHoy	çoy	
+live	-	katta	O'ZBEK	ÖZBEK	
+live	-	katta	G'ALABA	ĞALABA	
+live	-	katta	Cho'lpon	Çölpon	
+live	-	katta	O'zbekiston	Özbekiston	
+live	-	katta	Shahrisabz	Şahrisabz	
+live	-	katta	TOSHKENT	TOŞKENT	
+live	-	katta	Toshkent	Toşkent	
+live	-	katta	G'ani	Ğani	
+live	-	katta	QO'SHIQ	QÖŞIQ	
+live	-	katta	Chirchiq	Çirçiq	
+live	-	katta	CHIRCHIQ	ÇIRÇIQ	
+live	-	katta	SHo'rva	Şörva	
+live	-	katta	O'G'IL	ÖĞIL	
+live	-	katta	Sh	Ş	
+live	-	katta	SH	Ş	
+live	-	katta	SHOH	ŞOH	
+live	-	apostrof	o'rik	örik	
+live	-	apostrof	O'rol	Örol	
+live	-	apostrof	bog'	boğ	
+live	-	apostrof	G'ofur	Ğofur	
+live	-	apostrof	o`rik	örik	
+live	-	apostrof	O`rol	Örol	
+live	-	apostrof	bog`	boğ	
+live	-	apostrof	G`ofur	Ğofur	
+live	-	apostrof	o\u2018rik	örik	
+live	-	apostrof	O\u2018rol	Örol	
+live	-	apostrof	bog\u2018	boğ	
+live	-	apostrof	G\u2018ofur	Ğofur	
+live	-	apostrof	o\u2019rik	örik	
+live	-	apostrof	O\u2019rol	Örol	
+live	-	apostrof	bog\u2019	boğ	
+live	-	apostrof	G\u2019ofur	Ğofur	
+live	-	apostrof	o\u02BBrik	örik	
+live	-	apostrof	O\u02BBrol	Örol	
+live	-	apostrof	bog\u02BB	boğ	
+live	-	apostrof	G\u02BBofur	Ğofur	
+live	-	apostrof	o\u02BCrik	örik	
+live	-	apostrof	O\u02BCrol	Örol	
+live	-	apostrof	bog\u02BC	boğ	
+live	-	apostrof	G\u02BCofur	Ğofur	
+live	-	apostrof_yoq	o\u00B4zbek	o\u00B4zbek	´ apostrof emas (hozirgi qoida; kengaytirish — D-011 qarori)
+live	-	apostrof_yoq	o\u02B9zbek	o\u02B9zbek	ʹ
+live	-	apostrof_yoq	o\u2032zbek	o\u2032zbek	′
+live	-	apostrof_yoq	o\u201Bzbek	o\u201Bzbek	‛
+live	-	apostrof_yoq	o\u02BDzbek	o\u02BDzbek	ʽ
+live	-	apostrof_yoq	o"zbek	o"zbek	qo'shtirnoq
+live	-	apostrof_yoq	g\u00B4alaba	g\u00B4alaba	
+live	-	tutuq	ma'no	ma'no	
+live	-	tutuq	san'at	san'at	
+live	-	tutuq	ta'lim	ta'lim	
+live	-	tutuq	e'lon	e'lon	
+live	-	tutuq	mas'ul	mas'ul	
+live	-	tutuq	qal'a	qal'a	
+live	-	tutuq	she'r	şe'r	
+live	-	tutuq	jur'at	jur'at	
+live	-	tutuq	a'zo	a'zo	
+live	-	tutuq	mo''tadil	mö'tadil	o' juftligi tutuqdan ustun (jonli yadro cheklovi)
+live	-	tutuq	ma'lum	ma'lum	
+live	-	tutuq	in'om	in'om	
+live	-	tutuq	ta'sir	ta'sir	
+live	-	tutuq	sur'at	sur'at	
+live	-	ajratuvchi	Is'hoq	Is'hoq	s'h — ş emas
+live	-	ajratuvchi	as'hob	as'hob	
+live	-	ajratuvchi	is'hol	is'hol	
+live	-	ajratuvchi	mus'haf	mus'haf	
+live	-	ajratuvchi	Is\u2018hoq	Is\u2018hoq	
+live	-	ajratuvchi	Is\u02BChoq	Is\u02BChoq	
+live	-	ajratuvchi	IS\u02BCHOQ	IS\u02BCHOQ	
+live	-	ajratuvchi	Is`hoq	Is`hoq	
+live	-	ajratuvchi	Is\u2019hoq	Is\u2019hoq	
+live	-	ajratuvchi	Is\u02BBhoq	Is\u02BBhoq	
+live	-	ajratuvchi	as'hobi	as'hobi	
+live	-	oddiy	kassa	kassa	"ss" muammosi yo'q
+live	-	oddiy	issiq	issiq	
+live	-	oddiy	massa	massa	
+live	-	oddiy	s h	s h	bo'sh joy juftlikni uzadi
+live	-	oddiy	ghost	ghost	g+h almashmaydi
+live	-	oddiy	sx	sx	
+live	-	oddiy	cx	cx	
+live	-	oddiy	Afg'on	Afğon	
+live	-	oddiy	c h	c h	
+live	-	oddiy	o '	o '	
+live	-	oddiy	kitob	kitob	
+live	-	oddiy	go	go	
+live	-	oddiy	og	og	
+live	-	oddiy	Ghana	Ghana	
+live	-	zanjir	shh	şh	yangi harf qayta juftlashmaydi
+live	-	zanjir	ssh	sş	
+live	-	zanjir	o''	ö'	
+live	-	zanjir	o'g'il	öğil	
+live	-	zanjir	g'o'za	ğöza	
+live	-	zanjir	sho'rva	şörva	
+live	-	zanjir	choshgoh	çoşgoh	
+live	-	zanjir	chch	çç	
+live	-	zanjir	shch	şç	
+live	-	zanjir	o'o'	öö	
+live	-	zanjir	g'g'	ğğ	
+live	-	zanjir	sh'	ş'	
+live	-	zanjir	ch'	ç'	
+live	-	zanjir	o'sh	öş	
+live	-	zanjir	cho'chqa	çöçqa	
+live	-	texnik	https://shop.example.com	https://şop.example.com	jonli rejim URL'ni himoya qilmaydi (Ma'lum muammo, PAST)
+live	-	texnik	shahzod@example.com	şahzod@example.com	
+live	-	texnik	C:\\Users\\shahzod	C:\\Users\\şahzod	
+live	-	texnik	www.shahar.uz	www.şahar.uz	
+live	-	texnik	http://example.org/chat	http://example.org/çat	
+live	-	texnik	https://gov.uz/oz/sh	https://gov.uz/oz/ş	
+live	-	texnik	ftp://example.com/shared	ftp://example.com/şared	
+live	-	texnik	user_shoh@example.com	user_şoh@example.com	
+live	-	texnik	#shahar	#şahar	
+live	-	texnik	C:\\Program Files\\chrome	C:\\Program Files\\çrome	
+live	-	texnik	WWW.SHAHAR.UZ	WWW.ŞAHAR.UZ	
+live	-	qisqartma	MChJ	MÇJ	
+live	-	qisqartma	AQSh	AQŞ	
+live	-	qisqartma	O'zMU	ÖzMU	
+live	-	qisqartma	ToshDU	ToşDU	
+live	-	qisqartma	BMT	BMT	
+live	-	qisqartma	AQSH	AQŞ	
+live	-	qisqartma	O'zR	ÖzR	
+live	-	qisqartma	TATU	TATU	
+live	-	qisqartma	SamDChTI	SamDÇTI	
+live	-	aralash	Тошкент shahri	Тошкент şahri	kirill tegilmaydi
+live	-	aralash	2026-yil shanba	2026-yil şanba	
+live	-	aralash	5ta choy	5ta çoy	
+live	-	aralash	😀 shahar	😀 şahar	emoji (BMP'dan tashqari)
+live	-	aralash	Москва shahri	Москва şahri	
+live	-	aralash	sh2	ş2	
+live	-	aralash	Привет, o'rtoq	Привет, örtoq	
+live	-	aralash	shаhar	şаhar	2-harf kirill а (U+0430)
+live	-	aralash	сhoy	сhoy	kirill с + lotin h — juftlik emas
+live	-	matn	Bugun havo issiq, shuning uchun choy ichdik.	Bugun havo issiq, şuning uçun çoy içdik.	
+live	-	matn	O'zbekiston — go'zal yurt!	Özbekiston — gözal yurt!	
+live	-	matn	«Shahar» gazetasi	«Şahar» gazetasi	
+live	-	matn	Men bog'da o'tirdim.	Men boğda ötirdim.	
+live	-	matn	Qachon kelasan?	Qaçon kelasan?	
+live	-	matn	Ishlar yaxshi; rahmat.	Işlar yaxşi; rahmat.	
+live	-	matn	Tog'lar, cho'llar va bog'lar.	Toğlar, çöllar va boğlar.	
+live	-	matn	Salom!\nYaxshimisiz?	Salom!\nYaxşimisiz?	
+live	-	matn	Bolalar: "shirinlik"	Bolalar: "şirinlik"	
+live	-	tirnoq	'kino'	'kinö	lingvist: ideal 'kino' (yopuvchi tirnoq, Engine ham — D-011)
+# ---------- keys: faqat Windows yadrosi (\b = ⌫, \k = kursor/fokus o'zgardi); want qo'lda ----------
+keys	-	bekor	sh\bow	show	⌫ almashtirishni bekor qiladi
+keys	-	bekor	ch\beck	check	
+keys	-	bekor	o'\b	o'	
+keys	-	bekor	sh\b\b	s	ikkinchi ⌫ oddiy o'chiradi
+keys	-	bekor	g'\b	g'	
+keys	-	bekor	Sh\bow	Show	
+keys	-	bekor	CH\bECK	CHECK	
+keys	-	bekor	o`\b	o`	
+keys	-	bekor	ch\brome	chrome	
+keys	-	bekor	flash\b	flash	
+keys	-	bekor	push\bed	pushed	
+keys	-	bekor	dish\b\bh	diş	bekor, o'chirish, qayta h
+keys	-	bekor	sh\bh	shh	
+keys	-	reset	s\kh	sh	kursor ko'chdi — juftlik yo'q
+keys	-	reset	s\k\bh	h	
+keys	-	reset	o\k'	o'	
+keys	-	reset	c\kh	ch	
+keys	-	reset	g\k'	g'	
+keys	-	reset	ash\k\b	a	reset'dan keyin ⌫ bekor qilmaydi
+keys	-	reset	s\k\kh	sh	
+keys	-	oddiy_bs	sa\bh	ş	
+keys	-	oddiy_bs	s\bsh	ş	
+keys	-	oddiy_bs	x\bsh	ş	
+keys	-	oddiy_bs	o\bo'	ö	
+keys	-	oddiy_bs	ab\b\bch	ç	
+keys	noundo	noundo	sh\bow	ow	backspace_undo = 0
+keys	noundo	noundo	ach\b	a	
+keys	noundo	noundo	o'\bx	x	
+keys	-	tarix	aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaash	aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaş	64 belgidan keyin tarix siqiladi (engine.c:37-40)
+keys	-	tarix	abcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabco'	abcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcö	
+# ---------- text: butun matn, orakul Transliterator.convert(in, opt == tutuq) — C'da 1-bosqich ----------
+text	-	asosiy	shahar	şahar	live == text
+text	-	asosiy	choy	çoy	
+text	-	asosiy	o'zbek	özbek	
+text	-	asosiy	tog'	toğ	
+text	-	asosiy	bog'cha	boğça	
+text	-	asosiy	mashhur	maşhur	
+text	-	asosiy	Takomillashtirilgan	Takomillaştirilgan	
+text	-	asosiy	o'qituvchi	öqituvçi	
+text	-	asosiy	shirin	şirin	
+text	-	asosiy	chiroyli	çiroyli	
+text	-	asosiy	qo'shiq	qöşiq	
+text	-	asosiy	g'isht	ğişt	
+text	-	asosiy	cho'l	çöl	
+text	-	asosiy	ko'cha	köça	
+text	-	asosiy	ishchi	işçi	
+text	-	asosiy	Toshkent shahri	Toşkent şahri	
+text	-	texnik	https://shop.example.com	https://shop.example.com	URL tegilmaydi
+text	-	texnik	http://example.org/chat	http://example.org/chat	
+text	-	texnik	www.shahar.uz	www.shahar.uz	
+text	-	texnik	shahzod@example.com	shahzod@example.com	
+text	-	texnik	(www.shop.uz)	(www.şop.uz)	savol: qavs bilan boshlangan manzil texnik deb topiladimi · FARQ(qo'lda: (www.shop.uz)) · lingvist: Android xato
+text	-	texnik	shop.uz	şop.uz	www'siz domen — hujjatlash
+text	-	texnik	Sayt: https://gov.uz/oz va shahar	Sayt: https://gov.uz/oz va şahar	
+text	-	texnik	Pochta: shahzod@example.com, choy	Poçta: shahzod@example.com, çoy	
+text	-	texnik	WWW.SHAHAR.UZ	WWW.SHAHAR.UZ	
+text	-	texnik	HTTPS://SHOP.EXAMPLE.COM	HTTPS://SHOP.EXAMPLE.COM	
+text	-	texnik	shahar:https://shop.example.com	shahar:https://shop.example.com	"://" butun bo'lakni texnik qiladi
+text	-	texnik	ftp://example.com/shared	ftp://example.com/shared	
+text	-	texnik	C:\\Users\\shahzod	C:\\Users\\şahzod	fayl yo'li texnik emas — hujjatlash
+text	-	tutuq	ma'no	ma'no	tutuq'siz: apostrof o'zgarmaydi
+text	-	tutuq	san'at	san'at	
+text	tutuq	tutuq	ma'no	ma\u02BCno	
+text	tutuq	tutuq	san'at	san\u02BCat	
+text	tutuq	tutuq	ta'lim	ta\u02BClim	
+text	tutuq	tutuq	e'lon	e\u02BClon	
+text	tutuq	tutuq	mas'ul	mas\u02BCul	
+text	tutuq	tutuq	qal'a	qal\u02BCa	
+text	tutuq	tutuq	jur'at	jur\u02BCat	
+text	tutuq	tutuq	a'zo	a\u02BCzo	
+text	tutuq	tutuq	she'r	şe\u02BCr	
+text	tutuq	tutuq	'salom'	'salom'	tirnoq tegilmaydi
+text	tutuq	tutuq	o'zbek	özbek	o' — tutuq emas
+text	tutuq	tutuq	mo''tadil	mö\u02BCtadil	eski imlo o'+tutuq · lingvist: Android to'g'ri; lug'at shakli mötadil
+text	tutuq	tutuq	ma\u2019no	ma\u02BCno	
+text	tutuq	tutuq	ma\u02BCno	ma\u02BCno	allaqachon tutuq
+text	-	ajratuvchi	Is'hoq	Is'hoq	
+text	-	ajratuvchi	as'hob	as'hob	
+text	-	ajratuvchi	mus'haf	mus'haf	
+text	-	ajratuvchi	Is\u2018hoq	Is\u2018hoq	
+text	-	ajratuvchi	IS'HOQ	IS'HOQ	
+text	tutuq	ajratuvchi	Is'hoq	Is\u02BChoq	
+text	-	raqam	2026-yil	2026-yil	
+text	-	raqam	1-sinf	1-sinf	
+text	-	raqam	5 000 so'm	5 000 söm	
+text	-	raqam	+998 00 000 00 00	+998 00 000 00 00	soxta raqam
+text	-	raqam	28.10.2026 shanba	28.10.2026 şanba	
+text	-	raqam	3-chi	3-çi	
+text	-	raqam	12:30 da choy	12:30 da çoy	
+text	-	qisqartma	MChJ	MÇJ	
+text	-	qisqartma	AQSh	AQŞ	
+text	-	qisqartma	O'zR	ÖzR	
+text	-	qisqartma	O'zMU	ÖzMU	
+text	-	qisqartma	ToshDU	ToşDU	
+text	-	qisqartma	BMT	BMT	
+text	-	bosliq	shahar\tchoy	şahar\tçoy	TAB
+text	-	bosliq	shahar\nchoy	şahar\nçoy	LF
+text	-	bosliq	shahar\r\nchoy	şahar\r\nçoy	CRLF
+text	-	bosliq	shahar\u00A0https://shop.example.com	shahar\u00A0https://shop.example.com	savol: NBSP Java'da bo'sh joy emas · FARQ(qo'lda: şahar\u00A0https://shop.example.com) · lingvist: Android xato
+text	-	bosliq	shahar\u00A0www.shop.uz	şahar\u00A0www.şop.uz	savol: NBSP + www · FARQ(qo'lda: şahar\u00A0www.shop.uz) · lingvist: Android xato
+text	-	bosliq	shahar\u202Fchoy	şahar\u202Fçoy	U+202F
+text	-	bosliq	shahar\u3000https://shop.example.com	şahar\u3000https://shop.example.com	U+3000 — bo'sh joy
+text	-	bosliq	shahar\u2028www.shop.uz	şahar\u2028www.shop.uz	U+2028
+text	-	aralash	Salom, Тошкент!	Salom, Toşkent!	
+text	-	aralash	Тoшкент	Toşkent	homoglif: 2-harf lotin o
+text	-	aralash	Men Тошкентда yashayman	Men Toşkentda yaşayman	
+text	-	aralash	Bu kitob — китоб	Bu kitob — kitob	
+text	-	aralash	Shahar ва қишлоқ	Şahar va qişloq	
+text	-	aralash	Привет, dunyo	Privet, dunyo	
+text	-	aralash	Тошкент shahri	Toşkent şahri	
+text	-	aralash	5-синф o'quvchisi	5-sinf öquvçisi	
+text	-	aralash	Ўзбекистон va O'zbekiston	Özbekiston va Özbekiston	
+text	-	tirnoq	U 'radio'ni yoqdi	U 'radiöni yoqdi	lingvist: ideal 'radio'ni
+text	-	asosiy	O\u02BBzbekiston Respublikasi	Özbekiston Respublikasi	rasmiy ʻ (U+02BB) bilan matn
+text	tutuq	tutuq	ta\u02BClim	ta\u02BClim	allaqachon tutuq
+live	-	tutuq	mash'al	maş'al	ş + tutuq (ajratuvchi emas)
+# ---------- cyr: kirill → yangi lotin, orakul Transliterator (W-010) — C'da 1-bosqich ----------
+cyr	-	harflar	Бобур	Bobur	
+cyr	-	harflar	Вазир	Vazir	
+cyr	-	harflar	Гул	Gul	
+cyr	-	harflar	Дарё	Daryo	
+cyr	-	harflar	Жийда	Jiyda	
+cyr	-	harflar	Зарафшон	Zarafşon	
+cyr	-	harflar	Йўл	Yöl	
+cyr	-	harflar	Қалам	Qalam	
+cyr	-	harflar	Ғалаба	Ğalaba	
+cyr	-	harflar	Ҳаво	Havo	
+cyr	-	harflar	Хона	Xona	
+cyr	-	harflar	Фарғона	Farğona	
+cyr	-	harflar	Ўрик	Örik	
+cyr	-	harflar	Пахта	Paxta	
+cyr	-	harflar	Луғат	Luğat	
+cyr	-	harflar	Мактаб	Maktab	
+cyr	-	harflar	Нон	Non	
+cyr	-	harflar	Олма	Olma	
+cyr	-	harflar	Рассом	Rassom	
+cyr	-	harflar	Сув	Suv	
+cyr	-	harflar	Тил	Til	
+cyr	-	harflar	Узум	Uzum	
+cyr	-	harflar	Чой	Çoy	
+cyr	-	harflar	Шаҳар	Şahar	
+cyr	-	harflar	Эртак	Ertak	
+cyr	-	harflar	Юлдуз	Yulduz	
+cyr	-	harflar	Ёз	Yoz	
+cyr	-	harflar	Ялпиз	Yalpiz	
+cyr	-	harflar	Ипак	Ipak	
+cyr	-	harflar	Кўйлак	Köylak	
+cyr	-	ye	ер	yer	е so'z boshida → ye
+cyr	-	ye	Ер	Yer	
+cyr	-	ye	ЕР	YER	
+cyr	-	ye	поезд	poyezd	unlidan keyin → ye
+cyr	-	ye	объект	ob'yekt	savol: ъ+е rus o'zlashmalarida obyekt (apostrofsiz) · FARQ(qo'lda: obyekt) · lingvist: Android xato, ideal ob'ekt (lug'at ob'ekt 8)
+cyr	-	ye	съезд	s'yezd	savol: syezd · FARQ(qo'lda: syezd) · lingvist: Android xato, ideal s'ezd
+cyr	-	ye	мебель	mebel	
+cyr	-	ye	кетди	ketdi	
+cyr	-	ye	ЕИ	YEI	qisqartma
+cyr	-	ye	Европа	Yevropa	
+cyr	-	ye	театр	teatr	
+cyr	-	ye	шеър	şe'r	
+cyr	-	ye	Елка	Yelka	
+cyr	-	ts	цирк	sirk	ц so'z boshida → s
+cyr	-	ts	Цех	Sex	
+cyr	-	ts	милиция	militsiya	unlidan keyin → ts
+cyr	-	ts	концерт	konsert	undoshdan keyin → s
+cyr	-	ts	лицей	litsey	
+cyr	-	ts	абзац	abzats	
+cyr	-	ts	кварц	kvars	
+cyr	-	ts	Цицерон	Sitseron	
+cyr	-	ts	акция	aksiya	
+cyr	-	ts	Цемент	Sement	
+cyr	-	ts	ЦИРК	SIRK	
+cyr	-	ts	пицца	pitssa	
+cyr	-	yoyuya	ёмғир	yomğir	
+cyr	-	yoyuya	актёр	aktyor	
+cyr	-	yoyuya	дунё	dunyo	
+cyr	-	yoyuya	юлдуз	yulduz	
+cyr	-	yoyuya	ЁШЛИК	YOŞLIK	butun so'z katta → YO
+cyr	-	yoyuya	Ёшлик	Yoşlik	
+cyr	-	yoyuya	Я	Ya	yolg'iz katta harf
+cyr	-	yoyuya	Я КЕЛДИМ	Ya KELDIM	savol: bir harfli katta so'z + katta gap · FARQ(qo'lda: YA KELDIM) · lingvist: past
+cyr	-	yoyuya	юк	yuk	
+cyr	-	yoyuya	ЮНУС	YUNUS	
+cyr	-	yoyuya	Юнус	Yunus	
+cyr	-	yoyuya	ҳаё	hayo	
+cyr	-	yoyuya	оёқ	oyoq	
+cyr	-	yoyuya	ЯШНОБОД	YAŞNOBOD	
+cyr	-	belgi	маъно	ma'no	
+cyr	tutuq	belgi	маъно	ma\u02BCno	
+cyr	-	belgi	мўъжиза	mö'jiza	lingvist: Android xato, ideal möjiza (ў+ъ — ъ tushadi)
+cyr	tutuq	belgi	мўъжиза	mö\u02BCjiza	lingvist: Android xato, ideal möjiza (ў+ъ — ъ tushadi)
+cyr	-	belgi	альбом	albom	ь tushadi
+cyr	-	belgi	тыква	tikva	ы → i
+cyr	-	belgi	эртак	ertak	
+cyr	-	belgi	МАЪНО	MA'NO	
+cyr	-	belgi	АЛЬБОМ	ALBOM	
+cyr	tutuq	belgi	санъат	san\u02BCat	
+cyr	tutuq	belgi	шеърият	şe\u02BCriyat	
+cyr	tutuq	belgi	тобеъ	tobe\u02BC	
+cyr	-	belgi	таъсир	ta'sir	
+cyr	-	sh_ajratuvchi	Исҳоқ	Is'hoq	сҳ → s'h
+cyr	-	sh_ajratuvchi	асҳоб	as'hob	
+cyr	-	sh_ajratuvchi	ИСҲОҚ	IS'HOQ	
+cyr	-	sh_ajratuvchi	мусҳаф	mus'haf	
+cyr	tutuq	sh_ajratuvchi	Исҳоқ	Is\u02BChoq	
+cyr	-	sh_ajratuvchi	исҳол	is'hol	
+cyr	-	katta	ЎЗБЕКИСТОН ЧЕМПИОН	ÖZBEKISTON ÇEMPION	
+cyr	-	katta	АҚШ	AQŞ	
+cyr	-	katta	МЧЖ	MÇJ	
+cyr	-	katta	ЎзМУ	ÖzMU	
+cyr	-	katta	ЮНЕСКО	YUNESKO	
+cyr	-	katta	ТОШКЕНТ	TOŞKENT	
+cyr	-	katta	Тошкент	Toşkent	
+cyr	-	katta	ЧОРСУ	ÇORSU	
+cyr	-	katta	ШАҲАР	ŞAHAR	
+cyr	-	katta	ҒАЛАБА	ĞALABA	
+cyr	-	katta	ЁШЛАР ИТТИФОҚИ	YOŞLAR ITTIFOQI	
+cyr	-	katta	ЕВРОПА	YEVROPA	
+cyr	-	katta	Чорсу	Çorsu	
+cyr	-	katta	ЦЕХ	SEX	
+cyr	-	rus	район	rayon	
+cyr	-	rus	компьютер	kompyuter	
+cyr	-	rus	вертолёт	vertolyot	
+cyr	-	rus	революция	revolyutsiya	
+cyr	-	rus	июнь	iyun	
+cyr	-	rus	станция	stansiya	
+cyr	-	rus	борщ	borş	щ → ş · lingvist: Android xato, ideal borşç
+cyr	-	rus	вагон	vagon	
+cyr	-	rus	телефон	telefon	
+cyr	-	rus	троллейбус	trolleybus	
+cyr	-	rus	Москва	Moskva	
+cyr	-	rus	Россия	Rossiya	
+cyr	-	rus	подъезд	pod'yezd	lingvist: Android xato, ideal pod'ezd
+cyr	-	rus	щётка	şyotka	lingvist: Android xato, ideal şçyotka
+cyr	-	texnik	сайт: https://gov.uz/ru ва шаҳар	sayt: https://gov.uz/ru va şahar	
+cyr	-	texnik	почта: info@example.com	poçta: info@example.com	
+cyr	-	texnik	www.gov.uz сайти	www.gov.uz sayti	
+cyr	-	texnik	манзил:https://gov.uz	манзил:https://gov.uz	"://" butun bo'lakni texnik qiladi
+cyr	-	texnik	(www.shop.uz) сайти	(www.şop.uz) sayti	tinish ichidagi URL (b5)
+cyr	-	gap	Бугун ҳаво жуда иссиқ.	Bugun havo juda issiq.	
+cyr	-	gap	«Ўзбекистон» газетаси	«Özbekiston» gazetasi	
+cyr	-	gap	2026 йил 28 октябрь	2026 yil 28 oktyabr	
+cyr	-	gap	Салом!\nҚалайсиз?	Salom!\nQalaysiz?	ko'p qator
+cyr	-	gap	Мен мактабга бордим, кейин уйга қайтдим.	Men maktabga bordim, keyin uyga qaytdim.	
+cyr	-	gap	Ота-она ва фарзандлар	Ota-ona va farzandlar	
+cyr	-	gap	Тошкент — пойтахт.	Toşkent — poytaxt.	
+cyr	-	belgi	бульон	bulon	lingvist: Android xato, ideal bulyon (ь+о → yo)
+cyr	-	belgi	премьера	premyera	ь+е → ye (regressiya qo'riqchisi)
+cyr	-	belgi	съёмка	s'yomka	ъ+ё — o'zgarmasligi kerak
+cyr	-	belgi	машъал	maş'al	ş + ъ
+cyr	-	katta	Ё ОЛМА, Ё НОК	Yo OLMA, Yo NOK	lingvist: ideal YO OLMA, YO NOK

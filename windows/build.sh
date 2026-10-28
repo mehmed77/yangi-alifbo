@@ -3,12 +3,24 @@
 set -e
 cd "$(dirname "$0")"
 mkdir -p dist build
+VERSION=$(sed -n 's/^!define APP_VERSION *"\([^"]*\)".*/\1/p' installer/setup.nsi)
+SETUP=dist/YangiAlifbo-Setup-$VERSION.exe
+# Darvoza yopilsa tekshirilmagan/yiqilgan artefakt dist/ da qolmaydi
+drop() { rm -f dist/YangiAlifbo.exe "$SETUP"; echo "yig'ish to'xtadi: dist/ artefaktlari o'chirildi"; exit 1; }
 gcc -Wall -Wextra -O2 -o build/test_engine tests/test_engine.c src/engine.c && ./build/test_engine
 gcc -Wall -Wextra -O2 -o build/test_consent tests/test_consent.c src/consent.c && ./build/test_consent
 gcc -Wall -Wextra -O2 -o build/test_consent_edge tests/test_consent_edge.c src/consent.c && ./build/test_consent_edge
+# Umumiy vektorlar (W-013): Docker'da shared/ ro mount qilingan bo'lishi kerak (TESTING.md)
+gcc -Wall -Wextra -O2 -o build/test_vectors tests/test_vectors.c src/engine.c && ./build/test_vectors ../shared/vectors/convert.tsv
+sh tests/test_vectors_bad.sh
 x86_64-w64-mingw32-windres -c 65001 -I res res/app.rc -O coff -o build/app.res
 x86_64-w64-mingw32-gcc -O2 -s -Wall -Wextra -municode -mwindows -static \
+    -Wl,--dynamicbase,--nxcompat,--high-entropy-va \
     -o dist/YangiAlifbo.exe src/main.c src/engine.c src/consent.c build/app.res \
     -lole32 -loleaut32 -luuid
+# Tarmoq/maxfiylik darvozasi (W-014): exe installer'ga kirishidan OLDIN; istalgan topilma yig'ishni to'xtatadi
+sh tools/check_exe.sh --src src dist/YangiAlifbo.exe || drop
 makensis -V2 -INPUTCHARSET UTF8 installer/setup.nsi
+sh tools/check_exe.sh --setup --nsi installer/setup.nsi "$SETUP" || drop
+sh tests/test_net_gate.sh || drop
 ls -la dist
