@@ -5,7 +5,8 @@ yozadi (`sh → ş`, `ch → ç`, `o' → ö`, `g' → ğ`), klaviatura o'zi alm
 bo'lgan oddiy foydalanuvchilar — maxfiylik birinchi o'rinda (internetsiz, hech qanday ruxsatsiz).
 
 - **Android qismi** — shu repo (`app/`). Java, tashqi kutubxonasiz, Canvas'da chiziladigan o'z View'lari.
-- **Windows qismi** — alohida loyiha, bu repoda YO'Q. Uning `engine.c` qoidalari `Engine.java` bilan bir xil bo'lishi shart.
+- **Windows qismi** — `windows/` (W-001, 2026-10-28): o'z `windows/CLAUDE.md`, `windows/docs/` (STATE, W-qarorlar), `/vazifa` oqimi.
+  Uning `engine.c` qoidalari `Engine.java` bilan bir xil bo'lishi shart (D-011). Windows ishida avval `windows/docs/STATE.md`.
 - Kod o'qishdan oldin: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) (ko'rinish — [docs/UI-SPEC.md](docs/UI-SPEC.md)). Qarorlar tarixi: [docs/DECISIONS.md](docs/DECISIONS.md).
 
 ## Arxitektura xaritasi (`app/src/main/java/uz/yangialifbo/keyboard/`)

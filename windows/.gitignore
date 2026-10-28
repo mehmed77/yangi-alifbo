@@ -1,0 +1,11 @@
+build/
+dist/
+*.pfx
+*.p12
+*.pvk
+*.key
+*.cer.key
+signing/
+*.msix
+*.appx
+docs/.obsidian/

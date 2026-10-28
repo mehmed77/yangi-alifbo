@@ -1,0 +1,114 @@
+; Yangi Alifbo — o'rnatuvchi (NSIS 3)
+; Administrator huquqi talab qilinmaydi: foydalanuvchi papkasiga o'rnatiladi.
+; Ommaviy (jim) o'rnatish:  YangiAlifbo-Setup.exe /S
+
+Unicode true
+!include "MUI2.nsh"
+!include "WinMessages.nsh"
+
+!define APP_NAME    "Yangi Alifbo"
+!define APP_KEY     "YangiAlifbo"
+!define APP_EXE     "YangiAlifbo.exe"
+!define APP_VERSION "1.0.0"
+!define PUBLISHER   "Yangi Alifbo"   ; <- ishlab chiqaruvchi nomini shu yerda o'zgartiring
+!define UNINST_KEY  "Software\Microsoft\Windows\CurrentVersion\Uninstall\${APP_KEY}"
+!define RUN_KEY     "Software\Microsoft\Windows\CurrentVersion\Run"
+!define CMD_EXIT    104
+
+Name "${APP_NAME}"
+OutFile "..\dist\YangiAlifbo-Setup-${APP_VERSION}.exe"
+InstallDir "$LOCALAPPDATA\Programs\${APP_KEY}"
+RequestExecutionLevel user
+SetCompressor /SOLID lzma
+BrandingText "${APP_NAME} ${APP_VERSION} — bepul dastur"
+VIProductVersion "1.0.0.0"
+VIAddVersionKey /LANG=1033 "ProductName" "${APP_NAME}"
+VIAddVersionKey /LANG=1033 "FileDescription" "${APP_NAME} o'rnatuvchisi"
+VIAddVersionKey /LANG=1033 "FileVersion" "${APP_VERSION}"
+VIAddVersionKey /LANG=1033 "CompanyName" "${PUBLISHER}"
+VIAddVersionKey /LANG=1033 "LegalCopyright" "Bepul dastur"
+
+!define MUI_ICON   "..\res\on.ico"
+!define MUI_UNICON "..\res\off.ico"
+!define MUI_ABORTWARNING
+
+!define MUI_WELCOMEPAGE_TITLE "Yangi alifbo — odatdagidek yozing"
+!define MUI_WELCOMEPAGE_TEXT "Dastur fonda işlaydi va siz yozgan harflarni özi almaştiradi:$\r$\n$\r$\n      sh  →  ş          ch  →  ç$\r$\n      o'  →  ö          g'  →  ğ$\r$\n$\r$\nHeç qanday yangi qoida yodlaş şart emas. Bosh harflar ham özgaradi (Sh → Ş, O' → Ö).$\r$\n$\r$\nInglizça söz kerak bölsa (show, check) — harf almaşgandan keyin darhol Backspace bosing.$\r$\n$\r$\nCtrl+Alt+U — yoqiş / öçiriş.  Parol maydonlarida dastur işlamaydi."
+!insertmacro MUI_PAGE_WELCOME
+
+!define MUI_COMPONENTSPAGE_NODESC
+!define MUI_PAGE_HEADER_TEXT "Sozlamalar"
+!define MUI_PAGE_HEADER_SUBTEXT "Kerakli bandlarni belgilang"
+!define MUI_COMPONENTSPAGE_TEXT_TOP "Odatda hammasini şu holatda qoldirish tavsiya etiladi."
+!define MUI_COMPONENTSPAGE_TEXT_COMPLIST "Tanlang:"
+!insertmacro MUI_PAGE_COMPONENTS
+
+!insertmacro MUI_PAGE_INSTFILES
+
+!define MUI_FINISHPAGE_TITLE "Tayyor!"
+!define MUI_FINISHPAGE_TEXT "${APP_NAME} örnatildi. Ekranning past öng burçagidagi Ş belgisi dastur işlayotganini bildiradi."
+!define MUI_FINISHPAGE_RUN "$INSTDIR\${APP_EXE}"
+!define MUI_FINISHPAGE_RUN_TEXT "Hozir işga tuşirilsin"
+!insertmacro MUI_PAGE_FINISH
+
+!insertmacro MUI_UNPAGE_CONFIRM
+!insertmacro MUI_UNPAGE_INSTFILES
+
+!insertmacro MUI_LANGUAGE "Uzbek"
+
+; Ishlab turgan nusxani yopish (yangilashda fayl band bo'lmasligi uchun)
+!macro CLOSE_APP
+  FindWindow $0 "${APP_KEY}Wnd"
+  StrCmp $0 0 +3
+    SendMessage $0 ${WM_COMMAND} ${CMD_EXIT} 0
+    Sleep 700
+!macroend
+
+Section "Dastur (majburiy)" SecMain
+  SectionIn RO
+  !insertmacro CLOSE_APP
+  SetOutPath "$INSTDIR"
+  File "..\dist\${APP_EXE}"
+  WriteUninstaller "$INSTDIR\Uninstall.exe"
+
+  CreateShortCut "$SMPROGRAMS\${APP_NAME}.lnk" "$INSTDIR\${APP_EXE}"
+
+  WriteRegStr HKCU "${UNINST_KEY}" "DisplayName" "${APP_NAME}"
+  WriteRegStr HKCU "${UNINST_KEY}" "DisplayVersion" "${APP_VERSION}"
+  WriteRegStr HKCU "${UNINST_KEY}" "Publisher" "${PUBLISHER}"
+  WriteRegStr HKCU "${UNINST_KEY}" "DisplayIcon" "$INSTDIR\${APP_EXE}"
+  WriteRegStr HKCU "${UNINST_KEY}" "InstallLocation" "$INSTDIR"
+  WriteRegStr HKCU "${UNINST_KEY}" "UninstallString" '"$INSTDIR\Uninstall.exe"'
+  WriteRegStr HKCU "${UNINST_KEY}" "QuietUninstallString" '"$INSTDIR\Uninstall.exe" /S'
+  WriteRegDWORD HKCU "${UNINST_KEY}" "NoModify" 1
+  WriteRegDWORD HKCU "${UNINST_KEY}" "NoRepair" 1
+  WriteRegDWORD HKCU "${UNINST_KEY}" "EstimatedSize" 200
+SectionEnd
+
+Section "Kompyuter yoqilganda avtomatik işga tuşsin (tavsiya etiladi)" SecAuto
+  WriteRegStr HKCU "${RUN_KEY}" "${APP_KEY}" '"$INSTDIR\${APP_EXE}" /autostart'
+SectionEnd
+
+Section /o "Iş stolida yorliq yaratilsin" SecDesk
+  CreateShortCut "$DESKTOP\${APP_NAME}.lnk" "$INSTDIR\${APP_EXE}"
+SectionEnd
+
+; Jim o'rnatishda (/S) — darhol ishga tushiramiz
+Function .onInstSuccess
+  IfSilent 0 +2
+    Exec '"$INSTDIR\${APP_EXE}" /autostart'
+FunctionEnd
+
+Section "Uninstall"
+  !insertmacro CLOSE_APP
+  DeleteRegValue HKCU "${RUN_KEY}" "${APP_KEY}"
+  DeleteRegKey HKCU "${UNINST_KEY}"
+  Delete "$SMPROGRAMS\${APP_NAME}.lnk"
+  Delete "$DESKTOP\${APP_NAME}.lnk"
+  Delete "$INSTDIR\${APP_EXE}"
+  Delete "$INSTDIR\Uninstall.exe"
+  RMDir "$INSTDIR"
+  ; Foydalanuvchi sozlamalari
+  Delete "$APPDATA\${APP_KEY}\settings.ini"
+  RMDir "$APPDATA\${APP_KEY}"
+SectionEnd

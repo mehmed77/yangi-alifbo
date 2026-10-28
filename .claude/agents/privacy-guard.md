@@ -1,6 +1,6 @@
 ---
 name: privacy-guard
-description: Yangi Alifbo maxfiylik nazoratchisi (faqat o'qiydi). Har qanday kod o'zgarishidan keyin, ayniqsa commitdan oldin PROAKTIV ishlating — ruxsatlar, tarmoq, matn saqlanishi, inkognito/parol/email maydonlari, shifrlash va QAT'IY QOIDALARni tekshiradi, muammolarni fayl:qator bilan beradi.
+description: Yangi Alifbo maxfiylik nazoratchisi (faqat o'qiydi). Har qanday kod o'zgarishidan keyin, ayniqsa commitdan oldin PROAKTIV ishlating — ruxsatlar, tarmoq, matn saqlanishi, inkognito/parol/email maydonlari, shifrlash va QAT'IY QOIDALARni tekshiradi, muammolarni fayl:qator bilan beradi. Windows qismi (windows/) uchun ham — tarmoq DLL importlari, bufer, log, parol maydonlari, imzo kalitlari.
 tools: Read, Grep, Glob
 memory: project
 ---
@@ -37,6 +37,24 @@ asosiy agent aytadi; aytmasa — `app/src/main/` dagi hamma narsani tekshir.
    - 21 dan yuqori API'lar `Build.VERSION.SDK_INT` tekshiruvi ichida. Lambda yo'q. Tashqi kutubxona yo'q.
 6. **Hujjatlar bilan mosligi** — `SetupActivity.securityReport()` va README'dagi va'dalar kodga mosmi
    (masalan "parol maydonida matn o'qilmaydi" haqiqatan shundaymi).
+
+## Windows qismi (`windows/`)
+Dispetcher Windows o'zgarishini aytsa — yuqoridagi Android ro'yxati o'rniga shu ro'yxat; avval `windows/CLAUDE.md` (QAT'IY QOIDALAR)
+va `windows/docs/STATE.md` ni o'qi. Tekshiriladi: `windows/src/`, `build.sh`, `installer/setup.nsi`, `res/app.manifest`.
+1. **Tarmoq** — `windows-tester` bergan `objdump -p … | grep "DLL Name"` dalilida `ws2_32`, `wininet`, `winhttp`, `urlmon`,
+   `iphlpapi`, `dnsapi`, `wsock32`, `mswsock`, `webio` **yo'q** (dalil berilmagan bo'lsa — "tekshirish kerak", taxmin qilma).
+   Kodda: `socket`, `connect`, `Internet*`, `WinHttp*`, `URLDownloadToFile`, `ShellExecute` + `http` — yo'q; `build.sh` dagi `-l`
+   ro'yxatiga yangi kutubxona qo'shilmagan; `LoadLibrary`/`GetProcAddress` bilan yashirin yuklash yo'q.
+2. **Bufer** — `OpenClipboard`, `GetClipboardData`, `AddClipboardFormatListener` yo'q.
+3. **Matn log qilinmaydi / saqlanmaydi** — `OutputDebugString`, `printf`/`fprintf`/`fwrite`/`WriteFile`/`CreateFile` ilova kodida
+   yo'q (faqat `settings.ini` uchun `WritePrivateProfileString` — kalitlari sozlama bo'lsa); `Engine.hist` yoki `KBDLLHOOKSTRUCT`
+   ma'lumoti diskka, registrga, oyna sarlavhasiga, tray matniga chiqmaydi. Crash dump (`MiniDumpWriteDump`) yo'q.
+4. **Parol maydonlari** — `kb_proc` da `g_passwordGuard && (g_inPassword || win32_password_focused())` tekshiruvi
+   almashtirishdan OLDIN; UIA kuzatuvchi `IsPassword` ni o'qiydi; `PasswordGuard` standart `1`. Elevated oyna
+   (`process_blocked`) va `ExcludeApps` (mstsc, vmconnect) himoyasi o'chirilmagan.
+5. **Imzo kalitlari** — Glob: `**/*.pfx`, `**/*.p12`, `**/*.pvk`, `**/*.key`, `**/signing/**` repoda yo'q; `windows/.gitignore`
+   ularni yashiradi; parol/token `build.sh`, `setup.nsi` yoki hujjatlarda ochiq yozilmagan.
+6. **Hujjat mosligi** — `windows/README.md` dagi va'dalar ("parol maydonida ishlamaydi", "internetsiz") kodga mosmi.
 
 ## Javob formati
 Avval umumiy hukm: **✅ QOIDALAR BUZILMAGAN** yoki **❌ MUAMMO TOPILDI (N ta)**. Keyin har muammo:

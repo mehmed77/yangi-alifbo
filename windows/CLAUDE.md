@@ -1,0 +1,47 @@
+@docs/STATE.md
+
+# Yangi Alifbo — Windows qismi (`windows/`)
+
+Fonda ishlaydigan Win32 dastur (C, tashqi kutubxonasiz): foydalanuvchi odatdagidek yozadi, `sh→ş ch→ç o'→ö g'→ğ` ni o'zi
+almashtiradi (global klaviatura hook). Android qismi — repo ildizida (`app/`), uning qoidalari ildizdagi `CLAUDE.md` da.
+Bu fayl va `windows/docs/` — faqat Windows uchun. Joriy holat — yuqoridagi `STATE.md` (har sessiyada yuklanadi):
+**loyihani qayta o'qishdan oldin STATE'ga qara.**
+
+## QAT'IY QOIDALAR (buzilmasin)
+1. **Dastur internetga ulanmaydi, telemetriya yo'q.** Tarmoq API va DLL (`ws2_32`, `wininet`, `winhttp`, `urlmon`, `iphlpapi`)
+   import qilinmaydi; `build.sh` dagi `-l` ro'yxatiga yangi kutubxona faqat foydalanuvchi roziligi bilan.
+2. **Foydalanuvchi matni saqlanmaydi va log qilinmaydi.** Engine tarixi (`hist[64]`) faqat xotirada; diskka faqat
+   `settings.ini` (sozlamalar). `OutputDebugString`, log fayl, bufer (`OpenClipboard`/`GetClipboardData`) — yo'q.
+   Parol maydonida (`ES_PASSWORD`, UIA `IsPassword`) almashtirish o'chadi; elevated oynalarga tegilmaydi.
+3. **Imzo kalitlari gitga kirmaydi** (`*.pfx`, `*.p12`, `*.pvk`, `*.key`, `signing/`). Imzolash — faqat foydalanuvchi bilan.
+4. **Original fayllar ustidan yozilmaydi.** Foydalanuvchi fayllari, `E:\Project\yangi-alifbo` (asl nusxa) — tegilmaydi;
+   generator/konvertor natijasi yangi faylga yoziladi.
+5. **Testsiz "tayyor" deyilmaydi.** Har o'zgarish — `windows-tester` dalili (buyruq chiqishi) bilan.
+6. **D-011 paritet:** `src/engine.c` (`combine`, `is_apostrophe`) = `app/src/main/java/uz/yangialifbo/keyboard/Engine.java`.
+   Biri o'zgarsa ikkinchisi ham, ikkala test to'plami bilan (Android qismiga tegish — to'xtash nuqtasi).
+7. Kod uslubi: C99, izohlar o'zbekcha, UI matnlari yangi alifboda (`işlaydi`, `öçiriş`), mavjud zichlik va nomlashga mos.
+
+## Fayllar xaritasi
+| Fayl | Nima |
+|---|---|
+| `src/engine.c/.h` | Platformaga bog'liq bo'lmagan konvertatsiya yadrosi (tarix, ⌫ bilan bekor qilish, butun matn) |
+| `src/main.c` | WH_KEYBOARD_LL/WH_MOUSE_LL hook, SendInput, UIA parol kuzatuvchisi (alohida oqim), tray, sozlamalar, HKCU\Run |
+| `res/` | Ikonkalar, `app.rc` (versiya), `app.manifest` (asInvoker, PerMonitorV2) |
+| `installer/setup.nsi` | NSIS, per-user (`$LOCALAPPDATA\Programs`), `/S` jim o'rnatish |
+| `tests/test_engine.c` | Yadro testlari (37 ta) |
+| `docs/` | Obsidian vault: [[STATE]], [[INDEX]], [[DECISIONS]] (W-raqamlar), [[ROADMAP-WINDOWS]], journal/research/design |
+
+## Buyruqlar
+Lokal gcc/mingw/NSIS yo'q — Docker orqali (W-003). Repo ildizidan (Git Bash):
+```sh
+MSYS_NO_PATHCONV=1 docker run --rm -v "E:/Yangi-Alifbo/windows:/w" -w /w ubuntu:24.04 bash -c '
+  apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq gcc mingw-w64 nsis >/dev/null &&
+  sh build.sh && x86_64-w64-mingw32-objdump -p dist/YangiAlifbo.exe | grep "DLL Name"'
+```
+Natija: `build/test_engine` ("N/M test o'tdi"), `dist/YangiAlifbo.exe`, `dist/YangiAlifbo-Setup-<ver>.exe`.
+
+## Ish oqimi
+Topshiriq — `/vazifa <matn>` (`.claude/skills/vazifa/SKILL.md`): qabul → `researcher` → `architect` → `developer` →
+`windows-tester` → `privacy-guard` → yakun (STATE, journal, CHANGELOG, INDEX, commit). Agentlar: repo ildizidagi `.claude/agents/`.
+Commit faqat `windows/` va o'zgargan `.claude/` yo'llari bilan (`git commit -- <yo'llar>`) — Android pipeline'ning staged
+fayllari aralashmasin. Push: `git push origin master:main` (private repo; ommaviy bo'lsa — to'xta).
