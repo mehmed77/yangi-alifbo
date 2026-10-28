@@ -122,7 +122,7 @@ public final class SetupActivity extends Activity {
         typing.addView(toggle(prefs, Settings.SPACE_CURSOR, true, "Böşliqni surib kursorni siljitiş"));
         typing.addView(toggle(prefs, Settings.TOUCH_MODEL, true, "Aqlli tegiş"));
         typing.addView(toggle(prefs, Settings.GESTURE, false, "Surib yoziş (beta)"));
-        typing.addView(text("Barmoqni harflar ustidan suring. Hech narsa saqlanmaydi.", 13, false, mutedColor));
+        typing.addView(text("Barmoqni harflar ustidan suring. Barmoq izi saqlanmaydi; surilgan söz oddiy yozilgan söz kabi eslab qolinadi (eslab qoliş yoqiq bölsa).", 13, false, mutedColor));
         typing.addView(toggle(prefs, Settings.BACKSPACE_UNDO, true, "⌫ bilan almaştirişni bekor qiliş"));
         typing.addView(toggle(prefs, Settings.BLOCK_RUDE, true, "Qöpol sözlarni taklif qilmaslik"));
 
@@ -619,6 +619,8 @@ public final class SetupActivity extends Activity {
         sb.append("✓ Parol, email va manzil maydonlarida matn öqilmaydi\n");
         sb.append("✓ Bufer (clipboard) öqilmaydi — nusxa va qöyişni ilovaning özi bajaradi\n");
         sb.append("• «Aa» tugmasi bosilgandagina maydondagi matnni yangi alifboga (yoki Ўзбекча / eski lotinga) ögiradi; matn saqlanmaydi\n");
+        sb.append("• «Aa» → Tekşiriş: faqat bosilganda matnni telefonning özida tekşiradi; topilgan xatolar faqat Tekşiriş yopilguncha xotirada, heç narsa saqlanmaydi va örganilmaydi (parol, email, manzil, raqam maydonlarida — yöq)\n");
+        sb.append("✓ Surib yoziş (beta, standart öçiq): barmoq izi faqat xotirada va darhol öçiriladi; parol, email, manzil maydonlarida işlamaydi\n");
         sb.append("✓ Reklama va analitika yöq\n");
         sb.append("✓ Bulutli zaxiraga (backup) heç narsa çiqmaydi");
         return sb;

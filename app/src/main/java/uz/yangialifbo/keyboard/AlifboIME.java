@@ -1388,6 +1388,8 @@ public final class AlifboIME extends InputMethodService
         candidates.setChoices(null);
         LanguagePack lp = activePack();
         if (ic == null || !gestureOn || lp == null || emojiQuery != null || view.getKeyboardLayout() != letters) return;
+        // Tekşiriş ochiq bo'lsa — belgilangan xato so'z surilgan so'z bilan almashib ketmasin (onKey dagi kabi avval yig'iladi)
+        if (proof != null) endProof(true);
         convOrig = null;
         // Kontekst — o'sha ≤ 100 belgi (Predictor.WINDOW); so'z o'rtasida surilsa — yozilgan bo'lak oldingi so'z hisoblanadi
         CharSequence before = ic.getTextBeforeCursor(Predictor.WINDOW, 0);
