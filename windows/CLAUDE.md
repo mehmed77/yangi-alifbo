@@ -19,7 +19,14 @@ Bu fayl va `windows/docs/` — faqat Windows uchun. Joriy holat — yuqoridagi `
 5. **Testsiz "tayyor" deyilmaydi.** Har o'zgarish — `windows-tester` dalili (buyruq chiqishi) bilan.
 6. **D-011 paritet:** `src/engine.c` (`combine`, `is_apostrophe`) = `app/src/main/java/uz/yangialifbo/keyboard/Engine.java`.
    Biri o'zgarsa ikkinchisi ham, ikkala test to'plami bilan (Android qismiga tegish — to'xtash nuqtasi).
-7. Kod uslubi: C99, izohlar o'zbekcha, UI matnlari yangi alifboda (`işlaydi`, `öçiriş`), mavjud zichlik va nomlashga mos.
+7. **Parallel Android sessiyasi** (shu repoda bir vaqtda ishlaydi — foydalanuvchi qoidasi 2026-10-28):
+   - Android qismiga tegilmaydi: ildizdagi `app/`, `tools/`, `tests/`, `docs/`, `build-apk.sh`, `*.gradle.kts`, Android agentlari.
+     (Istisno — faqat foydalanuvchi aytganda.)
+   - `git add -A` / `git add .` / `git commit -a` **ishlatilmaydi** — faqat o'z fayllaring nomi bilan: `git add <yo'llar>` va
+     `git commit -m … -- <yo'llar>`.
+   - Push'dan oldin **`git pull --rebase`**, keyin `git push origin master:main`.
+   - **Engine qoidasi o'zgarsa (D-011)** — `engine.c`/`Engine.java` ga tegishdan oldin foydalanuvchiga ayt.
+8. Kod uslubi: C99, izohlar o'zbekcha, UI matnlari yangi alifboda (`işlaydi`, `öçiriş`), mavjud zichlik va nomlashga mos.
 
 ## Fayllar xaritasi
 | Fayl | Nima |
@@ -43,5 +50,6 @@ Natija: `build/test_engine` ("N/M test o'tdi"), `dist/YangiAlifbo.exe`, `dist/Ya
 ## Ish oqimi
 Topshiriq — `/vazifa <matn>` (`.claude/skills/vazifa/SKILL.md`): qabul → `researcher` → `architect` → `developer` →
 `windows-tester` → `privacy-guard` → yakun (STATE, journal, CHANGELOG, INDEX, commit). Agentlar: repo ildizidagi `.claude/agents/`.
-Commit faqat `windows/` va o'zgargan `.claude/` yo'llari bilan (`git commit -- <yo'llar>`) — Android pipeline'ning staged
-fayllari aralashmasin. Push: `git push origin master:main` (private repo; ommaviy bo'lsa — to'xta).
+Commit faqat `windows/` va o'zgargan `.claude/` yo'llari bilan (7-qoida) — Android pipeline'ning staged fayllari aralashmasin.
+Push: `git pull --rebase` → `git push origin master:main` (kod repo PRIVATE qoladi; ommaviy bo'lsa — to'xta).
+Ommaviy sayt (maxfiylik siyosati) — alohida PUBLIC repo `yangi-alifbo-site` (W-005); unga kod va ichki hujjat kirmaydi.
