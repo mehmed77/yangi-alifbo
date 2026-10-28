@@ -1,10 +1,12 @@
 ; Yangi Alifbo — o'rnatuvchi (NSIS 3)
 ; Administrator huquqi talab qilinmaydi: foydalanuvchi papkasiga o'rnatiladi.
-; Ommaviy (jim) o'rnatish:  YangiAlifbo-Setup.exe /S
+; Ommaviy (jim) o'rnatish:  YangiAlifbo-Setup.exe /S   (foydalanuvchi birinchi ishga tushishda rozilik oynasini ko'radi)
+; Tashkilot nomidan oldindan rozilik: /S /CONSENT=1
 
 Unicode true
 !include "MUI2.nsh"
 !include "WinMessages.nsh"
+!include "FileFunc.nsh"
 
 !define APP_NAME    "Yangi Alifbo"
 !define APP_KEY     "YangiAlifbo"
@@ -14,6 +16,9 @@ Unicode true
 !define UNINST_KEY  "Software\Microsoft\Windows\CurrentVersion\Uninstall\${APP_KEY}"
 !define RUN_KEY     "Software\Microsoft\Windows\CurrentVersion\Run"
 !define CMD_EXIT    104
+!define CONSENT_VERSION 1           ; src/consent.h dagi CONSENT_VERSION bilan bir xil
+
+Var PreConsent                      ; /CONSENT=<qiymat> — tashkilot oldindan rozilik bergan
 
 Name "${APP_NAME}"
 OutFile "..\dist\YangiAlifbo-Setup-${APP_VERSION}.exe"
@@ -33,7 +38,7 @@ VIAddVersionKey /LANG=1033 "LegalCopyright" "Bepul dastur"
 !define MUI_ABORTWARNING
 
 !define MUI_WELCOMEPAGE_TITLE "Yangi alifbo — odatdagidek yozing"
-!define MUI_WELCOMEPAGE_TEXT "Dastur fonda işlaydi va siz yozgan harflarni özi almaştiradi:$\r$\n$\r$\n      sh  →  ş          ch  →  ç$\r$\n      o'  →  ö          g'  →  ğ$\r$\n$\r$\nHeç qanday yangi qoida yodlaş şart emas. Bosh harflar ham özgaradi (Sh → Ş, O' → Ö).$\r$\n$\r$\nInglizça söz kerak bölsa (show, check) — harf almaşgandan keyin darhol Backspace bosing.$\r$\n$\r$\nCtrl+Alt+U — yoqiş / öçiriş.  Parol maydonlarida dastur işlamaydi."
+!define MUI_WELCOMEPAGE_TEXT "Dastur fonda işlaydi va siz yozgan harflarni özi almaştiradi:$\r$\n$\r$\n      sh  →  ş          ch  →  ç$\r$\n      o'  →  ö          g'  →  ğ$\r$\n$\r$\nHeç qanday yangi qoida yodlaş şart emas. Bosh harflar ham özgaradi (Sh → Ş, O' → Ö).$\r$\n$\r$\nInglizça söz kerak bölsa (show, check) — harf almaşgandan keyin darhol Backspace bosing.$\r$\n$\r$\nCtrl+Alt+U — yoqiş / öçiriş.$\r$\n$\r$\nYozganingiz saqlanmaydi va internetga yuborilmaydi. Parol maydoni ba'zan aniqlanmaydi — parol yozişdan oldin Ctrl+Alt+U bilan öçiring. Birinçi işga tuşganda dastur ruxsat söraydi."
 !insertmacro MUI_PAGE_WELCOME
 
 !define MUI_COMPONENTSPAGE_NODESC
@@ -46,7 +51,7 @@ VIAddVersionKey /LANG=1033 "LegalCopyright" "Bepul dastur"
 !insertmacro MUI_PAGE_INSTFILES
 
 !define MUI_FINISHPAGE_TITLE "Tayyor!"
-!define MUI_FINISHPAGE_TEXT "${APP_NAME} örnatildi. Ekranning past öng burçagidagi Ş belgisi dastur işlayotganini bildiradi."
+!define MUI_FINISHPAGE_TEXT "${APP_NAME} örnatildi. Birinçi işga tuşganda dastur nima qilişini tuşuntiradi va ruxsat söraydi. Işlayotganini Ş belgisi bildiradi: ekranning past öng burçagida (^ ostida yaşirin bölişi mumkin)."
 !define MUI_FINISHPAGE_RUN "$INSTDIR\${APP_EXE}"
 !define MUI_FINISHPAGE_RUN_TEXT "Hozir işga tuşirilsin"
 !insertmacro MUI_PAGE_FINISH
@@ -55,6 +60,12 @@ VIAddVersionKey /LANG=1033 "LegalCopyright" "Bepul dastur"
 !insertmacro MUI_UNPAGE_INSTFILES
 
 !insertmacro MUI_LANGUAGE "Uzbek"
+
+Function .onInit
+  ${GetParameters} $R0
+  ClearErrors
+  ${GetOptions} $R0 "/CONSENT=" $PreConsent
+FunctionEnd
 
 ; Ishlab turgan nusxani yopish (yangilashda fayl band bo'lmasligi uchun)
 !macro CLOSE_APP
@@ -83,6 +94,12 @@ Section "Dastur (majburiy)" SecMain
   WriteRegDWORD HKCU "${UNINST_KEY}" "NoModify" 1
   WriteRegDWORD HKCU "${UNINST_KEY}" "NoRepair" 1
   WriteRegDWORD HKCU "${UNINST_KEY}" "EstimatedSize" 200
+
+  ; /CONSENT=1 — exe rozilik oynasini ko'rsatmaydi (tashkilot xodimlarni oldindan xabardor qilgan)
+  StrCmp $PreConsent "1" 0 no_preconsent
+    CreateDirectory "$APPDATA\${APP_KEY}"
+    WriteINIStr "$APPDATA\${APP_KEY}\settings.ini" "main" "Consent" "${CONSENT_VERSION}"
+  no_preconsent:
 SectionEnd
 
 Section "Kompyuter yoqilganda avtomatik işga tuşsin (tavsiya etiladi)" SecAuto
@@ -107,6 +124,7 @@ Section "Uninstall"
   Delete "$DESKTOP\${APP_NAME}.lnk"
   Delete "$INSTDIR\${APP_EXE}"
   Delete "$INSTDIR\Uninstall.exe"
+  Delete "$INSTDIR\settings.ini"   ; APPDATA topilmasa main.c settings_path uni exe yoniga yozadi
   RMDir "$INSTDIR"
   ; Foydalanuvchi sozlamalari
   Delete "$APPDATA\${APP_KEY}\settings.ini"

@@ -65,8 +65,8 @@ Uninstall `settings.ini` ni o'chiradi (`setup.nsi:112`) → qayta o'rnatishda ya
 | holat | `static int g_consented;` `static HWND g_consentDlg;` `static HANDLE g_watcher;` (hammasi UI oqimida — atomik shart emas) |
 | `hooks_install` (`main.c:334`) | birinchi qator: `if (!g_consented) return;` — yagona himoya nuqtasi (timer/power ham shu orqali o'tadi) |
 | WM_TIMER / WM_POWERBROADCAST | o'zgarmaydi (himoya `hooks_install` ichida); `SetTimer` faqat `app_start` da |
-| yangi `static INT_PTR CALLBACK consent_proc(HWND, UINT, WPARAM, LPARAM)` | WM_INITDIALOG: `g_consentDlg=h`, matnni `SetDlgItemTextW(IDC_CONSENT_TEXT, k_consentText)`, ikonka, `SetForegroundWindow`, foreground taqiqlansa `FlashWindowEx`; fokus — matn maydoniga, `return FALSE`. IDOK → `EndDialog(h, IDOK)`; IDCANCEL (Çiqiş/Esc/X) → `EndDialog(h, IDCANCEL)` |
-| yangi `static ConsentAnswer consent_ask(void)` | `DialogBoxParamW(g_inst, MAKEINTRESOURCEW(IDD_CONSENT), NULL, consent_proc, 0)`: `IDOK`→ACCEPTED, `IDCANCEL`→DECLINED (agar `g_closing` bo'lmasa), boshqasi/-1/`g_closing`→CLOSED. Owner = NULL (taskbar tugmasi bo'lsin, `WS_EX_APPWINDOW`) |
+| yangi `static INT_PTR CALLBACK consent_proc(HWND, UINT, WPARAM, LPARAM)` | WM_INITDIALOG: `g_consentDlg=h`, matnni `SetDlgItemTextW(IDC_CONSENT_TEXT, k_consentText)`, ikonka, `SetForegroundWindow`, foreground taqiqlansa `FlashWindowEx`; fokus — matn maydoniga, `return FALSE`. `IDC_CONSENT_YES` (BN_CLICKED) → `EndDialog(h, IDC_CONSENT_YES)`; `IDOK` (Enter) — e'tiborsiz; IDCANCEL (Çiqiş/Esc/X) → `EndDialog(h, IDCANCEL)` |
+| yangi `static ConsentAnswer consent_ask(void)` | `DialogBoxParamW(g_inst, MAKEINTRESOURCEW(IDD_CONSENT), NULL, consent_proc, 0)`: `IDC_CONSENT_YES`→ACCEPTED, `IDCANCEL`→DECLINED (agar `g_closing` bo'lmasa), boshqasi/-1/`g_closing`→CLOSED. Owner = NULL (taskbar tugmasi bo'lsin, `WS_EX_APPWINDOW`) |
 | yangi `static void consent_store(int ver)` | `WritePrivateProfileStringW(L"main", L"Consent", L"<ver>", g_iniPath)` |
 | yangi `static void consent_revoke(void)` (Savol 3) | `WritePrivateProfileStringW(L"main", L"Consent", NULL, …)` (kalitni o'chiradi) + `autostart_set(0)` + `DestroyWindow(g_wnd)` |
 | yangi `static void app_start(int silent, int firstRun)` | hozirgi `main.c:479-496` shu yerga ko'chadi: eventlar, `focus_watcher` oqimi, `hooks_install`, `SetTimer`, `RegisterHotKey`, tray `NIM_ADD`, balloon'lar |
@@ -106,8 +106,8 @@ CAPTION "Yangi alifbo — işga tuşirişdan oldin"
 FONT 9, "Segoe UI", 400, 0, 1
 BEGIN
   ICON          IDI_APP, -1, 8, 8, 20, 20
-  EDITTEXT      IDC_CONSENT_TEXT, 34, 8, 258, 196, ES_MULTILINE | ES_READONLY | WS_VSCROLL | WS_TABSTOP
-  DEFPUSHBUTTON "&Roziman", IDOK,     174, 212, 56, 16
+  EDITTEXT      IDC_CONSENT_TEXT, 34, 8, 258, 196, ES_MULTILINE | ES_READONLY | ES_WANTRETURN | WS_VSCROLL | WS_TABSTOP
+  PUSHBUTTON    "Roziman", IDC_CONSENT_YES, 174, 212, 56, 16   /* W-008 tuzatish: default emas, IDOK emas, mnemonikasiz */
   PUSHBUTTON    "Çi&qiş",   IDCANCEL, 236, 212, 56, 16
 END
 ```
@@ -131,7 +131,7 @@ END
 ## Oyna turi: muqobillar va tanlov
 | | `MessageBoxW` | `TaskDialogIndirect` | **O'z `DIALOGEX` resursi (TANLANDI)** |
 |---|---|---|---|
-| Tugma matni | ❌ "Ha/Yo'q" emas — Windows tilida ("Да/Нет", "Yes/No"); matnda tugma nomini aytib bo'lmaydi | ✅ "Roziman"/"Çiqiş" | ✅ "Roziman"/"Çiqiş", Alt+R / Alt+Q |
+| Tugma matni | ❌ "Ha/Yo'q" emas — Windows tilida ("Да/Нет", "Yes/No"); matnda tugma nomini aytib bo'lmaydi | ✅ "Roziman"/"Çiqiş" | ✅ "Roziman"/"Çiqiş", Alt+Q (rad) |
 | Yangi kutubxona | yo'q | `-lcomctl32` (**QAT'IY QOIDA 1 — to'xtash nuqtasi**; tizim DLL'i, tarmoq emas) yoki `LoadLibrary`+`GetProcAddress` (yashirin import — sharhlovchiga shubhali, ortiqcha kod) | yo'q (user32) |
 | Esc / X | MB_YESNO'da Esc va X **ishlamaydi** | ✅ | ✅ (IDCANCEL) |
 | Narrator | ✅ eng yaxshi (alert roli, matnni o'zi o'qiydi) | ✅ yaxshi | ✅ matn fokuslanadigan read-only EDIT'da — Narrator ochilganda o'qiydi, strelka bilan qatorma-qator; Tab: matn → Roziman → Çiqiş |
@@ -144,8 +144,9 @@ Esc/X = rad etish, accessibility standart kontrollar orqali. `MessageBoxW` faqat
 `DialogBoxParamW` -1 qaytarsa → `CONSENT_CLOSED` (fail-closed: hook yo'q, jarayon tugaydi).
 TaskDialog'ni foydalanuvchi `-lcomctl32` ga ruxsat bersa tanlash mumkin — farq kosmetik (Savol 5).
 
-**Standart tugma:** "Roziman" (DEFPUSHBUTTON), lekin boshlang'ich fokus matnda — Narrator avval matnni o'qiydi. Kamchilik: matn
-maydonida Enter = "Roziman". Muqobil — standart tugmasiz (Enter hech narsa qilmaydi). Savol 6.
+**Standart tugma yo'q (W-008 tuzatish, foydalanuvchi qarori):** rozilik faqat "Roziman" tugmasining o'zi bosilganda (sichqoncha yoki
+Tab → Space/Enter). Matn maydoni `ES_WANTRETURN`; "Roziman" ID'si `IDOK` emas (dialog menejeri Enter'da IDOK yuboradi) — IDOK e'tiborsiz.
+Mnemonika yo'q (Alt+R). Boshlang'ich fokus matnda — Narrator avval matnni o'qiydi.
 
 ## Maxfiylik siyosati havolasi
 - Variant A (**tavsiya**): oynada havola yo'q. W-005 sayti nashr qilingach, matn oxiriga oddiy qator
@@ -181,7 +182,7 @@ Boşqariş: Ctrl+Alt+U — yoqiş / öçiriş. Ekranning past öng burçagidagi 
 ```
 (Oxirgi qator Savol 2 = A uchun. B tanlansa: `«Çiqiş» — dastur yopiladi; keyingi safar yana söraladi.`)
 
-**Tugmalar:** `&Roziman` (IDOK) · `Çi&qiş` (IDCANCEL; Esc va X ham shu)
+**Tugmalar:** `Roziman` (IDC_CONSENT_YES, mnemonikasiz) · `Çi&qiş` (IDCANCEL; Esc va X ham shu)
 
 Matn halolligi tekshiruvi: "64 tagaça belgi" = `engine.h:14`; tozalanish = `main.c:166,327,301-303`; "diskka faqat sozlamalar" =
 `main.c:74-82` + QAT'IY QOIDA 2; "internet aloqasi yöq" = DLL importlari (M10); "parol maydoni deb belgilagan" = `ES_PASSWORD` +
@@ -265,7 +266,7 @@ olmaydi — MSIX bosqichida alohida. Yangi CMD — enum **oxiriga** (105).
 13. **M13 installer mosligi:** `CMD_EXIT == 104` (`main.c` enum'da tartib saqlangan), `setup.nsi:16` o'zgarmagan.
 14. **M14 matnlar (grep):** `grep -rn "maydonlarida dastur işlamaydi\|Parol maydonlarida ishlamaydi" windows/src windows/installer windows/README.md` → 0 ta.
     `grep -c "Ctrl+Alt+U bilan öçiring"` → `main.c` ≥ 2 (oyna + qoidalar), `setup.nsi` ≥ 1; `grep "Ctrl+Alt+U" README.md` parol qatorida; `grep "iOS" README.md` → 0; `grep "Consent=1" README.md` → ≥ 1.
-15. **M15 accessibility:** Narrator (Win+Ctrl+Enter) oyna ochilganda sarlavha va matnni o'qiydi; Tab: matn → Roziman → Çiqiş → matn; Alt+R = rozilik, Alt+Q va Esc = rad; sichqonchasiz to'liq boshqariladi.
+15. **M15 accessibility:** Narrator (Win+Ctrl+Enter) oyna ochilganda sarlavha va matnni o'qiydi; Tab: matn → Roziman → Çiqiş → matn; matnda Enter va Alt+R — hech narsa; Tab → Roziman → Space/Enter = rozilik; Alt+Q, Esc, X = rad; sichqonchasiz to'liq boshqariladi.
 16. **M16 DPI/sig'im:** 100 %, 150 %, 200 % va monitorlar orasida ko'chirishda tugmalar to'liq ko'rinadi, matn kesilmaydi (scroll bilan oxirigacha o'qiladi); Setup Welcome/Finish matni 100 % va 150 % da kesilmaydi.
 17. **M17 qaytarib olish** (Savol 3 = ha): tray → "Rozilikni qaytarib oliş va çiqiş" → jarayon tugaydi, `Consent` yo'q, Run yo'q; keyingi ishga tushish → oyna.
 18. **M18 hajm:** `dist/YangiAlifbo.exe` ≤ 140 000 B (hozir 128 000 B).
@@ -297,6 +298,6 @@ Narrator va DPI (Sozlamalar → Displey → Masshtab).
 3. **Tray'da "Rozilikni qaytarib oliş va çiqiş"** — qo'shilsinmi? (Tavsiya: ha.)
 4. **`/S /CONSENT=1`** tashkilotlar uchun — qo'shilsinmi? (Tavsiya: ha, README'da tashkilot mas'uliyati bilan.)
 5. **Oyna turi:** DIALOGEX (tavsiya, yangi `-l` yo'q) yoki TaskDialog (`-lcomctl32` — tizim DLL'i, lekin QAT'IY QOIDA 1 bo'yicha ruxsatingiz kerak).
-6. **Standart tugma:** Enter = "Roziman" (tavsiya, odatiy) yoki standart tugmasiz (Enter hech narsa qilmaydi).
+6. **Standart tugma:** ✅ hal qilindi — standart tugmasiz, rozilik faqat tugmaning o'zi bilan (W-008 tuzatish).
 7. **Autostart tanlovi (STORE #14)** shu oynaga katakcha sifatida qo'shilsinmi yoki alohida topshiriq? (Tavsiya: alohida — bu topshiriq hajmini oshirmaslik uchun.)
 8. **Maxfiylik havolasi:** A) sayt tayyor bo'lgach oddiy matn URL (tavsiya) yoki B) bosiladigan havola (`ShellExecute`, privacy-guard istisnosi kerak).

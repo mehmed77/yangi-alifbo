@@ -1,3 +1,4 @@
+#include <windows.h>
 #include <winver.h>
 #include "../src/resource.h"
 #pragma code_page(65001)
@@ -6,6 +7,20 @@ IDI_APP ICON "on.ico"
 IDI_ON  ICON "on.ico"
 IDI_OFF ICON "off.ico"
 1 24 "app.manifest"
+
+/* Rozilik oynasi (W-006): matn main.c dagi k_consentText dan SetDlgItemTextW bilan qo'yiladi */
+IDD_CONSENT DIALOGEX 0, 0, 300, 236
+STYLE DS_MODALFRAME | DS_CENTER | DS_SETFONT | WS_POPUP | WS_CAPTION | WS_SYSMENU
+EXSTYLE WS_EX_APPWINDOW
+CAPTION "Yangi alifbo — işga tuşirişdan oldin"
+FONT 9, "Segoe UI", 400, 0, 1
+BEGIN
+  ICON          IDI_APP, -1, 8, 8, 20, 20
+  /* W-008: default tugma yo'q, "Roziman" mnemonikasiz — rozilik faqat tugmaning o'zi bosilganda */
+  EDITTEXT      IDC_CONSENT_TEXT, 34, 8, 258, 196, ES_MULTILINE | ES_READONLY | ES_WANTRETURN | WS_VSCROLL | WS_TABSTOP
+  PUSHBUTTON    "Roziman", IDC_CONSENT_YES, 174, 212, 56, 16
+  PUSHBUTTON    "Çi&qiş",  IDCANCEL,        236, 212, 56, 16
+END
 
 VS_VERSION_INFO VERSIONINFO
 FILEVERSION 1,0,0,0

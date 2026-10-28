@@ -24,7 +24,9 @@ Bu fayl va `windows/docs/` — faqat Windows uchun. Joriy holat — yuqoridagi `
      (Istisno — faqat foydalanuvchi aytganda.)
    - `git add -A` / `git add .` / `git commit -a` **ishlatilmaydi** — faqat o'z fayllaring nomi bilan: `git add <yo'llar>` va
      `git commit -m … -- <yo'llar>`.
-   - Push'dan oldin **`git pull --rebase`**, keyin `git push origin master:main`.
+   - Push'dan oldin **`git pull --rebase`**, keyin `git push origin master:main`. Ishchi daraxtda boshqa sessiya o'zgarishlari
+     bo'lsa (rebase rad etadi) — `--autostash` ISHLATILMAYDI: `git fetch` → `git rev-list --count HEAD..origin/main` = 0 bo'lsa
+     push; 0 bo'lmasa — to'xta va foydalanuvchiga ayt.
    - **Engine qoidasi o'zgarsa (D-011)** — `engine.c`/`Engine.java` ga tegishdan oldin foydalanuvchiga ayt.
 8. Kod uslubi: C99, izohlar o'zbekcha, UI matnlari yangi alifboda (`işlaydi`, `öçiriş`), mavjud zichlik va nomlashga mos.
 

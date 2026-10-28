@@ -6,8 +6,9 @@
  * Konvertatsiyadan keyin darhol Backspace — asl harflar qaytadi (inglizcha "show" uchun).
  * Ctrl+Alt+U — yoqish/o'chirish.
  *
- * Xavfsizlik: parol maydonlarida, administrator huquqidagi oynalarda va
- * istisno qilingan dasturlarda konvertatsiya qilmaydi.
+ * Xavfsizlik: parol deb belgilangan maydonlarda (ES_PASSWORD, UIA IsPassword), administrator
+ * huquqidagi oynalarda va istisno qilingan dasturlarda konvertatsiya qilmaydi.
+ * Rozilik (W-006)siz hook o'rnatilmaydi: birinchi ishga tushishda "Roziman" bosilishi kerak.
  */
 #define WIN32_LEAN_AND_MEAN
 #ifndef UNICODE
@@ -23,6 +24,7 @@
 #include <uiautomation.h>
 #include <wchar.h>
 #include "engine.h"
+#include "consent.h"
 #include "resource.h"
 
 #define APP_NAME      L"Yangi Alifbo"
@@ -32,7 +34,8 @@
 #define HOTKEY_TOGGLE 1
 #define TIMER_REHOOK  1
 
-enum { CMD_TOGGLE = 100, CMD_UNDO, CMD_AUTOSTART, CMD_RULES, CMD_EXIT };
+/* Tartib o'zgarmasin: installer CMD_EXIT = 104 ni yuboradi (setup.nsi); yangilari faqat oxiriga */
+enum { CMD_TOGGLE = 100, CMD_UNDO, CMD_AUTOSTART, CMD_RULES, CMD_EXIT, CMD_REVOKE };
 
 /* ---------- Holat ---------- */
 static HINSTANCE g_inst;
@@ -50,6 +53,10 @@ static UINT      g_taskbarCreated;
 static HICON     g_icoOn, g_icoOff;
 static wchar_t   g_iniPath[MAX_PATH];
 static wchar_t   g_exclude[1024];        /* "a.exe;b.exe" — kichik harflarda */
+static int       g_consented;            /* "Roziman" bosilgan yoki Consent >= CONSENT_VERSION (faqat UI oqimi) */
+static HWND      g_consentDlg;           /* rozilik oynasi ochiq bo'lsa */
+static int       g_closing;              /* oyna tashqaridan yopildi (installer CMD_EXIT) — rad emas */
+static HANDLE    g_watcher;              /* focus_watcher oqimi (faqat rozilikdan keyin) */
 
 /* ---------- Sozlamalar ---------- */
 static void settings_path(void)
@@ -180,7 +187,7 @@ static int win32_password_focused(void)
 
 /* ---------- Parol maydonini kuzatuvchi (UI Automation, alohida oqim) ----------
    Faqat fokus o'zgarganda (sichqoncha bosilishi, Tab, Enter, oyna almashishi) tekshiradi,
-   shuning uchun doimiy yuklama yo'q. Brauzerlardagi parol maydonlarini ham taniydi. */
+   shuning uchun doimiy yuklama yo'q. Brauzerlardagi parol maydonlarini ham (parol deb belgilangan bo'lsa) taniydi. */
 static const CLSID MY_CLSID_CUIAutomation = {0xff48dba4, 0x60ef, 0x4201, {0xaa, 0x87, 0x54, 0x10, 0x3e, 0xef, 0x59, 0x4e}};
 static const IID   MY_IID_IUIAutomation   = {0x30cbe57d, 0xd9d0, 0x452a, {0xab, 0x13, 0x7a, 0xc5, 0xac, 0x48, 0x25, 0xee}};
 
@@ -333,6 +340,7 @@ static LRESULT CALLBACK ms_proc(int code, WPARAM wp, LPARAM lp)
 
 static void hooks_install(void)
 {
+    if (!g_consented) return;             /* yagona himoya nuqtasi: timer va uyg'onish ham shu orqali o'tadi */
     if (g_kbHook) UnhookWindowsHookEx(g_kbHook);
     if (g_msHook) UnhookWindowsHookEx(g_msHook);
     g_kbHook = SetWindowsHookExW(WH_KEYBOARD_LL, kb_proc, g_inst, 0);
@@ -385,7 +393,9 @@ static void show_rules(void)
         L"    Harf almaşgandan keyin darhol Backspace bosing — asl harflar qaytadi.\n\n"
         L"Tutuq belgisi bilan yozilgan söz özgarmaydi: Is'hoq, as'hob.\n\n"
         L"Ctrl+Alt+U — yoqiş / öçiriş.\n\n"
-        L"Xavfsizlik: parol maydonlarida dastur işlamaydi.",
+        L"Parollar: Windows va brauzerlar parol maydoni deb belgilagan joylarda almaştiriş öçadi. "
+        L"Ba'zi saytlarda aniqlanmasligi mumkin — parol yozişdan oldin Ctrl+Alt+U bilan öçiring.\n\n"
+        L"Yozganingiz saqlanmaydi va internetga yuborilmaydi.",
         L"Yangi alifbo — qoidalar", MB_OK | MB_ICONINFORMATION);
 }
 
@@ -397,6 +407,7 @@ static void show_menu(void)
     AppendMenuW(m, MF_STRING | (autostart_get() ? MF_CHECKED : 0), CMD_AUTOSTART, L"Windows bilan birga işga tuşiş");
     AppendMenuW(m, MF_SEPARATOR, 0, NULL);
     AppendMenuW(m, MF_STRING, CMD_RULES, L"Qoidalar");
+    AppendMenuW(m, MF_STRING, CMD_REVOKE, L"Rozilikni qaytarib oliş va çiqiş");
     AppendMenuW(m, MF_STRING, CMD_EXIT, L"Çiqiş");
     SetMenuDefaultItem(m, CMD_TOGGLE, FALSE);
 
@@ -407,6 +418,88 @@ static void show_menu(void)
     DestroyMenu(m);
 }
 
+/* ---------- Rozilik oynasi (W-006, W-008) ---------- */
+static const wchar_t k_consentText[] =
+    L"Yangi alifbo siz yozgan harflarni özi almaştiradi:\r\n"
+    L"    sh → ş     ch → ç     o' → ö     g' → ğ\r\n"
+    L"\r\n"
+    L"Buning uçun dastur işlab turganda barça dasturlarda klaviaturada bosilgan tugmalarni köradi.\r\n"
+    L"\r\n"
+    L"•  Tugmalardan faqat harf almaştiriş uçun foydalanadi.\r\n"
+    L"•  Yozganingiz saqlanmaydi va heç qayerga yozilmaydi. Xotirada faqat oxirgi 64 tagaça belgi turadi — "
+    L"oyna almaşganda, siçqonça bosilganda yoki dastur yopilganda öçadi.\r\n"
+    L"•  Heç narsa internetga yuborilmaydi: dasturda internet aloqasi yöq.\r\n"
+    L"•  Diskka faqat dastur sozlamalari yoziladi.\r\n"
+    L"\r\n"
+    L"Parollar: Windows va brauzerlar «parol maydoni» deb belgilagan joylarda almaştiriş öçadi. "
+    L"Ba'zi sayt va dasturlarda parol maydoni aniqlanmasligi mumkin — parol yozişdan oldin Ctrl+Alt+U bilan öçiring. "
+    L"Administrator huquqi bilan işlayotgan oynalarga dastur tegmaydi.\r\n"
+    L"\r\n"
+    L"Boşqariş: Ctrl+Alt+U — yoqiş / öçiriş. Ekranning past öng burçagidagi Ş belgisi orqali sozlaş va çiqiş mumkin "
+    L"(u ^ tugmasi ostida yaşirin bölişi mumkin).\r\n"
+    L"\r\n"
+    L"«Roziman» bosilmaguncha dastur klaviaturani kuzatmaydi.\r\n"
+    L"«Çiqiş» — dastur yopiladi va Windows bilan birga işga tuşmaydi.";
+
+static INT_PTR CALLBACK consent_proc(HWND h, UINT msg, WPARAM wp, LPARAM lp)
+{
+    (void)lp;
+    switch (msg) {
+    case WM_INITDIALOG:
+        g_consentDlg = h;
+        SetDlgItemTextW(h, IDC_CONSENT_TEXT, k_consentText);
+        SendMessageW(h, WM_SETICON, ICON_BIG,   (LPARAM)LoadIconW(g_inst, MAKEINTRESOURCEW(IDI_APP)));
+        SendMessageW(h, WM_SETICON, ICON_SMALL, (LPARAM)g_icoOn);
+        if (!SetForegroundWindow(h)) {     /* login paytida Windows oldinga chiqarishni taqiqlashi mumkin */
+            FLASHWINFO fi;
+            ZeroMemory(&fi, sizeof fi);
+            fi.cbSize = sizeof fi; fi.hwnd = h; fi.dwFlags = FLASHW_ALL | FLASHW_TIMERNOFG;
+            FlashWindowEx(&fi);
+        }
+        SetFocus(GetDlgItem(h, IDC_CONSENT_TEXT));   /* Narrator avval matnni o'qisin */
+        return FALSE;
+    case WM_COMMAND:
+        /* W-008: rozilik faqat «Roziman» tugmasining o'zi bosilganda (sichqoncha yoki fokus + Space/Enter).
+           Fokus sharti — dialog menejeri mnemonikasiz tugmani ham Alt+<birinçi harf> bilan bosişi mumkin (fokus matnda qoladi);
+           siçqonça bosganda tugma fokusni özi oladi. */
+        if (LOWORD(wp) == IDC_CONSENT_YES && HIWORD(wp) == BN_CLICKED) {
+            if (GetFocus() == GetDlgItem(h, IDC_CONSENT_YES)) EndDialog(h, IDC_CONSENT_YES);
+            return TRUE;
+        }
+        if (LOWORD(wp) == IDOK) return TRUE;           /* matnda Enter (DM_GETDEFID) — e'tiborsiz, yopilmaydi */
+        if (LOWORD(wp) == IDCANCEL) { EndDialog(h, IDCANCEL); return TRUE; }   /* «Çiqiş», Alt+Q, Esc, X */
+        break;
+    }
+    return FALSE;
+}
+
+static ConsentAnswer consent_ask(void)
+{
+    if (g_closing) return CONSENT_CLOSED;      /* CMD_EXIT oyna ochilishidan oldin keldi — ochmaymiz */
+    /* Owner = NULL — taskbar tugmasi bo'lsin (WS_EX_APPWINDOW) */
+    INT_PTR r = DialogBoxParamW(g_inst, MAKEINTRESOURCEW(IDD_CONSENT), NULL, consent_proc, 0);
+    g_consentDlg = NULL;
+    if (g_closing) return CONSENT_CLOSED;      /* installer yopdi — rad emas, Run o'chirilmaydi */
+    if (r == IDC_CONSENT_YES) return CONSENT_ACCEPTED;
+    if (r == IDCANCEL) return CONSENT_DECLINED;
+    return CONSENT_CLOSED;                     /* -1 (xato) va boshqasi: fail-closed */
+}
+
+/* Consent kalitini faqat shu ikki funksiya (va installer /CONSENT=1) yozadi — settings_save emas */
+static void consent_store(int ver)
+{
+    wchar_t v[16];
+    swprintf(v, 16, L"%d", ver);
+    WritePrivateProfileStringW(L"main", L"Consent", v, g_iniPath);
+}
+
+static void consent_revoke(void)
+{
+    WritePrivateProfileStringW(L"main", L"Consent", NULL, g_iniPath);   /* kalitni o'chiradi */
+    autostart_set(0);
+    DestroyWindow(g_wnd);
+}
+
 static LRESULT CALLBACK wnd_proc(HWND h, UINT msg, WPARAM wp, LPARAM lp)
 {
     switch (msg) {
@@ -414,7 +507,7 @@ static LRESULT CALLBACK wnd_proc(HWND h, UINT msg, WPARAM wp, LPARAM lp)
         if (LOWORD(lp) == WM_RBUTTONUP || LOWORD(lp) == WM_LBUTTONUP) show_menu();
         return 0;
     case WM_HOTKEY:
-        if (wp == HOTKEY_TOGGLE) set_enabled(!g_enabled, 1);
+        if (g_consented && wp == HOTKEY_TOGGLE) set_enabled(!g_enabled, 1);
         return 0;
     case WM_TIMER:
         /* Windows osilib qolgan hookni jimgina olib tashlashi mumkin — vaqti-vaqti bilan yangilaymiz */
@@ -424,12 +517,23 @@ static LRESULT CALLBACK wnd_proc(HWND h, UINT msg, WPARAM wp, LPARAM lp)
         if (wp == PBT_APMRESUMEAUTOMATIC || wp == PBT_APMRESUMESUSPEND) hooks_install();
         return TRUE;
     case WM_COMMAND:
+        /* Rozilikkacha tashqi PostMessage faqat çiqiş/qoidalarni bajaradi — settings.ini yaratilmaydi, Run tegilmaydi */
+        if (!g_consented && LOWORD(wp) != CMD_EXIT && LOWORD(wp) != CMD_RULES) return 0;
         switch (LOWORD(wp)) {
         case CMD_TOGGLE:    set_enabled(!g_enabled, 1); break;
         case CMD_UNDO:      g_engine.backspace_undo = !g_engine.backspace_undo; settings_save(); break;
         case CMD_AUTOSTART: autostart_set(!autostart_get()); break;
-        case CMD_RULES:     show_rules(); break;
-        case CMD_EXIT:      DestroyWindow(h); break;
+        case CMD_RULES:
+            /* Rozilik paytida ikkinchi nusxa "Qoidalar"ni ochmaydi — rozilik oynasi oldinga chiqadi */
+            if (g_consentDlg) { SetForegroundWindow(g_consentDlg); break; }
+            show_rules();
+            break;
+        case CMD_EXIT:
+            g_closing = 1;                         /* shartsiz: oyna hali ochilmagan oraliqda ham (installer poygasi) */
+            if (g_consentDlg) EndDialog(g_consentDlg, IDCANCEL);
+            DestroyWindow(h);
+            break;
+        case CMD_REVOKE:    consent_revoke(); break;
         }
         return 0;
     case WM_DESTROY:
@@ -437,11 +541,34 @@ static LRESULT CALLBACK wnd_proc(HWND h, UINT msg, WPARAM wp, LPARAM lp)
         PostQuitMessage(0);
         return 0;
     }
-    if (msg == g_taskbarCreated && msg) {   /* Explorer qayta ishga tushdi — ikonkani qaytaramiz */
+    if (msg == g_taskbarCreated && msg && g_consented) {   /* Explorer qayta ishga tushdi — ikonkani qaytaramiz (rozilikkacha ikonka yo'q) */
         tray_update(NIM_ADD, NULL, NULL);
         return 0;
     }
     return DefWindowProcW(h, msg, wp, lp);
+}
+
+/* Rozilikdan keyingina: UIA kuzatuvchi, hook, timer, hotkey, tray */
+static void app_start(int silent, int firstRun)
+{
+    g_focusEvent = CreateEventW(NULL, FALSE, FALSE, NULL);
+    g_quitEvent  = CreateEventW(NULL, TRUE, FALSE, NULL);
+    g_watcher = CreateThread(NULL, 0, focus_watcher, NULL, 0, NULL);
+
+    hooks_install();
+    SetTimer(g_wnd, TIMER_REHOOK, 5 * 60 * 1000, NULL);
+    RegisterHotKey(g_wnd, HOTKEY_TOGGLE, MOD_CONTROL | MOD_ALT | MOD_NOREPEAT, 'U');
+
+    tray_update(NIM_ADD, NULL, NULL);
+    if (firstRun) {
+        WritePrivateProfileStringW(L"main", L"FirstRunDone", L"1", g_iniPath);
+        settings_save();
+        tray_update(NIM_MODIFY, L"Yangi alifbo işlayapti",
+                    L"Odatdagidek yozing: sh → ş, ch → ç, o' → ö, g' → ğ.\n"
+                    L"Inglizça söz uçun — darhol Backspace.");
+    } else if (!silent) {
+        tray_update(NIM_MODIFY, APP_NAME, g_enabled ? L"Işlayapti. Ctrl+Alt+U — öçiriş." : L"Öçirilgan. Ctrl+Alt+U — yoqiş.");
+    }
 }
 
 int WINAPI wWinMain(HINSTANCE inst, HINSTANCE prev, PWSTR cmd, int show)
@@ -461,6 +588,7 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE prev, PWSTR cmd, int show)
     settings_load();
     int firstRun = GetPrivateProfileIntW(L"main", L"FirstRunDone", 0, g_iniPath) == 0;
     int silent = cmd && wcsstr(cmd, L"/autostart") != NULL;
+    int stored = GetPrivateProfileIntW(L"main", L"Consent", 0, g_iniPath);
 
     int cx = GetSystemMetrics(SM_CXSMICON), cy = GetSystemMetrics(SM_CYSMICON);
     g_icoOn  = (HICON)LoadImageW(inst, MAKEINTRESOURCEW(IDI_ON),  IMAGE_ICON, cx, cy, LR_DEFAULTCOLOR);
@@ -475,25 +603,22 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE prev, PWSTR cmd, int show)
     RegisterClassW(&wc);
     g_wnd = CreateWindowExW(0, wc.lpszClassName, APP_NAME, 0, 0, 0, 0, 0, NULL, NULL, inst, NULL);
     g_taskbarCreated = RegisterWindowMessageW(L"TaskbarCreated");
+    /* g_wnd rozilik oynasidan oldin kerak: installer CMD_EXIT shu orqali yopadi. Tray hali yo'q. */
 
-    g_focusEvent = CreateEventW(NULL, FALSE, FALSE, NULL);
-    g_quitEvent  = CreateEventW(NULL, TRUE, FALSE, NULL);
-    HANDLE watcher = CreateThread(NULL, 0, focus_watcher, NULL, 0, NULL);
-
-    hooks_install();
-    SetTimer(g_wnd, TIMER_REHOOK, 5 * 60 * 1000, NULL);
-    RegisterHotKey(g_wnd, HOTKEY_TOGGLE, MOD_CONTROL | MOD_ALT | MOD_NOREPEAT, 'U');
-
-    tray_update(NIM_ADD, NULL, NULL);
-    if (firstRun) {
-        WritePrivateProfileStringW(L"main", L"FirstRunDone", L"1", g_iniPath);
-        settings_save();
-        tray_update(NIM_MODIFY, L"Yangi alifbo işlayapti",
-                    L"Odatdagidek yozing: sh → ş, ch → ç, o' → ö, g' → ğ.\n"
-                    L"Inglizça söz uçun — darhol Backspace.");
-    } else if (!silent) {
-        tray_update(NIM_MODIFY, APP_NAME, g_enabled ? L"Işlayapti. Ctrl+Alt+U — öçiriş." : L"Öçirilgan. Ctrl+Alt+U — yoqiş.");
+    ConsentPlan plan = consent_plan(stored, CONSENT_NOT_ASKED);
+    if (plan.ask) plan = consent_plan(stored, consent_ask());
+    if (plan.exit_app) {
+        /* Hook, timer, hotkey, UIA oqimi — hech biri ishga tushmagan */
+        if (plan.remove_autostart) autostart_set(0);
+        DestroyWindow(g_wnd);
+        ReleaseMutex(mutex);
+        CloseHandle(mutex);
+        return 0;
     }
+    g_consented = 1;
+    if (plan.store_version) consent_store(plan.store_version);
+
+    app_start(silent, firstRun);
 
     MSG m;
     while (GetMessageW(&m, NULL, 0, 0) > 0) {
@@ -502,7 +627,7 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE prev, PWSTR cmd, int show)
     }
 
     SetEvent(g_quitEvent);
-    if (watcher) { WaitForSingleObject(watcher, 1000); CloseHandle(watcher); }
+    if (g_watcher) { WaitForSingleObject(g_watcher, 1000); CloseHandle(g_watcher); }
     if (g_kbHook) UnhookWindowsHookEx(g_kbHook);
     if (g_msHook) UnhookWindowsHookEx(g_msHook);
     UnregisterHotKey(g_wnd, HOTKEY_TOGGLE);
