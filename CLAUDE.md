@@ -89,6 +89,8 @@ Boshqa joylar: `app/src/main/assets/` (lug'at, n-gram, blocklist, emoji), `tests
      Bufer o'qilmaydi. Log, analitika yo'q.
      **Yagona istisno:** "Aa" konvertor — faqat foydalanuvchi bosganda belgilangan yoki butun maydon matnini o'qiydi
      (`getExtractedText`); asl matn faqat xotirada, ⌫ bilan bekor qilish uchun keyingi tugmagacha (D-023).
+     "Aa" → "Tekşiriş" (D-058, foydalanuvchi roziligi 2026-10-28): o'sha o'qish; to'liq matn tahlil tugashi bilan tashlanadi,
+     faqat topilgan xato so'zlar va o'rinlari xotirada — Tekşiriş sessiyasi yopilguncha; diskka hech narsa yozilmaydi.
    - Nusxa/kesish/qo'yish — faqat `performContextMenuAction` (ilova o'zi bajaradi), `ClipboardManager` ishlatilmaydi.
    - Qo'pol so'zlar hech qachon o'rganilmaydi; blocklist APK'da faqat xesh ko'rinishida.
 5. **Kod uslubi:** Java, **lambda'siz** (anonim klasslar), izohlar **o'zbekcha**, UI matnlari yangi alifboda (`söz`, `öçiriş`).

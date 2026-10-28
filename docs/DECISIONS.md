@@ -648,3 +648,12 @@ Har yozuv: **sana**, **nima**, **nega**, **rad etilgan variantlar**. Yangi qaror
 - **"Aa" → butun matnni imlo bo'yicha tekshirish:** HA (ruxsat berildi). Shart: faqat foydalanuvchi bosganda, D-023 doirasidagi
   o'qish (belgilangan yoki butun maydon, faqat xotirada), hech narsa saqlanmaydi/o'rganilmaydi; D-023 maqsadi shu bilan kengayadi.
   Keyingi bosqichda product-ideas spetsifikatsiya qiladi.
+
+## D-058 · Foydalanuvchi qarorlari (2026-10-28): Tekşiriş xotirasi, surib yoziş beta, FUTO korpusi
+- **Tekşiriş (2.0 F1):** sessiya davomida topilgan xato so'zlar va ularning o'rni xotirada turadi (D-023 dagi "keyingi tugmagacha"
+  dan uzoqroq) — **rozilik berildi**. Shart: to'liq matn tahlil tugashi bilan tashlanadi, diskka hech narsa yozilmaydi, sessiya
+  yopilganda (✕, maydon almashishi, klaviatura yopilishi) hammasi tozalanadi. CLAUDE.md QAT'IY QOIDA 4 ga qator qo'shildi.
+- **Surib yoziş (2.0 F2):** beta, **standart o'chiq**; eng ehtimolli so'z darhol yoziladi (ongli surish harakati — D-040 ehtimoliy
+  tegish tamoyili), boshqa variantlar takliflar qatorida — D-013 ga istisno sifatida tasdiqlandi.
+- **FUTO Swipe korpusi (MIT):** bir marta yuklab olishga ruxsat — faqat `tests/` da baholash uchun, APK'ga kirmaydi, SHA-256 tekshiruvi bilan.
+- **"Tekşiriş" joyi:** "Aa" tanlovi ichida (product-ideas tavsiyasi).
