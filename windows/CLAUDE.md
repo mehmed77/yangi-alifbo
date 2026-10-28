@@ -19,6 +19,7 @@ Bu fayl va `windows/docs/` — faqat Windows uchun. Joriy holat — yuqoridagi `
 5. **Testsiz "tayyor" deyilmaydi.** Har o'zgarish — `windows-tester` dalili (buyruq chiqishi) bilan.
 6. **D-011 paritet:** `src/engine.c` (`combine`, `is_apostrophe`) = `app/src/main/java/uz/yangialifbo/keyboard/Engine.java`.
    Biri o'zgarsa ikkinchisi ham, ikkala test to'plami bilan (Android qismiga tegish — to'xtash nuqtasi).
+   **Kirill → yangi ham (W-010):** manba — Android `Transliterator.java`; farq topilsa — tuzatma, foydalanuvchiga ayt.
 7. **Parallel Android sessiyasi** (shu repoda bir vaqtda ishlaydi — foydalanuvchi qoidasi 2026-10-28):
    - Android qismiga tegilmaydi: ildizdagi `app/`, `tools/`, `tests/`, `docs/`, `build-apk.sh`, `*.gradle.kts`, Android agentlari.
      (Istisno — faqat foydalanuvchi aytganda.)
@@ -30,7 +31,8 @@ Bu fayl va `windows/docs/` — faqat Windows uchun. Joriy holat — yuqoridagi `
    - **Engine qoidasi o'zgarsa (D-011)** — `engine.c`/`Engine.java` ga tegishdan oldin foydalanuvchiga ayt.
 8. **Reja qoidalari ([[ROADMAP-WINDOWS]], 2026-10-28):** tarmoq-DLL darvozasi (`ws2_32 wininet winhttp urlmon dnsapi` → yig'ish
    to'xtaydi); shaxsiy ma'lumot — DPAPI; tashqi kutubxona — W-qaror + `windows/third_party/` + LICENSE; konvertatsiya faqat
-   `engine.c`, vektorlar `shared/vectors/convert.tsv`; Java ishi — Android sessiyasi uchun alohida prompt. **Har bosqich — alohida
+   `engine.c`, vektorlar `shared/vectors/convert.tsv` (`shared/` egasi — Windows sessiyasi, Android faqat o'qiydi;
+   o'zgarish — W-/D-qaror + foydalanuvchiga xabar, W-009); Java ishi — Android sessiyasi uchun alohida prompt. **Har bosqich — alohida
    `/vazifa`, oxirida TO'XTA va "davom" ni kut;** bosqichlar birlashtirilmaydi. Noaniqlik — so'ra.
 9. Kod uslubi: C99, izohlar o'zbekcha, UI matnlari yangi alifboda (`işlaydi`, `öçiriş`), mavjud zichlik va nomlashga mos.
 

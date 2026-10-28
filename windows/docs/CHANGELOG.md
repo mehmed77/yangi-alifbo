@@ -8,6 +8,7 @@ Format: eng yangisi tepada. Har topshiriq oxirida "Chiqarilmagan" ga yoziladi; v
 ## Chiqarilmagan
 ### Qo'shildi
 - Monorepo: Windows qismi `windows/` da (W-001); docs vault, agentlar jamoasi va `/vazifa` oqimi (W-002); Docker'da yig'ish (W-003).
+- Reja savollariga javoblar: W-009…W-012 (`shared/` egasi, kirill paritet, tugma to'qnashuvi, `.oxt` litsenziyasi).
 - Microsoft Store tayyorlik auditi — `docs/STORE-READINESS.md` (kod o'zgarmagan).
 - **Rozilik oynasi (W-008):** birinçi işga tuşişda nima qiliniši tuşuntiriladi; «Roziman» bosilmaguncha klaviatura kuzatilmaydi
   (hook, UIA, hotkey, tray yo'q); rozilik faqat tugmaning özi bosilganda; «Çiqiş» — dastur yopiladi va avtomatik işga tuşiş öçadi;

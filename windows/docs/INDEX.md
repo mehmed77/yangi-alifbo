@@ -4,7 +4,7 @@ Obsidian'da `windows/docs/` ni vault sifatida oching. Kirish nuqtasi — [[STATE
 
 ## Asosiy
 - [[STATE]] — joriy holat (≤ 1 sahifa, har topshiriqda qayta yoziladi)
-- [[DECISIONS]] — qarorlar W-001… (Android D-raqamlariga havola)
+- [[DECISIONS]] — qarorlar W-001…W-012 (Android D-raqamlariga havola)
 - [[ROADMAP-WINDOWS]] — 0–7 bosqich (foydalanuvchi rejasi), J — joriy ishlar
 - [[CHANGELOG]] — o'zgarishlar tarixi
 - [[STORE-READINESS]] — Microsoft Store tayyorlik auditi (talab · holat · nima qilish · bosqich)
@@ -22,6 +22,7 @@ Obsidian'da `windows/docs/` ni vault sifatida oching. Kirish nuqtasi — [[STATE
 - [[journal/2026-10-28-msix-prototip-siyosat]] — MSIX prototipi fayllari, siyosat loyihasi
 - [[journal/2026-10-28-rozilik-oynasi]] — rozilik oynasi, 3 aylanish
 - [[journal/2026-10-28-roadmap]] — 0–7 bosqichli reja kiritildi
+- [[journal/2026-10-28-reja-savollari]] — reja savollariga javoblar (W-009…W-012)
 
 ## Sayt (public repoga ko'chiriladi)
 - `../site/privacy/index.md` (uz), `en.md` — maxfiylik siyosati loyihasi

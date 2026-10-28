@@ -1,5 +1,5 @@
 # STATE — Windows qismi (2026-10-28, kechqurun)
-Bog'liq: [[INDEX]] · [[DECISIONS]] · [[ROADMAP-WINDOWS]] · [[STORE-READINESS]] · oxirgi: [[journal/2026-10-28-rozilik-oynasi]]
+Bog'liq: [[INDEX]] · [[DECISIONS]] · [[ROADMAP-WINDOWS]] · [[STORE-READINESS]] · oxirgi: [[journal/2026-10-28-reja-savollari]]
 
 ## Versiyalar
 - Windows **1.0.0** (chiqqan, imzosiz). Chiqarilmagan: rozilik oynasi, MSIX prototipi. Android 1.9.0, 2.0 parallel sessiyada.
@@ -20,7 +20,8 @@ Bog'liq: [[INDEX]] · [[DECISIONS]] · [[ROADMAP-WINDOWS]] · [[STORE-READINESS]
 2. **Rozilik oynasi qo'lda sinovi** (M1–M8, M15–M17) — `dist/YangiAlifbo.exe`.
 
 ## Ochiq savollar
-1. ✅ **Reja kiritildi** — [[ROADMAP-WINDOWS]] 0–7 bosqich; STORE-READINESS "Bosqich" ustuni bog'landi. Bosqichlar J1/J2 tugaguncha boshlanmaydi; har bosqich oxirida "davom" kutiladi.
+1. ✅ **Reja kiritildi** — [[ROADMAP-WINDOWS]] 0–7; bosqichlar J1/J2 tugaguncha boshlanmaydi, har bosqich oxirida "davom".
+   ✅ Reja savollariga javob: W-009 `shared/` egasi Windows · W-010 kirill = Android `Transliterator` · W-011 tugma to'qnashuvi · W-012 `.oxt` GPL-3.0.
 2. Siyosat matnini ko'rib chiqish → public `yangi-alifbo-site` repo yaratish va Pages (to'xtash nuqtasi).
 3. To'g'ridan-to'g'ri NSIS EXE imzosiz qoladimi (SmartScreen).
 

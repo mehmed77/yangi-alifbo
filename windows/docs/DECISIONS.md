@@ -67,3 +67,33 @@ Format: `## W-NNN · sarlavha` → Sana, Nima, Nega, Rad etilgan. Yangi qaror ox
 ## W-007 · Windows SDK lokal (Visual Studio 2022 Community), CI yo'q
 - **Sana:** 2026-10-28 (foydalanuvchi qarori)
 - **Nima:** `makeappx`, `signtool`, WACK — lokal Windows SDK. exe yig'ish — Docker (W-003) yoki VS bilan; CI kerak emas.
+
+## W-009 · `shared/` egasi — Windows sessiyasi; Android faqat o'qiydi
+- **Sana:** 2026-10-28 (foydalanuvchi qarori)
+- **Nima:** repo ildizidagi `shared/` (birinchi fayl — `shared/vectors/convert.tsv`) ni Windows sessiyasi yaratadi va yuritadi.
+  Android sessiyasi uni faqat o'qiydi (Java testi). Qoida/vektor o'zgarishi — faqat qaror yozuvi (W- yoki D-) bilan va
+  foydalanuvchiga xabar berib.
+- **Nega:** vektorlarning bitta egasi bo'lsa, ikki sessiya bir faylni bir vaqtda tahrirlamaydi (QAT'IY 7).
+- **Rad etilgan:** `shared/` ni Android yuritishi; vektorlarni har platformada alohida saqlash (paritet buziladi).
+
+## W-010 · D-011 kirillga kengayadi: kirill → yangi = Android `Transliterator`
+- **Sana:** 2026-10-28 (foydalanuvchi qarori)
+- **Nima:** Windows'dagi kirill → yangi alifbo qoidalari Android `app/src/main/java/uz/yangialifbo/keyboard/Transliterator.java`
+  bilan bir xil. **Manba — Android.** Vektorlar (`convert.tsv`) Transliterator xatti-harakatidan olinadi; Windows'da farq
+  topilsa yoki Transliterator'da xato ko'rinsa — o'zimiz tuzatmaymiz, foydalanuvchiga aytamiz.
+- **Nega:** bir matn ikki platformada ikki xil o'girilmasin.
+- **Keyin:** Android `docs/DECISIONS.md` ga D-yozuv (D-011 kengaytmasi) — Android sessiyasi uchun prompt orqali (QAT'IY 7).
+
+## W-011 · Belgilangan matn tugmasi: to'qnashuv tekshiruvi, sozlanadigan
+- **Sana:** 2026-10-28 (foydalanuvchi qarori)
+- **Nima:** 2-bosqichda Ctrl+Shift+Y Edge, Chrome, Word, Telegram Desktop, Excel'da band-bandmasligi tekshiriladi (manba +
+  qo'lda sinov). To'qnashsa — to'qnashmaydigan variant taklif qilinadi (foydalanuvchi tanlaydi). Tugma sozlamalardan
+  o'zgartiriladi (`settings.ini`), `RegisterHotKey` band bo'lsa — xabar, jim ishlamay qolmaydi.
+- **Nega:** global tugma boshqa dastur funksiyasini "o'g'irlamasin".
+
+## W-012 · `.oxt` / Hunspell lug'ati GPL-3.0 bilan tarqatiladi
+- **Sana:** 2026-10-28 (foydalanuvchi qarori)
+- **Nima:** 5-bosqichdagi lug'at GPL-3.0. So'zlar ro'yxati — manba kodning o'zi; uni Android lug'atidan yasaydigan generatsiya
+  skripti ham repoga qo'shiladi. Paketda: `LICENSE` (GPL-3.0), CC BY 4.0 korpuslari atributsiyasi, uz-hunspell muallifi.
+- **Nega:** GPL "afzal ko'rilgan shakl" talabi — ro'yxat va skript ochiq; atributsiya CC BY sharti.
+- **Bosqich boshida:** har manba litsenziyasi Android D-024 bilan solishtiriladi; mos kelmasa — foydalanuvchiga aytiladi.

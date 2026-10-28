@@ -51,7 +51,8 @@ Manba: foydalanuvchi rejasi, 2026-10-28 (matn mazmuni o'zgartirilmagan, tuzilmag
   tutuq (ma'no, san'at); ajratuvchi apostrof (Is'hoq, as'hob — ş EMAS); apostrof variantlari ʻ ʼ ' ‘ ’; kirill: ц (so'z boshi va
   o'rtasi), е (so'z boshida ye), ё ю я ъ ь, ruscha o'zlashmalar (цирк, концерт, район); URL, email, raqam, QISQARTMALAR; aralash matn.
   **linguist** agenti tekshiradi.
-- C testi vektorlarni o'qiydi; Java testi uchun Android'ga prompt.
+- `shared/` ni Windows sessiyasi yaratadi (W-009). Kirill vektorlari Android `Transliterator` dan olinadi (W-010).
+- C testi vektorlarni o'qiydi; Java testi uchun Android'ga prompt (+ D-011 kengaytmasi D-yozuvi).
 - Qo'shimcha (QAT'IY 1, 7): `build.sh` da tarmoq-DLL darvozasi; `windows/docs/ARCHITECTURE.md`, `TESTING.md` yaratiladi.
 - Store: #20, #22, #23, #24, #25, #27, #37.
 - **Qabul:** vektorlar ≥ 300 va linguist xulosasi; C testi vektorlar bilan ishlaydi (hozirgi yadro qamrovida — kirill/eski lotin 1-bosqichda);
@@ -59,14 +60,14 @@ Manba: foydalanuvchi rejasi, 2026-10-28 (matn mazmuni o'zgartirilmagan, tuzilmag
 - → **TO'XTA.**
 
 ## 1 · Matn konvertatsiya yadrosi (C)
-- `engine.c` ga sof funksiyalar: eski lotin → yangi, kirill → yangi, avtomatik aniqlash (aralash matnda ham). UTF-8 va UTF-16.
+- `engine.c` ga sof funksiyalar: eski lotin → yangi, kirill → yangi (= Android `Transliterator`, W-010), avtomatik aniqlash (aralash matnda ham). UTF-8 va UTF-16.
 - Natija doim Unicode **NFC** (ö = U+00F6). Tutuq belgisi sozlanadi: `'` yoki `ʼ` (U+02BC); standart — hozirgi xatti-harakat.
 - **Qabul:** vektorlar bo'yicha paritet 100%; 1 MB matn < 200 ms; jonli yozish (`engine_char`) natijasi o'zgarmagan (37/37).
 - D-011: qoida o'zgarsa — foydalanuvchiga aytiladi, Java tomoni — Android prompti.
 - → **TO'XTA.**
 
 ## 2 · Belgilangan matnni bir tugmada o'girish
-- Global qisqa tugma: standart **Ctrl+Shift+Y**, sozlanadi.
+- Global qisqa tugma: standart **Ctrl+Shift+Y**, sozlanadi; avval to'qnashuv tekshiruvi (W-011).
 - Asosiy yo'l: UI Automation **TextPattern**; bufer ishlatilmaydi.
 - Zaxira yo'l — bufer orqali: standart **O'CHIQ**, sozlamada ogohlantirish bilan yoqiladi; bufer mazmuni saqlanadi va darhol
   tiklanadi, diskka hech narsa yozilmaydi; **W-qaror kerak** (QAT'IY 2 istisnosi).
@@ -96,7 +97,8 @@ Manba: foydalanuvchi rejasi, 2026-10-28 (matn mazmuni o'zgartirilmagan, tuzilmag
 - → **TO'XTA, foydalanuvchi tanlovini kut.**
 
 ## 5 · Imlo lug'atlari va Windows klaviatura tartibi
-- Hunspell lug'ati (uz-UZ, yangi alifbo) Android lug'atidan skript bilan; LibreOffice kengaytmasi `.oxt`, litsenziya GPL-3.0.
+- Hunspell lug'ati (uz-UZ, yangi alifbo) Android lug'atidan skript bilan; LibreOffice kengaytmasi `.oxt`, litsenziya GPL-3.0;
+  ro'yxat + generatsiya skripti repoda, LICENSE va atributsiya (W-012).
 - MS Word bo'yicha HAQQONIY xulosa: o'zbek proofing vositasi bo'lmaganda nima ishlaydi, nima ishlamaydi. Windows Spell Checking
   API provayderi — faqat hisobot.
 - Windows klaviatura tartibi "Özbek (yangi alifbo)": LANGID 0x0443; AltGr+S/C/O/G → ş/ç/ö/ğ, katta harflar Shift bilan; `.klc`
@@ -129,13 +131,13 @@ Manba: foydalanuvchi rejasi, 2026-10-28 (matn mazmuni o'zgartirilmagan, tuzilmag
 1) Nima qilindi (fayllar). 2) Test natijalari: raqamlar, paritet foizi. 3) privacy-guard xulosasi.
 4) Foydalanuvchi qo'lda tekshiradigan 3–7 qadam. 5) Ochiq savollar va xavflar.
 
-## Reja bo'yicha ochiq savollar (bosqich boshlanganda so'raladi — QAT'IY 8)
-- **0:** `shared/` — repo ildizida yangi papka (Windows ham, Android ham emas). Uni Windows sessiyasi yaratadimi, Android uni
-  o'qishga roziligi prompt orqali so'raladimi?
-- **0/1:** vektorlarda kirill → yangi (masalan `е` so'z boshida `ye`, `ц`) — bu Android `Transliterator` qoidalari bilan mos kelishi
-  kerakmi (D-011 kengayadi) yoki faqat Windows'ning yangi funksiyasimi?
-- **2:** Ctrl+Shift+Y ba'zi ilovalarda band bo'lishi mumkin — to'qnashuv ro'yxati 2-bosqich tadqiqotida.
-- **5:** Android lug'ati manbalari litsenziyalari (Android D-024) GPL-3.0 `.oxt` bilan mosligi — 5-bosqich boshida tekshiriladi.
+## Reja bo'yicha savollar — javob berildi (2026-10-28)
+- **0:** `shared/` egasi — Windows sessiyasi; Android faqat o'qiydi; o'zgarish — qaror yozuvi + xabar → **W-009**.
+- **0/1:** kirill qoidalari = Android `Transliterator` (D-011 kengayadi, manba Android, farq — foydalanuvchiga) → **W-010**.
+- **2:** Ctrl+Shift+Y — Edge, Chrome, Word, Telegram, Excel'da tekshiriladi; to'qnashsa — muqobil taklif; sozlanadi → **W-011**.
+- **5:** `.oxt` GPL-3.0; so'zlar ro'yxati + generatsiya skripti repoda; LICENSE, CC BY 4.0 atributsiyasi, uz-hunspell muallifi → **W-012**.
+
+## Ochiq
 - **7:** TSF qo'shilsa hook rejimining Store'dagi o'rni (zaxira) — 7a dizaynida.
 
 ## Kutayotgan g'oyalar (bosqichga biriktirilmagan)
