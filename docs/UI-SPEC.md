@@ -33,7 +33,8 @@ Kontrast `UiTest.checkTheme` da tekshiriladi (matn/tugma va hint/tugma); yuqori 
 | **O'chiq tugma** (parol maydonida Nusxa/Kesiş) | yozuv `hint` 40% shaffoflikda; bosilmaydi |
 | Maslahat va "◀ ▶" (takliflar qatori) | `hint` |
 | Taklifdagi o'zgargan harf (1.9.0 F3) | `DiffMarks.color` — `accent`, fon ustida ≥ 4.5:1 (`DiffMarksTest`) + 2dp chiziq |
-| "Aa" yo'nalishlari tanlovi | `keySpecial` fonli 3 tugma |
+| "Aa" yo'nalishlari tanlovi | `keySpecial` fonli 3–4 tugma (birinchisi — Tekşiriş) |
+| Tekşiriş qatori (2.0 F1) | fon `bg`, tuzatish `text` qalin + `DiffMarks.color`; `‹`/`›` yo'q bo'lsa — `hint`; `✕` — `hint` |
 
 Yangi mavzu qo'shilsa ham o'chiq holat alohida rang talab qilmaydi — `hint` dan hosil qilinadi.
 
@@ -84,7 +85,9 @@ Boşqalar: ?123 , . [   böşliq 🌐   ] extra ⏎
 
 ## Takliflar qatori holatlari (ustuvorlik tartibida)
 0. **Emoji qidiruvi** (1.6.0 F3) — eng ustun; pastdagi "Emoji qidiruvi" bo'limi.
-1. Tanlov ("Aa" bosib turilganda): `Ўзбекча · Yangi lotin · Eski: oʻ sh`.
+0½. **Tekşiriş** (2.0 F1) — pastdagi "Tekşiriş" bo'limi.
+1. Tanlov: matn allaqachon yangi alifboda ("Aa" bosildi) — `Tekşiriş · Ўзбекча · Eski: oʻ sh`; "Aa" bosib turilganda —
+   `Tekşiriş · Ўзбекча · Yangi lotin · Eski: oʻ sh` (320dp da ham sig'adi: yozuv 15 → 10dp gacha qisqaradi).
 2. Maslahat: `sh → ş · ⌫ — bekor`, `⌫ — asl holiga qaytariş`, bo'sh joyda surish paytida `◀ ▶`.
 3. Raqam (kursor `1250000|` dan keyin, 1.4.0): [so'z bilan, qalin, 72% — 17→11dp, sig'masa `…`] [`(…) söm` — `keySpecial` fonli
    tugma, 28%]. Kasrda (`350000,50`) — faqat o'ng tugma, butun qator. ru: `(…) сум`, uzc: `(…) сўм`, en: `( … )`.
@@ -98,6 +101,27 @@ Boşqalar: ?123 , . [   böşliq 🌐   ] extra ⏎
    segmentlarga bo'linib chiziladi. O'chirilgan harf ko'rsatilmaydi. Belgisiz: sof davom, katta-kichik harf, boshqa yozuv, keyingi
    so'z bashorati, emoji, tinish maslahati. `togri` → t<u>ö</u><u>ğ</u>ri, `rahmt` → rahm<u>a</u>t.
 5. Asboblar: Emoji · Tahrirlaş · Aa · Bir qöl · Sozlamalar · Yaşiriş.
+
+## Tekşiriş (2.0 F1, `Proofreader`, `ProofSession`, `CandidateView.setProof`)
+"Aa" tanlovidagi **Tekşiriş**: belgilangan matn yoki butun maydon tekshiriladi (fon oqimi; ≥ 300 ms — maslahat `Tekşirilmoqda…`,
+har qanday tugma — bekor). Topilgan xatolar birma-bir:
+```
+[ ‹ 2/5 ][      kitobimd[a]      ][  ›  ][  ✕  ]
+   20%            50%                15%    15%
+```
+- Chap: `‹ 2/5` (15 → 10dp; oldingi yo'q bo'lsa `hint` rangida). O'rta: tuzatish — **qalin** 17dp (sig'masa 10dp gacha), o'zgargan/qo'shilgan
+  harflar `DiffMarks` belgisi bilan (`,`, `-`, `?` ham). `›` — 22dp (oxirgi xatoda `hint`). `✕` — `Icons.CLOSE`. Bo'luvchi chiziqlar `divider`.
+- Joriy xato so'z ilovaning o'zida **belgilanadi** (`setSelection`) — ko'p muharrirlar o'sha joyga aylantiradi.
+- O'rta — tuzatish qo'llanadi va keyingisiga; o'rtani bosib turish — muqobillar (≤ 3, tanlov tugmalari, `keySpecial`); `›` — o'tkazish;
+  `‹` — oldingi (qo'llangani `✓ kitobimda` ko'rinishida, bosilsa — keyingisi); `✕` — tugatish. Tuzatishdan keyin darhol ⌫ — o'sha
+  tuzatish qaytadi (ketma-ket ⌫ — oldingilari ham).
+- Har qanday boshqa tugma (harf, böşliq, ⌫ tuzatishdan keyin emas) — belgilash so'z oxiriga yig'iladi (so'z o'chib ketmaydi), sessiya
+  tugaydi, keyin tugma odatdagidek ishlaydi. Boshqa joyga bosish (kursor ko'chdi), maydon almashishi, klaviatura yopilishi — sessiya tugaydi.
+- Maslahatlar: `Xato topilmadi`, `Tayyor: 4 tuzatildi, 1 ötkazildi` (+ `· ⌫ — qaytariş`), `Matn özgargan — qayta tekşiriş` (ilova matnni
+  o'zgartirgan), `Bu ilova matnni bermadi — kerakli qismni belgilab, qayta bosing`, `Faqat kursor atrofi tekşirildi` (> 10 000 belgi),
+  `Lug'at yuklanmoqda — birozdan keyin qayta bosing`.
+- TalkBack: o'rta — "Xato 2 dan 5: kitobimdq. Tuzatiş: kitobimda, özgariş: a"; tugmalar "Oldingi xato", "Keyingi xato", "Yopiş".
+- Parol/email/URL/raqam maydonlarida "Aa" (demak Tekşiriş ham) ishlamaydi.
 
 ## Emoji qidiruvi (1.6.0 F3, `EmojiSearch`)
 Emoji panelining pastki qatori: `[ABC 1.5] [🔍 1.3] [  böşliq 3.7  ] [⌫ 1.5]` (🔍 — `Icons.SEARCH`, `EmojiView.SEARCH` kodi).

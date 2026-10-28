@@ -7,6 +7,26 @@ Format: eng yangisi tepada. Har vazifa oxirida "Chiqarilmagan" bo'limiga yozing;
 
 ## Chiqarilmagan
 ### Qo'shildi
+- **★ "Aa" → Tekşiriş (2.0 F1, `Proofreader` + `ProofSession`, D-057/D-058):** butun maydon (yoki belgilangan bo'lak) matni oflayn imlo va
+  tinish bo'yicha tekshiriladi — Telegram/portal/SMS da, yuborishdan oldin. "Aa" tanlovining birinchi bandi: matn allaqachon yangi alifboda —
+  **[Tekşiriş] [Ўзбекча] [Eski: oʻ sh]**, "Aa" bosib turilsa — **[Tekşiriş] [Ўзбекча] [Yangi lotin] [Eski: oʻ sh]**. Topilgan xatolar
+  takliflar qatorida birma-bir: **[‹ 2/5] [kitobimd·a·] [›] [✕]**, joriy xato so'z ilovaning o'zida belgilanadi (`setSelection`); o'rtani
+  bosish — tuzatish va keyingisi, bosib turish — muqobillar, darhol ⌫ — oxirgi tuzatish qaytadi, boshqa tugma — belgilash so'z oxiriga
+  yig'iladi va sessiya tugaydi. Tuzatish faqat bosilganda (D-013, "hammasini tuzat" yo'q); qo'llashdan oldin belgilangan bo'lak `found` bilan
+  solishtiriladi (ilova matnni o'zgartirgan bo'lsa — "Matn özgargan — qayta tekşiriş"). Yangi til ma'lumoti yo'q — mavjud qatlamlar bitta
+  tekshiruvga yig'ildi: aralash yozuv (`fixMixed`), apostrofsiz tiklash (`TextRestorer`, butun matn Viterbi), opechatka (`SpellLogic` +
+  `ErrorModel`), morfologik (`MorphFix`, tayyor matnda faqat so'z oxiridagi tahrir), tushib qolgan bo'sh joy (`SpaceSplit`), tinish
+  (`PunctHints`: vergul, `3-sinf`, `bormi?`) va **yangi qoida — ajralib qolgan qo'shimcha** (`kitob ni` → `kitobni`, `Toşkent da` →
+  `Toşkentda`; `400 dan`, `BMT ning` — tegilmaydi). Tillar: Özbekça — hammasi; Ўзбекча — tiklash, aralash yozuv, tinish; Русский/English —
+  opechatka, bo'linish, aralash yozuv, tinish (ru). Oflayn (`tests/ProofEval.java` A, Leipzig D-041 3 × 1000 gap, ~5% sun'iy xato, 13 tur):
+  toza matnda yolg'on belgi **0.88%** token (mezon ≤ 1.0% ✔; tur bo'yicha TYPO 0.43, RESTORE 0.31, MORPH 0.06, SPLIT 0.06, PUNCT 0.01%),
+  topish **61.3%** (≥ 60 ✔), birinchi taklif to'g'ri **89.6%** (≥ 70 ✔), top-3 94.0%; chat 200 gap: topish 85.4%, yolg'on 7 belgi — yettalasi
+  ham rasmiy imlo bo'yicha haqiqiy xato (`qöngiroq` → `qönğiroq`). Tezlik (JDK, qizigan): 1000 so'z chat ~17–40 ms, Leipzig ~35 ms.
+  **Maxfiylik:** o'qish faqat D-023 doirasida (bosilganda, parol/email/URL/raqam maydonida yo'q); to'liq matn tahlil tugashi bilan
+  tashlanadi, sessiyada faqat topilgan bo'laklar, o'rni va takliflar (≤ 200) — ✕, maydon almashishi, klaviatura yopilishida tozalanadi;
+  diskka/log'ga hech narsa, hech narsa o'rganilmaydi, shaxsiy so'zlar faqat o'qiladi (D-032 shartlari). Testlar: `tests/ProofreaderTest.java`,
+  `tests/ProofSessionTest.java` (1000 tasodifiy matn × barcha tuzatishlar — found 100% mos, undo → asl matn bayt-bayt); B/C korpuslari
+  uchun shablon `tests/data/proof_uz.tsv` (linguist to'ldiradi). `TextRestorer.model(...)` — "Aa" va Tekşiriş uchun bitta adapter.
 - **Aqlli tuzatish tartibi (2.0 F3, `ErrorModel`):** tuzatish nomzodlari endi odamlar tushunib adashadigan juftlarni ham hisobga oladi
   (noisy channel kanal modelining sodda, qo'lda tuzilgan shakli — Kernighan va b. 1990, Brill & Moore 2000): Özbekça/Ўзбекча
   q↔k, i↔e, o↔u, qo'shaloq harf (`xudi` → `xuddi`, `tallab` → `talab`), ng↔n; Русский urg'usiz е↔и, а↔о, qo'shaloq undosh, ь;

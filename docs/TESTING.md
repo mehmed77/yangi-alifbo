@@ -1280,6 +1280,102 @@ ko'rinmaydi); `RecorrectEval` (a) opechatka top-1 uz 73.9/75.5/77.5 → 73.9/75.
 holatlari) o'rtacha/p95 ON va OFF farqi ≤ 0.01 ms (uz p95 0.231–0.446 ms; OFF birinchi o'lchangani uchun ON biroz tezroq chiqadi —
 o'lchash tartibi), `PredictEval` o'rtacha 4 tilda o'zgarmadi; APK: `ErrorModel` ~1.5 KB.
 
+### ★ "Aa" → Tekşiriş (2.0 F1, `Proofreader`, `ProofSession`)
+Qo'lda (telefonda):
+- [ ] **Telegram**: `Hurmatli ustoz ertaga darsga kelolmayman çunki kitobimdq vazifa qolgan togri tuşunasiz degan umiddaman. 3 sinf bilan
+      uçraşuv bormi.` → "Aa" (matn yangi alifboda — tanlov chiqadi) → **Tekşiriş** → 5 xato: `, çunki` · `kitobimda` · `töğri` · `3-sinf` ·
+      `bormi?`; har birida xato so'z ilovada belgilanadi, o'rta — tuzatadi va keyingisiga o'tadi, `›` — o'tkazadi, `‹` — qaytadi (`✓ …`),
+      oxirida `Tayyor: N tuzatildi, M ötkazildi`. Telegram `getExtractedText` bermasa — maslahat chiqadi; matnni belgilab qayta bosing.
+- [ ] Tuzatishdan keyin darhol ⌫ — o'sha tuzatish qaytadi (yana ⌫ — oldingisi); xato belgilangan paytda harf bosilsa — belgilash so'z
+      oxiriga yig'iladi, harf so'zdan keyin yoziladi (so'z o'chmaydi); boshqa joyga bosilsa — qator yopiladi.
+- [ ] O'rtani bosib turish — muqobillar (`iltmos` → `iltimos …`), tanlangani qo'llanadi. `✕` — qator yopiladi, belgilash yig'iladi.
+- [ ] **Chrome**: manzil qatori (URL) — "Aa" xira, ishlamaydi; sahifadagi oddiy matn maydonida — ishlaydi. **Gmail**: xat matni (uzun,
+      ko'p qatorli) — tekshiradi; mavzu maydoni — ishlaydi; qabul qiluvchi (email) — "Aa" ishlamaydi. Parol maydoni — "Aa" yo'q.
+- [ ] **Uzun matn** (> 10 000 belgi, masalan nusxalangan maqola): `Faqat kursor atrofi tekşirildi`; belgilangan qismi — to'liq.
+- [ ] Belgilanmaydi: `Dilnoza`, `Telegramdagilarga`, `ok`, `meeting`, `o'g'il` (eski alifbo), `https://…`, `@nik`, `#teg`, `400 dan`, `BMT`,
+      ≥ 2 marta yozilgan shaxsiy so'z. Ўзбекча matn: `кандай ахвол` → `қандай`, `Тoшкент` (lotin o) → `Тошкент`, `, лекин`.
+- [ ] Tuzatilgan so'zlar o'rganilmaydi ("Klaviatura nimani biladi" ro'yxatida paydo bo'lmaydi); inkognito maydonda ham ishlaydi, shaxsiy
+      so'zlar ishlatilmaydi.
+- [ ] TalkBack: o'rta — "Xato 2 dan 5: kitobimdq. Tuzatiş: kitobimda, özgariş: a"; "Oldingi xato", "Keyingi xato", "Yopiş".
+- [ ] 320dp ekran: 4 tanlov (`Tekşiriş · Ўзбекча · Yangi lotin · Eski: oʻ sh`) sig'adi; Tekşiriş qatori o'qiladi.
+- [ ] **Android 5 tezligi**: 1000 so'zli matn ≤ 3 s (mo'ljal ≤ 500 ms), UI qotmaydi (fon oqimi); tahlil paytida tugma bosilsa — bekor,
+      `Tekşirilmoqda…` yo'qoladi.
+
+Avtomatik: `tests/ProofreaderTest.java` (xarita Source: ustunlik, KIND_ON, bekor qilish, MAX_ISSUES, takliflar tozaligi; haqiqiy paket: ROADMAP
+misoli aynan 5 masala, belgilanmaydiganlar, JOIN chegaralari, shaxsiy so'z, 300 tasodifiy matn invariantlari, 15 000 belgi, uzc/ru/en, tezlik),
+`tests/ProofSessionTest.java` (siljish, undo, chegaralar; 1000 tasodifiy matn × barcha tuzatishlar: `found` 100% mos, undo → asl matn),
+`tests/Release200ProofTest.java` (tester: kesh kaliti — gap boshi/defis, apostrof turlari `' ʻ ʼ ‘ ’ \``, NBSP, `\n`/CRLF, `12 345 yil`,
+`bormi...`, `u ga`/`bu da`/`men ga`, uzc/ru/en, juda uzun so'z, bekor qilish qisman natija bermaydi, KIND_ON hammasi o'chiq, `window()`
+300 tasodifiy matn, ProofSession 2000 × 40 tasodifiy prev/next/apply/undo — bo'sh va qo'shni tuzatishlar bilan).
+
+Qo'shimcha qo'lda (tester, 2.0 F1 kod o'qishidan):
+- [ ] Tuzatishdan keyin ⌫ ni **bosib turish**: 1-bosish — oxirgi tuzatish qaytadi va so'z belgilanadi; takror (`onDeleteRepeat`) — belgilash
+      yig'iladi va qaytarilgan so'z harfma-harf o'chadi. Kutilgan xatti-harakatmi — qaror qiling.
+- [ ] Matnda apostrofsiz so'z (`togri`) yoki eski alifbo bo'lsa, "Aa" ni **qisqa** bosish — matn darhol o'giriladi/tiklanadi, Tekşiriş tanlovi
+      chiqmaydi (faqat bosib turishda). ROADMAP misoli aynan shunday matn — qisqa bosishda nima bo'lishini tekshiring.
+- [ ] O'rtani bosib turish → muqobillar ochiq → ⌫: oxirgi tuzatish qaytadi, muqobillar yo'qoladi, Tekşiriş qatori qaytadi; keyingi o'rta
+      bosish to'g'ri masalaga qo'llanadi.
+- [ ] Tuzatish bitta bo'lgan masalada o'rtani bosib turish — hech narsa bo'lmaydi (bosish ham qo'llanmaydi), qo'yib yuborgandan keyin
+      oddiy bosish ishlaydi.
+- [ ] **Chrome/WebView** maydoni (masalan, sayt formasi): tuzatish va ⌫ bilan qaytarish — `setSelection` + `getSelectedText` bitta batch ichida;
+      "Matn özgargan" yolg'on chiqmasin, boshqa so'z almashmasin.
+- [ ] Xato belgilangandan keyin 0.7 s ichida matnning boshqa joyiga bosish — sessiya yopilmasligi mumkin; keyin o'rta bosilsa, tuzatish baribir
+      to'g'ri joyga qo'llanadi (yoki "Matn özgargan"), boshqa joy buzilmaydi.
+- [ ] Yakun (`Tayyor: …`) ko'rsatilgan holda boshqa joyga bosish — sessiya yopiladi; `Tayyor` yozuvi qancha turishini tekshiring.
+
+**Oflayn baholash** — `tests/ProofEval.java` (`run_tests.sh` ga kirmaydi; D-041):
+```
+javac -encoding UTF-8 -d build/eval <CORE> $K/SpellLogic.java $K/TextRestorer.java $K/PunctHints.java $K/Proofreader.java $K/ProofSession.java tests/ProofEval.java
+java -cp build/eval uz.yangialifbo.keyboard.ProofEval A app/src/main/assets uzb_community_2017-sentences.txt 1000 1,2,3 [misollar]
+java -cp build/eval uz.yangialifbo.keyboard.ProofEval B app/src/main/assets tests/data/proof_uz.tsv dev|test
+java -cp build/eval uz.yangialifbo.keyboard.ProofEval C app/src/main/assets <sharhlar.txt> build/proof_c_review.tsv 1000 200
+java -cp build/eval uz.yangialifbo.keyboard.ProofEval Cscore build/proof_c_review.tsv
+#   tajriba: -Dmorph.last=N, -Doff=MORPH,SPLIT, -Dshowkind=TYPO
+```
+**A (sun'iy, 2026-10-28):** Leipzig ajratilgan qismi (gap % 25 == 0), kirill → yangi lotin (tutuq ʼ), 3 urug' × 1000 gap; har gapga 0–3 xato
+(~5% token, ehtimoliy yaxlitlash), tur ulushi: qo'shni tugma 20, tushish 15, qo'shaloq 8, o'rin 5, apostrofsiz/diakritikasiz (ö ğ ş ç ʼ —
+so'zdagi hammasi) 15, x↔h q↔k 8, -lik↔-liq -ga↔-ka/qa 5, yopishgan 5, ajralgan qo'shimcha 4, vergul 6, defis 3, savol 3, gomoglif (lotin
+so'zda kirill о а е) 3%; mavjud joy bo'lmasa boshqa tur tanlanadi (Leipzig'da vergul/savol joylari kam). Xato so'z — kichik harfli, ≥ 3 harf,
+raqam/defis yopishmagan. **Oltin rasmiy imloga keltirildi:** tartib son defisi (`2009 yil` → `2009-yil`, 223 joy — D-052, korpus odati qoida
+emas); boshqa hech narsa o'zgartirilmadi. "Topildi" — masala xato oralig'ini kesadi; "top-1" — `fixes[0]` qo'llansa matn aynan shu xato
+tuzatilgan matnga teng; "aniqlik" — shikastlangan matndagi masala biror xatoni kesadi.
+
+| Xato turi (Leipzig, 3 × 1000) | n | topildi | top-1 | top-3 |
+|---|---|---|---|---|
+| qo'shni tugma | 496 | 54.8% | 87.9% | 91.9% |
+| harf tushishi | 376 | 44.7% | 63.7% | 83.3% |
+| qo'shaloq/ortiqcha | 208 | 58.2% | 98.3% | 99.2% |
+| o'rin almashuvi | 138 | 58.7% | 82.7% | 93.8% |
+| apostrofsiz/diakritikasiz | 375 | 78.4% | 98.3% | 98.3% |
+| fonetik x↔h q↔k | 189 | 58.2% | 88.2% | 91.8% |
+| qo'shimcha moslashuvi | 68 | 17.6% | 75.0% | 75.0% |
+| yopishgan so'z | 126 | 69.8% | 93.2% | 93.2% |
+| ajralgan qo'shimcha | 77 | 100% | 100% | 100% |
+| vergul / defis / savol | 4 / 13 / 1 | 100% | 100% | 100% |
+| gomoglif | 76 | 100% | 100% | 100% |
+| **jami** | 2147 | **61.3%** | **89.6%** | **94.0%** |
+
+- **Toza matn (xatosiz nusxa) yolg'on belgi: 0.88%** token (43 524) — TYPO 0.43, RESTORE 0.31, MORPH 0.06, SPLIT 0.06, PUNCT 0.01, JOIN 0,
+  MIXED 0%. Bu raqam yuqori chegara: Leipzig community korpusida haqiqiy xatolar ko'p (`xamma`, `xam`, `uziga`, `fakat`, `bulsa`, `axvol`),
+  ular ham "yolg'on" sanalgan. Chat (200 gap, 640 token): 7 belgi = 1.09% — **yettalasi ham rasmiy imlo bo'yicha haqiqiy xato** (`qöngiroq` ×4
+  → `qönğiroq`, `sağindim` → `soğindim`, `sağayib` → `soğayib`, `Oğlingiz` → `Öğlingiz`), haqiqiy yolg'on 0.
+- Aniqlik (shikastlangan matn): TYPO 79.6%, RESTORE 70.6%, SPLIT 77.5%, JOIN 97.5%, MIXED 100%, PUNCT 81.8% (22; 4 "yolg'on" — korpusda
+  `lekin`/`balki` oldidagi tushib qolgan vergul, qoida bo'yicha to'g'ri belgi), MORPH 52.0% (50).
+- So'z opechatkasi: asl so'z lug'atda (f > 0) — topildi 65.3% (mezon 80% ✘), top-1 84.5%; lug'atda yo'q — 6.9%. Topilmaganlar: opechatka
+  boshqa lug'at so'ziga aylangan (124 ming so'zning ~78 mingi f = 0 imlo yozuvlari — real-word xato, doirada emas) yoki `SpellLogic` konservativ
+  qoidasi (nomzod f < 10, o'zak + qo'shimcha ko'rinishi).
+- Apostrofsiz/diakritikasiz 78.4% (mezon 90% ✘): `ş → s`, `ç → c` tushishi ham shu turda (TextRestorer faqat belgi qo'shadi, `s` → `ş`
+  skeletda yo'q) va f = 0 yozilgan shakl to'smasligi uchun variant ≥ 3 sharti (D-048).
+- MORPH: cheklovsiz (yozish paytidagi MorphFix) — yolg'on 0.42%, aniqlik 41% (lug'atda yo'q to'g'ri so'zlar: `xonadondan → xonadandan`,
+  `forumda → borumda`); tayyor matnda tahrir faqat oxirgi 2 harfda (`MORPH_LAST`) — yolg'on 0.06%, aniqlik 52%, topish +1.1 pp.
+  Panjara (1 urug'): birinchi farqli harf ≥ 1/3, o'zak f ≥ 100/200/1000, faqat dum — aniqlik 38–50% dan oshmadi.
+- Tezlik (JDK 21, qizigan): Leipzig 1000 so'z ~35 ms (spell 27 ms — noma'lum tokenlar Corrector'da), chat ~17–40 ms; ProofEval bo'laklari
+  (shikastlangan, sovuq JIT bilan) o'rtacha 76 ms, p95 163 ms (mezon p95 ≤ 300 ✔). `ProofreaderTest` 1000 so'z o'rtacha 41 / p95 53 ms.
+- **C (haqiqiy, oltinsiz; 2026-10-28, `tools/.cache/uz_UZ_negative.txt` 1000 gap):** 7 405 token, 384 belgi = 5.2 / 100 token (TYPO 271,
+  RESTORE 45, SPLIT 36, PUNCT 19, MORPH 7, JOIN 6). Sharhlar so'zlashuv va eski/aralash alifboda (`kop`, `boladi`, `malumot`) — belgilarning
+  aksariyati haqiqiy xato. 200 belgilik namuna `build/proof_c_review.tsv` da — **linguist baholashi kerak** (`Cscore`, mezon ≥ 70%).
+- **B** — `tests/data/proof_uz.tsv` hozircha faqat shablon (format va mezonlar sarlavhada) — linguist 300 xatoli + 200 "qiyin to'g'ri" gap yozadi.
+
 ### 1.8.0 integratsiya: F1 + F2 + F3 (tester, 2026-10-27)
 - [ ] English + Özbekça: `bordim lekin` → o'rtada faqat `lekin` (CrossLang), vergul maslahati yo'q; bosilgach `bordim lekin ` + Özbekça —
       vergul maslahati qaytmaydi (hozirgi xulq; vergul kerak bo'lsa foydalanuvchi qo'lda qo'yadi).

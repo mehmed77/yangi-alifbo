@@ -5,7 +5,8 @@ Bog'liq: [[DECISIONS]] · [[CHANGELOG]] · [[TESTING]] · [[ROADMAP]]
 Klaviatura bitta jarayonda ishlaydi: `AlifboIME` (InputMethodService) va `SetupActivity`. Hech qanday XML layout yo'q —
 `KeyboardView`, `CandidateView`, `EmojiView` Canvas'da o'zi chiziladi. Android'ga bog'liq bo'lmagan mantiq
 (`Engine`, `TypingLogic`, `Suggester`, `Predictor`, `Corrector`, `PersonalWords`, `PersonalPhrases`, `NgramModel`,
-`Blocklist`, `SecureFile`, `EmojiData`, `EmojiRecents`, `Layouts`, `Theme`, `Transliterator`, `Fields`, `UzMorph`, `Suffixes`, `MorphFix`, `TapFilter`, `ErrorModel`) oddiy JDK bilan
+`Blocklist`, `SecureFile`, `EmojiData`, `EmojiRecents`, `Layouts`, `Theme`, `Transliterator`, `Fields`, `UzMorph`, `Suffixes`, `MorphFix`, `TapFilter`, `ErrorModel`,
+`Proofreader`, `ProofSession`) oddiy JDK bilan
 test qilinadi (`tests/`).
 
 ## Ko'rinish (oyna tuzilishi)
@@ -37,7 +38,7 @@ keyingi tugma ⌫ bo'lsa va kursor joyida bo'lsa `undoConvert()` asl matnni qayt
 `onCursor(steps)` (har 9dp — bitta belgi; 14dp chegara — `CursorDrag`, sof klass). Surish rejimida `onCursorDrag(true)` —
 takliflar qatorida va bo'sh joy tugmasida `◀ ▶`, har qadamda tebranish; sozlama `space_cursor`. Bir qo'l rejimi: tugmalar kenglikning 84% ida, bo'sh chetda ⇄ va ⤢.
 "Aa" bosib turilsa (`onToolLong`) yoki matn allaqachon yangi alifboda bo'lsa (`CONV_SAME`) — `CandidateView.setChoices`:
-Ўзбекча · Yangi lotin · Eski lotin → `convertField(mode)` → `Transliterator.convert(s, mode, tutuq)` (D-030).
+Tekşiriş · Ўзбекча · (Yangi lotin — faqat bosib turishda) · Eski lotin → `convertField(mode)` → `Transliterator.convert(s, mode, tutuq)` (D-030).
 Butun matnni tiklash (1.7.0 F1): `convertField` ikkala tarmoqda `restoreText(orig, mode, cur)` ni chaqiradi. Özbekça faol, lotin
 matn (`TextRestorer.mostlyScript`), `TO_NEW`/`TO_OLD` → `convert(orig, TO_NEW)` → `TextRestorer.restore(…, Lang.UZ, lp.skel, model)`
 (eski lotin — natija yana `TO_OLD`); Ўзбекча faol, kirill matn, `TO_NEW`/`TO_CYRILLIC` → avval kirillda `restore`, keyin `convert`.
@@ -50,6 +51,34 @@ Chiqish: ajratgichlar bayt-bayt, tiklangan so'z `Suggester.matchCase(form, token
 (o'zgargan so'z ichida — so'z oxiri). Model adapteri (`restoreModel`) faqat o'qiydi: lug'at, n-gram, blocklist (`blockRude`),
 shaxsiy so'zlar ("eslab qolish" yoqiq va inkognito emas). Maslahat: `N söz tiklandi · ⌫ — qaytariş`. Yangi o'qish yo'q (D-023
 dagi o'sha `getExtractedText`), `learn` chaqirilmaydi, `MAX_CHARS` = 10 000 dan uzun matn — faqat o'girish.
+Model adapteri endi `TextRestorer.model(dict, ngrams, lang, block, personal)` — "Aa" (`restoreModel`) va Tekşiriş uchun bitta joy.
+**Tekşiriş (2.0 F1, D-057/D-058):** "Aa" tanlovi — `CONV_SAME`: `[Tekşiriş] [Ўзбекча] [Eski]` (`CONVERT_MODES`), bosib turish:
+`[Tekşiriş] [Ўзбекча] [Yangi lotin] [Eski]` (`CONVERT_MODES_ALL`); `choiceModes` qaysi biri ochiqligini eslaydi, `CONV_PROOF` → `startProof()`.
+`startProof`: `convertField` bilan bir xil shart (`convertTool`, `ic`) va o'qish (tanlov — `getSelectedText`, aks holda `getExtractedText`,
+`base = et.startOffset`); `> Proofreader.MAX_CHARS` — `Proofreader.window(text, kursor)` (±5000, so'z kesilmaydi). Fon oqimi `tekşiriş`:
+`hold[0]` dan matnni oladi va havolani tashlaydi, D-032 sharti (`KeystoreCodec.status() == 0`, "eslab qolish", inkognito emas) bilan
+shaxsiy so'zlar, uz faol — `PackStore.forSpell(EN)` ("taniydi", TTL bilan bo'shaydi) → `Proofreader.check(text, new PackSource(...), cancel)`
+→ `main.post`; `proofGen` o'zgargan bo'lsa (bekor, maydon almashdi) natija tashlanadi; ≥ 300 ms — `Tekşirilmoqda…`. Sessiya — `ProofSession`
+(faqat masalalar: `found`, o'rin, takliflar; matnning o'zi yo'q). `showProof`: `setSelection(base + start, base + end)`, `proofSelS/E` eslab
+qolinadi, `CandidateView.setProof("2/5", found, fixes[0], DiffMarks.marks(...), hasPrev, hasNext)`. `onProof`: PREV/NEXT — yurish, APPLY —
+`applyProof(0)` (`beginBatchEdit` → `setSelection` → `getSelectedText(0)` == `found`? → `commitText(fix)` + `session.apply`; aks holda
+`Matn özgargan — qayta tekşiriş`), ALTS — `setChoices(fixes)` (`proofAlts`), CLOSE — `endProof(true)`. `breakChain()` — o'rganish zanjiri
+uziladi, `learn` chaqirilmaydi. ⌫ darhol tuzatishdan keyin — `undoProof()` (`ProofSession.lastApplied` — hozirgi tuzatish bo'lagi tekshiriladi,
+asl bo'lak qaytadi). `onKey` boshida (emoji qidiruvidan keyin): sessiya/tahlil ochiq → ⌫ + `proofUndo` → undo, aks holda `endProof(true)` (biz
+belgilagan so'z oxiriga `setSelection(e, e)` — so'z tasodifan o'chmaydi), keyin tugma odatdagidek. `onLongKey`, `onMoreKey`, `onDeleteRepeat`,
+`onDeleteSwipe`, `onTool` ham `endProof`; `onUpdateSelection` — tanlov `proofSelS/E` dan farq qilsa (o'z tahririmizdan > 700 ms keyin) yopiladi;
+`onStartInputView`, `onFinishInputView`, `onFinishInput`, `onWindowHidden` — `endProof(false)`. `updateSuggestions` sessiya davomida
+takliflarni yozmaydi. Yakun — `Tayyor: N tuzatildi, M ötkazildi` (⌫ — oxirgi tuzatish hali qaytadi), xato yo'q — `Xato topilmadi`.
+`Proofreader.check` (sof): tokenlar — `SpellLogic.tokens`; 1) RESTORE (uz/uzc; eski alifbo yozuvi lotin so'zlarning ≥ 5% ida bo'lsa — yo'q)
+— butun matn `TextRestorer`, har o'zgargan oraliq (`Result.spans/inStart/inEnd/outText`); 2) har token (kesh): MIXED (`fixMixed`) → [yozuvi
+til yozuvi bilan bir xil, `SpellLogic.skip` emas; uzc — shu yerda to'xtaydi] TYPO (`spell` = `SpellLogic.checkAll`, uz faol + en yengil faqat
+taniydi) → [UNSURE, gap o'rtasida bosh harf emas, ≥ 5 harf, `known`/`wellFormed` emas] MORPH (uz; `MorphFix`, tayyor matnda tahrir faqat
+oxirgi `MORPH_LAST` = 2 harfda) → SPLIT (`SpaceSplit`; lug'atda davomi bor — yo'q); 3) JOIN (uz): `t1 t2` orasida aynan bitta bo'sh joy,
+`t2 ∈ UzMorph.DETACHED`, `t1` — ≥ 3 harf, faqat harf, KATTA emas, ma'lum, `t1 + t2` ma'lum yoki `Suffixes.wellFormed`; 4) PUNCT — har so'z
+oxiri (va keyingi `.`) uchun `PunctHints.find(text[p − 100, p))`, keyingi belgi harf/raqam emas; vergul — faqat aniq bog'lovchi (to'ldirish
+emas), defis — raqamlar bilan (`3 sinf` → `3-sinf`), savol — so'z bilan (`bormi.` → `bormi?`); 5) birlashtirish — `KIND_ON`, ustma-ust
+tushsa MIXED > RESTORE > TYPO > MORPH > PUNCT > JOIN > SPLIT, `start` tartibi, ≤ 200. Takliflar: `matchCase`, `found` ga teng emas,
+takrorsiz, ≤ 3, qo'pol so'z (blocklist; yasalgan shaklda o'zagi ham) — hech qachon. Tezlik: 1000 so'z JDK ~17–35 ms (qizigan).
 ⌫ dan chapga surish: `KeyboardView` har 24dp da `onDeleteSwipe(words, false)` → `setSelection` (belgilash);
 qo'yib yuborilganda `done` → `commitText("")`, 0 so'z — bekor. Matn (≤ 100 belgi) surish boshida bir marta o'qiladi
 (`swipeText`, faqat xotirada); parol maydonida ishlamaydi (D-031).

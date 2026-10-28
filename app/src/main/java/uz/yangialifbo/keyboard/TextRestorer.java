@@ -33,6 +33,33 @@ final class TextRestorer {
         String form(String key);              // ko'rinish (Suggester.form, yo'q — key)
     }
 
+    /**
+     * Til paketi bo'yicha Model — faqat o'qiladi ("Aa" va Tekşiriş uchun bitta joy): lug'at, n-gram, qo'pol so'zlar (bl null —
+     * filtr o'chiq), shaxsiy so'zlar (pw null — ishlatilmaydi; ≥ 2 marta yozilgan yoki yashirilgan so'z o'zgartirilmaydi).
+     */
+    static Model model(final Suggester d, final NgramModel g, final Lang lang, final Blocklist bl, final PersonalWords pw) {
+        return new Model() {
+            // Kalit allaqachon norm ko'rinishda (yangi alifbo / kirill) — canonical faqat apostrofli so'zda kerak; "<s>" o'zgarmaydi
+            private String ck(String w) { return w.indexOf('\'') < 0 ? w : lang.canonical(w); }
+            @Override public int freq(String key) { return d.freq(key); }
+            @Override public int count(String prev, String w) { return g.count(ck(prev), ck(w)); }
+            @Override public int total(String prev) { return g.total(ck(prev)); }
+            @Override public long totalFreq() { return d.totalFreq(); }
+            @Override public boolean keep(String key) {
+                return pw != null && (pw.count(key) >= PersonalWords.MIN_COUNT || pw.isHidden(key));
+            }
+            @Override public boolean rude(String key) { return bl != null && bl.isBlocked(key); }
+            @Override public boolean properForm(String key) {
+                String f = d.form(key);
+                return f != null && Character.isUpperCase(f.charAt(0));
+            }
+            @Override public String form(String key) {
+                String f = d.form(key);
+                return f == null ? key : f;
+            }
+        };
+    }
+
     /** Natija: tiklangan matn, tiklangan so'zlar soni va kirish → chiqish joylari xaritasi (kursor uchun). */
     static final class Result {
         final String text;
@@ -54,6 +81,12 @@ final class TextRestorer {
             }
             return Math.max(0, Math.min(text.length(), inputOffset + delta));
         }
+
+        // 2.0 F1 (Proofreader): o'zgargan so'zlar — kirishdagi oraliq va chiqishdagi ko'rinish (restore o'zgarmaydi)
+        int spans() { return changed; }
+        int inStart(int k) { return inS[k]; }
+        int inEnd(int k) { return inE[k]; }
+        String outText(int k) { return text.substring(outS[k], outE[k]); }
     }
 
     private static final int[] NONE = new int[0];
