@@ -21,6 +21,7 @@ import android.view.accessibility.AccessibilityNodeProvider;
  * Takliflar o'rnida vaqtincha: o'rgatuvchi maslahat ("sh → ş · ⌫ — bekor") yoki "Aa" yo'nalishlarini tanlash.
  * Kursor raqamdan keyin bo'lsa — ikki qism: [so'z bilan (≈72%)] [(…) söm] (NumberWords).
  * Emoji qidiruvi (1.6.0 F3) — eng ustun holat: [🔍 so'z|] [6 tagacha emoji] [✕]; so'z faqat ko'rsatiladi (AlifboIME xotirasida).
+ * Tekşiriş (2.0 F1) — undan keyingi: [‹ 2/5] [tuzatish — qalin, o'zgargan harflar belgili] [›] [✕] (setProof).
  */
 final class CandidateView extends View {
 
@@ -33,7 +34,10 @@ final class CandidateView extends View {
         void onNumber(int action);  // setNumber: 0 — raqam so'z bilan almashadi, 1 — "(…) söm" qo'shiladi
         void onEmojiSearchPick(String emoji);   // qidiruv natijasidagi emoji bosildi
         void onEmojiSearchClose();              // qidiruvdagi ✕ — emoji paneliga qaytish
+        void onProof(int action);               // Tekşiriş qatori: PROOF_PREV, PROOF_APPLY, PROOF_NEXT, PROOF_CLOSE, PROOF_ALTS
     }
+
+    static final int PROOF_PREV = 0, PROOF_APPLY = 1, PROOF_NEXT = 2, PROOF_CLOSE = 3, PROOF_ALTS = 4;
 
     static final int TOOL_EMOJI = 0, TOOL_EDIT = 1, TOOL_CONVERT = 2, TOOL_ONE_HAND = 3, TOOL_SETTINGS = 4, TOOL_HIDE = 5;
     /** 0 — ikonka emas, "Aa" yozuvi (kirill/eski lotin → yangi alifbo) */
@@ -49,12 +53,13 @@ final class CandidateView extends View {
             if (pressedSlot < 0) return;
             int slot = pressedSlot;
             boolean tools = toolsShown();
-            String w = tools ? null : wordAt(slot);
+            String w = tools || proofShown() ? null : wordAt(slot);
             longFired = true;
             pressedSlot = -1;
             invalidate();
             if (haptics) performHapticFeedback(HapticFeedbackConstants.LONG_PRESS);
-            if (tools) listener.onToolLong(slot);
+            if (proofShown()) { if (slot == PROOF_APPLY) listener.onProof(PROOF_ALTS); }
+            else if (tools) listener.onToolLong(slot);
             else if (w != null) listener.onHide(w);
         }
     };
@@ -91,6 +96,13 @@ final class CandidateView extends View {
     private static final int SEARCH_MAX_CELLS = 6;
     static final String MARK_SPOKEN = "özgariş";     // TalkBack: o'zgargan harflar oldidan
     static final String SEARCH_PLACEHOLDER = "Emoji qidiriş", SEARCH_EMPTY = "Topilmadi", SEARCH_CLOSE = "Yopiş";
+    // Tekşiriş qatori (2.0 F1): [‹ 2/5 — 20%] [tuzatish — 50%, qalin, DiffMarks] [› — 15%] [✕ — 15%]; counter null — o'chiq.
+    // Faqat ko'rsatish uchun (AlifboIME sessiyasidan) — hech qayerga yozilmaydi.
+    private String proofCounter, proofFound, proofFix;
+    private int[] proofMarks;
+    private boolean proofHasPrev, proofHasNext;
+    private static final float[] PROOF_EDGES = {0f, 0.20f, 0.70f, 0.85f, 1f};
+    static final String PROOF_PREV_NAME = "Oldingi xato", PROOF_NEXT_NAME = "Keyingi xato";
 
     CandidateView(Context c, Listener l) {
         super(c);
@@ -158,6 +170,37 @@ final class CandidateView extends View {
 
     private boolean searchShown() { return searchQuery != null; }
 
+    /**
+     * Tekşiriş qatori: counter ("2/5") null — o'chadi. found — matndagi xato bo'lak (faqat TalkBack uchun), shown — tuzatish
+     * (marks — o'zgargan harflar, DiffMarks). Emoji qidiruvidan past, tanlov va maslahatdan yuqori ustuvorlik.
+     */
+    void setProof(String counter, String found, String shown, int[] marks, boolean hasPrev, boolean hasNext) {
+        proofCounter = counter;
+        proofFound = counter == null ? null : found;
+        proofFix = counter == null ? null : shown;
+        proofMarks = counter == null ? null : marks;
+        proofHasPrev = hasPrev;
+        proofHasNext = hasNext;
+        a11yChanged();
+        pressedSlot = -1;
+        invalidate();
+    }
+
+    private boolean proofShown() { return searchQuery == null && proofCounter != null; }
+
+    private int proofSlotAt(float x) {
+        float f = x / Math.max(1, getWidth());
+        for (int s = 0; s < 4; s++) if (f < PROOF_EDGES[s + 1]) return s;
+        return 3;
+    }
+
+    /** TalkBack: "Xato 2 dan 5: kitobimdq. Tuzatiş: kitobimda, özgariş: a". */
+    private String proofSpeech() {
+        String sp = proofMarks == null || proofMarks.length == 0 ? null : DiffMarks.spoken(proofFix, proofMarks);
+        return "Xato " + proofCounter.replace("/", " dan ") + ": " + proofFound + ". Tuzatiş: " + proofFix
+                + (sp == null ? "" : ", " + MARK_SPOKEN + ": " + sp);
+    }
+
     // Qidiruv qatori geometriyasi: [so'z zonasi 32%] [emoji kataklari: ≥ 38dp, ≤ 6] [✕ 44dp]; 320dp da — 4, 411dp da — 6 katak
     private float searchCloseW() { return 44 * dp; }
     private float searchQueryW() { return getWidth() * 0.32f; }
@@ -196,10 +239,13 @@ final class CandidateView extends View {
         invalidate();
     }
 
-    private boolean numberShown() { return searchQuery == null && choices == null && hint == null && numAction != null; }
-    private boolean toolsShown() { return searchQuery == null && choices == null && hint == null && numAction == null && words.length == 0 && toolbar; }
+    private boolean numberShown() { return searchQuery == null && proofCounter == null && choices == null && hint == null && numAction != null; }
+    private boolean toolsShown() {
+        return searchQuery == null && proofCounter == null && choices == null && hint == null && numAction == null && words.length == 0 && toolbar;
+    }
     private int slots() {
         if (searchShown()) return searchCells() + 2;
+        if (proofShown()) return 4;
         return choices != null ? choices.length : hint != null ? 0 : numberShown() ? 2 : toolsShown() ? TOOL_ICONS.length : SLOTS;
     }
 
@@ -208,6 +254,7 @@ final class CandidateView extends View {
         int n = slots();
         if (n == 0) return -1;
         if (searchShown()) return searchSlotAt(x);
+        if (proofShown()) return proofSlotAt(x);
         if (numberShown()) return numWords == null || x >= getWidth() * NUM_SPLIT ? 1 : 0;
         int slot = (int) (x / (getWidth() / (float) n));
         return slot >= 0 && slot < n ? slot : -1;
@@ -229,6 +276,7 @@ final class CandidateView extends View {
         c.drawColor(theme.bg);
         float h = getHeight();
         if (searchShown()) { drawSearch(c, h); return; }
+        if (proofShown()) { drawProof(c, h); return; }
         if (choices != null) { drawChoices(c, h); return; }
         if (hint != null) { drawHint(c, h); return; }
         if (numberShown()) { drawNumber(c, h); return; }
@@ -349,6 +397,50 @@ final class CandidateView extends View {
         Icons.draw(c, Icons.CLOSE, cx, cy, Math.min(h * 0.4f, 16 * dp), iconPaint);
     }
 
+    /** Tekşiriş qatori: [‹ 2/5] [tuzatish] [›] [✕]; oldingi/keyingi yo'q bo'lsa strelka xira. */
+    private void drawProof(Canvas c, float h) {
+        float w = getWidth(), cy = h / 2;
+        for (int s = 0; s < 4; s++) {
+            if (s != pressedSlot) continue;
+            pressPaint.setColor(theme.keyPressed);
+            rect.set(w * PROOF_EDGES[s] + 4 * dp, 4 * dp, w * PROOF_EDGES[s + 1] - 4 * dp, h - 4 * dp);
+            c.drawRoundRect(rect, 8 * dp, 8 * dp, pressPaint);
+        }
+        // ‹ 2/5
+        float x0 = w * PROOF_EDGES[0], x1 = w * PROOF_EDGES[1];
+        text.setTypeface(regular);
+        text.setTextSize(15 * dp);
+        String left = "‹ " + proofCounter;
+        float size = 15 * dp;
+        while (text.measureText(left) > x1 - x0 - 8 * dp && size > 10 * dp) { size -= dp; text.setTextSize(size); }
+        text.setColor(proofHasPrev ? theme.text : theme.hint);
+        c.drawText(left, (x0 + x1) / 2, cy - (text.descent() + text.ascent()) / 2, text);
+        // tuzatish — qalin, o'zgargan harflar belgili
+        x0 = x1; x1 = w * PROOF_EDGES[2];
+        text.setColor(theme.text);
+        text.setTypeface(medium);
+        size = 17 * dp;
+        text.setTextSize(size);
+        String fix = proofFix == null ? "" : proofFix;
+        while (text.measureText(fix) > x1 - x0 - 12 * dp && size > 10 * dp) { size -= dp; text.setTextSize(size); }
+        float ty = cy - (text.descent() + text.ascent()) / 2;
+        if (proofMarks == null || proofMarks.length == 0) c.drawText(fix, (x0 + x1) / 2, ty, text);
+        else drawMarked(c, fix, proofMarks, (x0 + x1) / 2, ty);
+        // ›
+        x0 = x1; x1 = w * PROOF_EDGES[3];
+        text.setTypeface(regular);
+        text.setTextSize(22 * dp);
+        text.setColor(proofHasNext ? theme.text : theme.hint);
+        c.drawText("›", (x0 + x1) / 2, cy - (text.descent() + text.ascent()) / 2, text);
+        // ✕
+        x0 = x1; x1 = w;
+        iconPaint.setColor(theme.hint);
+        Icons.draw(c, Icons.CLOSE, (x0 + x1) / 2, cy, Math.min(h * 0.4f, 16 * dp), iconPaint);
+        line.setColor(theme.divider);
+        line.setStrokeWidth(dp);
+        for (int s = 1; s < 4; s++) c.drawLine(w * PROOF_EDGES[s], h * 0.3f, w * PROOF_EDGES[s], h * 0.7f, line);
+    }
+
     private void drawHint(Canvas c, float h) {
         text.setColor(theme.hint);
         text.setTypeface(regular);
@@ -439,6 +531,15 @@ final class CandidateView extends View {
             if (slot == searchCells() + 1) return SEARCH_CLOSE;
             return searchEmojiAt(slot);
         }
+        if (proofShown()) {
+            switch (slot) {
+                case PROOF_PREV: return PROOF_PREV_NAME;
+                case PROOF_APPLY: return proofFix;
+                case PROOF_NEXT: return PROOF_NEXT_NAME;
+                case PROOF_CLOSE: return SEARCH_CLOSE;
+                default: return null;
+            }
+        }
         if (choices != null) return slot < choices.length ? choices[slot] : null;
         if (hint != null) return null;
         if (numberShown()) return slot == 0 ? numWords : slot == 1 ? numActionName : null;
@@ -448,6 +549,7 @@ final class CandidateView extends View {
 
     /** TalkBack matni: taklif so'zi + o'zgargan harflar ("töğri, özgariş: ö, ğ" — 1.9.0 F3); boshqa bo'laklar — nomi. */
     private String slotSpeech(int slot, String name) {
+        if (proofShown()) return slot == PROOF_APPLY ? proofSpeech() : name;
         if (searchShown() || choices != null || hint != null || numberShown() || toolsShown() || slot < 0 || slot >= SLOTS) return name;
         int[] m = marksAt(slot);
         String sp = m == null ? null : DiffMarks.spoken(name, m);
@@ -462,6 +564,8 @@ final class CandidateView extends View {
             float cw = searchCellW();
             return new android.graphics.Rect((int) (qw + (slot - 1) * cw), 0, (int) (qw + slot * cw), getHeight());
         }
+        if (proofShown())
+            return new android.graphics.Rect((int) (getWidth() * PROOF_EDGES[slot]), 0, (int) (getWidth() * PROOF_EDGES[slot + 1]), getHeight());
         if (numberShown()) {
             int split = numWords == null ? 0 : (int) (getWidth() * NUM_SPLIT);
             return slot == 0 ? new android.graphics.Rect(0, 0, split, getHeight()) : new android.graphics.Rect(split, 0, getWidth(), getHeight());
@@ -509,6 +613,7 @@ final class CandidateView extends View {
                 else return false;
                 return true;
             }
+            if (proofShown()) { listener.onProof(id); return true; }
             if (choices != null) listener.onChoice(id);
             else if (numberShown()) listener.onNumber(id);
             else if (toolsShown()) listener.onTool(id);
@@ -593,9 +698,43 @@ final class CandidateView extends View {
         return true;
     }
 
+    /** Tekşiriş qatoridagi bosish: ‹ › ✕ va tuzatish; tuzatishni bosib turish — muqobillar (PROOF_ALTS). */
+    private boolean proofTouch(MotionEvent e) {
+        int slot = proofSlotAt(e.getX());
+        switch (e.getActionMasked()) {
+            case MotionEvent.ACTION_DOWN:
+                pressedSlot = slot;
+                longFired = false;
+                handler.removeCallbacks(longPress);
+                if (slot == PROOF_APPLY) handler.postDelayed(longPress, holdWordMs);
+                if (haptics) performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
+                invalidate();
+                return true;
+            case MotionEvent.ACTION_MOVE:
+                if (pressedSlot >= 0 && slot != pressedSlot) { handler.removeCallbacks(longPress); pressedSlot = -1; invalidate(); }
+                return true;
+            case MotionEvent.ACTION_UP: {
+                handler.removeCallbacks(longPress);
+                int p = pressedSlot;
+                pressedSlot = -1;
+                invalidate();
+                if (longFired) { longFired = false; return true; }
+                if (p >= 0 && slot == p) listener.onProof(p);
+                return true;
+            }
+            case MotionEvent.ACTION_CANCEL:
+                handler.removeCallbacks(longPress);
+                pressedSlot = -1;
+                invalidate();
+                return true;
+        }
+        return true;
+    }
+
     @Override
     public boolean onTouchEvent(MotionEvent e) {
         if (searchShown()) return searchTouch(e);
+        if (proofShown()) return proofTouch(e);
         boolean tools = toolsShown(), choose = choices != null, num = numberShown();
         int n = slots();
         if (n == 0) return true;            // maslahat — bosish hech narsa qilmaydi

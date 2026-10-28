@@ -14,12 +14,14 @@ bo'lgan oddiy foydalanuvchilar — maxfiylik birinchi o'rinda (internetsiz, hech
 |---|---|---|
 | `AlifboIME` | InputMethodService: tugmalar, maydon turi, o'rganish, takliflar, emoji paneli | hammasini boshqaradi |
 | `KeyboardView` | Tugmalarni chizadi (soya, ikonkalar), bosish/variantlar oynasi/⌫ takrori, ⌫ dan surib so'z o'chirish, bo'sh joyda kursor surish, bir qo'l rejimi, shift-chord, surib yoziş izi (yig'ish, chizish — faqat xotirada) | `Layouts`, `Icons`, `Theme`, `KeyPopupView`, → `AlifboIME` |
+| `AlifboIME` | InputMethodService: tugmalar, maydon turi, o'rganish, takliflar, emoji paneli, "Aa" (konvertor + Tekşiriş: `startProof/showProof/applyProof/undoProof/endProof`) | hammasini boshqaradi |
+| `KeyboardView` | Tugmalarni chizadi (soya, ikonkalar), bosish/variantlar oynasi/⌫ takrori, ⌫ dan surib so'z o'chirish, bo'sh joyda kursor surish, bir qo'l rejimi, shift-chord | `Layouts`, `Icons`, `Theme`, `KeyPopupView`, → `AlifboIME` |
 | `CursorDrag` | Bo'sh joyda surish → kursor qadamlari (14dp chegara, 9dp qadam; Android'siz) | → `KeyboardView` |
 | `KeyPopupView` | Shaffof qatlam: bosilgan harf ko'rinishi, uzoq bosish variantlari | `KeyboardView` boshqaradi |
 | `Layouts` | uz/uzc/ru/en (raqamlar qatori bilan/usiz), sym, sym2, tahrirlash, raqamlar paneli (telefon/raqam/sana) sahifalari; tugma kodlari; variantlar (`more`) | `KeyboardView` |
 | `Theme` | Mavzular: tizimga mos, oçiq, qoronği, AMOLED, moviy, Material You, yuqori kontrast (Android'siz, test qilinadi) | `KeyboardView`, `CandidateView`, `AlifboIME` |
 | `Icons` | Canvas ikonkalari (shift, ⌫, Enter turlari, 🌐, asboblar) | `KeyboardView`, `CandidateView` |
-| `CandidateView` | 3 ta taklif: [2] [1 — qalin, o'rtada] [3]; taklif yo'q — asboblar paneli; vaqtincha — maslahat yoki "Aa" yo'nalishlari tanlovi | → `AlifboIME.onPick/onHide/onTool/onToolLong/onChoice` |
+| `CandidateView` | 3 ta taklif: [2] [1 — qalin, o'rtada] [3]; taklif yo'q — asboblar paneli; vaqtincha — maslahat yoki "Aa" yo'nalishlari tanlovi; Tekşiriş qatori `[‹ 2/5] [tuzatish] [›] [✕]` (`setProof`) | → `AlifboIME.onPick/onHide/onTool/onToolLong/onChoice/onProof` |
 | `TypingLogic` | Harf yozish, almashtirish, tutuq ʼ, ⌫ bilan bekor qilish, maslahat matni, ⌫ dan surish uzunligi (Android'siz) | `Engine` |
 | `Engine` | `sh→ş ch→ç o'→ö g'→ğ` sof funksiya (= Windows `engine.c`) | `TypingLogic`, `Blocklist`, `Transliterator` |
 | `Transliterator` | Alifbo o'girish qoidalari (bitta joy): "Aa" konvertor (Тошкент → Toşkent, eski lotin ham; teskari: → Ўзбекча, → eski lotin), Ўзбекча → lotin yozish rejimi (`typed`), aralash yozuvli so'z (`fixMixed`) | `Engine`, → `AlifboIME`, `Predictor` |
@@ -48,9 +50,11 @@ bo'lgan oddiy foydalanuvchilar — maxfiylik birinchi o'rinda (internetsiz, hech
 | `EmojiData` / `EmojiRecents` | `emoji.txt` yuklash va toifalar / oxirgi 32 emoji (SharedPreferences) | `AlifboIME`, `EmojiView` |
 | `UzSpellCheckerService` | Tizim imlo tekshiruvi (boshqa ilovalarda ham): Session → `SpellLogic` + `PackStore`; matn saqlanmaydi (D-032) | `SpellLogic`, `PackStore`, `PersonalWords` (faqat o'qish) |
 | `SpellLogic` | Imlo qaror qoidalari (konservativ: lug'atda yo'q **va** 1-masofa chastotali nomzod), til so'z yozuvi bo'yicha (`route`, `checkAll`), `tokens()` (Android'siz) | `LanguagePack`, `Corrector`, `UzMorph` |
+| `Proofreader` | 2.0 F1 "Aa" → Tekşiriş: butun matnda MIXED/RESTORE/TYPO/MORPH/SPLIT/JOIN (`kitob ni` → `kitobni`)/PUNCT masalalari, ustunlik, `KIND_ON`; `PackSource` — til paketi adapteri; `window` — uzun matn oynasi (Android'siz) | `SpellLogic`, `TextRestorer`, `MorphFix`, `SpaceSplit`, `PunctHints`, `Transliterator`, `UzMorph`, `Suffixes` → `AlifboIME` |
+| `ProofSession` | Tekşiriş sessiyasi: ‹ › yurish, qo'llash (keyingilar siljiydi), ⌫ — undo; faqat masalalar xotirada (D-058; Android'siz) | `Proofreader` → `AlifboIME` |
 | `UzMorph` | Oddiy morfologiya (o'zgarmas so'zlar `INVARIANT` — lekin, faqat… qo'shimcha olmaydi): o'zak + qo'shimchalar zanjiri, tartibi (`follows`: ravishdosh/-moqda dan keyin faqat shaxs, sifatdosh + li yo'q; `verbTail`: lug'atdagi olib, borayotgan), yolg'iz qo'shimchalar, h/x ş/s "skelet" juftlari, `stem`/`stemAt` (topilgan o'zak — MorphFix) (Android'siz) | `SpellLogic`, `Suffixes`, `MorphFix` |
 | `PackStore` | Klaviatura va imlo tekshiruvi uchun umumiy paketlar ombori: `full` + `light` (n-gramsiz, 2 daq.) (Android'siz, D-033) | `LanguagePack` |
-| `TextRestorer` | 1.7.0 F1: "Aa" butun matnni tiklash — apostrofsiz/belgisiz so'zlar gap bo'yicha Viterbi (bigram + o'ng kontekst, `KEEP_BONUS`); atoqli ot/KATTA/URL/shaxsiy so'z tegilmaydi; `Result.map` — kursor joyi (Android'siz) | `SkeletonIndex`, `Suggester`, → `AlifboIME.restoreText` |
+| `TextRestorer` | 1.7.0 F1: "Aa" butun matnni tiklash — apostrofsiz/belgisiz so'zlar gap bo'yicha Viterbi (bigram + o'ng kontekst, `KEEP_BONUS`); atoqli ot/KATTA/URL/shaxsiy so'z tegilmaydi; `Result.map` — kursor joyi, `spans/inStart/inEnd/outText` — o'zgargan oraliqlar; `model(...)` — paket adapteri (Android'siz) | `SkeletonIndex`, `Suggester`, → `AlifboIME.restoreText`, `Proofreader` |
 | `NumberWords` | Summa/son so'z bilan: kursordan oldingi raqam (karta/telefon/sana rad) → uz/uzc/ru/en so'zlari, `(…) söm` (Android'siz) | `Transliterator`, → `AlifboIME`, `CandidateView` |
 | `PunctHints` | Tinish va imlo maslahati (1.8.0 F2): `bordim lekin` → `, lekin`, `kelasanmi.` → `?`; tartib son defisi (`2026-yil`, oylar, sinf, kurs, asr, modda, band); ro'yxatlar `PunctEval` o'lchovidan, faqat taklif (Android'siz) | `Predictor.context`, `Suggester`, `Lang` → `AlifboIME` |
 | `EmojiKeywords` | O'zbekcha emoji taklifi: `emoji_kw_<til>.txt` (CLDR + qo'lda) bo'yicha kalit → emoji; `Predictor.emojiFor` (Android'siz) | `LanguagePack`, `Predictor` |

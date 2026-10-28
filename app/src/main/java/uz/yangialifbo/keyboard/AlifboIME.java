@@ -35,6 +35,8 @@ import java.util.Locale;
  *  - Kursordan oldin ko'pi bilan 100 belgi o'qiladi (takliflar — Predictor.WINDOW; o'rganish — 64; almashtirish — 1).
  *  - Parol, email, sayt manzili va raqam maydonlarida almashtirish, takliflar va o'rganish o'chadi.
  *  - Bufer (clipboard) o'qilmaydi. Log yozilmaydi.
+ *  - Istisno: "Aa" konvertor va Tekşiriş — faqat bosilganda belgilangan yoki butun maydon matni (D-023, D-058); Tekşiriş'da
+ *    to'liq matn tahlildan keyin tashlanadi, sessiyada faqat topilgan xato bo'laklar va o'rni.
  */
 public final class AlifboIME extends InputMethodService
         implements KeyboardView.Listener, CandidateView.Listener, EmojiView.Listener {
@@ -116,6 +118,15 @@ public final class AlifboIME extends InputMethodService
     // "Aa" dan keyingi ⌫ — asl matn qaytadi. Faqat xotirada, keyingi tugmagacha (hech qayerga yozilmaydi).
     private String convOrig;
     private int convStart, convEnd, convCursor, convOrigCursor;
+    // Tekşiriş (2.0 F1, D-057/D-058): sessiyada faqat topilgan xato bo'laklar, o'rni va takliflar (≤ 200) — xotirada, sessiya
+    // tugaguncha (✕, boshqa tugma, maydon almashishi, klaviatura yopilishi). To'liq matn faqat fon tahlili davomida, keyin tashlanadi.
+    private ProofSession proof;
+    private int proofBase;                 // tekshirilgan bo'lakning maydondagi boshi
+    private volatile int proofGen;         // fon tahlili avlodi: bekor qilinsa / maydon almashsa — kech kelgan natija tashlanadi
+    private boolean proofRunning, proofCut, proofUndo, proofAlts;
+    private int proofSelS = -1, proofSelE = -1;   // biz belgilagan oraliq (onUpdateSelection solishtiradi)
+    private long proofEditTime;            // oxirgi o'z tahririmiz vaqti (oraliq onUpdateSelection'lar sessiyani yopmasin)
+    private int[] choiceModes;             // ochiq "Aa" tanlovining yo'nalishlari (CONVERT_MODES yoki CONVERT_MODES_ALL)
     // Söz ustida tuzatiş (1.7.0 F3, WordAtCursor): kursor so'z ichida — takliflar butun so'z uchun. Kursordan keyin ≤ 32 belgi,
     // faqat xotirada, keyingi yangilanishgacha (D-049). afterEmpty — matn oxirida yozilmoqda, kursordan keyingi matn qayta o'qilmaydi.
     private WordAtCursor rec;
@@ -423,6 +434,7 @@ public final class AlifboIME extends InputMethodService
         convertTool = Fields.convertAllowed(ei.inputType);
         fieldConvert = prefs.getBoolean(Settings.AUTO_CONVERT, true) && convertTool;
         convOrig = null;
+        endProof(false);                   // yangi maydon — Tekşiriş masalalari tashlanadi
         tutuq = prefs.getBoolean(Settings.TUTUQ, true);
         logic.tutuq = tutuq;
         swipeEnd = -1;
@@ -499,6 +511,7 @@ public final class AlifboIME extends InputMethodService
     public void onFinishInputView(boolean finishingInput) {
         super.onFinishInputView(finishingInput);
         convOrig = null;
+        endProof(false);                   // klaviatura yopildi — Tekşiriş masalalari xotiradan tashlanadi (D-058)
         emojiQuery = null;                 // qidiruv so'zi — faqat xotirada, klaviatura yopilganda tozalanadi
         dropSearchKw();
         if (candidates != null) candidates.setEmojiSearch(null, null);
@@ -523,6 +536,18 @@ public final class AlifboIME extends InputMethodService
     }
 
     @Override
+    public void onFinishInput() {
+        super.onFinishInput();
+        endProof(false);                   // maydon almashdi — Tekşiriş tashlanadi
+    }
+
+    @Override
+    public void onWindowHidden() {
+        super.onWindowHidden();
+        endProof(false);
+    }
+
+    @Override
     public void onDestroy() {
         if (personal != null) personal.save();
         if (phrases != null) phrases.save();
@@ -538,6 +563,9 @@ public final class AlifboIME extends InputMethodService
         selStart = newSelStart;
         selEnd = newSelEnd;
         long now = SystemClock.uptimeMillis();
+        // Tekşiriş: foydalanuvchi boshqa joyga bosdi (bizning belgilashimiz emas) — sessiya tugaydi; tahlil paytida — bekor
+        if ((proof != null && (newSelStart != proofSelS || newSelEnd != proofSelE) && now - proofEditTime > PROOF_EDIT_MS)
+                || (proofRunning && (newSelStart != oldSelStart || newSelEnd != oldSelEnd))) endProof(false);
         logic.onSelectionChanged(now, newSelStart, newSelEnd);
         // Klaviaturadan bosilmagan o'zgarish (kursor ko'chdi, ilova matn qo'ydi) — joriy so'z endi "bizniki" emas
         // Bizning tahririmizmi? Yaqinda tugma bosilgan va kursor kutilgan joy atrofida (±bir necha belgi).
@@ -570,6 +598,7 @@ public final class AlifboIME extends InputMethodService
         punctShown = null;                 // tinish maslahati ham
         rec = null;                        // söz ustida tuzatiş holati ham (F3)
         if (emojiQuery != null) { refreshEmojiSearch(); return; }   // qidiruvda maydon matni o'qilmaydi, takliflar yo'q
+        if (proof != null) { candidates.setSuggestions(NONE); return; }   // Tekşiriş qatori ochiq — takliflar yozilmaydi
         if (gestureWord != null) {         // surilgan so'z oxirida — uning muqobillari; kursor ketdi — holat tashlanadi
             if (selStart == selEnd && selEnd == gestureEnd) {
                 view.setTouchPrior(null, null);
@@ -1440,6 +1469,11 @@ public final class AlifboIME extends InputMethodService
         // Parol maydonida nusxa/kesish o'chiq — parol buferga tushmasin (KeyboardView ham bosishni o'tkazmaydi)
         if (Layouts.disabled(key.code, sensitiveField)) return;
         if (emojiQuery != null) { emojiSearchKey(key); return; }    // emoji qidiruvi: tugma so'zga, ilovaga hech narsa
+        // Tekşiriş: tuzatishdan keyin darhol ⌫ — o'sha tuzatish qaytadi; boshqa tugma — belgilash yig'iladi, sessiya tugaydi
+        if (proof != null || proofRunning) {
+            if (key.code == Layouts.DEL && undoProof()) return;
+            endProof(true);
+        }
         if (key.code == Layouts.DEL && undoConvert(ic)) return;
         if (key.code == Layouts.DEL && undoGesture(ic)) return;
         convOrig = null;
@@ -1611,9 +1645,19 @@ public final class AlifboIME extends InputMethodService
      * Faqat tugma bosilganda; parol, email, URL, raqam maydonlarida ishlamaydi (matn o'qilmaydi). Hech narsa saqlanmaydi.
      */
     private static final int CONV_NONE = 0, CONV_DONE = 1, CONV_SAME = 2;
-    /** "Aa" bosib turilganda (yoki o'giradigan narsa bo'lmasa) — yo'nalishlar; tartibi CONVERT_MODES bilan bir xil. */
-    private static final String[] CONVERT_CHOICES = {"Ўзбекча", "Yangi lotin", "Eski: oʻ sh"};
-    private static final int[] CONVERT_MODES = {Transliterator.TO_CYRILLIC, Transliterator.TO_NEW, Transliterator.TO_OLD};
+    /** Tanlovdagi "Tekşiriş" (2.0 F1) — o'girish yo'nalishi emas. */
+    private static final int CONV_PROOF = -1;
+    /** O'giradigan narsa bo'lmasa (matn allaqachon yangi alifboda) — tanlov; tartibi CONVERT_MODES bilan bir xil. */
+    private static final String[] CONVERT_CHOICES = {"Tekşiriş", "Ўзбекча", "Eski: oʻ sh"};
+    private static final int[] CONVERT_MODES = {CONV_PROOF, Transliterator.TO_CYRILLIC, Transliterator.TO_OLD};
+    /** "Aa" bosib turilganda — barcha yo'nalishlar. */
+    private static final String[] CONVERT_CHOICES_ALL = {"Tekşiriş", "Ўзбекча", "Yangi lotin", "Eski: oʻ sh"};
+    private static final int[] CONVERT_MODES_ALL = {CONV_PROOF, Transliterator.TO_CYRILLIC, Transliterator.TO_NEW, Transliterator.TO_OLD};
+
+    private void showConvertChoices(boolean all) {
+        choiceModes = all ? CONVERT_MODES_ALL : CONVERT_MODES;
+        candidates.setChoices(all ? CONVERT_CHOICES_ALL : CONVERT_CHOICES);
+    }
 
     /** @return CONV_DONE — o'girildi, CONV_SAME — matn bor, lekin o'zgarmadi, CONV_NONE — matn yo'q / o'qib bo'lmadi */
     private int convertField(int mode) {
@@ -1707,31 +1751,8 @@ public final class AlifboIME extends InputMethodService
      * ("eslab qolish" yoqiq va inkognito emas bo'lsa — ≥ 2 marta yozilgan yoki yashirilgan so'z o'zgartirilmaydi).
      */
     private TextRestorer.Model restoreModel(LanguagePack lp) {
-        final Suggester d = lp.dict;
-        final NgramModel g = lp.ngrams;
-        final Lang lang = lp.lang;
-        final Blocklist bl = blockRude ? lp.block : null;
-        final PersonalWords pw = prefs.getBoolean(Settings.LEARN, true) && !incognito ? personal : null;
-        return new TextRestorer.Model() {
-            // Kalit allaqachon norm ko'rinishda (yangi alifbo / kirill) — canonical faqat apostrofli so'zda kerak; "<s>" o'zgarmaydi
-            private String ck(String w) { return w.indexOf('\'') < 0 ? w : lang.canonical(w); }
-            @Override public int freq(String key) { return d.freq(key); }
-            @Override public int count(String prev, String w) { return g.count(ck(prev), ck(w)); }
-            @Override public int total(String prev) { return g.total(ck(prev)); }
-            @Override public long totalFreq() { return d.totalFreq(); }
-            @Override public boolean keep(String key) {
-                return pw != null && (pw.count(key) >= PersonalWords.MIN_COUNT || pw.isHidden(key));
-            }
-            @Override public boolean rude(String key) { return bl != null && bl.isBlocked(key); }
-            @Override public boolean properForm(String key) {
-                String f = d.form(key);
-                return f != null && Character.isUpperCase(f.charAt(0));
-            }
-            @Override public String form(String key) {
-                String f = d.form(key);
-                return f == null ? key : f;
-            }
-        };
+        return TextRestorer.model(lp.dict, lp.ngrams, lp.lang, blockRude ? lp.block : null,
+                prefs.getBoolean(Settings.LEARN, true) && !incognito ? personal : null);
     }
 
     private void rememberConvert(String orig, int start, int end, int cursor, int origCursor) {
@@ -1778,12 +1799,13 @@ public final class AlifboIME extends InputMethodService
     @Override
     public void onTool(int tool) {
         convOrig = null;                   // "Aa" ning asl matni faqat keyingi bosishgacha turadi
+        endProof(false);
         candidates.setHint(null);
         switch (tool) {
             case CandidateView.TOOL_EMOJI: showEmoji(); break;
             case CandidateView.TOOL_CONVERT:
-                // Matn allaqachon yangi alifboda — boshqa yo'nalishlarni taklif qilamiz (Ўзбекча, eski lotin)
-                if (convertField(Transliterator.TO_NEW) == CONV_SAME) candidates.setChoices(CONVERT_CHOICES);
+                // Matn allaqachon yangi alifboda — Tekşiriş va boshqa yo'nalishlar (Ўзбекча, eski lotin)
+                if (convertField(Transliterator.TO_NEW) == CONV_SAME) showConvertChoices(false);
                 break;
             case CandidateView.TOOL_EDIT:
                 if (view.getKeyboardLayout() == edit) backToLetters();
@@ -1809,13 +1831,239 @@ public final class AlifboIME extends InputMethodService
 
     @Override
     public void onToolLong(int tool) {
-        if (tool == CandidateView.TOOL_CONVERT && convertTool) { convOrig = null; candidates.setChoices(CONVERT_CHOICES); }
+        if (tool == CandidateView.TOOL_CONVERT && convertTool) { convOrig = null; showConvertChoices(true); }
     }
 
     @Override
     public void onChoice(int index) {
         candidates.setChoices(null);
-        if (index >= 0 && index < CONVERT_MODES.length) convertField(CONVERT_MODES[index]);
+        if (proofAlts) { proofAlts = false; if (proof != null) applyProof(index); return; }   // Tekşiriş muqobili
+        int[] modes = choiceModes;
+        choiceModes = null;
+        if (modes == null || index < 0 || index >= modes.length) return;
+        if (modes[index] == CONV_PROOF) startProof(); else convertField(modes[index]);
+    }
+
+    // ---------- Tekşiriş (2.0 F1): butun matnni oflayn imlo va tinish bo'yicha tekshirish ----------
+    private static final long PROOF_EDIT_MS = 700;
+    private static final String PROOF_NO_TEXT = "Bu ilova matnni bermadi — kerakli qismni belgilab, qayta bosing";
+
+    /** ≥ 300 ms davom etsa — maslahat. */
+    private final Runnable proofWait = new Runnable() {
+        @Override public void run() { if (proofRunning && candidates != null) candidates.setHint("Tekşirilmoqda…"); }
+    };
+    /** Tekşiriş uchun olingan en yengil paket (faqat "taniydi") — uzoq ishlatilmasa bo'shatiladi. */
+    private final Runnable proofRelease = new Runnable() {
+        @Override public void run() { PackStore.INSTANCE.release(SystemClock.uptimeMillis()); }
+    };
+
+    /**
+     * "Aa" → Tekşiriş. O'qish — convertField bilan bir xil (D-023/D-057): faqat bosilganda, parol/email/URL/raqam maydonida yo'q,
+     * belgilangan matn yoki butun maydon (getExtractedText); MAX_CHARS dan uzun — kursor atrofidagi oyna. Tahlil fon oqimida;
+     * tugashi bilan matn havolasi tashlanadi — sessiyada faqat masalalar qoladi. Hech narsa saqlanmaydi va o'rganilmaydi.
+     */
+    private void startProof() {
+        endProof(false);
+        InputConnection ic = getCurrentInputConnection();
+        if (ic == null || !convertTool) return;
+        final LanguagePack lp = activePack();
+        // qo'pol so'zlar filtri yuklanmagan — takliflar kabi Tekşiriş ham yo'q (filtrsiz taklif ko'rsatilmaydi)
+        if (lp == null || !lp.usable() || lp.block == null) { candidates.setHint("Lug'at yuklanmoqda — birozdan keyin qayta bosing"); return; }
+        String text;
+        int base;
+        if (selStart != selEnd) {
+            CharSequence sel = ic.getSelectedText(0);
+            text = sel == null ? null : sel.toString();
+            base = Math.min(selStart, selEnd);
+        } else {
+            ExtractedText et = ic.getExtractedText(new ExtractedTextRequest(), 0);
+            text = et == null || et.text == null ? null : et.text.toString();
+            base = et == null ? 0 : et.startOffset;
+        }
+        if (text == null || text.trim().isEmpty()) { candidates.setHint(PROOF_NO_TEXT); return; }
+        boolean cut = text.length() > Proofreader.MAX_CHARS;
+        if (cut) {
+            int[] w = Proofreader.window(text, selStart != selEnd ? 0 : selEnd - base);
+            text = text.substring(w[0], w[1]);
+            base += w[0];
+        }
+        final int gen = ++proofGen, b0 = base;
+        final boolean cut0 = cut;
+        final String[] hold = {text};      // fon oqimi olgach — havola tashlanadi
+        final PersonalWords pw = prefs.getBoolean(Settings.LEARN, true) && !incognito ? personal : null;
+        final boolean tq = tutuq;
+        proofRunning = true;
+        main.postDelayed(proofWait, 300);
+        new Thread(new Runnable() {
+            @Override public void run() {
+                String t = hold[0];
+                hold[0] = null;
+                // D-032 shartlari: shaxsiy so'zlar faqat Keystore ishlasa; uz faol — en yengil paket faqat "taniydi" (D-035)
+                java.util.List<Proofreader.Issue> got;
+                try {
+                    PersonalWords known = pw != null && KeystoreCodec.status() == 0 ? pw : null;
+                    LanguagePack recog = lp.lang == Lang.UZ ? PackStore.INSTANCE.forSpell(Lang.EN, assetOpener, SystemClock.uptimeMillis()) : null;
+                    got = Proofreader.check(t, new Proofreader.PackSource(lp, recog, known, tq), new Proofreader.Cancel() {
+                        @Override public boolean cancelled() { return gen != proofGen; }
+                    });
+                } catch (RuntimeException e) {
+                    got = new java.util.ArrayList<>();     // kutilmagan xato klaviaturani to'xtatmasin, "Tekşirilmoqda…" osilib qolmasin
+                }
+                t = null;
+                final java.util.List<Proofreader.Issue> issues = got;
+                main.post(new Runnable() {
+                    @Override public void run() {
+                        main.removeCallbacks(proofRelease);
+                        main.postDelayed(proofRelease, PackStore.LIGHT_TTL_MS + 1000);
+                        if (gen != proofGen) return;       // bekor qilindi yoki maydon almashdi
+                        proofRunning = false;
+                        main.removeCallbacks(proofWait);
+                        candidates.setHint(null);
+                        if (issues.isEmpty()) {
+                            candidates.setHint(cut0 ? "Xato topilmadi · faqat kursor atrofi tekşirildi" : "Xato topilmadi");
+                            return;
+                        }
+                        proof = new ProofSession(issues);
+                        proofBase = b0;
+                        proofCut = cut0;
+                        showProof();
+                    }
+                });
+            }
+        }, "tekşiriş").start();
+    }
+
+    /** Joriy masala: ilovada belgilanadi (setSelection), takliflar qatorida — [‹ 2/5] [tuzatish] [›] [✕]; tugagan — yakun. */
+    private void showProof() {
+        ProofSession ps = proof;
+        if (ps == null) return;
+        Proofreader.Issue it = ps.current();
+        InputConnection ic = getCurrentInputConnection();
+        proofEditTime = SystemClock.uptimeMillis();
+        if (it == null) {
+            // Yakun: belgilash yig'iladi; ⌫ — oxirgi tuzatish hali qaytadi (sessiya keyingi tugmagacha)
+            if (ic != null && proofSelE >= 0) ic.setSelection(proofSelE, proofSelE);
+            proofSelS = proofSelE;
+            candidates.setProof(null, null, null, null, false, false);
+            String msg = "Tayyor: " + ps.applied() + " tuzatildi, " + ps.skipped() + " ötkazildi"
+                    + (proofCut ? " · faqat kursor atrofi" : "") + (proofUndo ? " · ⌫ — qaytariş" : "");
+            if (!proofUndo) endProof(false);
+            candidates.setHint(msg);
+            return;
+        }
+        proofSelS = proofBase + it.start;
+        proofSelE = proofBase + it.end;
+        if (ic != null) ic.setSelection(proofSelS, proofSelE);
+        boolean applied = ps.currentApplied();
+        String shown = applied ? "✓ " + it.found : it.fixes[0];
+        candidates.setProof((ps.position() + 1) + "/" + ps.size(), it.found, shown,
+                applied ? null : DiffMarks.marks(it.found, shown, currentLang()), ps.position() > 0, ps.position() < ps.size() - 1);
+    }
+
+    @Override
+    public void onProof(int action) {
+        ProofSession ps = proof;
+        if (ps == null) { candidates.setProof(null, null, null, null, false, false); return; }
+        switch (action) {
+            case CandidateView.PROOF_PREV: if (ps.prev()) { proofUndo = false; showProof(); } break;
+            case CandidateView.PROOF_NEXT: ps.next(); proofUndo = false; showProof(); break;
+            case CandidateView.PROOF_APPLY:
+                if (ps.currentApplied()) { ps.next(); proofUndo = false; showProof(); }
+                else applyProof(0);
+                break;
+            case CandidateView.PROOF_ALTS: {
+                Proofreader.Issue it = ps.current();
+                if (it == null || ps.currentApplied() || it.fixes.length < 2) break;
+                proofAlts = true;
+                candidates.setProof(null, null, null, null, false, false);
+                candidates.setChoices(it.fixes);
+                break;
+            }
+            case CandidateView.PROOF_CLOSE: endProof(true); break;
+        }
+    }
+
+    /**
+     * Joriy masalaga fixes[i]: avval o'zimiz belgilagan oraliq (D-023 doirasida) found bilan solishtiriladi — ilova matnni o'zgartirgan
+     * bo'lsa qo'llanmaydi. O'rganilmaydi (learn chaqirilmaydi), so'z zanjiri uziladi.
+     */
+    private void applyProof(int i) {
+        ProofSession ps = proof;
+        Proofreader.Issue it = ps == null ? null : ps.current();
+        InputConnection ic = getCurrentInputConnection();
+        if (it == null || i < 0 || i >= it.fixes.length) { showProof(); return; }
+        if (ic == null) { endProof(false); return; }
+        int s = proofBase + it.start, e = proofBase + it.end;
+        proofEditTime = SystemClock.uptimeMillis();
+        ic.beginBatchEdit();
+        ic.setSelection(s, e);
+        CharSequence sel = ic.getSelectedText(0);
+        boolean ok = sel != null && sel.toString().equals(it.found);
+        if (ok) { ic.commitText(it.fixes[i], 1); ps.apply(i); }
+        ic.endBatchEdit();
+        if (!ok) { endProof(false); candidates.setHint("Matn özgargan — qayta tekşiriş"); return; }
+        proofUndo = true;
+        proofSelS = proofSelE = s + it.fixes[i].length();
+        breakChain();
+        ps.next();
+        showProof();
+    }
+
+    /** Tuzatishdan keyin darhol ⌫: oxirgi tuzatish qaytadi (asl so'z — sessiya xotirasidan), o'sha masala yana joriy. */
+    private boolean undoProof() {
+        ProofSession ps = proof;
+        proofAlts = false;                 // muqobillar ochiq bo'lgan bo'lsa — onKey ularni yopdi
+        Proofreader.Issue u = ps == null || !proofUndo ? null : ps.lastApplied();
+        InputConnection ic = getCurrentInputConnection();
+        if (u == null || ic == null) return false;
+        int s = proofBase + u.start, e = proofBase + u.end;
+        proofEditTime = SystemClock.uptimeMillis();
+        ic.beginBatchEdit();
+        ic.setSelection(s, e);
+        CharSequence sel = ic.getSelectedText(0);
+        boolean ok = sel != null && sel.toString().equals(u.found);
+        if (ok) { ic.commitText(u.fixes[0], 1); ps.undo(); }
+        ic.endBatchEdit();
+        if (!ok) { endProof(false); return false; }
+        proofUndo = ps.canUndo();
+        breakChain();
+        showProof();
+        return true;
+    }
+
+    /** Tuzatilgan matn "o'zimiz yozgan" so'z emas — o'rganish zanjiri uziladi (rememberConvert kabi). */
+    private void breakChain() {
+        convOrig = null;
+        logic.reset();
+        ownStart = -1;
+        chainOk = false;
+        autoSpace = false;
+        lastKeyTime = 0;
+    }
+
+    /**
+     * Sessiya tugaydi: fon tahlili bekor, masalalar ro'yxati tashlanadi (D-058). collapse — biz belgilagan so'z oxiriga yig'iladi
+     * (keyingi tugma belgilangan so'zni o'chirib yubormasin).
+     */
+    private void endProof(boolean collapse) {
+        proofGen++;
+        main.removeCallbacks(proofWait);
+        boolean had = proof != null || proofRunning || proofAlts;
+        if (collapse && proof != null && proofSelE >= 0 && proofSelS != proofSelE) {
+            InputConnection ic = getCurrentInputConnection();
+            if (ic != null) { ic.setSelection(proofSelE, proofSelE); selStart = selEnd = proofSelE; }
+        }
+        boolean alts = proofAlts;
+        proof = null;
+        proofRunning = false;
+        proofUndo = false;
+        proofAlts = false;
+        proofSelS = proofSelE = -1;
+        if (had && candidates != null) {
+            candidates.setProof(null, null, null, null, false, false);
+            if (alts) candidates.setChoices(null);
+            if ("Tekşirilmoqda…".equals(candidates.getHint())) candidates.setHint(null);
+        }
     }
 
     /**
@@ -1828,6 +2076,7 @@ public final class AlifboIME extends InputMethodService
         if (emojiQuery != null) return;    // qidiruvda maydon matni o'chirilmaydi
         InputConnection ic = getCurrentInputConnection();
         if (swipeEnd < 0) {
+            endProof(true);
             // Parol, email, sayt manzili, raqam/telefon maydonlarida matn o'qilmaydi (SetupActivity va'dasi) — surish yo'q
             if (done || ic == null || sensitiveField || editorInfo == null || isTechnicalField(editorInfo)
                     || selStart != selEnd || selEnd < 0) return;
@@ -2109,6 +2358,7 @@ public final class AlifboIME extends InputMethodService
             if (Layouts.EMOJI_HINT.equals(key.alt)) endEmojiSearch(true);
             return;
         }
+        endProof(true);
         // Bo'sh joyni bosib turish (harflar sahifasida, bir nechta til yoqilgan bo'lsa) — til almashadi (D-042);
         // bitta til yoki belgilar sahifasi — klaviatura tanlash oynasi (boshqa klaviaturaga o'tish yo'li doim bor)
         if (key.code == Layouts.SPACE && onLetters() && Settings.enabledLangs(prefs).size() > 1) {
@@ -2130,6 +2380,7 @@ public final class AlifboIME extends InputMethodService
     @Override
     public void onMoreKey(Layouts.Key key, String t) {
         if (emojiQuery != null) { emojiSearchKey(new Layouts.Key(Layouts.CHAR, t, null, 1f)); return; }   // ş, é … — so'zga
+        endProof(true);
         convOrig = null;
         candidates.setHint(null);
         candidates.setChoices(null);
@@ -2160,6 +2411,7 @@ public final class AlifboIME extends InputMethodService
             if (emojiQuery.length() > 0) { emojiQuery.setLength(emojiQuery.length() - 1); refreshEmojiSearch(); }
             return;
         }
+        endProof(true);
         convOrig = null;
         InputConnection ic = getCurrentInputConnection();
         if (ic == null) return;

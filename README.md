@@ -22,6 +22,8 @@ lotin matnni yangi alifboga o'giradi. Manbalar va litsenziyalar: [docs/LANGUAGE-
   Imlo tekshiruvi (yoqilgan bo'lsa) boshqa ilovalar so'zlarini faqat tekshiradi — saqlamaydi, o'rganmaydi.
   Yagona istisno — asboblar panelidagi "Aa": faqat bosilganda belgilangan yoki butun maydon matnini yangi alifboga
   (bosib turilsa — Ўзбекча yoki eski lotinga) o'giradi; matn saqlanmaydi (parol, email, URL, raqam maydonlarida ishlamaydi).
+  "Aa" → Tekşiriş ham shu o'qish bilan: to'liq matn tahlildan keyin tashlanadi, topilgan xato so'zlar va o'rni faqat
+  xotirada, Tekşiriş yopilguncha; hech narsa saqlanmaydi va o'rganilmaydi (D-058).
 
 ## Xavfsizlik — kod darajasidagi kafolatlar
 | Kafolat | Qanday ta'minlangan |

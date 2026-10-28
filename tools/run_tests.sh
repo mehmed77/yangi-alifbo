@@ -170,5 +170,17 @@ java -Dstdout.encoding=UTF-8 -cp "$OUT" uz.yangialifbo.keyboard.ErrorModelTest $
 # isGesture (titrash, qo'shni tugmaga sirpanish — yo'q), klaviaturadan tashqari iz, blocklist, deterministik, tezlik (geometriya Layouts dan)
 javac -encoding UTF-8 -d "$OUT" $CORE $K/Layouts.java $K/Lang.java $K/GestureDecoder.java tests/GestureDecoderTest.java
 java -Dstdout.encoding=UTF-8 -cp "$OUT" uz.yangialifbo.keyboard.GestureDecoderTest $A
+# 2.0 F1: Tekşiriş — butun matn (MIXED, RESTORE, TYPO, MORPH, SPLIT, JOIN, PUNCT): ROADMAP misoli aynan 5 masala, belgilanmaydiganlar,
+# JOIN chegaralari, ustunlik, KIND_ON, bekor qilish, MAX_ISSUES, oyna, uzc/ru/en, qo'pol so'z yo'q, tezlik; ProofSession — siljish, undo,
+# chegaralar va matn yaxlitligi (1000 tasodifiy matn × barcha tuzatishlar: found 100% mos, undo → asl matn bayt-bayt)
+javac -encoding UTF-8 -d "$OUT" $CORE $K/SpellLogic.java $K/TextRestorer.java $K/PunctHints.java $K/Proofreader.java $K/ProofSession.java \
+      tests/ProofreaderTest.java tests/ProofSessionTest.java
+java -Dstdout.encoding=UTF-8 -cp "$OUT" uz.yangialifbo.keyboard.ProofreaderTest $A
+java -Dstdout.encoding=UTF-8 -cp "$OUT" uz.yangialifbo.keyboard.ProofSessionTest $A
+# 2.0 F1 yakuniy (tester): Tekşiriş chekka holatlari — kesh kaliti (gap boshi/defis), apostrof turlari, NBSP, yangi qator, PUNCT/JOIN
+# chegaralari, uzc/ru/en, juda uzun so'z, bekor qilish, KIND_ON, window() (tasodifiy), ProofSession tasodifiy prev/next/apply/undo
+javac -encoding UTF-8 -d "$OUT" $CORE $K/SpellLogic.java $K/TextRestorer.java $K/PunctHints.java $K/Proofreader.java $K/ProofSession.java \
+      tests/ProofreaderTest.java tests/Release200ProofTest.java
+java -Dstdout.encoding=UTF-8 -cp "$OUT" uz.yangialifbo.keyboard.Release200ProofTest $A
 
 echo "OK: barcha testlar o'tdi"

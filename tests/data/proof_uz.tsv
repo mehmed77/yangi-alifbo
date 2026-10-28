@@ -1,0 +1,14 @@
+# Tekşiriş (2.0 F1) — B qism: linguist qo'lda tuzadigan baholash ro'yxati (ProofEval B). HOZIRCHA BO'SH — linguist to'ldiradi.
+# Format: har qatorda  xato_gap<TAB>töğri_gap  (UTF-8, LF). "#" bilan boshlangan va bo'sh qatorlar o'tkaziladi.
+#   - Xatoli gap: 300 ta — bir gapda 1–3 xato (qo'shni tugma, harf tushishi, o' ' ʻ ` variantlari, x/h, q/k, ajralgan qo'shimcha
+#     "kitob ni", yopishgan so'z, vergul bog'lovchi oldida, "3 sinf", "-mi." savol, kirill so'zda lotin harf; ism + xato, inglizcha so'z).
+#   - "Qiyin to'g'ri" gap: 200 ta — ikkala ustun AYNAN bir xil (ismlar, joylar, o'zlashmalar, sheva/so'zlashuv "kevotman", "davay",
+#     "ok", inglizcha so'zlar, raqam va sana, eski alifbo "o'g'il", tutuqli so'zlar). Bularda har qanday belgi — yolg'on.
+#   - Töğri gap — amaldagi rasmiy imlo (yangi alifbo: ş ç ö ğ, tutuq ʼ), xato gap bilan bir xil tinish va bo'sh joylar (faqat xato farqi).
+#   - Shaxsiy yozishmalardan OLINMAYDI — linguist o'zi yozadi.
+# Bo'linma: qator xeshi (String.hashCode() & 1) — dev 50% / test 50%; test qismi parametrlar muzlatilgandan keyin BIR MARTA (D-041).
+#   java ... ProofEval B app/src/main/assets tests/data/proof_uz.tsv dev
+# Mezon (ROADMAP 2.0 F1): test qismida topish ≥ 55%, aniqlik ≥ 75%; "qiyin to'g'ri" — belgi ≤ 2% token.
+# Misol (izoh sifatida, baholanmaydi):
+# Ertaga kitob ni olib kelaman çunki kerak böladi	Ertaga kitobni olib kelaman, çunki kerak böladi
+# Dilnoza bilan Toşkentda uçraşdik.	Dilnoza bilan Toşkentda uçraşdik.
