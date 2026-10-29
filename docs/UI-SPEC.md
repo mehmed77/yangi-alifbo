@@ -64,8 +64,8 @@ tugma/fon farqi WCAG 1.4.11 ruxsat bergan chegara chizig'i bilan. Boshqa mavzula
 Özbekça:  q w e r t y u i o p ö
            a s d f g h j k l ğ
           ⇧  z x c v b n m ç  ⌫        (⇧ va ⌫ — 1.5 kenglik)
-          ?123 , . [  böşliq 🌐 ] ' ş ⏎
-Boşqalar: ?123 , . [   böşliq 🌐   ] extra ⏎
+          ?123 , ' [  böşliq 🌐 ] . ş ⏎
+Boşqalar: ?123 , extra [   böşliq 🌐   ] . ⏎
 ```
 🌐 — böşliqning o'ng yuqori burchagida (bir nechta til yoqilgan bo'lsa); böşliqni bosib turish — keyingi til.
 

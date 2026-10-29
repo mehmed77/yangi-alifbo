@@ -6,6 +6,9 @@ Format: eng yangisi tepada. Har vazifa oxirida "Chiqarilmagan" bo'limiga yozing;
 (`app/build.gradle.kts` va `build-apk.sh` dagi versiya bilan bir xil).
 
 ## Chiqarilmagan
+### O'zgardi
+- **Pastki qator (D-060):** nuqta bo'sh joyning o'ngiga, tutuq `'` (ru/uzc — `ъ`) vergul yoniga o'tdi: `?123 , ' [böşliq] . ş ⏎` —
+  odatiy klaviaturalardagidek.
 
 ## 2.0.0 — 2026-10-28 (versionCode 20)
 Foydalanuvchi tasdiqlagan "Aa" → Tekşiriş (D-057, D-058), surib yoziş beta, xato modeli. `tester`, `privacy-guard`, `linguist`

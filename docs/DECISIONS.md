@@ -671,3 +671,11 @@ Har yozuv: **sana**, **nima**, **nega**, **rad etilgan variantlar**. Yangi qaror
 - **Ochiq:** ProofEval B bo'linmasi (B1: hashCode juftligi turga bog'liq) va PUNCT kesishma sanog'i (B2) — o'lchov xatolari,
   keyingi bosqichda tuzatiladi (D-041 B yozuvi bilan); TYPO tartibi (`hato` → hatto), UzMorph `-ga/-ka/-qa` yumshoqligi.
 - **Rad etilgan:** "hammasini tuzat" (D-013); ilova matni ustida chiziq (ruxsat kerak).
+
+## D-060 · Pastki qator: nuqta bo'sh joyning o'ngida
+- **Sana:** 2026-10-29 (foydalanuvchi talabi)
+- **Nima:** harflar sahifasining pastki qatorida nuqta va tutuq (ru/uzc — `ъ`) o'rin almashdi: `?123 , ' [böşliq] . ş ⏎`
+  (uzc/ru/en: `?123 , extra [böşliq] . ⏎`). Kengliklar, variantlar (`. → ? ! … :`, `' → ʼ ‘ ’`) va ş ning ç ostidagi joyi o'zgarmagan.
+- **Nega:** odatiy klaviaturalarda (Gboard, SwiftKey) nuqta bo'sh joyning o'ngida — foydalanuvchilar shunga moslashgan.
+- **Ta'siri:** `LayoutSwap` panjarasi (harf/tutuq tartibi `'ş`) o'zgarmaydi; belgilar sahifasi (`symBottom`) o'zgarmagan. D-042 ning
+  pastki qator tartibini almashtiradi.

@@ -44,12 +44,12 @@ public class UiTest {
         expect("qwertyuiopö".equals(rowText(uz.rows.get(1))), "uz: 1-harf qatori: " + rowText(uz.rows.get(1)));
         expect("asdfghjklğ".equals(rowText(uz.rows.get(2))), "uz: 2-qator");
         expect("zxcvbnmç".equals(rowText(uz.rows.get(3))), "uz: 3-qator (ş pastki qatorda, D-042)");
-        // 1.5.1 (D-042): pastki qator ?123 , . [bo'sh joy] ' ş Enter — 🌐 yo'q, nuqta vergul yonida, ş tutuq yonida
+        // D-060: pastki qator ?123 , ' [bo'sh joy] . ş Enter — 🌐 yo'q, tutuq vergul yonida, nuqta bo'sh joyning o'ngida
         List<Layouts.Key> ub = uz.rows.get(uz.rows.size() - 1);
-        expect(ub.get(0).code == Layouts.TO_SYM && ",".equals(ub.get(1).text) && ".".equals(ub.get(2).text)
-                && ub.get(3).code == Layouts.SPACE && "'".equals(ub.get(4).text) && "ş".equals(ub.get(5).text)
-                && ub.get(6).code == Layouts.ENTER && ub.size() == 7, "uz: pastki qator ?123 , . ␣ ' ş ⏎");
-        expect(contains(ub.get(2).more, "?"), "uz: nuqtada ? ! variantlari qoldi");
+        expect(ub.get(0).code == Layouts.TO_SYM && ",".equals(ub.get(1).text) && "'".equals(ub.get(2).text)
+                && ub.get(3).code == Layouts.SPACE && ".".equals(ub.get(4).text) && "ş".equals(ub.get(5).text)
+                && ub.get(6).code == Layouts.ENTER && ub.size() == 7, "uz: pastki qator ?123 , ' ␣ . ş ⏎");
+        expect(contains(ub.get(4).more, "?"), "uz: nuqtada ? ! variantlari qoldi");
         for (Layouts.Key k : uz.rows.get(3)) if (k.code == Layouts.SHIFT || k.code == Layouts.DEL)
             expect(k.width == 1.5f, "uz: Shift va ⌫ kengaygan (1.5)");
         for (String c : new String[]{"ö", "ğ", "ş", "ç"}) expect(find(uz, c) != null, "uz: alohida tugma " + c);
@@ -325,7 +325,7 @@ public class UiTest {
                 expect(count(l, code) == 1, n + ": maxsus tugma bittadan " + code);
             expect(count(l, Layouts.GLOBE) == 0, n + ": 🌐 tugmasi yo'q (D-042)");
             List<Layouts.Key> lb = l.rows.get(l.rows.size() - 1);
-            expect(",".equals(lb.get(1).text) && ".".equals(lb.get(2).text), n + ": nuqta vergul yonida");
+            expect(",".equals(lb.get(1).text) && ".".equals(lb.get(4).text) && lb.get(3).code == Layouts.SPACE, n + ": nuqta bo'sh joyning o'ngida (D-060)");
             expect(count(l, Layouts.EMOJI) == 0 && count(l, Layouts.TO_ABC) == 0, n + ": EMOJI/ABC tugmasi yo'q (vergul orqali)");
             int first = l.numberRow ? 1 : 0;
             float w0 = rowWidth(l.rows.get(first));
@@ -433,7 +433,7 @@ public class UiTest {
         return java.util.Arrays.equals(a, b);
     }
 
-    /** 1.5.1 (D-042): pastki qator ?123 , . [bo'sh joy] belgi [ş] ⏎ — 🌐 yo'q, variantlar saqlangan, ş ç ostida. */
+    /** 1.5.1 (D-042), D-060: pastki qator ?123 , belgi [bo'sh joy] . [ş] ⏎ — 🌐 yo'q, variantlar saqlangan, ş ç ostida. */
     static void bottomRowChecks() {
         Layouts.Layout[] letters = {Layouts.uzbek(true), Layouts.uzbek(false), Layouts.uzbekCyrillic(true),
                 Layouts.uzbekCyrillic(false), Layouts.russian(true), Layouts.russian(false), Layouts.english(true), Layouts.english(false)};
@@ -445,13 +445,13 @@ public class UiTest {
             if (b.size() < 6) continue;
             expect(b.get(0).code == Layouts.TO_SYM && b.get(0).width == 1.5f, n + ": ?123 chapda, 1.5");
             expect(",".equals(b.get(1).text) && Layouts.EMOJI_HINT.equals(b.get(1).alt), n + ": vergul (bosib turilsa — emoji)");
-            Layouts.Key dot = b.get(2);
+            Layouts.Key dot = b.get(4);
             expect(".".equals(dot.text) && same(dot.more, new String[]{"?", "!", "…", ":"}) && "?".equals(dot.alt),
                     n + ": nuqta variantlari ? ! … : (tartib bilan) saqlangan");
             expect(b.get(3).code == Layouts.SPACE && b.get(3).width == (uz ? 4f : 5f), n + ": bo'sh joy kengligi " + (uz ? 4 : 5));
-            Layouts.Key extra = b.get(4);
-            if (uz || "en".equals(l.id)) expect("'".equals(extra.text), n + ": tutuq ' bo'sh joy yonida");
-            else expect("ъ".equals(extra.text) && extra.more == null, n + ": ъ bo'sh joy yonida, variantsiz");
+            Layouts.Key extra = b.get(2);
+            if (uz || "en".equals(l.id)) expect("'".equals(extra.text), n + ": tutuq ' vergul va bo'sh joy orasida");
+            else expect("ъ".equals(extra.text) && extra.more == null, n + ": ъ vergul va bo'sh joy orasida, variantsiz");
             if (uz) expect(same(extra.more, new String[]{"ʼ", "‘", "’"}), n + ": ' variantlari ʼ ‘ ’ saqlangan");
             if ("en".equals(l.id)) expect(same(extra.more, new String[]{"\""}), n + ": en ' variantida \"");
             Layouts.Key last = b.get(b.size() - 1);

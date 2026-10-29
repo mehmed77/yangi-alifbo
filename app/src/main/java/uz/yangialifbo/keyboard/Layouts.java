@@ -100,7 +100,7 @@ final class Layouts {
         List<Key> r2 = row("a@áà s#şś d& f* g-ğ h+ j= k( l) ğ");
         r2.add(0, k(GAP, 0.5f)); r2.add(k(GAP, 0.5f));
         l.rows.add(r2);
-        // ş pastki qatorda (tutuq ' yonida) — 3-qatorda harflar kamaydi, Shift va ⌫ kengroq (foydalanuvchilar talabi, D-042)
+        // ş pastki qatorda (nuqta yonida, D-060) — 3-qatorda harflar kamaydi, Shift va ⌫ kengroq (foydalanuvchilar talabi, D-042)
         List<Key> r3 = row("z_ x$ c\"çć v' b: n;ñ m/ ç");
         r3.add(0, k(SHIFT, 1.5f)); r3.add(k(DEL, 1.5f));
         l.rows.add(r3);
@@ -157,16 +157,17 @@ final class Layouts {
     }
 
     /**
-     * Harflar sahifasining pastki qatori: ?123 , . [bo'sh joy] belgi (harf) Enter. 🌐 tugmasi yo'q — til bo'sh joyni bosib turib
-     * almashtiriladi, belgisi bo'sh joy burchagida (D-042). letter — o'zbek lotinda ş (tutuq ' yonida), boshqalarda null.
+     * Harflar sahifasining pastki qatori: ?123 , belgi [bo'sh joy] . (harf) Enter. 🌐 tugmasi yo'q — til bo'sh joyni bosib turib
+     * almashtiriladi, belgisi bo'sh joy burchagida (D-042). Nuqta bo'sh joyning o'ngida — odatiy klaviaturalardagidek (D-060).
+     * letter — o'zbek lotinda ş (nuqta yonida), boshqalarda null.
      */
     private static List<Key> lettersBottom(String extra, String extraMore, String letter) {
         List<Key> r = new ArrayList<>();
         r.add(k(TO_SYM, 1.5f));
         r.add(c(",", EMOJI_HINT, 1f));
-        r.add(c(".", "?!…:", 1f));
-        r.add(k(SPACE, letter == null ? 5f : 4f));
         r.add(c(extra, extraMore, 1f));
+        r.add(k(SPACE, letter == null ? 5f : 4f));
+        r.add(c(".", "?!…:", 1f));
         if (letter != null) r.add(c(letter, null, 1f));
         r.add(k(ENTER, 1.5f));
         return r;
