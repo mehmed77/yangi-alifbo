@@ -142,7 +142,7 @@ Registr: faqat `HKCU\…\Run\YangiAlifbo` (`autostart_set`, `main.c:143-156`; in
 | Tarmoq DLL import qilinmaydi; yangi DLL faqat rozilik bilan | `tools/check_exe.sh` — denylist + allowlist (7 DLL: + `OLEAUT32` W-019), har `build.sh` da (W-014) |
 | Delay-load / `LoadLibrary` / URL satri yo'q | `check_exe.sh` — Delay Import Directory = 0, `strings` (ASCII + UTF-16LE), manba grep |
 | Bufer, log, jarayon ishga tushirish yo'q | `check_exe.sh --src src` — `OpenClipboard`, `OutputDebugString`, `ShellExecute`, `CreateProcess`… = 0 |
-| Rad etilgan yozish yo'llari (W-019) | manba grep: `(^\|[^A-Za-z])SetValue`, `EM_REPLACESEL`, `IAccessibleEditableText` = 0 (`RegSetValueExW` tushmaydi — G12) |
+| Rad etilgan yozish yo'llari (W-019, W-022) | manba grep: `(^\|[^A-Za-z])SetValue`, `IAccessibleEditableText`, `WM_SETTEXT`, `EM_SETTEXTEX`, `WM_PASTE`, `EM_##`, xabar chaqiruvida `0xC2`/`194` = 0 (`RegSetValueExW` tushmaydi — G12); `EM_REPLACESEL` ≤ 1 va `SendMessageTimeout` ≤ 1, faqat `src/main.c` (W-022, Win11 Notepad yo'li — G13–G18) |
 | COM faqat UIA | manba grep: `CoCreateInstance` faqat `MY_CLSID_CUIAutomation` / `…8` qatorlarida (`main.c:250`, `849`, `855`) |
 | Belgilangan matn faqat tekshiruvdan keyin | yagona o'qish `conv_read` (`main.c:550`) ichida `sel_decide(f) != SEL_GO` → rad; `test_seltext` 2^11 bayroq; privacy-guard sharhi |
 | ASLR/DEP | link `-Wl,--dynamicbase,--nxcompat,--high-entropy-va`; `DllCharacteristics` tekshiruvi |

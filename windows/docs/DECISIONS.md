@@ -217,3 +217,16 @@ Format: `## W-NNN · sarlavha` → Sana, Nima, Nega, Rad etilgan. Yangi qaror ox
 - **Nega:** hozirgi matn faqat tugma bosishlarini aytadi, siyosat esa maydon matni o'qilmasligini va'da qiladi (`site/privacy/index.md:77-78`);
   `consent.h:9` qoidasi — yangi ma'lumot turi = versiya +1.
 - **Rad etilgan:** matnni o'zgartirmaslik (va'da yolg'on bo'ladi); funksiya uchun alohida rozilik kaliti (ikkinchi rozilik mexanizmi — murakkab).
+
+## W-022 · Belgilangan matn: tez yuborish; Win11 Notepad'da `EM_REPLACESEL` (W-018 ga istisno)
+- **Sana:** 2026-10-29 (foydalanuvchi qarori, ikki bosqichda — [[journal/2026-10-29-bosqich-2]])
+- **Nima:** barcha ilovalarda `SendInput` avvalgidek tez (bo'lakli). Fokus Win11 Notepad (`notepad.exe`, RichEdit oynasi — sinf `RichEditD2DPT` yoki `RICHEDIT50W`; klassik `Edit` — tez SendInput) bo'lsa —
+  tasdiqlangan segment oralig'i `Select` qilingandan keyin `EM_REPLACESEL(fCanUndo=TRUE)` bilan almashtiriladi (bitta Ctrl+Z).
+  Darvozaning `EM_REPLACESEL` taqiqi faqat shu bitta, izohlangan chaqiruv uchun yumshatiladi (grep soni = 1).
+  Chaqiruv `SendMessageTimeoutW(…, SMTO_ABORTIFHUNG, 1 s)`; timeout bo'lsa qolgan segmentlar to'xtaydi ("Qisman… Ctrl+Z") — ilova
+  xabarni keyinroq bajarishi mumkin (osilgan Notepad tiklanganda), shuning uchun natijani Ctrl+Z bilan tekshirish kerak.
+- **Nega:** o'lchov — Win11 Notepad tez `KEYEVENTF_UNICODE` belgilarni so'z chegarasida buzadi; 5 ms emas, ≥ 25–30 ms kerak va shunda
+  ham kam-kam belgi tushadi. Hamma joyda 30 ms → 10 s ga ~317 belgi (foydalanuvchining 706 belgili Word matni rad etilardi), Word
+  esa tez yuborishda to'g'ri.
+- **Rad etilgan:** (1-variant, avval tanlangan) hamma ilovada 5–8 ms — o'lchovda yetmadi; hamma joyda 30 ms + 30 s chegara — sekin va
+  Notepad'da baribir xato; faqat Notepad'da 30 ms — kam-kam xato qoladi; har belgida UIA tasdig'i — dizayndan katta chetlanish.

@@ -39,7 +39,8 @@ Yangi Alifbo — Windows uçun bepul dastur. U fonda işlaydi va siz odatdagidek
 ## 2a. Belgilangan matnni öğiriş
 
 Siz matnni belgilab Ctrl+Shift+Y (yoki sozlamada tanlagan tugmani) bosganingizda — faqat şunda — dastur Windows UI Automation orqali
-faqat belgilangan matnni öqiydi, uni kompyuterning özida yangi alifboga öğiradi va özgargan sözlarni klaviatura orqali qayta yozadi.
+faqat belgilangan matnni öqiydi, uni kompyuterning özida yangi alifboga öğiradi va özgargan sözlarni klaviatura orqali (Notepad'da — uning öz almaştiriş
+buyrug'i bilan) öşa joyga qayta yozadi.
 
 - Öqiş va yoziş faqat şu bosiş uçun; matn diskka yozilmaydi, log qilinmaydi, almaşuv buferi (clipboard) işlatilmaydi, heç qayerga yuborilmaydi.
 - Dastur öz xotirasidagi nusxalarni iş tugaşi bilan öçiradi. Windows va siz işlatayotgan dastur özlarining içki xotirasida matnni qisqa vaqt

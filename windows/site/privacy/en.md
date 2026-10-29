@@ -41,7 +41,7 @@ Uzbek Latin alphabet (`sh → ş`, `ch → ç`, `o' → ö`, `g' → ğ`). To do
 
 When you select text and press Ctrl+Shift+Y (or the key you chose in the settings) — and only then — the app reads only the
 selected text through Windows UI Automation, converts it to the new alphabet on your computer and types the changed words
-back using the keyboard.
+back using the keyboard (in Notepad, via its own replace-selection command) into the same place.
 
 - Reading and typing happen only for that key press; the text is not written to disk, not logged, the clipboard is not used,
   and nothing is sent anywhere.

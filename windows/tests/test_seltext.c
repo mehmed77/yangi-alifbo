@@ -584,6 +584,48 @@ int main(int argc, char **argv)
         check(bad == 0, "bekor: 256×2×2×2 jadval — faqat tugma takrori va modifikator bekor qilmaydi");
     }
 
+    /* ---------- 12. Yakuniy xabar: hech narsa yuborilmagan bo'lsa PARTIAL emas ---------- */
+    {
+        check(sel_finish(SEL_M_PARTIAL, 0) == SEL_M_NOTWRITTEN, "yakun: PARTIAL + yuborilmagan → NOTWRITTEN");
+        check(sel_finish(SEL_M_PARTIAL, 1) == SEL_M_PARTIAL, "yakun: PARTIAL + yuborish boshlangan → PARTIAL (Ctrl+Z kerak)");
+        long bad = 0;
+        for (int k = 0; k < SEL_M__COUNT; k++)
+            if (k != SEL_M_PARTIAL && (sel_finish(k, 0) != k || sel_finish(k, 1) != k)) bad++;
+        check(bad == 0, "yakun: boshqa kodlar o'zgarmaydi (GO ham)");
+        check(strcmp(sel_message(SEL_M_NOTWRITTEN), "Öğirib bölmadi — matn özgartirilmadi.") == 0
+              && strstr(sel_message(SEL_M_NOTWRITTEN), "Ctrl+Z") == NULL, "xabar: NOTWRITTEN — Ctrl+Z so'ralmaydi");
+    }
+
+    /* ---------- 13. Tasdiq: qo'shtirnoq almashuvi va Word ro'yxat raqami (sof funksiyalar, 2026-10-29) ---------- */
+    {
+        check(sel_typed_eq('\'', '\'') && sel_typed_eq(0x2019, '\'') && sel_typed_eq(0x2018, '\''),
+              "typed: ' → ' ’ ‘ qabul");
+        check(sel_typed_eq(0x201D, '"') && sel_typed_eq(0x201C, '"') && sel_typed_eq('"', '"'), "typed: \" → \" ” “ qabul");
+        check(!sel_typed_eq(0x00AB, '"') && !sel_typed_eq(0x00BB, '"') && !sel_typed_eq(0x2019, '"') && !sel_typed_eq(0x201D, '\''),
+              "typed: « » rad, ’ ↔ \" va ” ↔ ' aralashmaydi");
+        check(!sel_typed_eq(0x02BC, '\'') && !sel_typed_eq('`', '\'') && !sel_typed_eq('T', 't') && sel_typed_eq(0x15F, 0x15F),
+              "typed: ʼ ` va registr farqi rad; oddiy harf — aynan teng");
+        long bad = 0;
+        for (unsigned g = 0; g < 0x10000; g++)
+            for (unsigned w = 0; w < 0x80; w++) {
+                int want = g == w || (w == '\'' && (g == 0x2019 || g == 0x2018)) || (w == '"' && (g == 0x201D || g == 0x201C));
+                if (sel_typed_eq((u16char)g, (u16char)w) != want) bad++;
+            }
+        check(bad == 0, "typed: 65 536 × 128 jadval — faqat 4 ta almashuv qabul");
+
+        u16char t[40];
+        size_t n = U("1. \t" "abcdefghijklmnopq" "Toshkent", t, 40);   /* 3 + TAB + 17 harf + so'z */
+        check(n == 29 && sel_label_ok(t, 0, 0) && sel_label_ok(NULL, 5, 0), "label: q = 0 — doim to'g'ri (NULL ham)");
+        check(sel_label_ok(t, 3, 3) && sel_label_ok(t, 4, 4), "label: \"1. \" va TAB bilan — qabul");
+        check(sel_label_ok(t, 16, 16) && !sel_label_ok(t, 17, 17), "label: 16 — qabul, 17 — rad (SEL_LABEL_MAX)");
+        check(!sel_label_ok(t, 2, 3) && !sel_label_ok(NULL, 3, 3), "label: q > off va NULL matn — rad");
+        u16char lf[8]; size_t m = U("a\nb. ", lf, 8);
+        check(m == 5 && !sel_label_ok(lf, 5, 5) && sel_label_ok(lf, 5, 3), "label: LF (qator ajratuvchi) — rad, undan keyingi qism — qabul");
+        u16char cr[4] = {'1', 0x0D, '.', ' '}, ls[3] = {'1', 0x2028, ' '};
+        check(!sel_label_ok(cr, 4, 4) && !sel_label_ok(ls, 3, 3), "label: CR va U+2028 — rad");
+        check(SEL_LABEL_MAX == 16u, "label: chegara 16");
+    }
+
     printf("test_seltext: %d/%d o'tdi\n", total - fails, total);
     return fails ? 1 : 0;
 }

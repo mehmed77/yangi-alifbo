@@ -80,7 +80,7 @@ static int       g_convState;            /* 0 öçiq · 1 işlaydi · 2 band · 
 static HANDLE    g_convThread, g_convJob;
 static volatile LONG g_convBusy, g_convCancel;
 /* UI oqimi yozadi, SetEvent dan keyin faqat worker o'qiydi (g_convBusy bitta ishni kafolatlaydi) */
-static struct { HWND fg; DWORD pid; int excel; unsigned vk; } g_job;
+static struct { HWND fg; DWORD pid; int excel, notepad; unsigned vk; } g_job;
 static int       g_convHkHeld;           /* tugma (g_job.vk) hali bosilgan — avtomatik takrori bekor qilmaydi (faqat UI oqimi) */
 
 /* ---------- Sozlamalar ---------- */
@@ -437,6 +437,7 @@ static const IID   MY_IID_IUIAutomationTextPattern = {0x32eba289, 0x3583, 0x42c9
 #define SEL_LAZY_MS     150             /* Chromium: birinchi tanlov bo'sh bo'lishi mumkin — bir marta qayta */
 #define SEL_MODS_MS     2000            /* modifikatorlar qo'yib yuborilishini kutish */
 #define SEL_CONFIRM_MS  1000            /* ilova yozib bo'lganini kutish (har segment) */
+#define SEL_RANGES_MS   3000            /* 10-qadam (barcha oraliqlar) umumiy chegarasi; oshsa — M_TIMEOUT, heç narsa yozilmaydi */
 #ifndef UIA_E_TIMEOUT
 #define UIA_E_TIMEOUT ((HRESULT)0x80131505)
 #endif
@@ -487,7 +488,7 @@ static void conv_register(void)
     if (bad) conv_message(SEL_M_HK_BAD, 0, 0);
 }
 
-static int process_is_excel(DWORD pid)
+static int process_is(DWORD pid, const wchar_t *exe)
 {
     HANDLE h = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, FALSE, pid);
     wchar_t path[MAX_PATH]; DWORD sz = MAX_PATH;
@@ -495,7 +496,7 @@ static int process_is_excel(DWORD pid)
     if (!h) return 0;
     if (QueryFullProcessImageNameW(h, 0, path, &sz)) {
         wchar_t *name = wcsrchr(path, L'\\'); name = name ? name + 1 : path;
-        r = lstrcmpiW(name, L"excel.exe") == 0;
+        r = lstrcmpiW(name, exe) == 0;
     }
     CloseHandle(h);
     return r;
@@ -523,7 +524,9 @@ static void conv_start(void)
         InterlockedExchange(&g_convBusy, 0);
         return;
     }
-    g_job.fg = fg; g_job.pid = pid; g_job.excel = process_is_excel(pid); g_job.vk = g_convHk.vk;
+    g_job.fg = fg; g_job.pid = pid; g_job.vk = g_convHk.vk;
+    g_job.excel = process_is(pid, L"excel.exe");
+    g_job.notepad = process_is(pid, L"notepad.exe");      /* W-022: yozish yo'li (conv_notepad_edit) */
     g_convHkHeld = 1;                          /* WM_HOTKEY tugma bosilganda keladi */
     SetEvent(g_convJob);
 }
@@ -536,6 +539,7 @@ typedef struct {
     u16char                  *text;    /* o'qilgan tanlov (o'z buferimiz) */
     size_t                    n;
     int                       timeout; /* UIA_E_TIMEOUT uchradi */
+    ULONGLONG                 deadline;/* 10-qadam (oraliqlar, Model C qidiruvi) tugashi kerak bo'lgan vaqt (GetTickCount64) */
 } ConvCtx;
 
 static int conv_ok(ConvCtx *c, HRESULT hr)
@@ -572,12 +576,37 @@ static void conv_free_text(u16char *t, size_t n)
     if (t) { sel_wipe(t, n * sizeof(u16char)); free(t); }
 }
 
-/* Oraliq matni aynan s[0..n) mi */
-static int conv_range_is(ConvCtx *c, IUIAutomationTextRange *r, const SelFacts *f, const u16char *s, size_t n)
+/* Oraliq matni aynan pre[0..p) + s[0..n) mi (p — ro'yxat raqami, odatda 0); typed — s qismida sel_typed_eq
+   (11-qadam tasdig'i: Word AutoCorrect qo'shtirnog'i, 2026-10-29 qo'lda sinov) */
+static int conv_range_is2(ConvCtx *c, IUIAutomationTextRange *r, const SelFacts *f, const u16char *pre, size_t p,
+                          const u16char *s, size_t n, int typed)
 {
     u16char *t; size_t tn;
-    if (FAILED(conv_read(c, r, f, (int)n + 1, &t, &tn))) return 0;
-    int eq = tn == n && (n == 0 || memcmp(t, s, n * sizeof(u16char)) == 0);
+    if (FAILED(conv_read(c, r, f, (int)(p + n) + 1, &t, &tn))) return 0;
+    int eq = tn == p + n && (p == 0 || memcmp(t, pre, p * sizeof(u16char)) == 0);
+    for (size_t i = 0; eq && i < n; i++) eq = typed ? sel_typed_eq(t[p + i], s[i]) : t[p + i] == s[i];
+    conv_free_text(t, tn);
+    return eq;
+}
+
+static int conv_range_is(ConvCtx *c, IUIAutomationTextRange *r, const SelFacts *f, const u16char *s, size_t n)
+{
+    return conv_range_is2(c, r, f, NULL, 0, s, n, 0);
+}
+
+/* Segment oralig'i tasdig'i (10-qadam): oraliq aynan len Character birligi, matni == c->text[off - p, off + len).
+   p > 0 faqat oraliq boshida Character birligida sanalmaydigan, lekin o'qilgan matnda bor belgilar bo'lsa — Word avtomatik
+   ro'yxat raqami ("4. "): abzas boshidan boshlangan oraliq matniga u doim qo'shiladi. Raqam o'sha qatorda (qator
+   ajratuvchisiz — sel_label_ok); u yozilmaydi — ilova uni abzas formati sifatida saqlaydi. */
+static int conv_range_match(ConvCtx *c, IUIAutomationTextRange *r, const SelFacts *f, size_t off, size_t len, size_t *p)
+{
+    u16char *t; size_t tn, q;
+    int eq = 0;
+    if (FAILED(conv_read(c, r, f, (int)(len + SEL_LABEL_MAX) + 1, &t, &tn))) return 0;
+    if (tn >= len && sel_label_ok(c->text, off, q = tn - len) && memcmp(t, c->text + off - q, tn * sizeof(u16char)) == 0) {
+        eq = 1;
+        *p = q;
+    }
     conv_free_text(t, tn);
     return eq;
 }
@@ -696,11 +725,12 @@ static int conv_recheck(ConvCtx *c, const SelFacts *f)
     return 1;
 }
 
-/* Tanlov boshidan off birlik keyin, len birlikli oraliq (Character birligi). moved aynan so'ralgan bo'lishi shart. */
+/* Tanlov boshidan off birlik keyin, len birlikli oraliq (Character birligi). moved aynan so'ralgan bo'lishi shart;
+   oraliq tanlovdan tashqariga chiqmaydi (oxiri ≤ tanlov oxiri) — tanlovdan tashqari matn o'qilmasin. */
 static IUIAutomationTextRange *conv_range_at(ConvCtx *c, size_t off, size_t len)
 {
     IUIAutomationTextRange *r = NULL;
-    int moved = 0;
+    int moved = 0, cmp = 1;
     if (!conv_ok(c, IUIAutomationTextRange_Clone(c->sel, &r)) || !r) return NULL;
     if (!conv_ok(c, IUIAutomationTextRange_MoveEndpointByRange(r, TextPatternRangeEndpoint_End, r, TextPatternRangeEndpoint_Start))) goto bad;
     if (off) {   /* boshi suriladi — yig'ilgan oxiri ham birga ko'chadi */
@@ -709,28 +739,70 @@ static IUIAutomationTextRange *conv_range_at(ConvCtx *c, size_t off, size_t len)
     }
     if (!conv_ok(c, IUIAutomationTextRange_MoveEndpointByUnit(r, TextPatternRangeEndpoint_End, TextUnit_Character, (int)len, &moved))
         || moved != (int)len) goto bad;
+    if (!conv_ok(c, IUIAutomationTextRange_CompareEndpoints(r, TextPatternRangeEndpoint_End, c->sel, TextPatternRangeEndpoint_End, &cmp))
+        || cmp > 0) goto bad;
     return r;
 bad:
     IUIAutomationTextRange_Release(r);
     return NULL;
 }
 
-/* 10-qadam: segment oralig'i — Model A (UTF-16 ofset), mos kelmasa Model B (kod nuqtalari); matn tasdig'i bilan */
-static IUIAutomationTextRange *conv_seg_range(ConvCtx *c, const SelFacts *f, const SelSeg *s)
+/* Model C uchun: tanlov boshidan x Character birligi oralig'idagi matn uzunligi (≤ max birlik o'qiladi); -1 — oraliq yo'q
+   (tanlovdan tashqari) yoki xato. Matnning o'zi darhol tozalanadi — faqat uzunlik kerak. */
+static long conv_prefix_len(ConvCtx *c, const SelFacts *f, size_t x, size_t max)
 {
-    size_t offs[2] = { s->src_off, sel_cp_offset(c->text, s->src_off) };
-    for (int model = 0; model < 2; model++) {
-        if (model == 1 && offs[1] == offs[0]) break;
-        IUIAutomationTextRange *r = conv_range_at(c, offs[model], s->src_len);   /* segmentda surrogat yo'q: len bir xil */
-        if (r && conv_range_is(c, r, f, c->text + s->src_off, s->src_len)) return r;
+    IUIAutomationTextRange *r = conv_range_at(c, 0, x);
+    u16char *t; size_t tn;
+    if (!r) return -1;
+    HRESULT hr = conv_read(c, r, f, (int)max, &t, &tn);
+    IUIAutomationTextRange_Release(r);
+    if (FAILED(hr)) return -1;
+    conv_free_text(t, tn);
+    return (long)tn;
+}
+
+/* 10-qadam: segment oralig'i, har biri matn tasdig'i bilan. Model A — UTF-16 ofset (oldingi segmentda topilgan siljish
+   *shift bilan); Model B — kod nuqtalari; Model C — o'qilgan matnda bor, lekin Character birligida sanalmaydigan belgilar
+   (Word avtomatik ro'yxat raqamlari "1. " — 2026-10-29 qo'lda sinov): tanlov boshidan x birlik matni uzunligi >= ofset
+   bo'lgan eng kichik x ikkilik qidiruv bilan, va x - 1 (segment raqamdan keyin darhol boshlansa: abzas boshigacha
+   prefiksda raqam yo'q, keyingi birlikda raqam + harf birga; bu oraliq matni raqam bilan — *label, conv_range_match).
+   *xmin — oldingi segment oxiri (Character), qidiruv chegarasi. */
+static IUIAutomationTextRange *conv_seg_range(ConvCtx *c, const SelFacts *f, const SelSeg *s, size_t *shift, size_t *xmin,
+                                              size_t *label)
+{
+    size_t off = s->src_off, cand[4] = { off >= *shift ? off - *shift : off, sel_cp_offset(c->text, off), 0, 0 };
+    for (int i = 0; i < 4; i++) {
+        if (i == 2) {   /* Model C: tekshiruv faqat tanlov ichida (≤ off + 1 birlik o'qiladi) */
+            size_t lo = *xmin, hi = off;
+            while (lo < hi && !c->timeout && !conv_cancelled() && GetTickCount64() < c->deadline) {
+                size_t mid = lo + (hi - lo) / 2;
+                long g = conv_prefix_len(c, f, mid, off + 1);
+                if (g >= 0 && (size_t)g < off) lo = mid + 1; else hi = mid;
+            }
+            if (c->timeout) break;
+            cand[2] = lo;
+            cand[3] = lo > *xmin ? lo - 1 : lo;
+        }
+        size_t x = cand[i];
+        int dup = 0;
+        for (int j = 0; j < i; j++) if (cand[j] == x) dup = 1;
+        if (dup) continue;                     /* shu nomzod allaqachon tekshirilgan */
+        IUIAutomationTextRange *r = conv_range_at(c, x, s->src_len);   /* segmentda surrogat yo'q: len bir xil */
+        if (r && conv_range_match(c, r, f, off, s->src_len, label)) {
+            *shift = off - x;
+            *xmin = x + s->src_len;
+            return r;
+        }
         if (r) IUIAutomationTextRange_Release(r);
+        if (c->timeout) break;
     }
     return NULL;
 }
 
 /* Yozish: sel_keys → INPUT (KEYEVENTF_UNICODE, INJECT_MAGIC), SEL_CHUNK bo'laklar; har bo'lakdan oldin bekor, oyna va
-   fokus elementi tekshiruvi, natija soni tekshiriladi; INPUT va hodisa massivi har bo'lakdan keyin tozalanadi. 0 — yozildi. */
-static int conv_send(ConvCtx *c, const u16char *s, size_t len)
+   fokus elementi tekshiruvi, natija soni tekshiriladi; INPUT va hodisa massivi har bo'lakdan keyin tozalanadi.
+   *wrote — kamida bitta belgi yuborildi (sel_finish). 0 — yozildi. */
+static int conv_send(ConvCtx *c, const u16char *s, size_t len, int *wrote)
 {
     INPUT in[2 * SEL_CHUNK];
     SelKey keys[2 * SEL_CHUNK];
@@ -749,13 +821,60 @@ static int conv_send(ConvCtx *c, const u16char *s, size_t len)
         UINT sent = SendInput((UINT)ne, in, sizeof(INPUT));
         SecureZeroMemory(in, sizeof in);
         sel_wipe(keys, sizeof keys);
+        if (sent) *wrote = 1;
         if (sent != (UINT)ne) return -2;
     }
     return 0;
 }
 
-/* 11-qadam tasdig'i: tanlov kursorga aylandi va kursordan oldingi len birlik == yozilgan bo'lak (≤ SEL_CONFIRM_MS) */
-static int conv_confirm(ConvCtx *c, const SelFacts *f, const u16char *s, size_t len)
+/* W-022: Win11 Notepad tez kelgan Unicode tugmalarni so'z chegarasida buzadi (o'lchov 2026-10-29). Fokus Notepad jarayonida
+   (conv_start: notepad.exe), fokusdagi Win32 oyna shu foreground ichidagi RichEdit (RichEditD2DPT / RICHEDIT50W), parol
+   uslubisiz va aynan UIA fokus elementining oynasi bo'lsa — o'sha oyna; aks holda NULL (oddiy tez yuborish; klassik
+   Notepad'ning Edit oynasi ham shu yo'lda). Har segmentdan oldin qayta aniqlanadi. */
+static HWND conv_notepad_edit(ConvCtx *c)
+{
+    GUITHREADINFO gi;
+    wchar_t cls[32];
+    DWORD pid = 0, tid;
+    UIA_HWND uh = NULL;
+    if (!g_job.notepad || !c->focus) return NULL;
+    ZeroMemory(&gi, sizeof gi);
+    gi.cbSize = sizeof gi;
+    tid = GetWindowThreadProcessId(g_job.fg, &pid);
+    if (!tid || pid != g_job.pid || !GetGUIThreadInfo(tid, &gi) || !gi.hwndFocus) return NULL;
+    if (GetAncestor(gi.hwndFocus, GA_ROOT) != g_job.fg || !GetClassNameW(gi.hwndFocus, cls, 32)) return NULL;
+    if (lstrcmpiW(cls, L"RichEditD2DPT") && lstrcmpiW(cls, L"RICHEDIT50W")) return NULL;
+    if (GetWindowLongW(gi.hwndFocus, GWL_STYLE) & ES_PASSWORD) return NULL;
+    if (!conv_ok(c, IUIAutomationElement_get_CurrentNativeWindowHandle(c->focus, &uh)) || (HWND)uh != gi.hwndFocus) return NULL;
+    return gi.hwndFocus;
+}
+
+/* W-022: Notepad'da tanlangan (Select + tekshirilgan) oraliq o'rniga matn — ilovaning o'z almashtirish xabari bilan,
+   fCanUndo = TRUE (bitta Ctrl+Z). Xabar < WM_USER — tizim satrni jarayonlararo ko'chiradi. Qattiq belgi yozilmaydi;
+   osilgan ilovada SEL_REPLACE_MS dan keyin voz kechiladi; bufer tozalanadi. 0 — yuborildi. */
+#define SEL_REPLACE_MS 1000
+_Static_assert(sizeof(u16char) == sizeof(wchar_t), "conv_replace: u16char va wchar_t bir xil o'lchamda");
+static int conv_replace(HWND ed, const u16char *s, size_t len, int *wrote)
+{
+    DWORD_PTR res = 0;
+    if (!len || conv_cancelled() || GetForegroundWindow() != g_job.fg) return -1;
+    for (size_t i = 0; i < len; i++) if (sel_is_hard(s[i])) return -2;
+    wchar_t *buf = (wchar_t *)malloc((len + 1) * sizeof(wchar_t));
+    if (!buf) return -2;
+    memcpy(buf, s, len * sizeof(wchar_t));
+    buf[len] = 0;
+    *wrote = 1;                                /* natija noma'lum bo'lishi mumkin (timeout) — "Qisman… Ctrl+Z" */
+    LRESULT ok = SendMessageTimeoutW(ed, EM_REPLACESEL, TRUE, (LPARAM)buf, SMTO_ABORTIFHUNG, SEL_REPLACE_MS, &res);
+    sel_wipe(buf, (len + 1) * sizeof(wchar_t));
+    free(buf);
+    return ok ? 0 : -2;   /* 0 (timeout/osilgan) — qolgan segmentlar to'xtaydi (PARTIAL); ilova xabarni keyinroq bajarishi
+                             mumkin — W-022, TESTING Q18 */
+}
+
+/* 11-qadam tasdig'i: tanlov kursorga aylandi va kursordan oldingi len birlik == yozilgan bo'lak (≤ SEL_CONFIRM_MS);
+   pre[0..p) — segment ro'yxat raqamidan keyin darhol boshlangan bo'lsa (conv_range_match), oraliq matnida u ham bor.
+   Ilova qo'shtirnoqni o'zgartirsa (conv_typed_eq) — yozish tugagan hisoblanadi, natija ilova AutoCorrect'i bilan qoladi. */
+static int conv_confirm(ConvCtx *c, const SelFacts *f, const u16char *pre, size_t p, const u16char *s, size_t len)
 {
     for (int t = 0; t <= SEL_CONFIRM_MS; t += 10) {
         IUIAutomationTextRangeArray *arr = NULL;
@@ -768,7 +887,7 @@ static int conv_confirm(ConvCtx *c, const SelFacts *f, const u16char *s, size_t 
                 && cmp == 0
                 && conv_ok(c, IUIAutomationTextRange_MoveEndpointByUnit(r, TextPatternRangeEndpoint_Start, TextUnit_Character, -(int)len, &moved))
                 && moved == -(int)len)
-                ok = conv_range_is(c, r, f, s, len);
+                ok = conv_range_is2(c, r, f, pre, p, s, len, 1);
             if (r) IUIAutomationTextRange_Release(r);
             IUIAutomationTextRangeArray_Release(arr);
         }
@@ -785,11 +904,14 @@ static int conv_run(unsigned *done, unsigned *total)
     SelFacts f;
     SelPlan plan;
     IUIAutomationTextRange *rng[SEL_SEG_MAX];
-    int code;
+    size_t label[SEL_SEG_MAX];                 /* 10-qadam: segment oralig'i matnidagi ro'yxat raqami uzunligi (odatda 0) */
+    size_t shift = 0, xmin = 0;                /* yashirin belgilar siljishi faqat oshadi (segmentlar o'sish tartibida) */
+    int code, wrote = 0;                       /* wrote: kamida bitta belgi yuborildi (sel_finish) */
     ZeroMemory(&c, sizeof c);
     ZeroMemory(&f, sizeof f);
     ZeroMemory(&plan, sizeof plan);
     ZeroMemory(rng, sizeof rng);
+    ZeroMemory(label, sizeof label);
     *done = *total = 0;
     f.is_excel = g_job.excel;
 
@@ -818,7 +940,12 @@ static int conv_run(unsigned *done, unsigned *total)
     /* 9: qayta tekshiruv */
     if (!conv_recheck(&c, &f)) { code = c.timeout ? SEL_M_TIMEOUT : SEL_M_CHANGED; goto out; }
     /* 10: barcha oraliqlar YOZISHDAN OLDIN */
-    for (size_t k = 0; k < plan.nseg; k++) rng[k] = conv_seg_range(&c, &f, &plan.seg[k]);
+    c.deadline = GetTickCount64() + SEL_RANGES_MS;
+    size_t k10 = 0;
+    for (; k10 < plan.nseg && !c.timeout && !conv_cancelled() && GetTickCount64() < c.deadline; k10++)
+        rng[k10] = conv_seg_range(&c, &f, &plan.seg[k10], &shift, &xmin, &label[k10]);
+    if (conv_cancelled()) { code = SEL_M_PARTIAL; goto out; }          /* heç narsa yozilmagan → sel_finish: NOTWRITTEN */
+    if (c.timeout || k10 < plan.nseg) { code = SEL_M_TIMEOUT; goto out; }   /* osilgan/sekin ilova — heç narsa yozilmaydi */
 
     /* 11: oxiridan boshiga */
     code = SEL_GO;
@@ -830,11 +957,15 @@ static int conv_run(unsigned *done, unsigned *total)
         if (!conv_same_focus(&c)) { code = SEL_M_PARTIAL; break; }   /* fokus boshqa elementga ko'chdi — to'xta */
         if (!conv_ok(&c, IUIAutomationTextRange_Select(rng[k]))) { code = SEL_M_PARTIAL; break; }
         int n = conv_get_selection(&c, &cur);
-        int same = n == 1 && cur && conv_range_is(&c, cur, &f, c.text + s->src_off, s->src_len);
+        const u16char *pre = c.text + s->src_off - label[k];   /* ro'yxat raqami (label[k] > 0 bo'lsa) — yozilmaydi */
+        int same = n == 1 && cur && conv_range_is(&c, cur, &f, pre, label[k] + s->src_len);
         if (cur) IUIAutomationTextRange_Release(cur);
         if (!same) { code = SEL_M_PARTIAL; break; }
-        if (conv_send(&c, plan.dst + s->dst_off, s->dst_len) != 0) { code = SEL_M_PARTIAL; break; }
-        if (!conv_confirm(&c, &f, plan.dst + s->dst_off, s->dst_len)) { code = SEL_M_PARTIAL; break; }
+        HWND ed = conv_notepad_edit(&c);                         /* W-022: Win11 Notepad — almashtirish xabari */
+        int rc = ed ? conv_replace(ed, plan.dst + s->dst_off, s->dst_len, &wrote)
+                    : conv_send(&c, plan.dst + s->dst_off, s->dst_len, &wrote);
+        if (rc != 0) { code = SEL_M_PARTIAL; break; }
+        if (!conv_confirm(&c, &f, pre, label[k], plan.dst + s->dst_off, s->dst_len)) { code = SEL_M_PARTIAL; break; }
         (*done)++;
     }
 
@@ -846,7 +977,7 @@ out:
     if (c.sel) IUIAutomationTextRange_Release(c.sel);
     if (c.tp) IUIAutomationTextPattern_Release(c.tp);
     if (c.focus) IUIAutomationElement_Release(c.focus);
-    return code;
+    return sel_finish(code, wrote);            /* hech narsa yuborilmagan bo'lsa — "Qisman" emas, "özgartirilmadi" */
 }
 
 /* UIA nusxasi (focus_watcher'nikidan alohida): CUIAutomation8 + timeout'lar; bo'lmasa CUIAutomation (timeout'siz) */

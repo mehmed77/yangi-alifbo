@@ -19,9 +19,15 @@ DENY_DLLS="ws2_32 wsock32 wininet winhttp urlmon dnsapi iphlpapi mswsock netapi3
 ALLOW_STRINGS="http://schemas.microsoft.com/SMI/2005/WindowsSettings
 http://schemas.microsoft.com/SMI/2016/WindowsSettings"
 STR_RE='(ws2_32|wsock32|wininet|winhttp|urlmon|dnsapi|iphlpapi|mswsock|netapi32|websocket|webio)(\.dll)?|https?://|ftp://'
-SRC_RE='LoadLibrary|GetProcAddress|CoGetClassObject|CoCreateInstanceEx|CoCreateInstanceFromApp|CoGetObject|MkParseDisplayName|BindMoniker|URLDownload|InternetOpen|WinHttp|WSAStartup|getaddrinfo|gethostbyname|\bsocket[[:space:]]*\(|ShellExecute|CreateProcess|WinExec|OpenClipboard|GetClipboardData|SetClipboardViewer|AddClipboardFormatListener|OutputDebugString|(^|[^A-Za-z])SetValue|EM_REPLACESEL|IAccessibleEditableText'
-# W-019: rad etilgan yozish yo'llari (UIA qiymatni almashtirish, EM_ xabari, IAccessible2). "(^|[^A-Za-z])SetValue" —
+SRC_RE='LoadLibrary|GetProcAddress|CoGetClassObject|CoCreateInstanceEx|CoCreateInstanceFromApp|CoGetObject|MkParseDisplayName|BindMoniker|URLDownload|InternetOpen|WinHttp|WSAStartup|getaddrinfo|gethostbyname|\bsocket[[:space:]]*\(|ShellExecute|CreateProcess|WinExec|OpenClipboard|GetClipboardData|SetClipboardViewer|AddClipboardFormatListener|OutputDebugString|(^|[^A-Za-z])SetValue|IAccessibleEditableText|WM_SETTEXT|EM_SETTEXTEX|WM_PASTE|EM_##|(Send|Post)Message[A-Za-z]*[[:space:]]*\([^,]*,[[:space:]]*(0[xX]0*[cC]2|194)\b'
+# W-019: rad etilgan yozish yo'llari (UIA qiymatni almashtirish, IAccessible2). "(^|[^A-Za-z])SetValue" —
 # RegSetValueExW (HKCU\Run, main.c) tushmasin, lekin _SetValue / ->SetValue / SetValue( tushsin
+# W-022: EM_REPLACESEL va SendMessageTimeout — faqat Win11 Notepad yo'li uchun: har biri manbada ko'pi bilan 1 marta va faqat
+# aynan $src/main.c da (4-qismda alohida tekshiruv, pastki papkadagi main.c emas); ikkinchi marta yoki boshqa fayl — yopiladi.
+# Aylanib o'tish shakllari ham yopiladi: WM_SETTEXT, EM_SETTEXTEX, WM_PASTE, makro yopishtirish (EM_##), xabar chaqiruvida
+# raqamli 0xC2/194. Cheklov: tekshiruv leksik — chaqiruvdan tashqaridagi raqam (masalan #define orqali) ushlanmaydi
+# (jadvallardagi 0xC2 yolg'on topilma bermasin); bu holat kod sharhida (privacy-guard) yopiladi.
+# So'z izoh yoki satr ichida bo'lsa ham sanaladi — izohlarda bu nomlarni yozmang.
 # NSIS: URL, tashqi dastur/sahifa ochish, yuklab olish plaginlari
 NSI_RE='https?://|ftp://|ExecShell|NSISdl|inetc'
 
@@ -94,9 +100,20 @@ if [ -n "$src" ]; then
     s1=$(grep -rnE "$SRC_RE" "$src")
     s2=$(grep -rn 'CoCreateInstance' "$src" | grep -v 'CoCreateInstanceEx' | grep -v 'MY_CLSID_CUIAutomation')
     nsrc=0
+    srcd=${src%/}
+    for tok in EM_REPLACESEL SendMessageTimeout; do   # W-022: ko'pi bilan 1 marta, faqat aynan $srcd/main.c da
+        em=$(grep -rno "$tok" "$srcd")
+        [ -n "$em" ] || continue
+        emn=$(printf '%s\n' "$em" | wc -l | tr -d ' ')
+        emo=$(printf '%s\n' "$em" | awk -F: -v m="$srcd/main.c" '$1 != m')
+        if [ "$emn" -gt 1 ] || [ -n "$emo" ]; then
+            printf '%s\n' "$em" | while IFS= read -r h; do echo "DARVOZA: manba $tok (W-022: faqat $srcd/main.c, 1 marta) $h"; done
+            nsrc=$((nsrc + emn)); bad=1
+        fi
+    done
     if [ -n "$s1$s2" ]; then
         printf '%s\n%s\n' "$s1" "$s2" | grep -v '^$' | while IFS= read -r h; do echo "DARVOZA: manba $h"; done
-        nsrc=$(printf '%s\n%s\n' "$s1" "$s2" | grep -vc '^$')
+        nsrc=$((nsrc + $(printf '%s\n%s\n' "$s1" "$s2" | grep -vc '^$')))
         bad=1
     fi
 fi

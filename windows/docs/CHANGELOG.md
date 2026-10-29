@@ -14,6 +14,11 @@ Format: eng yangisi tepada. Har topshiriq oxirida "Chiqarilmagan" ga yoziladi; v
   matn faqat xotirada va tozalanadi (W-018). Darvoza: OLEAUT32 ruxsat etildi (W-019, foydalanuvçi roziligi). Rozilik oynasi
   yangi band bilan, `CONSENT_VERSION` 2 — eski foydalanuvçilar oynani qayta köradi; siyosat 1.1 (W-021). Testlar: test_seltext 166,
   test_seltext_edge 66, net_gate 12. exe 165 376 B. Qo'lda ilovalar matritsasi (Q1–Q16) — kutilmoqda.
+  Tuzatişlar (foydalanuvçi sinovidan): Word avtomatik ro'yxatida hech narsa yozilmas edi (ro'yxat raqami `GetText` da bor, belgi
+  yurişida yo'q) — tuzatildi; Win11 Notepad tez yuborilgan Unicode belgilarni buzadi — Notepad'da ilovaning öz `EM_REPLACESEL`
+  buyrug'i bilan yoziladi, boşqa joyda tez `SendInput` (W-022). Bekor qilinsa yoki hech narsa yozilmasa — "Öğirib bölmadi — matn
+  özgartirilmadi." Darvoza: `EM_REPLACESEL`/`SendMessageTimeout` faqat bir marta `src/main.c` da, aylanib o'tiş şakllari taqiqlangan.
+  test_seltext 182, net_gate 18, exe 168 448 B. Diagnostika `tools/diag/seldiag.c` (faqat `build/`, dist'ga kirmaydi).
 - **1-bosqich (matn konvertatsiya yadrosi, C):** `engine_text16` — kirill, eski lotin va aralash matn → yangi alifbo, Android
   `Transliterator.convert` bilan bayt-baytga paritet (W-010; FARQ qatorlari ham); UTF-8 o'rami `engine_text8` va o'z kodekimiz
   (`engine_utf8_to16`/`engine_utf16_to8`, qat'iy va U+FFFD rejimlari); tutuq `ENGINE_TUTUQ` bilan (W-015). Unicode jadvallari JDK 21

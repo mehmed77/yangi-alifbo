@@ -66,12 +66,22 @@ typedef struct {
 } SelFacts;
 enum { SEL_GO = 0, SEL_M_BLOCKED, SEL_M_PASSWORD, SEL_M_NOUIA, SEL_M_CHANGED, SEL_M_NOTEXT, SEL_M_NOSEL, SEL_M_EXCEL,
        SEL_M_MULTI, SEL_M_TOOLONG, SEL_M_TOOMANY, SEL_M_MODS, SEL_M_TIMEOUT, SEL_M_NOCHANGE, SEL_M_PARTIAL,
-       SEL_M_HK_BUSY, SEL_M_HK_BAD, SEL_M_SHAPE, SEL_M__COUNT };
+       SEL_M_HK_BUSY, SEL_M_HK_BAD, SEL_M_SHAPE, SEL_M_NOTWRITTEN, SEL_M__COUNT };
 int sel_decide(const SelFacts *f);               /* birinchi to'siq kodi yoki SEL_GO; tartib: blocked > password > nouia >
                                                     changed > notext > nosel/excel > multi */
 /* sel_plan natijasi → xabar kodi: OK → SEL_GO, NOCHANGE → M_NOCHANGE, ETOOMANY → M_TOOMANY, ESHAPE → M_SHAPE
    (böş qator hosil böladi), qolganlari (ETOOLONG, ENOMEM, EARG) → M_TOOLONG */
 int sel_plan_message(int rc);
+/* 11-qadam tasdig'i: yozilgan birlik ilova tomonidan qabul qilinganmi — aynan teng yoki ilovaning o'z "aqlli qo'shtirnog'i"
+   (Word AutoCorrect: ' → ’ ‘, " → ” “). O'qish/tanlov tekshiruvlarida ishlatilmaydi (u yerda — aynan teng). */
+int sel_typed_eq(u16char got, u16char want);
+/* 10-qadam: Word avtomatik ro'yxat raqami — segment oralig'i matni oldidagi text[off - q, off): q ≤ SEL_LABEL_MAX, q ≤ off,
+   qator ajratuvchisiz (qattiq belgi yo'q, TAB ruxsat). q = 0 — doim to'g'ri. text == NULL (q > 0) → 0. */
+#define SEL_LABEL_MAX  16u
+int sel_label_ok(const u16char *text, size_t off, size_t q);
+/* Yakuniy xabar kodi: SEL_M_PARTIAL va hech bir belgi yuborilmagan (wrote == 0) → SEL_M_NOTWRITTEN ("matn özgartirilmadi");
+   boshqa kodlar o'zgarmaydi. Yuborish boshlangan bo'lsa (hatto tasdiqlanmagan bo'lsa ham) — PARTIAL qoladi (Ctrl+Z kerak). */
+int sel_finish(int code, int wrote);
 
 /* Ish paytidagi jismoniy tugma (kb_proc): 1 — o'girish bekor qilinsin. Modifikator bekor qilmaydi; *hk_held — tugma (hk_vk)
    hali qöyib yuborilmagan: uning avtomatik takror KEYDOWN'i bekor qilmaydi; KEYUP *hk_held ni 0 qiladi, keyingi KEYDOWN —

@@ -283,6 +283,23 @@ int sel_plan_message(int rc)
     }
 }
 
+int sel_typed_eq(u16char got, u16char want)
+{
+    return got == want || (want == '\'' && (got == 0x2019 || got == 0x2018)) || (want == '"' && (got == 0x201D || got == 0x201C));
+}
+
+int sel_label_ok(const u16char *text, size_t off, size_t q)
+{
+    if (q > SEL_LABEL_MAX || q > off || (q && !text)) return 0;
+    for (size_t i = off - q; i < off; i++) if (sel_is_hard(text[i]) && text[i] != '\t') return 0;
+    return 1;
+}
+
+int sel_finish(int code, int wrote)
+{
+    return code == SEL_M_PARTIAL && !wrote ? SEL_M_NOTWRITTEN : code;
+}
+
 int sel_key_cancels(unsigned vk, int down, int modifier, unsigned hk_vk, int *hk_held)
 {
     int held = hk_held && *hk_held;
@@ -314,6 +331,7 @@ static const char *const MSG[SEL_M__COUNT] = {
     "{hk} boşqa dastur tomonidan band. settings.ini dagi ConvertHotkey ni özgartiring.",
     "ConvertHotkey nötöğri — {hk} işlatilmoqda.",
     "Bu matnni klaviatura bilan özgartirib bölmaydi — böş qator hosil böladi. Heç narsa özgartirilmadi.",
+    "Öğirib bölmadi — matn özgartirilmadi.",
 };
 
 const char *sel_message(int code)

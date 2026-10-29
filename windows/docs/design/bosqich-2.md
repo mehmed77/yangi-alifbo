@@ -135,7 +135,8 @@ const char *sel_message(int code);               /* UTF-8, yangi alifbo; foydala
 
 ### 4. `tools/check_exe.sh` (W-019 tasdiqlansa)
 - `ALLOW_DLLS` ga **faqat** `OLEAUT32.dll` qo'shiladi (`check_exe.sh:15`), izohda sabab: "BSTR tozalash (SysStringLen/SysFreeString), W-019".
-  Boshqa hech narsa yumshatilmaydi. `SRC_RE` ga qo'shimcha: `SetValue|EM_REPLACESEL|IAccessibleEditableText` (rad etilgan yo'llar kodga kirmasin).
+  Boshqa hech narsa yumshatilmaydi. `SRC_RE` ga qo'shimcha: `SetValue|IAccessibleEditableText` (rad etilgan yo'llar kodga kirmasin);
+  `EM_REPLACESEL` ≤ 1, faqat `src/main.c` (W-022 — Win11 Notepad; aylanib o'tish shakllari va `SendMessageTimeout` ≤ 1 ham darvozada).
 
 ### 5. Ish tartibi (worker, fail-closed — har qadam muvaffaqiyatsiz bo'lsa: to'xtash, o'qilgan narsa `sel_wipe`, xabar)
 ```
@@ -212,7 +213,7 @@ Tanlangan standart `seltext.h` dagi `#define SEL_HK_DEFAULT "Ctrl+Shift+Y"` va `
 |---|---|
 | **Bufer** (Ctrl+C → o'girish → Ctrl+V) | Foydalanuvchi qarori 2026-10-29: hozir qilinmaydi, QAT'IY 2 o'zgarmaydi. Natija jadvali (Q-matritsa) "ishlamaydi" ustunini to'ldirgach, shu dalil bilan alohida W-qaror |
 | **`ValuePattern.SetValue`** | Butun qiymatni almashtiradi, substring yo'q [4]; format va undo yo'qolishi; tanlov uchun yaroqsiz. Excel oddiy katak uchun "Variant B" (research §2) — keyinroq, alohida dizayn |
-| **`EM_REPLACESEL(TRUE)`** — faqat Notepad | Afzallik: bitta undo amali [10], modifikator kutish shart emas, tez. Rad (MVP): (1) ikkinchi yozish yo'li — test matritsasi ikki baravar; (2) Win11 Notepad `RichEditD2DPT` jarayonlararo EM_ xabarini qabul qilishi, "o'zgartirilgan" belgisi va Markdown rejimi — **TEKSHIRILMAGAN** (research savol 5); (3) Notepad'da SendInput yo'li ham ishlaydi deb kutiladi. **Qayta ko'riladi**, agar Q-matritsada Notepad: bir qator uchun Ctrl+Z > 1 qadam yoki 10 KB > 10 s bo'lsa |
+| **`EM_REPLACESEL(TRUE)`** — faqat Notepad | Afzallik: bitta undo amali [10], modifikator kutish shart emas, tez. Rad (MVP): (1) ikkinchi yozish yo'li — test matritsasi ikki baravar; (2) Win11 Notepad `RichEditD2DPT` jarayonlararo EM_ xabarini qabul qilishi, "o'zgartirilgan" belgisi va Markdown rejimi — **TEKSHIRILMAGAN** (research savol 5); (3) Notepad'da SendInput yo'li ham ishlaydi deb kutiladi. **2026-10-29 — qabul qilindi (W-022):** SendInput Notepad'da so'z chegarasida buziladi; `EM_REPLACESEL` ≤ 1, faqat `src/main.c`, faqat Win11 Notepad (RichEditD2DPT/RICHEDIT50W); jarayonlararo almashtirish haqiqiy sinovda aynan teng, har segment 1 undo |
 | `EM_STOPGROUPTYPING` | Har `Select()` baribir typing guruhini uzadi [11] — foyda yo'q, jarayonlararo xabar qo'shimcha xavf |
 | IAccessible2 `IAccessibleEditableText` | Tashqi IDL/proxy (reja qoidasi 8), faqat Chromium — rad |
 | Shift+←/→ bilan tanlash | Word maydon kodlari, Telegram emoji, CRLF — ilovaga bog'liq; UIA `Select` + `GetText` tasdig'i ishonchliroq |
@@ -266,8 +267,9 @@ Tanlangan standart `seltext.h` dagi `#define SEL_HK_DEFAULT "Ctrl+Shift+Y"` va `
    o'zgarishsiz va bosqich to'xtaydi); tarmoq DLL — 0; delay-import — 0.
 7. `dist/YangiAlifbo.exe` ≤ **170 000 B** (hozir 148 480 B).
 8. Grep (`src/`): `SysFreeString` — aynan 1 (`bstr_wipe_free` ichida); `SendInput` — aynan 2 (`send_action`, `conv_send`);
-   `OpenClipboard|GetClipboardData|(^|[^A-Za-z])SetValue|EM_REPLACESEL|OutputDebugString|ValuePattern` — 0 (`SetValue` qoidasi
-   `RegSetValueExW` ni sanamaydi); `GetText` chaqiruvlari faqat
+   `OpenClipboard|GetClipboardData|(^|[^A-Za-z])SetValue|OutputDebugString|ValuePattern` — 0 (`SetValue` qoidasi
+   `RegSetValueExW` ni sanamaydi); `EM_REPLACESEL` — **aynan 1** (W-022, 2026-10-29: faqat `main.c` `conv_replace` — Win11 Notepad
+   yo'li; darvoza 2-chaqiruv yoki boshqa faylni yopadi, `test_net_gate` G13/G14); `GetText` chaqiruvlari faqat
    `conv_worker` ichida va har biri `sel_decide` dan keyin (privacy-guard kod sharhi); `RegisterHotKey` qaytgan qiymati `HOTKEY_CONVERT` uchun tekshiriladi.
 9. Xabarlar testi: har `sel_message(k)`, k < SEL_M__COUNT — yaroqli UTF-8, UTF-16 da ≤ 255 birlik (`{hk}`/`%u` eng uzun qiymat bilan),
    texnik tokenlar (`Ctrl+Shift+Y`, `ConvertHotkey`, `settings.ini`, `Excel`, `F2`, `Ctrl+Z`) olib tashlangach `engine_text8(msg) == msg`
@@ -333,7 +335,7 @@ Qo'shimcha: admin Notepad (Q5), tugma band (Q7), Q12 to'qnashuv, Word AutoCorrec
 | 2. Chromium lazy AX, bo'sh birinchi tanlov | runtime: 150 ms dan keyin 1 qayta urinish; Q6 va Q1 (Edge/Chrome birinchi bosish) |
 | 3. Character birligi, `Select` Qt/Excel'da | runtime: ikki model + `GetText` tasdig'i, mos kelmasa segment o'tkaziladi; C6 (emoji oldidagi so'z) |
 | 4. Ctrl+Z qadamlari | Q11 ustuni |
-| 5. EM_REPLACESEL Notepad'da | MVP'da ishlatilmaydi; Q11/Q8 natijasiga ko'ra qayta ko'rish sharti (W-018) |
+| 5. EM_REPLACESEL Notepad'da | W-022: ≤ 1, faqat `src/main.c` — Win11 Notepad yo'li (`conv_replace`); jarayonlararo sinov 2026-10-29 aynan teng; to'liq oqim — TESTING Q18 |
 | 6. Surrogat VK_PACKET, IME | surrogat hech qachon yozilmaydi (sel_keys testi); IME — ixtiyoriy qator |
 | 7. Global tugma ilova tugmasini to'sishi | Q12 |
 | 8. WM_CHAR tezligi, 64K/8K | Q8; konstantalar faqat o'lchovdan keyin o'zgaradi |
@@ -381,7 +383,8 @@ siyosat esa aniq "Maydon içidagi matn öqilmaydi" deydi (`site/privacy/index.md
   `win32_password_focused`, `send_action` ichki mantiqi o'zgarmaydi (ular "Kiritish ishonchliligi" topshirig'iga tegishli).
 - `CMD_*` enum tartibi buzilmaydi (`CMD_EXIT = 104`); menyu qatori id 0, MF_GRAYED.
 - `-l` qo'shilmaydi. `check_exe.sh` da faqat W-019 dagi `OLEAUT32.dll` va `SRC_RE` kengaytmasi — **W-019 tasdig'isiz allowlistga tegilmaydi**
-  (tasdiq bo'lmasa — to'xta va ayt). `LoadLibrary`/`GetProcAddress`, bufer API, `ShellExecute`, `ValuePattern`/`SetValue`, `EM_REPLACESEL` — yo'q.
+  (tasdiq bo'lmasa — to'xta va ayt). `LoadLibrary`/`GetProcAddress`, bufer API, `ShellExecute`, `ValuePattern`/`SetValue` — yo'q;
+  `EM_REPLACESEL` — faqat W-022 (Win11 Notepad, bitta chaqiruv `main.c` da).
 - Foydalanuvchi matni hech qachon: balloon/menyu/xabar, fayl, `settings.ini`, `OutputDebugString`ga tushmaydi; har chiqish yo'lida `sel_wipe`.
 - `GetText` faqat `sel_decide(...) == SEL_GO` dan keyin. Worker `g_engine` ga tegmaydi (faqat UI oqimi, `WM_CONV_DONE`).
 - `CONSENT_VERSION` va rozilik/siyosat matnlari — faqat W-021 tasdig'idan keyin va tanlangan variant bo'yicha (A: `consent.h` + `setup.nsi` birga).

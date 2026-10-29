@@ -46,6 +46,14 @@ expect G9 1 "_SetValue|EM_REPLACESEL|IAccessibleEditableText" --src tests/net_pr
 expect G10 0 "darvoza OK|DLL 3/3 ruxsatli"           $P/probe_oleaut.exe
 expect G11 1 "yangi DLL VERSION.dll"                 $P/probe_newdll.exe
 expect G12 0 "darvoza OK|manba 0"                    --src tests/net_probe/src_ok dist/YangiAlifbo.exe
+# G13–G14 (W-022): EM_REPLACESEL — main.c da ikki marta yopadi, bitta marta (Notepad yo'li) o'tadi; boshqa fayl — G9
+expect G13 1 "EM_REPLACESEL (W-022|main.c:6"         --src tests/net_probe/src_em2 dist/YangiAlifbo.exe
+expect G14 0 "darvoza OK|manba 0"                    --src tests/net_probe/src_em1 dist/YangiAlifbo.exe
+# G15–G18 (W-022, 2-aylanish): aylanib o'tish shakllari; SendMessageTimeout ikki marta / boshqa faylda; pastki papkadagi main.c
+expect G15 1 "WM_SETTEXT|EM_SETTEXTEX|WM_PASTE|EM_##|0xC2|194" --src tests/net_probe/src_bypass dist/YangiAlifbo.exe
+expect G16 1 "SendMessageTimeout (W-022|main.c:7"   --src tests/net_probe/src_smt2 dist/YangiAlifbo.exe
+expect G17 1 "SendMessageTimeout (W-022|notepad.c:6" --src tests/net_probe/src_smt_other dist/YangiAlifbo.exe
+expect G18 1 "EM_REPLACESEL (W-022|sub/main.c:5"    --src tests/net_probe/src_em_sub dist/YangiAlifbo.exe
 
 echo "test_net_gate: $ok/$total o'tdi"
 [ $ok -eq $total ]
