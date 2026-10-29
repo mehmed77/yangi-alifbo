@@ -10,6 +10,9 @@ $CC -O2 -s -o $P/probe_import.exe tests/net_probe/probe_import.c -lws2_32
 $CC -O2 -s -o $P/probe_loadlib.exe tests/net_probe/probe_loadlib.c
 $CC -O2 -s -o $P/probe_url.exe tests/net_probe/probe_url.c
 $CC -O2 -s -o $P/probe_clean.exe tests/net_probe/probe_clean.c -Wl,--disable-nxcompat,--disable-dynamicbase,--disable-high-entropy-va
+# W-019: OLEAUT32 ruxsatli (G10), boshqa yangi DLL — yo'q (G11)
+$CC -O2 -s -Wl,--dynamicbase,--nxcompat,--high-entropy-va -o $P/probe_oleaut.exe tests/net_probe/probe_oleaut.c -loleaut32
+$CC -O2 -s -Wl,--dynamicbase,--nxcompat,--high-entropy-va -o $P/probe_newdll.exe tests/net_probe/probe_newdll.c -lversion
 set +e
 
 ok=0; total=0
@@ -38,6 +41,11 @@ expect G6 1 "CoGetObject|AddClipboardFormatListener" --src tests/net_probe/src_o
 expect G7 1 "DARVOZA: nsi|ExecShell"                 --setup --nsi tests/net_probe/src_only/probe.nsi dist/YangiAlifbo.exe
 # G8 — ikkinchi PE argumenti jim e'tiborsiz qolmaydi (glob ikki fayl bersa)
 expect G8 1 "ortiqcha argument"                      dist/YangiAlifbo.exe $P/probe_url.exe
+# G9–G12 (W-019): rad etilgan yozish yo'llari manbada; OLEAUT32 o'tadi; boshqa yangi DLL yopadi; RegSetValueEx tushmaydi
+expect G9 1 "_SetValue|EM_REPLACESEL|IAccessibleEditableText" --src tests/net_probe/src_only dist/YangiAlifbo.exe
+expect G10 0 "darvoza OK|DLL 3/3 ruxsatli"           $P/probe_oleaut.exe
+expect G11 1 "yangi DLL VERSION.dll"                 $P/probe_newdll.exe
+expect G12 0 "darvoza OK|manba 0"                    --src tests/net_probe/src_ok dist/YangiAlifbo.exe
 
 echo "test_net_gate: $ok/$total o'tdi"
 [ $ok -eq $total ]

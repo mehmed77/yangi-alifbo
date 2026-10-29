@@ -170,3 +170,50 @@ Format: `## W-NNN · sarlavha` → Sana, Nima, Nega, Rad etilgan. Yangi qaror ox
   prompti `android-prompts/1.md` (VectorsTest sonlari, NFC savoli keyinga).
 - **Nega:** NFC qilinmasligi (foydalanuvchi qarori) va JDK semantikasi vektorlarda qotirilmasa, keyingi o'zgarish jim o'tadi.
 - **Rad etilgan:** bu holatlarni faqat C unit-testida saqlash (Android tomonida tekshirilmaydi — paritet manbai bitta bo'lsin).
+
+## W-018 · Belgilangan matn: UIA TextPattern bilan o'qish → `engine_text16` → SendInput Unicode bilan faqat o'zgargan qator-bo'laklarni yozish
+- **Sana:** 2026-10-29 (architect, [[design/bosqich-2]]; foydalanuvchi tasdiqladi 2026-10-29)
+- **Nima:** sof C `src/seltext.c/.h` (reja/diff, `SelKey` hodisalari, tugma parse, `sel_decide` qaror tartibi, xabarlar, `sel_wipe`;
+  `tests/test_seltext.c` Docker'da) + `main.c` da alohida MTA ishchi oqim `conv_worker` (o'z IUIAutomation nusxasi, `CUIAutomation8`
+  timeout 1 s / 3 s). Tartib fail-closed: elevated/ExcludeApps → ES_PASSWORD → `g_inPassword` → UIA fokus pid → IsPassword (fokus va
+  TextPattern elementi) → tanlov (1 ta, bo'sh emas) → **shundan keyingina** `GetText` (≤ 65 536). Segment = qattiq belgilar (CR LF TAB
+  VT FF, < 0x20, U+0085/2028/2029/FFFC, surrogat) orasidagi run'da birinchi..oxirgi o'zgargan token, tinish chegaralari kesiladi;
+  qattiq belgi hech qachon yozilmaydi. Har segment: UIA oraliq (UTF-16 va kod-nuqta modeli + `GetText` tasdig'i) → `Select` → tanlov
+  qayta tekshiruvi → `SendInput` (INJECT_MAGIC, ≤ 256 birlik bo'laklar, natija va foreground tekshiriladi) → ilova yozib bo'lganini
+  kutish (≤ 1 s). Jismoniy tugma/sichqoncha — bekor. Tanlovsiz — hech narsa, xabar. Excel oddiy katak — "F2" xabari. Muvaffaqiyatda
+  balloon yo'q; xabarlarda foydalanuvchi matni yo'q. Tugma Ctrl+Alt+U holatiga bog'liq emas. Bufer kodi yo'q (foydalanuvchi qarori 2026-10-29).
+- **Nega:** TextPattern faqat o'qiydi; SendInput ilovaning o'z Ctrl+Z si bilan ishlaydi; qator-run segmentlar Ctrl+Z qadamlarini
+  ≈ o'zgargan qatorlarga tushiradi va Enter/Tab'ni (Telegram yuborish, Excel) hech qachon yubormaydi; sof C qism Linux'da to'liq test qilinadi.
+- **Rad etilgan:** bufer (keyinga, dalil — natija jadvali); `ValuePattern.SetValue` (butun qiymat, undo/format); `EM_REPLACESEL` faqat
+  Notepad uchun (ikkinchi yo'l, RichEditD2DPT jarayonlararo — tekshirilmagan; **qayta ko'riladi**, agar Notepad'da 1 qator uchun
+  Ctrl+Z > 1 yoki 10 KB > 10 s); `EM_STOPGROUPTYPING` (Select baribir guruhni uzadi); IAccessible2 (tashqi IDL); Shift+strelka;
+  har so'z alohida segment (ko'p undo); butun tanlovni bitta yozish (CR/LF); tanlovsiz joriy so'z; `focus_watcher` oqimini qayta ishlatish.
+
+## W-019 · OLEAUT32.dll importi darvoza allowlistiga (BSTR tozalash)
+- **Sana:** 2026-10-29 (architect, [[design/bosqich-2]]; foydalanuvchi ruxsat berdi 2026-10-29 (QAT'IY 1))
+- **Nima:** `tools/check_exe.sh` `ALLOW_DLLS` ga faqat `OLEAUT32.dll`. `-l` o'zgarmaydi (`-loleaut32` `build.sh` da allaqachon bor,
+  hozir hech bir funksiyasi chaqirilmagani uchun import jadvalida yo'q). `SysStringLen`/`SysFreeString` faqat `bstr_wipe_free` da
+  (avval `SecureZeroMemory`). `SRC_RE` ga `SetValue|EM_REPLACESEL|IAccessibleEditableText` qo'shiladi.
+- **Nega:** `IUIAutomationTextRange::GetText` BSTR qaytaradi — uni to'g'ri bo'shatishning yagona yo'li `SysFreeString`; tizim DLL'i,
+  tarmoq emas, UIACore uni jarayonga baribir yuklaydi.
+- **Rad etilgan:** `LoadLibrary`/`GetProcAddress` (darvozada taqiqlangan, yashirin import); BSTR'ni bo'shatmaslik (matn xotirada qoladi,
+  QAT'IY 2 ruhiga zid). Rad etilsa — 2-bosqich amalga oshmaydi.
+
+## W-020 · Belgilangan matn tugmasi: `ConvertHotkey`, parse qoidasi, standart
+- **Sana:** 2026-10-29 (architect, [[design/bosqich-2]] §7; W-011 davomi; foydalanuvchi tanladi 2026-10-29: Ctrl+Shift+Y)
+- **Nima:** `settings.ini [main] ConvertHotkey=<satr>`; yo'q bo'lsa standart yoziladi; `0`/`off`/`öçiq`/bo'sh — funksiya o'chiq.
+  Ruxsat: Ctrl+Shift, Alt+Shift, Ctrl+Alt+Shift + `A–Z`/`0–9`/`F1–F24`; rad: Win, F12, bitta modifikator, Ctrl+Alt (AltGr), takror,
+  noma'lum token. Noto'g'ri satr → standart + balloon; `RegisterHotKey` xatosi (1409) → balloon + menyuda "tugma band". `MOD_NOREPEAT` doim.
+  Standart variantlar: **1) Ctrl+Shift+Y (tavsiya)** — faqat Edge kitob o'qish "reading bar" bilan to'qnashadi; 2) Ctrl+Alt+Shift+Y;
+  3) Alt+Shift+Y (Windows til almashtirish bilan xavf). 2 va 3 to'qnashuvlari — TEKSHIRILMAGAN, qo'lda Q12.
+- **Nega:** W-011 — jim ishlamay qolmasin, foydalanuvchi o'zgartira olsin; Ctrl+Alt kombinatsiyalari AltGr bilan aralashadi.
+- **Rad etilgan:** GUI sozlama oynasi (bu bosqich hajmidan tashqari); bir nechta tugma; tanlov yo'q holatda tugmani ro'yxatdan o'tkazmaslik.
+
+## W-021 · Rozilik va siyosat matni yangi o'qish nuqtasini qamraydi
+- **Sana:** 2026-10-29 (architect, [[design/bosqich-2]] "Rozilik va siyosat"; foydalanuvchi tanladi 2026-10-29: A — CONSENT_VERSION 2)
+- **Nima:** rozilik oynasiga "Belgilangan matnni öğiriş" bandi va "Boşqariş" qatoriga tugma; siyosat 1.1: 2a-bo'lim, 5-bo'limdagi
+  "Maydon içidagi matn öqilmaydi" aniqlashtiriladi, `ConvertHotkey` sozlamasi. **A (tavsiya):** `CONSENT_VERSION` 2 (`consent.h` va
+  `setup.nsi` birga) — mavjud foydalanuvchilar bir marta qayta rozilik beradi. B: versiya 1 qoladi + bir martalik balloon.
+- **Nega:** hozirgi matn faqat tugma bosishlarini aytadi, siyosat esa maydon matni o'qilmasligini va'da qiladi (`site/privacy/index.md:77-78`);
+  `consent.h:9` qoidasi — yangi ma'lumot turi = versiya +1.
+- **Rad etilgan:** matnni o'zgartirmaslik (va'da yolg'on bo'ladi); funksiya uchun alohida rozilik kaliti (ikkinchi rozilik mexanizmi — murakkab).

@@ -16,12 +16,14 @@ Obsidian'da `windows/docs/` ni vault sifatida oching. Kirish nuqtasi — [[STATE
 - [[research/bosqich-0-audit]] — 0-bosqich auditi: SDK/WACK, UIPI, UWP, o'yinlar, AV/SmartScreen, tray, ASLR, darvoza
 - [[research/vectors-linguist]] — convert.tsv lingvist xulosasi, Android Transliterator xatolari
 - [[research/bosqich-1]] — 1-bosqich: Java Unicode API semantikasi, UTF-8/16, uzunlik chegarasi, ishlash
+- [[research/bosqich-2]] — 2-bosqich: UIA TextPattern ilovalar bo'yicha, SendInput yozish, Ctrl+Shift+Y to'qnashuvlari (45 manba)
 
 ## Dizayn (`design/`)
 - [[design/msix-prototype]] — MSIX prototipi: loose-file registratsiya, StartupTask, M0–M9
 - [[design/consent-dialog]] — rozilik oynasi (W-008), va'da matnlari, M1–M18
 - [[design/bosqich-0]] — 0-bosqich: convert.tsv v1, generator, test_vectors, check_exe darvozasi (W-013, W-014)
 - [[design/bosqich-1]] — 1-bosqich: `engine_text16` + UTF-8, Unicode jadvallari, vektorlar kengaytmasi (W-015…W-017)
+- [[design/bosqich-2]] — 2-bosqich: belgilangan matn, UIA + SendInput, ConvertHotkey, rozilik v2 (W-018…W-021)
 
 ## Jurnal (`journal/`)
 - [[journal/2026-10-28-agentlar-tizimi]] — agentlar, /vazifa, vault, monorepo
@@ -32,6 +34,7 @@ Obsidian'da `windows/docs/` ni vault sifatida oching. Kirish nuqtasi — [[STATE
 - [[journal/2026-10-28-reja-savollari]] — reja savollariga javoblar (W-009…W-012)
 - [[journal/2026-10-28-bosqich-0]] — 0-bosqich: vektorlar, darvoza, audit
 - [[journal/2026-10-29-bosqich-1]] — 1-bosqich: konvertatsiya yadrosi (C)
+- [[journal/2026-10-29-bosqich-2]] — 2-bosqich: belgilangan matnni bir tugmada o'girish
 
 ## Android sessiyasi uchun promptlar (`android-prompts/`)
 - `android-prompts/0.md` — VectorsTest.java, D-011 kengaytmasi, lingvist topilmalari

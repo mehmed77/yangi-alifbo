@@ -12,6 +12,9 @@ Foydalanuvchi odatdagidek yozadi, dastur harflarni darhol yangi alifboga almasht
 - **Inglizcha so'z** (show, check): almashgandan keyin darhol **Backspace** — asl harflar qaytadi.
 - **Tutuq belgisi** bilan yozilgan so'z o'zgarmaydi: Is'hoq, as'hob.
 - **Ctrl+Alt+U** — yoqish / o'chirish. Tray'dagi Ş ikonka orqali ham boshqariladi.
+- **Ctrl+Shift+Y** — belgilangan matnni yangi alifboga o'girish (kirill va eski lotin ham: `Тошкент` → `Toşkent`, `o'zbek` → `özbek`).
+  Faqat o'zgargan so'zlar qayta yoziladi, ilovaning o'z **Ctrl+Z** si qaytaradi. Parol maydonida, administrator oynasida va
+  matnni UI Automation orqali bermaydigan dasturlarda ishlamaydi (tray xabari). Ctrl+Alt+U holatiga bog'liq emas.
 
 ## Maxfiylik
 - Birinchi ishga tushishda rozilik oynasi: «Roziman» bosilmaguncha klaviatura hook'i o'rnatilmaydi; «Çiqiş» — dastur yopiladi.
@@ -35,16 +38,19 @@ Enabled=1
 BackspaceUndo=1
 PasswordGuard=1
 ExcludeApps=mstsc.exe;vmconnect.exe
-Consent=1
+ConvertHotkey=Ctrl+Shift+Y
+Consent=2
 ```
-`Consent` — rozilik berilgan matn versiyasi; yo'q bo'lsa (yoki 0) ishga tushishda rozilik oynasi chiqadi.
+`Consent` — rozilik berilgan matn versiyasi; joriy versiyadan kichik bo'lsa (yo'q, 0 yoki 1.0.0 dagi 1) ishga tushishda rozilik oynasi chiqadi.
+`ConvertHotkey` — belgilangan matn tugmasi: `Ctrl+Shift`, `Alt+Shift` yoki `Ctrl+Alt+Shift` + `A–Z`/`0–9`/`F1–F24` (F12 dan tashqari);
+`0` / `off` / bo'sh — o'chiq. Noto'g'ri yoki band bo'lsa — tray xabari (band bo'lsa menyuda "tugma band").
 
 ## O'rnatish
 - `YangiAlifbo-Setup-1.0.0.exe` — administrator huquqi kerak emas.
 - Tashkilotlar uchun jim o'rnatish: `YangiAlifbo-Setup-1.0.0.exe /S` — foydalanuvchi birinchi ishga tushishda rozilik oynasini ko'radi.
 - `YangiAlifbo-Setup-1.0.0.exe /S /CONSENT=1` — tashkilot foydalanuvchilarni oldindan xabardor qilgan bo'lsa, oyna chiqmaydi
-  (installer `settings.ini` ga `Consent=1` yozadi). Xodimlarni dastur nima qilishi haqida xabardor qilish — tashkilot mas'uliyati.
-  Muqobil: `settings.ini` ni (`[main] Consent=1`) GPO/skript bilan tarqatish.
+  (installer `settings.ini` ga joriy rozilik versiyasini — `Consent=2` — yozadi). Xodimlarni dastur nima qilishi haqida xabardor qilish — tashkilot mas'uliyati.
+  Muqobil: `settings.ini` ni (`[main] Consent=2`) GPO/skript bilan tarqatish.
 - O'chirish: Windows Sozlamalari → Ilovalar → Yangi Alifbo.
 
 ## Yig'ish
@@ -53,5 +59,6 @@ Yadro testlari: `tests/test_engine.c` (37 ta holat).
 
 ## Tuzilishi
 - `src/engine.c` — platformaga bog'liq bo'lmagan konvertatsiya yadrosi (Android versiyada ham shu mantiq — D-011).
-- `src/main.c` — Windows: klaviatura hook, tray, sozlamalar.
+- `src/main.c` — Windows: klaviatura hook, tray, sozlamalar, belgilangan matn (UIA ishchi oqimi).
+- `src/seltext.c` — belgilangan matn rejasi (o'zgargan bo'laklar), tugma satri, xabarlar (platformaga bog'liq emas, `tests/test_seltext.c`).
 - `installer/setup.nsi` — o'rnatuvchi.

@@ -5,6 +5,8 @@
  *   sh -> ş   ch -> ç   o' -> ö   g' -> ğ   (bosh harflar ham)
  * Konvertatsiyadan keyin darhol Backspace — asl harflar qaytadi (inglizcha "show" uchun).
  * Ctrl+Alt+U — yoqish/o'chirish.
+ * Ctrl+Shift+Y (settings.ini ConvertHotkey) — belgilangan matnni yangi alifboga o'girish (2-bosqich, W-018):
+ * faqat shu tugma bosilganda, parol/elevated/istisno tekshiruvlaridan keyin UIA TextPattern bilan o'qiladi.
  *
  * Xavfsizlik: parol deb belgilangan maydonlarda (ES_PASSWORD, UIA IsPassword), administrator
  * huquqidagi oynalarda va istisno qilingan dasturlarda konvertatsiya qilmaydi.
@@ -25,6 +27,7 @@
 #include <wchar.h>
 #include "engine.h"
 #include "consent.h"
+#include "seltext.h"
 #include "resource.h"
 
 #define APP_NAME      L"Yangi Alifbo"
@@ -33,6 +36,19 @@
 #define WM_TRAY       (WM_APP + 1)
 #define HOTKEY_TOGGLE 1
 #define TIMER_REHOOK  1
+#define HOTKEY_CONVERT 2
+#define WM_CONV_DONE  (WM_APP + 2)        /* worker → UI oqimi: wp = natija kodi, lp = MAKELPARAM(yozilgan, jami) */
+
+/* seltext.h dagi modifikator bitlari Win32 qiymatlari bilan bir xil bo'lishi shart */
+#if MOD_ALT != SEL_MOD_ALT
+#error "SEL_MOD_ALT != MOD_ALT"
+#endif
+#if MOD_CONTROL != SEL_MOD_CTRL
+#error "SEL_MOD_CTRL != MOD_CONTROL"
+#endif
+#if MOD_SHIFT != SEL_MOD_SHIFT
+#error "SEL_MOD_SHIFT != MOD_SHIFT"
+#endif
 
 /* Tartib o'zgarmasin: installer CMD_EXIT = 104 ni yuboradi (setup.nsi); yangilari faqat oxiriga */
 enum { CMD_TOGGLE = 100, CMD_UNDO, CMD_AUTOSTART, CMD_RULES, CMD_EXIT, CMD_REVOKE };
@@ -58,6 +74,15 @@ static HWND      g_consentDlg;           /* rozilik oynasi ochiq bo'lsa */
 static int       g_closing;              /* oyna tashqaridan yopildi (installer CMD_EXIT) — rad emas */
 static HANDLE    g_watcher;              /* focus_watcher oqimi (faqat rozilikdan keyin) */
 
+/* Belgilangan matnni o'girish (W-018, W-020) */
+static SelHotkey g_convHk;               /* joriy tugma (BAD bo'lsa — standart) */
+static int       g_convState;            /* 0 öçiq · 1 işlaydi · 2 band · 3 noto'g'ri satr (standart işlaydi) */
+static HANDLE    g_convThread, g_convJob;
+static volatile LONG g_convBusy, g_convCancel;
+/* UI oqimi yozadi, SetEvent dan keyin faqat worker o'qiydi (g_convBusy bitta ishni kafolatlaydi) */
+static struct { HWND fg; DWORD pid; int excel; unsigned vk; } g_job;
+static int       g_convHkHeld;           /* tugma (g_job.vk) hali bosilgan — avtomatik takrori bekor qilmaydi (faqat UI oqimi) */
+
 /* ---------- Sozlamalar ---------- */
 static void settings_path(void)
 {
@@ -76,6 +101,19 @@ static void settings_load(void)
     GetPrivateProfileStringW(L"main", L"ExcludeApps", L"mstsc.exe;vmconnect.exe",
                              g_exclude, 1024, g_iniPath);
     CharLowerW(g_exclude);
+
+    /* ConvertHotkey (W-020): "\x01" = kalit yo'q → standart; 0/off/öçiq/bo'sh → öçiq; noto'g'ri → standart + ogohlantirish.
+       128 birlik bufer — 64+ belgili satr kesilmasdan o'qilsin va parse uni rad etsin */
+    static const wchar_t def[] = L"" SEL_HK_DEFAULT;
+    wchar_t hk[128];
+    SelHotkey dh = {0, 0}, h = {0, 0};
+    sel_hotkey_parse((const u16char *)def, wcslen(def), &dh);
+    GetPrivateProfileStringW(L"main", L"ConvertHotkey", L"\x01", hk, 128, g_iniPath);
+    int missing = hk[0] == 1 && !hk[1];
+    int r = missing ? SEL_HK_OK : sel_hotkey_parse((const u16char *)hk, wcslen(hk), &h);
+    if (missing) h = dh;
+    g_convHk = r == SEL_HK_OK ? h : dh;
+    g_convState = r == SEL_HK_OK ? 1 : r == SEL_HK_OFF ? 0 : 3;
 }
 
 static void settings_save(void)
@@ -86,6 +124,9 @@ static void settings_save(void)
     wchar_t ex[1024];
     GetPrivateProfileStringW(L"main", L"ExcludeApps", L"", ex, 1024, g_iniPath);
     if (!ex[0]) WritePrivateProfileStringW(L"main", L"ExcludeApps", g_exclude, g_iniPath);
+    /* ConvertHotkey: yo'q bo'lsa standart yoziladi; bor bo'lsa (bo'sh = öçiq ham) tegilmaydi */
+    GetPrivateProfileStringW(L"main", L"ConvertHotkey", L"\x01", ex, 1024, g_iniPath);
+    if (ex[0] == 1 && !ex[1]) WritePrivateProfileStringW(L"main", L"ConvertHotkey", L"" SEL_HK_DEFAULT, g_iniPath);
 }
 
 /* ---------- Avtomatik ishga tushish (HKCU\...\Run) ---------- */
@@ -291,6 +332,9 @@ static LRESULT CALLBACK kb_proc(int code, WPARAM wp, LPARAM lp)
         return CallNextHookEx(g_kbHook, code, wp, lp);
 
     int down = (wp == WM_KEYDOWN || wp == WM_SYSKEYDOWN);
+    /* jismoniy tugma — o'girish bekor (tugmaning o'z avtomatik takroridan tashqari) */
+    if (g_convBusy && sel_key_cancels(k->vkCode, down, is_modifier(k->vkCode), g_job.vk, &g_convHkHeld))
+        InterlockedExchange(&g_convCancel, 1);
     if (!down) {
         if (g_swallowUpVk && k->vkCode == g_swallowUpVk) { g_swallowUpVk = 0; return 1; }
         return CallNextHookEx(g_kbHook, code, wp, lp);
@@ -334,6 +378,7 @@ static LRESULT CALLBACK ms_proc(int code, WPARAM wp, LPARAM lp)
         engine_reset(&g_engine);          /* kursor boshqa joyga ko'chgan bo'lishi mumkin */
         g_lastFg = NULL;                  /* keyingi tugmada oynani qayta tekshiramiz */
         if (g_focusEvent) SetEvent(g_focusEvent);
+        if (g_convBusy) InterlockedExchange(&g_convCancel, 1);   /* sichqoncha — o'girish bekor */
     }
     return CallNextHookEx(g_msHook, code, wp, lp);
 }
@@ -380,9 +425,473 @@ static void set_enabled(int on, int notify)
                              : L"Öçirildi. Qayta yoqiş: Ctrl+Alt+U") : NULL);
 }
 
+/* ---------- Belgilangan matnni o'girish (2-bosqich, W-018) ----------
+   UI oqimi (conv_start) faqat tez tekshiruvlar qiladi va ishni worker'ga beradi; barcha UIA chaqiruvlari conv_worker
+   oqimida (o'z IUIAutomation nusxasi, MTA). Tartib fail-closed: parol/elevated/istisno tekshiruvlari va sel_decide == SEL_GO
+   bo'lmaguncha matn o'qilmaydi. Foydalanuvchi matni faqat xotirada, ish tugashi bilan tozalanadi; xabarlarda — yo'q. */
+static const CLSID MY_CLSID_CUIAutomation8 = {0xe22ad333, 0xb25f, 0x460c, {0x83, 0xd0, 0x05, 0x81, 0x10, 0x73, 0x95, 0xc9}};
+static const IID   MY_IID_IUIAutomation2   = {0x34723aff, 0x0c9d, 0x49d0, {0x98, 0x96, 0x7a, 0xb5, 0x2d, 0xf8, 0xcd, 0x8a}};
+static const IID   MY_IID_IUIAutomationTextPattern = {0x32eba289, 0x3583, 0x42c9, {0x9c, 0x59, 0x3b, 0x6d, 0x9a, 0x1e, 0x9b, 0x6a}};
+#define SEL_UIA_CONN_MS 1000            /* boshlang'ich; faqat Q8 o'lchovidan keyin o'zgaradi */
+#define SEL_UIA_TX_MS   3000
+#define SEL_LAZY_MS     150             /* Chromium: birinchi tanlov bo'sh bo'lishi mumkin — bir marta qayta */
+#define SEL_MODS_MS     2000            /* modifikatorlar qo'yib yuborilishini kutish */
+#define SEL_CONFIRM_MS  1000            /* ilova yozib bo'lganini kutish (har segment) */
+#ifndef UIA_E_TIMEOUT
+#define UIA_E_TIMEOUT ((HRESULT)0x80131505)
+#endif
+#ifndef UIA_TextPatternId
+#define UIA_TextPatternId 10014
+#endif
+
+static IUIAutomation *g_convUia;         /* faqat worker oqimi */
+
+/* BSTR: avval tozalash, keyin bo'shatish — OLEAUT32 (W-019) faqat shu yerda */
+static void bstr_wipe_free(BSTR b)
+{
+    if (b) { SecureZeroMemory(b, SysStringLen(b) * sizeof(WCHAR)); SysFreeString(b); }
+}
+
+/* Balloon: kod → yangi alifbodagi xabar ({hk} — tugma nomi, %u — sonlar); foydalanuvchi matni hech qachon */
+static void conv_message(int code, unsigned done, unsigned total)
+{
+    char hk[32], u8[512];
+    wchar_t w[256];
+    size_t need = 0;
+    sel_hotkey_format(g_convHk, hk, sizeof hk);
+    size_t n = sel_message_fill(code, hk, done, total, u8, sizeof u8);
+    if (!n || engine_utf8_to16(u8, n, (u16char *)w, 255, 0, &need, NULL) != ENGINE_OK) return;
+    w[need] = 0;
+    tray_update(NIM_MODIFY, L"Yangi alifbo", w);
+}
+
+/* Menyu va "Qoidalar" uchun tugma nomi (UTF-16) */
+static void conv_hk_text(wchar_t *out, size_t cap)
+{
+    char hk[32];
+    size_t need = 0, n = sel_hotkey_format(g_convHk, hk, sizeof hk);
+    out[0] = 0;
+    if (n && engine_utf8_to16(hk, n, (u16char *)out, cap - 1, 0, &need, NULL) == ENGINE_OK) out[need] = 0;
+}
+
+/* RegisterHotKey natijasi tekshiriladi (W-011): band — balloon va menyuda "tugma band", jim işlamay qolmaydi */
+static void conv_register(void)
+{
+    if (g_convState == 0) return;
+    int bad = g_convState == 3;
+    if (!RegisterHotKey(g_wnd, HOTKEY_CONVERT, g_convHk.mods | MOD_NOREPEAT, g_convHk.vk)) {
+        g_convState = 2;                       /* 1409 (ERROR_HOTKEY_ALREADY_REGISTERED) va boshqa xato */
+        conv_message(SEL_M_HK_BUSY, 0, 0);
+        return;
+    }
+    if (bad) conv_message(SEL_M_HK_BAD, 0, 0);
+}
+
+static int process_is_excel(DWORD pid)
+{
+    HANDLE h = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, FALSE, pid);
+    wchar_t path[MAX_PATH]; DWORD sz = MAX_PATH;
+    int r = 0;
+    if (!h) return 0;
+    if (QueryFullProcessImageNameW(h, 0, path, &sz)) {
+        wchar_t *name = wcsrchr(path, L'\\'); name = name ? name + 1 : path;
+        r = lstrcmpiW(name, L"excel.exe") == 0;
+    }
+    CloseHandle(h);
+    return r;
+}
+
+/* UI oqimi, tez (< 5 ms): oyna, elevated/istisno, ES_PASSWORD, g_inPassword → ish yoki darhol xabar */
+static void conv_start(void)
+{
+    if (InterlockedCompareExchange(&g_convBusy, 1, 0) != 0) return;   /* bitta ish */
+    engine_reset(&g_engine);
+    InterlockedExchange(&g_convCancel, 0);
+    SelFacts f;
+    ZeroMemory(&f, sizeof f);
+    f.sel_count = 1;                           /* tanlov hali so'ralmagan — faqat oldingi to'siqlar */
+    HWND fg = GetForegroundWindow();
+    DWORD pid = 0;
+    if (!fg) f.fg_none = 1;
+    else { GetWindowThreadProcessId(fg, &pid); f.fg_blocked = process_blocked(pid); }
+    f.win32_password = win32_password_focused();
+    f.watcher_password = g_inPassword != 0;
+    int code = sel_decide(&f);
+    if (code == SEL_GO && (!g_convJob || !g_convThread)) code = SEL_M_NOUIA;
+    if (code != SEL_GO) {
+        conv_message(code, 0, 0);
+        InterlockedExchange(&g_convBusy, 0);
+        return;
+    }
+    g_job.fg = fg; g_job.pid = pid; g_job.excel = process_is_excel(pid); g_job.vk = g_convHk.vk;
+    g_convHkHeld = 1;                          /* WM_HOTKEY tugma bosilganda keladi */
+    SetEvent(g_convJob);
+}
+
+/* ----- worker ----- */
+typedef struct {
+    IUIAutomationElement     *focus;   /* fokus elementi (9-qadam: o'shami) */
+    IUIAutomationTextPattern *tp;
+    IUIAutomationTextRange   *sel;     /* joriy tanlov oralig'i */
+    u16char                  *text;    /* o'qilgan tanlov (o'z buferimiz) */
+    size_t                    n;
+    int                       timeout; /* UIA_E_TIMEOUT uchradi */
+} ConvCtx;
+
+static int conv_ok(ConvCtx *c, HRESULT hr)
+{
+    if (hr == (HRESULT)UIA_E_TIMEOUT) c->timeout = 1;
+    return SUCCEEDED(hr);
+}
+
+static int conv_cancelled(void)
+{
+    return g_convCancel || WaitForSingleObject(g_quitEvent, 0) == WAIT_OBJECT_0;
+}
+
+/* Yagona o'qish nuqtasi: faqat sel_decide(f) == SEL_GO bo'lsa (tekshiruvlarsiz hech qachon). Nusxa o'z buferimizga,
+   BSTR darhol tozalanadi. *out — malloc; chaqiruvchi sel_wipe + free qiladi. */
+static HRESULT conv_read(ConvCtx *c, IUIAutomationTextRange *r, const SelFacts *f, int max, u16char **out, size_t *n)
+{
+    BSTR b = NULL;
+    *out = NULL; *n = 0;
+    if (!r || sel_decide(f) != SEL_GO) return E_ACCESSDENIED;
+    HRESULT hr = IUIAutomationTextRange_GetText(r, max, &b);
+    if (!conv_ok(c, hr)) { bstr_wipe_free(b); return FAILED(hr) ? hr : E_FAIL; }
+    size_t len = b ? SysStringLen(b) : 0;
+    u16char *buf = (u16char *)malloc((len ? len : 1) * sizeof(u16char));
+    if (!buf) { bstr_wipe_free(b); return E_OUTOFMEMORY; }
+    if (len) memcpy(buf, b, len * sizeof(u16char));
+    bstr_wipe_free(b);
+    *out = buf; *n = len;
+    return S_OK;
+}
+
+static void conv_free_text(u16char *t, size_t n)
+{
+    if (t) { sel_wipe(t, n * sizeof(u16char)); free(t); }
+}
+
+/* Oraliq matni aynan s[0..n) mi */
+static int conv_range_is(ConvCtx *c, IUIAutomationTextRange *r, const SelFacts *f, const u16char *s, size_t n)
+{
+    u16char *t; size_t tn;
+    if (FAILED(conv_read(c, r, f, (int)n + 1, &t, &tn))) return 0;
+    int eq = tn == n && (n == 0 || memcmp(t, s, n * sizeof(u16char)) == 0);
+    conv_free_text(t, tn);
+    return eq;
+}
+
+static int conv_pid(IUIAutomationElement *el, DWORD *pid)
+{
+    int p = 0;
+    if (FAILED(IUIAutomationElement_get_CurrentProcessId(el, &p))) return 0;
+    *pid = (DWORD)p;
+    return 1;
+}
+
+/* 1–4-qadamlar: fokus elementi shu jarayondami, parol emasmi, TextPattern (fokusda yoki ≤ 3 ota-elementda, shu pid ichida) */
+static void conv_find(ConvCtx *c, SelFacts *f)
+{
+    IUIAutomationElement *el = NULL, *cur;
+    IUIAutomationTreeWalker *w = NULL;
+    DWORD pid = 0;
+    BOOL pw = FALSE;
+    if (!conv_ok(c, IUIAutomation_GetFocusedElement(g_convUia, &el)) || !el) { f->uia_failed = 1; return; }
+    if (!conv_pid(el, &pid)) { f->uia_failed = 1; IUIAutomationElement_Release(el); return; }
+    if (pid != g_job.pid) { f->pid_mismatch = 1; IUIAutomationElement_Release(el); return; }
+    if (!conv_ok(c, IUIAutomationElement_get_CurrentIsPassword(el, &pw))) { f->uia_failed = 1; IUIAutomationElement_Release(el); return; }
+    if (pw) { f->focus_password = 1; IUIAutomationElement_Release(el); return; }
+    c->focus = el;
+
+    cur = el;
+    IUIAutomationElement_AddRef(cur);
+    for (int depth = 0;; depth++) {
+        IUIAutomationTextPattern *tp = NULL;
+        HRESULT hr = IUIAutomationElement_GetCurrentPatternAs(cur, UIA_TextPatternId, &MY_IID_IUIAutomationTextPattern, (void **)&tp);
+        if (conv_ok(c, hr) && tp) {
+            enum SupportedTextSelection sts = SupportedTextSelection_None;
+            pw = FALSE;
+            if (!conv_ok(c, IUIAutomationElement_get_CurrentIsPassword(cur, &pw))) f->uia_failed = 1;
+            else if (pw) f->pattern_password = 1;
+            else if (!conv_ok(c, IUIAutomationTextPattern_get_SupportedTextSelection(tp, &sts)) || sts == SupportedTextSelection_None)
+                f->no_text_selection = 1;
+            c->tp = tp;
+            break;
+        }
+        IUIAutomationElement *par = NULL;
+        if (depth == 3 || (!w && !conv_ok(c, IUIAutomation_get_ControlViewWalker(g_convUia, &w))) || !w
+            || !conv_ok(c, IUIAutomationTreeWalker_GetParentElement(w, cur, &par)) || !par) break;
+        IUIAutomationElement_Release(cur);
+        cur = par;
+        if (!conv_pid(cur, &pid) || pid != g_job.pid) break;   /* boshqa jarayon elementiga o'tilmaydi */
+    }
+    IUIAutomationElement_Release(cur);
+    if (w) IUIAutomationTreeWalker_Release(w);
+    if (!c->tp && !f->uia_failed) f->no_pattern = 1;
+}
+
+/* Joriy tanlov: 1 ta bo'sh bo'lmagan oraliq → *out; aks holda soni (0 — yo'q yoki bo'sh) */
+static int conv_get_selection(ConvCtx *c, IUIAutomationTextRange **out)
+{
+    IUIAutomationTextRangeArray *arr = NULL;
+    int len = 0;
+    *out = NULL;
+    if (!conv_ok(c, IUIAutomationTextPattern_GetSelection(c->tp, &arr)) || !arr) return 0;
+    if (!conv_ok(c, IUIAutomationTextRangeArray_get_Length(arr, &len))) len = 0;
+    if (len == 1) {
+        IUIAutomationTextRange *r = NULL;
+        int cmp = 0;
+        if (conv_ok(c, IUIAutomationTextRangeArray_GetElement(arr, 0, &r)) && r
+            && conv_ok(c, IUIAutomationTextRange_CompareEndpoints(r, TextPatternRangeEndpoint_Start, r, TextPatternRangeEndpoint_End, &cmp))
+            && cmp != 0) *out = r;
+        else { if (r) IUIAutomationTextRange_Release(r); len = 0; }
+    }
+    IUIAutomationTextRangeArray_Release(arr);
+    return len < 0 ? 0 : len;
+}
+
+/* 5-qadam: tanlov; bo'sh bo'lsa SEL_LAZY_MS dan keyin bir marta qayta */
+static void conv_selection(ConvCtx *c, SelFacts *f)
+{
+    for (int attempt = 0; attempt < 2; attempt++) {
+        f->sel_count = conv_get_selection(c, &c->sel);
+        if (f->sel_count != 0 || c->timeout) return;
+        if (attempt == 0 && WaitForSingleObject(g_quitEvent, SEL_LAZY_MS) == WAIT_OBJECT_0) return;
+    }
+}
+
+/* 8-qadam: Ctrl/Shift/Alt/Win va tugma qo'yib yuborilguncha (soxta KEYUP yuborilmaydi) */
+static int conv_wait_keys(void)
+{
+    for (int t = 0; t <= SEL_MODS_MS; t += 15) {
+        if (!(GetAsyncKeyState(VK_CONTROL) & 0x8000) && !(GetAsyncKeyState(VK_SHIFT) & 0x8000) && !(GetAsyncKeyState(VK_MENU) & 0x8000)
+            && !(GetAsyncKeyState(VK_LWIN) & 0x8000) && !(GetAsyncKeyState(VK_RWIN) & 0x8000)
+            && !(GetAsyncKeyState((int)g_job.vk) & 0x8000)) return 1;
+        if (WaitForSingleObject(g_quitEvent, 15) == WAIT_OBJECT_0) return 0;
+    }
+    return 0;
+}
+
+/* 9-qadam: oyna, fokus elementi va tanlov matni o'zgarmaganmi; yangi tanlov oralig'i c->sel ga */
+/* Oyna va fokus elementi o'shami (9-qadam, har segment va har yozish bo'lagidan oldin); xato/timeout — yo'q (fail-closed) */
+static int conv_same_focus(ConvCtx *c)
+{
+    IUIAutomationElement *el = NULL;
+    BOOL same = FALSE;
+    if (GetForegroundWindow() != g_job.fg || !c->focus) return 0;
+    if (!conv_ok(c, IUIAutomation_GetFocusedElement(g_convUia, &el)) || !el) return 0;
+    if (!conv_ok(c, IUIAutomation_CompareElements(g_convUia, c->focus, el, &same))) same = FALSE;
+    IUIAutomationElement_Release(el);
+    return same != FALSE;
+}
+
+static int conv_recheck(ConvCtx *c, const SelFacts *f)
+{
+    IUIAutomationTextRange *r = NULL;
+    if (!conv_same_focus(c) || conv_get_selection(c, &r) != 1 || !r) { if (r) IUIAutomationTextRange_Release(r); return 0; }
+    if (!conv_range_is(c, r, f, c->text, c->n)) { IUIAutomationTextRange_Release(r); return 0; }
+    IUIAutomationTextRange_Release(c->sel);
+    c->sel = r;
+    return 1;
+}
+
+/* Tanlov boshidan off birlik keyin, len birlikli oraliq (Character birligi). moved aynan so'ralgan bo'lishi shart. */
+static IUIAutomationTextRange *conv_range_at(ConvCtx *c, size_t off, size_t len)
+{
+    IUIAutomationTextRange *r = NULL;
+    int moved = 0;
+    if (!conv_ok(c, IUIAutomationTextRange_Clone(c->sel, &r)) || !r) return NULL;
+    if (!conv_ok(c, IUIAutomationTextRange_MoveEndpointByRange(r, TextPatternRangeEndpoint_End, r, TextPatternRangeEndpoint_Start))) goto bad;
+    if (off) {   /* boshi suriladi — yig'ilgan oxiri ham birga ko'chadi */
+        if (!conv_ok(c, IUIAutomationTextRange_MoveEndpointByUnit(r, TextPatternRangeEndpoint_Start, TextUnit_Character, (int)off, &moved))
+            || moved != (int)off) goto bad;
+    }
+    if (!conv_ok(c, IUIAutomationTextRange_MoveEndpointByUnit(r, TextPatternRangeEndpoint_End, TextUnit_Character, (int)len, &moved))
+        || moved != (int)len) goto bad;
+    return r;
+bad:
+    IUIAutomationTextRange_Release(r);
+    return NULL;
+}
+
+/* 10-qadam: segment oralig'i — Model A (UTF-16 ofset), mos kelmasa Model B (kod nuqtalari); matn tasdig'i bilan */
+static IUIAutomationTextRange *conv_seg_range(ConvCtx *c, const SelFacts *f, const SelSeg *s)
+{
+    size_t offs[2] = { s->src_off, sel_cp_offset(c->text, s->src_off) };
+    for (int model = 0; model < 2; model++) {
+        if (model == 1 && offs[1] == offs[0]) break;
+        IUIAutomationTextRange *r = conv_range_at(c, offs[model], s->src_len);   /* segmentda surrogat yo'q: len bir xil */
+        if (r && conv_range_is(c, r, f, c->text + s->src_off, s->src_len)) return r;
+        if (r) IUIAutomationTextRange_Release(r);
+    }
+    return NULL;
+}
+
+/* Yozish: sel_keys → INPUT (KEYEVENTF_UNICODE, INJECT_MAGIC), SEL_CHUNK bo'laklar; har bo'lakdan oldin bekor, oyna va
+   fokus elementi tekshiruvi, natija soni tekshiriladi; INPUT va hodisa massivi har bo'lakdan keyin tozalanadi. 0 — yozildi. */
+static int conv_send(ConvCtx *c, const u16char *s, size_t len)
+{
+    INPUT in[2 * SEL_CHUNK];
+    SelKey keys[2 * SEL_CHUNK];
+    for (size_t at = 0; at < len; at += SEL_CHUNK) {
+        size_t k = len - at < SEL_CHUNK ? len - at : SEL_CHUNK;
+        if (conv_cancelled() || !conv_same_focus(c)) return -1;
+        size_t ne = sel_keys(s + at, k, keys, 2 * SEL_CHUNK);
+        if (!ne) return -2;
+        ZeroMemory(in, sizeof in);
+        for (size_t i = 0; i < ne; i++) {
+            in[i].type = INPUT_KEYBOARD;
+            in[i].ki.wScan = keys[i].unit;
+            in[i].ki.dwFlags = KEYEVENTF_UNICODE | (keys[i].up ? KEYEVENTF_KEYUP : 0);
+            in[i].ki.dwExtraInfo = INJECT_MAGIC;
+        }
+        UINT sent = SendInput((UINT)ne, in, sizeof(INPUT));
+        SecureZeroMemory(in, sizeof in);
+        sel_wipe(keys, sizeof keys);
+        if (sent != (UINT)ne) return -2;
+    }
+    return 0;
+}
+
+/* 11-qadam tasdig'i: tanlov kursorga aylandi va kursordan oldingi len birlik == yozilgan bo'lak (≤ SEL_CONFIRM_MS) */
+static int conv_confirm(ConvCtx *c, const SelFacts *f, const u16char *s, size_t len)
+{
+    for (int t = 0; t <= SEL_CONFIRM_MS; t += 10) {
+        IUIAutomationTextRangeArray *arr = NULL;
+        IUIAutomationTextRange *r = NULL;
+        int n = 0, cmp = 1, moved = 0, ok = 0;
+        if (conv_ok(c, IUIAutomationTextPattern_GetSelection(c->tp, &arr)) && arr) {
+            if (conv_ok(c, IUIAutomationTextRangeArray_get_Length(arr, &n)) && n == 1
+                && conv_ok(c, IUIAutomationTextRangeArray_GetElement(arr, 0, &r)) && r
+                && conv_ok(c, IUIAutomationTextRange_CompareEndpoints(r, TextPatternRangeEndpoint_Start, r, TextPatternRangeEndpoint_End, &cmp))
+                && cmp == 0
+                && conv_ok(c, IUIAutomationTextRange_MoveEndpointByUnit(r, TextPatternRangeEndpoint_Start, TextUnit_Character, -(int)len, &moved))
+                && moved == -(int)len)
+                ok = conv_range_is(c, r, f, s, len);
+            if (r) IUIAutomationTextRange_Release(r);
+            IUIAutomationTextRangeArray_Release(arr);
+        }
+        if (ok) return 1;
+        if (c->timeout || WaitForSingleObject(g_quitEvent, 10) == WAIT_OBJECT_0) return 0;
+    }
+    return 0;
+}
+
+/* Bitta ish (§5). Qaytaradi: SEL_GO (hammasi yozildi) yoki xabar kodi; *done / *total — segmentlar */
+static int conv_run(unsigned *done, unsigned *total)
+{
+    ConvCtx c;
+    SelFacts f;
+    SelPlan plan;
+    IUIAutomationTextRange *rng[SEL_SEG_MAX];
+    int code;
+    ZeroMemory(&c, sizeof c);
+    ZeroMemory(&f, sizeof f);
+    ZeroMemory(&plan, sizeof plan);
+    ZeroMemory(rng, sizeof rng);
+    *done = *total = 0;
+    f.is_excel = g_job.excel;
+
+    /* 1–5: faktlar (matn o'qilmaydi) */
+    if (!g_convUia) f.uia_failed = 1;
+    else {
+        conv_find(&c, &f);
+        if (c.tp && !f.uia_failed && !f.pattern_password && !f.no_text_selection) conv_selection(&c, &f);
+    }
+    code = sel_decide(&f);
+    if (c.timeout && code != SEL_M_PASSWORD) code = SEL_M_TIMEOUT;
+    if (code != SEL_GO) goto out;
+    /* ── shu nuqtagacha hech qanday o'qish yo'q ── */
+
+    /* 6: o'qish (≤ SEL_READ_MAX + 1) */
+    if (FAILED(conv_read(&c, c.sel, &f, (int)SEL_READ_MAX + 1, &c.text, &c.n))) { code = c.timeout ? SEL_M_TIMEOUT : SEL_M_NOTEXT; goto out; }
+    if (c.n > SEL_READ_MAX) { code = SEL_M_TOOLONG; goto out; }
+
+    /* 7: reja */
+    code = sel_plan_message(sel_plan(c.text, c.n, &plan));   /* ESHAPE → M_SHAPE, ETOOLONG/ENOMEM → M_TOOLONG */
+    if (code != SEL_GO) goto out;
+    *total = (unsigned)plan.nseg;
+
+    /* 8: modifikatorlar */
+    if (!conv_wait_keys()) { code = SEL_M_MODS; goto out; }
+    /* 9: qayta tekshiruv */
+    if (!conv_recheck(&c, &f)) { code = c.timeout ? SEL_M_TIMEOUT : SEL_M_CHANGED; goto out; }
+    /* 10: barcha oraliqlar YOZISHDAN OLDIN */
+    for (size_t k = 0; k < plan.nseg; k++) rng[k] = conv_seg_range(&c, &f, &plan.seg[k]);
+
+    /* 11: oxiridan boshiga */
+    code = SEL_GO;
+    for (size_t k = plan.nseg; k-- > 0;) {
+        const SelSeg *s = &plan.seg[k];
+        IUIAutomationTextRange *cur = NULL;
+        if (conv_cancelled()) { code = SEL_M_PARTIAL; break; }
+        if (!rng[k]) { code = SEL_M_PARTIAL; continue; }       /* o'tkazildi: matn buzilmaydi */
+        if (!conv_same_focus(&c)) { code = SEL_M_PARTIAL; break; }   /* fokus boshqa elementga ko'chdi — to'xta */
+        if (!conv_ok(&c, IUIAutomationTextRange_Select(rng[k]))) { code = SEL_M_PARTIAL; break; }
+        int n = conv_get_selection(&c, &cur);
+        int same = n == 1 && cur && conv_range_is(&c, cur, &f, c.text + s->src_off, s->src_len);
+        if (cur) IUIAutomationTextRange_Release(cur);
+        if (!same) { code = SEL_M_PARTIAL; break; }
+        if (conv_send(&c, plan.dst + s->dst_off, s->dst_len) != 0) { code = SEL_M_PARTIAL; break; }
+        if (!conv_confirm(&c, &f, plan.dst + s->dst_off, s->dst_len)) { code = SEL_M_PARTIAL; break; }
+        (*done)++;
+    }
+
+out:
+    /* 12: tozalash — har chiqish yo'lida */
+    for (size_t k = 0; k < SEL_SEG_MAX; k++) if (rng[k]) IUIAutomationTextRange_Release(rng[k]);
+    sel_plan_free(&plan);
+    conv_free_text(c.text, c.n);
+    if (c.sel) IUIAutomationTextRange_Release(c.sel);
+    if (c.tp) IUIAutomationTextPattern_Release(c.tp);
+    if (c.focus) IUIAutomationElement_Release(c.focus);
+    return code;
+}
+
+/* UIA nusxasi (focus_watcher'nikidan alohida): CUIAutomation8 + timeout'lar; bo'lmasa CUIAutomation (timeout'siz) */
+static void conv_uia_create(void)
+{
+    IUIAutomation2 *u2 = NULL;
+    if (SUCCEEDED(CoCreateInstance(&MY_CLSID_CUIAutomation8, NULL, CLSCTX_INPROC_SERVER, &MY_IID_IUIAutomation2, (void **)&u2)) && u2) {
+        IUIAutomation2_put_ConnectionTimeout(u2, SEL_UIA_CONN_MS);
+        IUIAutomation2_put_TransactionTimeout(u2, SEL_UIA_TX_MS);
+        g_convUia = (IUIAutomation *)u2;
+        return;
+    }
+    CoCreateInstance(&MY_CLSID_CUIAutomation, NULL, CLSCTX_INPROC_SERVER, &MY_IID_IUIAutomation, (void **)&g_convUia);
+}
+
+static DWORD WINAPI conv_worker(LPVOID unused)
+{
+    (void)unused;
+    CoInitializeEx(NULL, COINIT_MULTITHREADED);
+    HANDLE waits[2] = { g_quitEvent, g_convJob };
+    for (;;) {
+        if (WaitForMultipleObjects(2, waits, FALSE, INFINITE) != WAIT_OBJECT_0 + 1) break;
+        unsigned done = 0, total = 0;
+        if (!g_convUia) conv_uia_create();     /* birinchi ishda (muvaffaqiyatsiz bo'lsa — keyingisida qayta) */
+        int code = conv_run(&done, &total);
+        PostMessageW(g_wnd, WM_CONV_DONE, (WPARAM)code, MAKELPARAM(done, total));
+        InterlockedExchange(&g_convBusy, 0);
+    }
+    if (g_convUia) IUIAutomation_Release(g_convUia);
+    g_convUia = NULL;
+    CoUninitialize();
+    return 0;
+}
+
 static void show_rules(void)
 {
-    MessageBoxW(g_wnd,
+    /* Belgilangan matn xatboshi faqat funksiya yoqiq bo'lsa; {hk} — joriy tugma (foydalanuvchi matni emas) */
+    wchar_t hk[32], conv[256], text[2048];
+    conv[0] = 0;
+    if (g_convState != 0) {
+        conv_hk_text(hk, 32);
+        swprintf(conv, 256, L"%ls — belgilangan matnni yangi alifboga öğiriş (kirill va eski lotin ham). Ctrl+Z — qaytariş. "
+                            L"Parol maydonida va administrator oynasida işlamaydi.\n\n", hk);
+    }
+    swprintf(text, 2048, L"%ls%ls%ls",
         L"Odatdagidek yozing — dastur özi almaştiradi:\n\n"
         L"    sh  →  ş        Sh / SH  →  Ş\n"
         L"    ch  →  ç        Ch / CH  →  Ç\n"
@@ -392,11 +901,11 @@ static void show_rules(void)
         L"Inglizça söz kerakmi (show, check)?\n"
         L"    Harf almaşgandan keyin darhol Backspace bosing — asl harflar qaytadi.\n\n"
         L"Tutuq belgisi bilan yozilgan söz özgarmaydi: Is'hoq, as'hob.\n\n"
-        L"Ctrl+Alt+U — yoqiş / öçiriş.\n\n"
+        L"Ctrl+Alt+U — yoqiş / öçiriş.\n\n", conv,
         L"Parollar: Windows va brauzerlar parol maydoni deb belgilagan joylarda almaştiriş öçadi. "
         L"Ba'zi saytlarda aniqlanmasligi mumkin — parol yozişdan oldin Ctrl+Alt+U bilan öçiring.\n\n"
-        L"Yozganingiz saqlanmaydi va internetga yuborilmaydi.",
-        L"Yangi alifbo — qoidalar", MB_OK | MB_ICONINFORMATION);
+        L"Yozganingiz saqlanmaydi va internetga yuborilmaydi.");
+    MessageBoxW(g_wnd, text, L"Yangi alifbo — qoidalar", MB_OK | MB_ICONINFORMATION);
 }
 
 static void show_menu(void)
@@ -406,6 +915,12 @@ static void show_menu(void)
     AppendMenuW(m, MF_STRING | (g_engine.backspace_undo ? MF_CHECKED : 0), CMD_UNDO, L"Backspace bilan bekor qiliş");
     AppendMenuW(m, MF_STRING | (autostart_get() ? MF_CHECKED : 0), CMD_AUTOSTART, L"Windows bilan birga işga tuşiş");
     AppendMenuW(m, MF_SEPARATOR, 0, NULL);
+    /* Belgilangan matn tugmasi holati — faqat ma'lumot (id 0, kulrang; CMD_* enum o'zgarmaydi) */
+    wchar_t hk[32], item[96];
+    conv_hk_text(hk, 32);
+    swprintf(item, 96, L"Belgilangan matnni öğiriş: %ls",
+             g_convState == 0 ? L"öçiq" : g_convState == 2 ? L"tugma band" : hk);
+    AppendMenuW(m, MF_STRING | MF_GRAYED, 0, item);
     AppendMenuW(m, MF_STRING, CMD_RULES, L"Qoidalar");
     AppendMenuW(m, MF_STRING, CMD_REVOKE, L"Rozilikni qaytarib oliş va çiqiş");
     AppendMenuW(m, MF_STRING, CMD_EXIT, L"Çiqiş");
@@ -430,12 +945,15 @@ static const wchar_t k_consentText[] =
     L"oyna almaşganda, siçqonça bosilganda yoki dastur yopilganda öçadi.\r\n"
     L"•  Heç narsa internetga yuborilmaydi: dasturda internet aloqasi yöq.\r\n"
     L"•  Diskka faqat dastur sozlamalari yoziladi.\r\n"
+    L"•  Belgilangan matnni öğiriş (standart Ctrl+Shift+Y, sozlamada özgartiriş mumkin): faqat şu tugmani bosganingizda dastur siz belgilagan matnni öqiydi, "
+    L"yangi alifboga öğirib, öşa joyga qayta yozadi. Matn faqat xotirada turadi va işdan keyin öçiriladi; saqlanmaydi va "
+    L"heç qayerga yuborilmaydi. Parol maydonlarida va administrator oynalarida işlamaydi.\r\n"
     L"\r\n"
     L"Parollar: Windows va brauzerlar «parol maydoni» deb belgilagan joylarda almaştiriş öçadi. "
     L"Ba'zi sayt va dasturlarda parol maydoni aniqlanmasligi mumkin — parol yozişdan oldin Ctrl+Alt+U bilan öçiring. "
     L"Administrator huquqi bilan işlayotgan oynalarga dastur tegmaydi.\r\n"
     L"\r\n"
-    L"Boşqariş: Ctrl+Alt+U — yoqiş / öçiriş. Ekranning past öng burçagidagi Ş belgisi orqali sozlaş va çiqiş mumkin "
+    L"Boşqariş: Ctrl+Alt+U — yoqiş / öçiriş, Ctrl+Shift+Y (standart) — belgilangan matnni öğiriş. Ekranning past öng burçagidagi Ş belgisi orqali sozlaş va çiqiş mumkin "
     L"(u ^ tugmasi ostida yaşirin bölişi mumkin).\r\n"
     L"\r\n"
     L"«Roziman» bosilmaguncha dastur klaviaturani kuzatmaydi.\r\n"
@@ -508,6 +1026,12 @@ static LRESULT CALLBACK wnd_proc(HWND h, UINT msg, WPARAM wp, LPARAM lp)
         return 0;
     case WM_HOTKEY:
         if (g_consented && wp == HOTKEY_TOGGLE) set_enabled(!g_enabled, 1);
+        /* Ctrl+Alt+U holatiga bog'liq emas — alohida aniq buyruq (W-018) */
+        if (g_consented && wp == HOTKEY_CONVERT) conv_start();
+        return 0;
+    case WM_CONV_DONE:
+        engine_reset(&g_engine);               /* g_engine faqat UI oqimida — worker unga tegmaydi */
+        if ((int)wp != SEL_GO) conv_message((int)wp, LOWORD(lp), HIWORD(lp));   /* muvaffaqiyatda balloon yo'q */
         return 0;
     case WM_TIMER:
         /* Windows osilib qolgan hookni jimgina olib tashlashi mumkin — vaqti-vaqti bilan yangilaymiz */
@@ -554,6 +1078,8 @@ static void app_start(int silent, int firstRun)
     g_focusEvent = CreateEventW(NULL, FALSE, FALSE, NULL);
     g_quitEvent  = CreateEventW(NULL, TRUE, FALSE, NULL);
     g_watcher = CreateThread(NULL, 0, focus_watcher, NULL, 0, NULL);
+    g_convJob = CreateEventW(NULL, FALSE, FALSE, NULL);
+    g_convThread = CreateThread(NULL, 0, conv_worker, NULL, 0, NULL);
 
     hooks_install();
     SetTimer(g_wnd, TIMER_REHOOK, 5 * 60 * 1000, NULL);
@@ -569,6 +1095,7 @@ static void app_start(int silent, int firstRun)
     } else if (!silent) {
         tray_update(NIM_MODIFY, APP_NAME, g_enabled ? L"Işlayapti. Ctrl+Alt+U — öçiriş." : L"Öçirilgan. Ctrl+Alt+U — yoqiş.");
     }
+    conv_register();                           /* tray'dan keyin — band/noto'g'ri bo'lsa balloon ko'rinsin */
 }
 
 int WINAPI wWinMain(HINSTANCE inst, HINSTANCE prev, PWSTR cmd, int show)
@@ -628,9 +1155,11 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE prev, PWSTR cmd, int show)
 
     SetEvent(g_quitEvent);
     if (g_watcher) { WaitForSingleObject(g_watcher, 1000); CloseHandle(g_watcher); }
+    if (g_convThread) { WaitForSingleObject(g_convThread, 1000); CloseHandle(g_convThread); }
     if (g_kbHook) UnhookWindowsHookEx(g_kbHook);
     if (g_msHook) UnhookWindowsHookEx(g_msHook);
     UnregisterHotKey(g_wnd, HOTKEY_TOGGLE);
+    UnregisterHotKey(g_wnd, HOTKEY_CONVERT);
     ReleaseMutex(mutex);
     CloseHandle(mutex);
     return 0;

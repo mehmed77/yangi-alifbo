@@ -16,7 +16,7 @@ Unicode true
 !define UNINST_KEY  "Software\Microsoft\Windows\CurrentVersion\Uninstall\${APP_KEY}"
 !define RUN_KEY     "Software\Microsoft\Windows\CurrentVersion\Run"
 !define CMD_EXIT    104
-!define CONSENT_VERSION 1           ; src/consent.h dagi CONSENT_VERSION bilan bir xil
+!define CONSENT_VERSION 2           ; src/consent.h dagi CONSENT_VERSION bilan bir xil
 
 Var PreConsent                      ; /CONSENT=<qiymat> — tashkilot oldindan rozilik bergan
 
@@ -38,7 +38,7 @@ VIAddVersionKey /LANG=1033 "LegalCopyright" "Bepul dastur"
 !define MUI_ABORTWARNING
 
 !define MUI_WELCOMEPAGE_TITLE "Yangi alifbo — odatdagidek yozing"
-!define MUI_WELCOMEPAGE_TEXT "Dastur fonda işlaydi va siz yozgan harflarni özi almaştiradi:$\r$\n$\r$\n      sh  →  ş          ch  →  ç$\r$\n      o'  →  ö          g'  →  ğ$\r$\n$\r$\nHeç qanday yangi qoida yodlaş şart emas. Bosh harflar ham özgaradi (Sh → Ş, O' → Ö).$\r$\n$\r$\nInglizça söz kerak bölsa (show, check) — harf almaşgandan keyin darhol Backspace bosing.$\r$\n$\r$\nCtrl+Alt+U — yoqiş / öçiriş.$\r$\n$\r$\nYozganingiz saqlanmaydi va internetga yuborilmaydi. Parol maydoni ba'zan aniqlanmaydi — parol yozişdan oldin Ctrl+Alt+U bilan öçiring. Birinçi işga tuşganda dastur ruxsat söraydi."
+!define MUI_WELCOMEPAGE_TEXT "Dastur fonda işlaydi va siz yozgan harflarni özi almaştiradi:$\r$\n$\r$\n      sh  →  ş          ch  →  ç$\r$\n      o'  →  ö          g'  →  ğ$\r$\n$\r$\nHeç qanday yangi qoida yodlaş şart emas. Bosh harflar ham özgaradi (Sh → Ş, O' → Ö).$\r$\n$\r$\nInglizça söz kerak bölsa (show, check) — harf almaşgandan keyin darhol Backspace bosing.$\r$\n$\r$\nCtrl+Alt+U — yoqiş / öçiriş.$\r$\n$\r$\nBelgilangan matnni Ctrl+Shift+Y (standart) bilan yangi alifboga öğiriş mumkin: matn faqat şu tugma bosilganda öqiladi va saqlanmaydi.$\r$\n$\r$\nYozganingiz saqlanmaydi va internetga yuborilmaydi. Parol maydoni ba'zan aniqlanmaydi — parol yozişdan oldin Ctrl+Alt+U bilan öçiring. Birinçi işga tuşganda dastur ruxsat söraydi."
 !insertmacro MUI_PAGE_WELCOME
 
 !define MUI_COMPONENTSPAGE_NODESC

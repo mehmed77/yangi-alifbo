@@ -17,6 +17,9 @@ sh tests/test_vectors_bad.sh
 gcc -Wall -Wextra -O2 -o build/test_text tests/test_text.c src/engine.c
 ./build/test_text
 gcc -Wall -Wextra -O2 -o build/test_text_edge tests/test_text_edge.c src/engine.c && ./build/test_text_edge
+# Belgilangan matn (W-018): reja/segmentlar, xossa (convert.tsv + 10 000 tasodifiy), tugma satri, qaror, xabarlar
+gcc -Wall -Wextra -O2 -o build/test_seltext tests/test_seltext.c src/seltext.c src/engine.c && ./build/test_seltext ../shared/vectors/convert.tsv
+gcc -Wall -Wextra -O2 -o build/test_seltext_edge tests/test_seltext_edge.c src/seltext.c src/engine.c && ./build/test_seltext_edge
 gcc -Wall -Wextra -O2 -o build/bench_text tests/bench_text.c src/engine.c
 ./build/bench_text ../shared/vectors/convert.tsv
 # Windows xostida qo'lda o'lchash uchun (TESTING.md; exe/installer'ga kirmaydi)
@@ -24,7 +27,7 @@ x86_64-w64-mingw32-gcc -O2 -Wall -Wextra -o build/bench_text.exe tests/bench_tex
 x86_64-w64-mingw32-windres -c 65001 -I res res/app.rc -O coff -o build/app.res
 x86_64-w64-mingw32-gcc -O2 -s -Wall -Wextra -municode -mwindows -static \
     -Wl,--dynamicbase,--nxcompat,--high-entropy-va \
-    -o dist/YangiAlifbo.exe src/main.c src/engine.c src/consent.c build/app.res \
+    -o dist/YangiAlifbo.exe src/main.c src/engine.c src/consent.c src/seltext.c build/app.res \
     -lole32 -loleaut32 -luuid
 echo "exe hajmi: $(wc -c < dist/YangiAlifbo.exe) B"
 # Tarmoq/maxfiylik darvozasi (W-014): exe installer'ga kirishidan OLDIN; istalgan topilma yig'ishni to'xtatadi

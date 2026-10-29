@@ -12,13 +12,16 @@ if [ -z "$STRINGS" ]; then
 fi
 
 # 0-bosqichdan oldingi build'ning aniq import ro'yxati (Docker baseline 2026-10-28, journal'da)
-ALLOW_DLLS="ADVAPI32.dll KERNEL32.dll msvcrt.dll ole32.dll SHELL32.dll USER32.dll"
+# + OLEAUT32.dll — BSTR tozalash (SysStringLen/SysFreeString), W-019 (foydalanuvchi roziligi 2026-10-29, QAT'IY 1)
+ALLOW_DLLS="ADVAPI32.dll KERNEL32.dll msvcrt.dll ole32.dll OLEAUT32.dll SHELL32.dll USER32.dll"
 DENY_DLLS="ws2_32 wsock32 wininet winhttp urlmon dnsapi iphlpapi mswsock netapi32 websocket webio"
 # Satrlar oq ro'yxati — faqat aniq satr (res/app.manifest dpiAware/dpiAwareness xmlns)
 ALLOW_STRINGS="http://schemas.microsoft.com/SMI/2005/WindowsSettings
 http://schemas.microsoft.com/SMI/2016/WindowsSettings"
 STR_RE='(ws2_32|wsock32|wininet|winhttp|urlmon|dnsapi|iphlpapi|mswsock|netapi32|websocket|webio)(\.dll)?|https?://|ftp://'
-SRC_RE='LoadLibrary|GetProcAddress|CoGetClassObject|CoCreateInstanceEx|CoCreateInstanceFromApp|CoGetObject|MkParseDisplayName|BindMoniker|URLDownload|InternetOpen|WinHttp|WSAStartup|getaddrinfo|gethostbyname|\bsocket[[:space:]]*\(|ShellExecute|CreateProcess|WinExec|OpenClipboard|GetClipboardData|SetClipboardViewer|AddClipboardFormatListener|OutputDebugString'
+SRC_RE='LoadLibrary|GetProcAddress|CoGetClassObject|CoCreateInstanceEx|CoCreateInstanceFromApp|CoGetObject|MkParseDisplayName|BindMoniker|URLDownload|InternetOpen|WinHttp|WSAStartup|getaddrinfo|gethostbyname|\bsocket[[:space:]]*\(|ShellExecute|CreateProcess|WinExec|OpenClipboard|GetClipboardData|SetClipboardViewer|AddClipboardFormatListener|OutputDebugString|(^|[^A-Za-z])SetValue|EM_REPLACESEL|IAccessibleEditableText'
+# W-019: rad etilgan yozish yo'llari (UIA qiymatni almashtirish, EM_ xabari, IAccessible2). "(^|[^A-Za-z])SetValue" —
+# RegSetValueExW (HKCU\Run, main.c) tushmasin, lekin _SetValue / ->SetValue / SetValue( tushsin
 # NSIS: URL, tashqi dastur/sahifa ochish, yuklab olish plaginlari
 NSI_RE='https?://|ftp://|ExecShell|NSISdl|inetc'
 

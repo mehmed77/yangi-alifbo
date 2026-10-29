@@ -5,13 +5,15 @@ lang: uz
 
 # Yangi Alifbo — maxfiylik siyosati
 
-**Versiya:** 1.0 (loyiha) · **Sana:** 2026-10-28 · **Naşr qiluvçi:** Yangi Alifbo
+**Versiya:** 1.1 (loyiha) · **Sana:** 2026-10-29 · **Naşr qiluvçi:** Yangi Alifbo
 
 [English version](en.md)
 
 ## Qisqaça
 
 - Dastur siz bosgan tugmalarni **faqat sizning kompyuteringizda, xotirada** köradi — faqat `sh`, `ch`, `o'`, `g'` juftliklarini `ş`, `ç`, `ö`, `ğ` ga almaştiriş uçun.
+- Siz matnni belgilab `Ctrl+Shift+Y` (standart; sozlamada özgartiriş mumkin) bosganingizda — **faqat şunda** — dastur belgilangan matnni öqib, yangi alifboga
+  öğiradi va öşa joyga qayta yozadi (2a-bölim).
 - Siz yozgan matn **saqlanmaydi**, diskka yozilmaydi va **heç qayerga yuborilmaydi**.
 - Dastur **internetga ulanmaydi**. Telemetriya, analitika, xatolik hisobotlari (crash report) va reklama **yöq**.
 - Maʼlumotlaringiz uçinçi tomonga berilmaydi va sotilmaydi.
@@ -34,6 +36,17 @@ Yangi Alifbo — Windows uçun bepul dastur. U fonda işlaydi va siz odatdagidek
 - Tugma bosişlari diskka yozilmaydi, log qilinmaydi va heç kimga yuborilmaydi.
 - Dastur almaşuv buferini (clipboard) öqimaydi.
 
+## 2a. Belgilangan matnni öğiriş
+
+Siz matnni belgilab Ctrl+Shift+Y (yoki sozlamada tanlagan tugmani) bosganingizda — faqat şunda — dastur Windows UI Automation orqali
+faqat belgilangan matnni öqiydi, uni kompyuterning özida yangi alifboga öğiradi va özgargan sözlarni klaviatura orqali qayta yozadi.
+
+- Öqiş va yoziş faqat şu bosiş uçun; matn diskka yozilmaydi, log qilinmaydi, almaşuv buferi (clipboard) işlatilmaydi, heç qayerga yuborilmaydi.
+- Dastur öz xotirasidagi nusxalarni iş tugaşi bilan öçiradi. Windows va siz işlatayotgan dastur özlarining içki xotirasida matnni qisqa vaqt
+  saqlaşi mumkin — bu bizning nazoratimizda emas.
+- Öqişdan oldin tekşiriladi: parol maydoni, administrator huquqidagi oyna yoki istisno qilingan dastur bölsa — matn öqilmaydi.
+- Bildirişnomalarda siz yozgan matn körsatilmaydi.
+
 ## 3. Kompyuterda saqlanadigan narsalar
 
 Diskka faqat bitta sozlamalar fayli yoziladi: `%APPDATA%\YangiAlifbo\settings.ini`. Kamdan-kam hollarda, `%APPDATA%` papkasi
@@ -46,7 +59,8 @@ aniqlanmasa, şu fayl dastur papkasiga (`%LOCALAPPDATA%\Programs\YangiAlifbo\set
 | `PasswordGuard` | Parol maydonlarini himoya qiliş yoqilganmi (1/0) |
 | `ExcludeApps` | Dastur işlamaydigan programmalar nomlari röyxati (masalan, `mstsc.exe;vmconnect.exe`) |
 | `FirstRunDone` | Dastur birinçi marta işga tuşganmi (1) |
-| Rozilik belgisi | Birinçi işga tuşişda "Roziman" bosilganmi [W-006 amalga oşirilgaç tasdiqlanadi] |
+| `ConvertHotkey` | Belgilangan matnni öğiriş tugmasi (masalan `Ctrl+Shift+Y`; `0` — öçiq) |
+| `Consent` | Rozilik: "Roziman" bosilgan rozilik matnining versiya raqami |
 
 Bu faylda siz yozgan matn **yöq**. `settings.ini` dastur öçirilgunça yoki siz uni öçirgunça saqlanadi; tugma bosişlari
 faqat yozayotgan paytingizda xotirada turadi.
@@ -74,8 +88,8 @@ Bu maʼlumotlar faqat şu zahoti işlatiladi, **saqlanmaydi** va heç qayerga yu
 Parol maydonida dastur harflarni almaştirmaydi. Buning uçun:
 
 - klassik Windows parol maydonlarini (`ES_PASSWORD`) tekşiradi;
-- Windows UI Automation orqali fokusdagi maydon "parol" deb belgilanganmi — **faqat şuni** söraydi. Maydon içidagi matn
-  öqilmaydi.
+- Windows UI Automation orqali fokusdagi maydon "parol" deb belgilanganmi — **faqat şuni** söraydi. Bu tekşiruvda maydon
+  içidagi matn öqilmaydi.
 
 **Halol ogohlantiriş — bu himoya 100% emas:**
 

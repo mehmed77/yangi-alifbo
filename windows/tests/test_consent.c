@@ -25,8 +25,8 @@ int main(void)
 {
     /*      stored  javob               ask start store remove exit */
     check(0,  CONSENT_NOT_ASKED, 1, 0, 0, 0, 0);   /* yangi profil — so'raladi */
-    check(1,  CONSENT_NOT_ASKED, 0, 1, 0, 0, 0);   /* rozi — jim ishga tushadi */
-    check(2,  CONSENT_NOT_ASKED, 0, 1, 0, 0, 0);   /* kelajakdagi versiya ham rozi (>=) */
+    check(CONSENT_VERSION,     CONSENT_NOT_ASKED, 0, 1, 0, 0, 0);   /* rozi — jim ishga tushadi */
+    check(CONSENT_VERSION + 1, CONSENT_NOT_ASKED, 0, 1, 0, 0, 0);   /* kelajakdagi versiya ham rozi (>=) */
     check(-1, CONSENT_NOT_ASKED, 1, 0, 0, 0, 0);   /* buzilgan qiymat — so'raladi */
     check(0,  CONSENT_ACCEPTED,  0, 1, CONSENT_VERSION, 0, 0);
     check(0,  CONSENT_DECLINED,  0, 0, 0, 1, 1);   /* rad: Run o'chadi, hech narsa yozilmaydi */

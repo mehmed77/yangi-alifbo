@@ -33,10 +33,12 @@
 | test_vectors_bad | `sh tests/test_vectors_bad.sh` | `test_vectors_bad: 9/9` |
 | test_text | `./build/test_text` | `test_text: 101/101 o'tdi` |
 | test_text_edge | `./build/test_text_edge` | `test_text_edge: 37/37 o'tdi` |
+| test_seltext | `./build/test_seltext ../shared/vectors/convert.tsv` | `test_seltext: 166/166 o'tdi` (oldidan `convert.tsv: …` va `tasodifiy 10 000: …` qatorlari) |
+| test_seltext_edge | `./build/test_seltext_edge` | `test_seltext_edge: 66/66 o'tdi` |
 | bench_text | `./build/bench_text ../shared/vectors/convert.tsv` | `bench_text: 22/22 < 200 ms` (har qatorda ms) |
-| darvoza (exe) | `sh tools/check_exe.sh --src src dist/YangiAlifbo.exe` | `darvoza OK: dist/YangiAlifbo.exe (DLL 6/6 ruxsatli · delay 0 · satr 0 · manba 0 · ASLR/DEP 3/3)` |
+| darvoza (exe) | `sh tools/check_exe.sh --src src dist/YangiAlifbo.exe` | `darvoza OK: dist/YangiAlifbo.exe (DLL 7/7 ruxsatli · delay 0 · satr 0 · manba 0 · ASLR/DEP 3/3)` |
 | darvoza (setup) | `sh tools/check_exe.sh --setup --nsi installer/setup.nsi "$SETUP"` (aniq versiya, `setup.nsi` APP_VERSION) | `darvoza OK: dist/YangiAlifbo-Setup-1.0.0.exe (DLL 7 · tarmoq 0 · delay 0 · satr o'tkazildi (--setup) · nsi 0 · ASLR/DEP 2/2)` |
-| test_net_gate | `sh tests/test_net_gate.sh` | `test_net_gate: 8/8 o'tdi` |
+| test_net_gate | `sh tests/test_net_gate.sh` | `test_net_gate: 12/12 o'tdi` |
 | (lokal) vektorlar ↔ Android | `sh windows/tools/vectors/gen.sh check` | `android: live 175/175 · text 94/94 · cyr 145/145 · FARQ 0 · to'ldirilmagan(?) 0 · keys o'tkazildi 30` (exit 0) |
 | (lokal) jadval ↔ JDK 21 | `sh windows/tools/vectors/gen.sh tables-check` | `tables-check: mos (…/src/engine_uni.h)` (exit 0; 2 — farq) |
 
@@ -60,6 +62,21 @@ text8 = encode(text16(decode))), 10 000 satr bo'lish xossasi. Qat'iy urug' — n
 ga teng chiqish, `n > NMAX` (kodeklar), faqat surrogatlar, 4 baytli UTF-8 chegaralari, 6 xil apostrof, KATTA/kichik, oxirgi belgi.
 build.sh: `gcc -Wall -Wextra -O2 -o build/test_text_edge tests/test_text_edge.c src/engine.c && ./build/test_text_edge`.
 
+**test_seltext** (2-bosqich, W-018; `src/seltext.c` + `src/engine.c`): qattiq/yumshoq belgilar (65 536 birlikda kesishma yo'q),
+`sel_plan` asosiy holatlari (NOCHANGE, 1 so'z, boshi/o'rtasi/oxiri, `ц`/`ё` uzunlik o'sishi, 3 qator → 2 segment, CRLF, TAB,
+U+FFFC, emoji, tinish chegarasi, URL/email, `SEL_READ_MAX` ±1, 256/257 qator, `SEL_WRITE_MAX`, EARG), **xossa**: convert.tsv
+`text`+`cyr` (94 + 145) va 10 000 tasodifiy satr (xorshift, qat'iy urug'; lotin/kirill/6 apostrof/bo'shliqlar/CR/LF/TAB/emoji/yolg'iz
+surrogat) — reja ∈ {OK, NOCHANGE}, segmentlar tartibli va kesishmaydi, yoziladigan bo'lakda qattiq belgi/surrogat yo'q, chegarada
+bir xil harf bo'lmagan birlik qolmagan, oxiridan qo'llash `src → dst`; ESHAPE faqat butun run bo'sh natijaga aylanganda (yolg'iz `ь`,
+"kutilgan" deb sanaladi), kutilmagan ESHAPE = 0. `sel_cp_offset`, `sel_keys` (down→up, qattiq/surrogat/cap → 0), `sel_wipe`,
+tugma satri (35 holat + 64 belgi + standart; `format(parse(s))` kanonik), `sel_decide` (har bayroq, tartib, 2^11 × 3),
+xabarlar (UTF-8, ≤ 255 UTF-16 birlik eng uzun `{hk}`/`%u` bilan, texnik tokenlarsiz `engine_text8(msg) == msg`; `M_SHAPE` alohida),
+`sel_plan_message` (ESHAPE → `M_SHAPE`, qolgan xatolar fail-closed), `sel_key_cancels` (tugma takrori va modifikator bekor qilmaydi,
+KEYUP dan keyingi bosish va boshqa har tugma — bekor; 256 × 2 × 2 × 2 to'liq jadval).
+
+**test_seltext_edge** (windows-tester, 66 tekshiruv): 64K chegarasi, bo'sh run (ESHAPE), uzun qator, noto'g'ri `ConvertHotkey`
+satrlari, xabar buferi chegarasi. build.sh: `gcc -Wall -Wextra -O2 -o build/test_seltext_edge tests/test_seltext_edge.c src/seltext.c src/engine.c && ./build/test_seltext_edge`.
+
 **bench_text** (mezon 12): 11 kirish × (text16, text8), har biri 1 MiB, 5 o'lchov medianasi, chegara 200 ms — oshsa build to'xtaydi.
 `build/bench_text.exe` (mingw, `QueryPerformanceCounter`) — Windows xostida qo'lda (4-bo'lim).
 
@@ -77,8 +94,8 @@ Entry d 0000000000000000 00000000 Delay Import Directory
 	DLL Name: ADVAPI32.dll
 ```
 32-bit setup'da: `Entry d 00000000 00000000 Delay Import Directory`. Grep shu formatga tayanadi; qator topilmasa —
-darvoza yopiladi (fail-closed). Allowlist: `ADVAPI32 KERNEL32 msvcrt ole32 SHELL32 USER32` (0-bosqichdan oldingi
-build). Satrlar oq ro'yxati (aniq satr): manifestdagi `http://schemas.microsoft.com/SMI/2005/WindowsSettings` va
+darvoza yopiladi (fail-closed). Allowlist: `ADVAPI32 KERNEL32 msvcrt ole32 OLEAUT32 SHELL32 USER32` (0-bosqichdan oldingi
+build + `OLEAUT32` — BSTR tozalash, W-019). Manba grep'ida W-019 dan: `(^|[^A-Za-z])SetValue`, `EM_REPLACESEL`, `IAccessibleEditableText`. Satrlar oq ro'yxati (aniq satr): manifestdagi `http://schemas.microsoft.com/SMI/2005/WindowsSettings` va
 `…/SMI/2016/WindowsSettings`. Setup'da satr tekshiruvi o'tkaziladi: NSIS stub'ida `http://nsis.sf.net/NSIS_Error` bor.
 
 **test_net_gate** — sinov exe'lari faqat `build/net_probe/` ga yig'iladi (installer faqat `dist/YangiAlifbo.exe` ni oladi,
@@ -93,6 +110,10 @@ build). Satrlar oq ro'yxati (aniq satr): manifestdagi `http://schemas.microsoft.
 | G6 | `--src tests/net_probe/src_only` (faqat manba, yig'ilmaydi: `CoGetObject`, `AddClipboardFormatListener`) + haqiqiy exe | exit 1, ikkala nom `manba` da |
 | G7 | `--setup --nsi tests/net_probe/src_only/probe.nsi` (`ExecShell` + URL) | exit 1, `DARVOZA: nsi` |
 | G8 | ikki PE argument | exit 1, `ortiqcha argument` |
+| G9 | `--src tests/net_probe/src_only` (`probe_write.c`: `IUIAutomationValuePattern_SetValue`, `EM_REPLACESEL`, `IAccessibleEditableText`) | exit 1, uchala nom `manba` da |
+| G10 | `probe_oleaut.exe` (`-loleaut32`, `SysFreeString`) | exit 0, `DLL 3/3 ruxsatli` (W-019) |
+| G11 | `probe_newdll.exe` (`-lversion`) | exit 1, `yangi DLL VERSION.dll` — allowlist faqat OLEAUT32 bilan kengaygan |
+| G12 | `--src tests/net_probe/src_ok` (`RegSetValueExW`) + haqiqiy exe | exit 0, `manba 0` — SetValue qoidasi registrni tutmaydi |
 
 `build.sh`: exe darvozasi `makensis` dan **oldin**; istalgan darvoza yoki net_gate yiqilsa `drop()` `dist/YangiAlifbo.exe` va `dist/YangiAlifbo-Setup-<ver>.exe` ni o'chiradi (tekshirilmagan artefakt qolmaydi). `strings` xato bersa yoki ASCII chiqishi bo'sh bo'lsa — darvoza yopiladi (fail-closed).
 
@@ -130,6 +151,48 @@ Idempotentlik: `gen.sh write windows/build/vectors/re.tsv shared/vectors/convert
 | A6 | Qulf ekranida parol | hech narsa almashmaydi (ochiq savol 3) |
 | A7 | UAC so'rovi (secure desktop öçiq bo'lsa) | tegilmaydi |
 | A8 | Yangi o'rnatishdan keyin tray ikonka | overflow (^) dami; sudrab panelga chiqarish işlaydimi (#20) |
+
+- **Belgilangan matn Q1–Q13** (2-bosqich, [[design/bosqich-2]] "QABUL MEZONLARI" 11–23). Exe: Docker `sh build.sh` dan keyin
+  `windows\dist\YangiAlifbo.exe` (yoki `YangiAlifbo-Setup-1.0.0.exe`). Avval **Inspect.exe** (Windows SDK) bilan har ilovada
+  fokus elementi, TextPattern, IsPassword, GetSelection qayd qilinadi. Kutilgan natija = `engine_text16` / Android "Aa".
+  Holatlar: **C1** `shahar choy` → `şahar çoy` · **C2** `Toshkent, o'zbek tili. Ўзбекистон` → `Toşkent, özbek tili. Özbekiston` ·
+  **C3** 3 qator `shahar` / `şahar` / `чой` → `şahar` / `şahar` / `çoy` · **C4** tanlovsiz · **C5** `şahar` · **C6** `Салом 😀 дунё` →
+  `Salom 😀 dunyo` · **C7** `oʻzbek g‘alla o`rik` → `özbek ğalla örik` · **C8** 10 KB (100 qator) va 70 000 belgi · **C9** parol maydoni ·
+  **C10** Ctrl+Z qadamlari (C2, C3) · **C11** Ctrl+Shift ni 3 s ushlab turish · **C12** jarayonda sichqoncha.
+  (Kutilgan matnlar `gen.sh`/Android bilan bir xil bo'lishi shart; farq bo'lsa — jadvalga "FARQ" va W-010 bo'yicha xabar.)
+
+| # | Qadam | Kutilgan |
+|---|---|---|
+| Q1 | Notepad (Win11), Word (M365), Edge va Chrome (textarea, contenteditable — pochta yozish oynasi, `input`): C1–C3, C6, C7 — matn belgilab Ctrl+Shift+Y | natija **aynan** kutilganga teng; ishlamasa — balloon xabari + sabab, matn o'zgarmagan |
+| Q2 | Telegram Desktop xabar maydoni; Excel tahrir rejimi (F2) | ✅ yoki "ishlamaydi + xabar"; Telegram'da xabar **yuborilmagan**, Excel katagi buzilmagan |
+| Q3 | Excel oddiy katak (tahrir rejimisiz) | `Excel: katakni F2 bilan…` (M_EXCEL) ≤ 1 s, katak o'zgarmagan (Excel katagi TextPattern bermasa — `…öqib bölmadi` (M_NOTEXT): jadvalga qayd) |
+| Q4 | Edge login sahifasi `input type=password`; Win32 `ES_PASSWORD` dialog | `Parol maydonida işlamaydi.` — maydon o'zgarmagan |
+| Q5 | Administrator Notepad | `Bu oynada işlamaydi: administrator…` — matn o'zgarmagan |
+| Q6 | Tanlovsiz (har 6 ilovada) | `Matn belgilanmagan…` ≤ 500 ms, hech qanday belgi yozilmagan |
+| Q7 | (a) PowerShell `Add-Type` + `RegisterHotKey(Ctrl+Shift+Y)` skripti ishlab turganda dastur ishga tushadi; (b) `ConvertHotkey=Win+Y`; (c) `ConvertHotkey=0` | (a) `Ctrl+Shift+Y boşqa dastur tomonidan band…` balloon, menyuda "tugma band", Ctrl+Alt+U ishlaydi; (b) `ConvertHotkey nötöğri — Ctrl+Shift+Y işlatilmoqda.`, standart ishlaydi; (c) menyuda "öçiq", tugma hech narsa qilmaydi |
+| Q8 | Sekundomer (tugmani qo'yib yuborishdan oxirgi belgigacha): 1 qator ≤ 100 belgi; Notepad 10 KB / 100 qator; 70 000 belgi | ≤ 1 s; 10 KB — natija yozilgan, vaqt jadvalga (maqsad ≤ 10 s); 70 000 — `Juda uzun…` ≤ 2 s |
+| Q9 | Uzun konvertatsiya (10 KB) paytida boshqa oynani bosish | boshqa oynaga **0** belgi; `Qisman öğirildi (k / n joy)…` yoki tugallangan |
+| Q10 | Konvertatsiyadan keyin `shahar` yozish; Ctrl+Alt+U bilan öçirib, yana Ctrl+Shift+Y | `şahar`; o'girilgan matn qayta o'girilmagan; öçiq holda ham tugma ishlaydi |
+| Q11 | Ctrl+Z: har ilovada C2 va C3 dan keyin asl matngacha qadamlar | jadvalga son; Notepad va Chrome'da C2 = 1 qadam kutiladi (bajarilmasa — EM_ yo'li qayta ko'riladi, W-018) |
+| Q12 | Ctrl+Shift+Y — dastur **öçiq** (Çiqiş) holda Edge (kitob o'qish), Chrome, Word, Excel, Telegram, Notepad, Firefox'da | ilovaning o'z amali bor/yo'q — jadvalga; dastur yoqiq holda — faqat bizning amal |
+| Q13 | `settings.ini` da `Consent=1` (1.0.0 rozilik) bilan yangi exe | rozilik oynasi chiqadi, yangi "Belgilangan matnni öğiriş (standart Ctrl+Shift+Y, sozlamada özgartiriş mumkin)" bandi va "Boşqariş" qatorida `Ctrl+Shift+Y (standart)`; "Roziman" → `Consent=2`; "Çiqiş" → hook va tugma yo'q |
+| Q14 | Uzun konvertatsiya paytida Ctrl+Shift+Y ni **ushlab turish** (avtomatik takror); keyin boshqa tugma (masalan `A`) | ushlab turish bekor **qilmaydi** (natija tugallangan); boshqa tugma yoki sichqoncha — bekor (`Qisman öğirildi…`) |
+| Q15 | Yolg'iz `ь` (yoki `ь` + yangi qator + `shahar`) belgilab Ctrl+Shift+Y | `Bu matnni klaviatura bilan özgartirib bölmaydi — böş qator hosil böladi…` (M_SHAPE), matn o'zgarmagan |
+| Q16 | (ixtiyoriy) Fokusni ilovaning **o'zi** ko'chiradi: mahalliy HTML sahifa, ikki `textarea` (`#a`, `#b`), `#a` da 10 KB matn; konsolda `setTimeout(function(){document.getElementById('b').focus()}, 1500)` → `#a` ni belgilab Ctrl+Shift+Y | `#b` ga **0** belgi; `Qisman öğirildi…` yoki tugallangan (fokus ko'chishidan oldin) |
+
+**Q7(a) skripti** (PowerShell, dastur **ishga tushishidan oldin** ochiq qoldiriladi; `True` — tugma endi band):
+```powershell
+$sig = '[DllImport("user32.dll")] public static extern bool RegisterHotKey(IntPtr h, int id, uint mods, uint vk);
+[DllImport("user32.dll")] public static extern bool UnregisterHotKey(IntPtr h, int id);'
+$u = Add-Type -MemberDefinition $sig -Name HotkeyProbe -Namespace YA -PassThru
+$ok = $u::RegisterHotKey([IntPtr]::Zero, 1, 0x4006, 0x59)   # MOD_CONTROL|MOD_SHIFT|MOD_NOREPEAT, 'Y'
+"RegisterHotKey(Ctrl+Shift+Y): $ok  (False bo'lsa — tugmani allaqachon boshqa dastur, masalan Yangi alifbo, olgan)"
+if ($ok) { Read-Host "Endi YangiAlifbo.exe ni ishga tushiring; sinov tugagach Enter"; [void]$u::UnregisterHotKey([IntPtr]::Zero, 1); "Tugma bo'shatildi" }
+```
+
+  Qo'shimcha (ixtiyoriy): C11 → `Tugmalarni qöyib yuboring…`; MSIX nusxada Notepad C1/C3; Word AutoCorrect (gap boshi kichik harf
+  + `ъ` li kirill so'z); Telegram `--` va `:)` li matn; IME yoqiq; Word modal dialog ochiq holda → `M_NOUIA`/`M_TIMEOUT` ≤ 4 s.
+  Natija jadvali shakli — [[design/bosqich-2]] "Test rejasi" (ilova × holat, xabar kodi, matn teng, Ctrl+Z, vaqt, izoh) — journal'ga.
 
 - **B1 — tezlik Windows xostida** (1-bosqich, mezon 13): Docker build'dan keyin `windows\` da
   `build\bench_text.exe ..\shared\vectors\convert.tsv` → `bench_text: 22/22 < 200 ms`; ms qiymatlari journal'ga.

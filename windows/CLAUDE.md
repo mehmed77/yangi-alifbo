@@ -44,6 +44,7 @@ Bu fayl va `windows/docs/` — faqat Windows uchun. Joriy holat — yuqoridagi `
 | `res/` | Ikonkalar, `app.rc` (versiya), `app.manifest` (asInvoker, PerMonitorV2) |
 | `installer/setup.nsi` | NSIS, per-user (`$LOCALAPPDATA\Programs`), `/S` jim o'rnatish |
 | `tests/test_engine.c` | Yadro testlari (37 ta) |
+| `src/seltext.c/.h` | 2-bosqich sof C (W-018): özgargan bölaklar rejasi, INPUT ketma-ketligi, `ConvertHotkey` parse, qaror tartibi, xabarlar, tozalaş |
 | `src/engine_uni.h` | Generatsiya (W-016, `gen.sh tables`): JDK 21 Unicode jadvallari — qo'lda tahrirlanmaydi; `tables-check` bayt-bayt |
 | `tests/test_text.c`, `test_text_edge.c`, `bench_text.c` | Butun matn yadrosi (W-015): API, UTF-8, fuzz, 65 536 xesh; 1 MiB < 200 ms darvozasi |
 | `tests/test_vectors.c` | `../shared/vectors/convert.tsv` (W-013) bo'yicha yadro testi: format, `live`/`keys`, qamrov; `test_vectors_bad.sh` — buzuq fayllar |

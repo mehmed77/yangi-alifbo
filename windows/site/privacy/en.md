@@ -5,7 +5,7 @@ lang: en
 
 # Yangi Alifbo — Privacy Policy
 
-**Version:** 1.0 (draft) · **Date:** 2026-10-28 · **Publisher:** Yangi Alifbo
+**Version:** 1.1 (draft) · **Date:** 2026-10-29 · **Publisher:** Yangi Alifbo
 
 [Özbekça](index.md)
 
@@ -13,6 +13,8 @@ lang: en
 
 - The app sees the keys you press **only on your computer, in memory** — solely to replace the letter pairs `sh`, `ch`,
   `o'`, `g'` with `ş`, `ç`, `ö`, `ğ`.
+- When you select text and press `Ctrl+Shift+Y` (default; can be changed in the settings) — **and only then** — the app reads the selected text, converts it to
+  the new alphabet and types it back in the same place (section 2a).
 - The text you type is **not stored**, not written to disk and **not sent anywhere**.
 - The app **does not connect to the internet**. There is **no** telemetry, analytics, crash reporting or advertising.
 - Your data is not shared with third parties and is not sold.
@@ -35,6 +37,20 @@ Uzbek Latin alphabet (`sh → ş`, `ch → ç`, `o' → ö`, `g' → ğ`). To do
 - Keystrokes are not written to disk, not logged and not sent to anyone.
 - The app does not read the clipboard.
 
+## 2a. Converting selected text
+
+When you select text and press Ctrl+Shift+Y (or the key you chose in the settings) — and only then — the app reads only the
+selected text through Windows UI Automation, converts it to the new alphabet on your computer and types the changed words
+back using the keyboard.
+
+- Reading and typing happen only for that key press; the text is not written to disk, not logged, the clipboard is not used,
+  and nothing is sent anywhere.
+- The app wipes its own in-memory copies as soon as the operation ends. Windows and the app you are using may keep the text in
+  their own memory for a short time — this is outside our control.
+- Before reading, the app checks for password fields, windows running with administrator rights and excluded programs — in
+  those cases the text is not read.
+- Notifications never show the text you wrote.
+
 ## 3. What is stored on your computer
 
 The only file written to disk is a settings file: `%APPDATA%\YangiAlifbo\settings.ini`. In rare cases, if the `%APPDATA%`
@@ -48,7 +64,8 @@ It contains only:
 | `PasswordGuard` | Whether password-field protection is on (1/0) |
 | `ExcludeApps` | List of program names where the app does not work (e.g. `mstsc.exe;vmconnect.exe`) |
 | `FirstRunDone` | Whether the app has been started before (1) |
-| Consent flag | Whether "I agree" was clicked on first start [to be confirmed once W-006 is implemented] |
+| `ConvertHotkey` | Key for converting selected text (e.g. `Ctrl+Shift+Y`; `0` — off) |
+| `Consent` | Consent: version number of the consent text for which "I agree" was clicked |
 
 This file does **not** contain any text you typed. `settings.ini` is kept until you uninstall the app or delete it;
 keystroke data exists only in memory while you type.
@@ -76,8 +93,8 @@ This information is used only at that moment, is **not stored** and is not sent 
 The app does not replace letters in password fields. To detect them it:
 
 - checks classic Windows password fields (`ES_PASSWORD`);
-- asks Windows UI Automation **only** whether the focused field is marked as a password field. The text inside the field is
-  not read.
+- asks Windows UI Automation **only** whether the focused field is marked as a password field. During this check the text
+  inside the field is not read.
 
 **Honest warning — this protection is not 100%:**
 

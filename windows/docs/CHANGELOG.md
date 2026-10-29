@@ -7,6 +7,13 @@ Format: eng yangisi tepada. Har topshiriq oxirida "Chiqarilmagan" ga yoziladi; v
 
 ## Chiqarilmagan
 ### Qo'shildi
+- **2-bosqich (belgilangan matnni bir tugmada öğiriş):** Ctrl+Shift+Y (standart; `ConvertHotkey`, W-020) — fokusdagi ilovada
+  belgilangan matn UI Automation (TextPattern) orqali faqat tugma bosilganda öqiladi, `engine_text16` bilan öğiriladi va faqat
+  özgargan bölaklar `SendInput` bilan qayta yoziladi (ilovaning öz Ctrl+Z si; CR/LF/TAB yuborilmaydi). Bufer işlatilmaydi.
+  Öqişdan OLDIN: elevated, ES_PASSWORD, parol kuzatuvçisi, UIA IsPassword; har yozişdan oldin fokus elementi qayta tekşiriladi;
+  matn faqat xotirada va tozalanadi (W-018). Darvoza: OLEAUT32 ruxsat etildi (W-019, foydalanuvçi roziligi). Rozilik oynasi
+  yangi band bilan, `CONSENT_VERSION` 2 — eski foydalanuvçilar oynani qayta köradi; siyosat 1.1 (W-021). Testlar: test_seltext 166,
+  test_seltext_edge 66, net_gate 12. exe 165 376 B. Qo'lda ilovalar matritsasi (Q1–Q16) — kutilmoqda.
 - **1-bosqich (matn konvertatsiya yadrosi, C):** `engine_text16` — kirill, eski lotin va aralash matn → yangi alifbo, Android
   `Transliterator.convert` bilan bayt-baytga paritet (W-010; FARQ qatorlari ham); UTF-8 o'rami `engine_text8` va o'z kodekimiz
   (`engine_utf8_to16`/`engine_utf16_to8`, qat'iy va U+FFFD rejimlari); tutuq `ENGINE_TUTUQ` bilan (W-015). Unicode jadvallari JDK 21

@@ -6,7 +6,8 @@
 #ifndef YANGI_ALIFBO_CONSENT_H
 #define YANGI_ALIFBO_CONSENT_H
 
-#define CONSENT_VERSION 1          /* matn MA'NOSI kengaysa (yangi ma'lumot, yangi maqsad) +1; imlo/uslub — yo'q */
+#define CONSENT_VERSION 2          /* matn MA'NOSI kengaysa (yangi ma'lumot, yangi maqsad) +1; imlo/uslub — yo'q.
+                                      2 — W-021: belgilangan matnni o'girish bandi (Ctrl+Shift+Y) */
 
 typedef enum {
     CONSENT_NOT_ASKED = 0,         /* oyna hali ko'rsatilmagan */
