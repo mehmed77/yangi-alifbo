@@ -1,0 +1,2 @@
+# Generatsiya qilingan jadval bayt-bayt tekshiriladi (gen.sh tables-check) — checkout CRLF ga aylantirmasin
+engine_uni.h text eol=lf

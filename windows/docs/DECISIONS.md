@@ -128,3 +128,45 @@ Format: `## W-NNN · sarlavha` → Sana, Nima, Nega, Rad etilgan. Yangi qaror ox
   LoadLibrary, COM'ni ko'rmaydi); STORE-READINESS #23, #27 dalili.
 - **Rad etilgan:** `EXTRA_LIBS` muhit o'zgaruvchisi (mahsulot link qatori tashqaridan o'zgaruvchan bo'ladi), faqat denylist
   (noma'lum yangi DLL o'tadi), darvoza `build.sh` ichida inline (sinab bo'lmaydi), Docker'da dinamik tarmoq tekshiruvi (Windows yo'q).
+
+## W-015 · Butun matn yadrosi: UTF-16 (`u16char`) `engine_text16`, Win32 uslubi, `engine.c` ichida; UTF-8 — o'z o'ramimiz
+- **Sana:** 2026-10-29 (architect, 1-bosqich dizayni — [[design/bosqich-1]]; foydalanuvchi tasdiqladi 2026-10-29)
+- **Nima:** `engine_text16(src, n, dst, cap, flags)` = `Transliterator.convert(s, flags & ENGINE_TUTUQ)` bayt-baytga
+  (FARQ qatorlari ham). Yadro birligi `uint16_t` (= WCHAR = Java `char`); har doim kerakli uzunlikni qaytaradi, `cap` dan
+  ortiq yozmaydi, `ENGINE_TEXT16_MAX(n) = 2n` bilan bitta ajratish yetadi; xato → `ENGINE_TEXT_ERR`. UTF-8: `engine_utf8_to16`,
+  `engine_utf16_to8`, `engine_text8` (int kod + `need` + `err_pos`), ikki rejim — `ENGINE_UTF8_STRICT` (birinchi noto'g'ri
+  bayt o'rni) va standart U+FFFD ("maximal subpart"). Tutuq: bayroqsiz `'` qoladi (Android standarti), `ENGINE_TUTUQ` → `ʼ`.
+  NFC qilinmaydi (foydalanuvchi qarori 2026-10-29). Hammasi `engine.c` da (QAT'IY 8), `combine`/`is_apostrophe` `static`
+  qoladi; mavjud funksiyalar va `engine_convert_text` o'zgarmaydi (37/37, live 175). Paritet xaritasi — `engine.c` boshida va ARCHITECTURE.md.
+- **Nega:** Java `char` semantikasi (surrogat — alohida birlik) faqat UTF-16 birlikda aynan takrorlanadi; Win32 API bilan bir
+  xil uslub — 2-bosqich `main.c` qo'shimcha o'girishsiz chaqiradi; o'z UTF-8 kodeki Linux testida ham ishlaydi.
+- **Rad etilgan:** alohida `translit.c` (QAT'IY 8 o'zgaradi, `combine` eksport qilinadi); u32 yadro (surrogat qo'shnilarida
+  paritet buziladi); `wchar_t` (Linux'da 32 bit); ichkarida malloc qilib qaytarish (CRT chegarasi); `MultiByteToWideChar`
+  (Linux'da yo'q, maximal subpart hujjatlanmagan); faqat-kirill/faqat-lotin rejimlari (Java orakuli yo'q); NFC (Android'dan farq).
+
+## W-016 · Unicode jadvallari JDK 21 dan generator bilan (`src/engine_uni.h`); 65 536 birlik xesh bilan tekshiriladi
+- **Sana:** 2026-10-29 (architect, [[design/bosqich-1]]; foydalanuvchi tasdiqladi 2026-10-29)
+- **Nima:** `windows/tools/vectors/GenTables.java` (`gen.sh tables <yangi.h>` · `tables-check` · `unidump`) JDK **21** da
+  (boshqa versiya — rad) `Character.isLetter/isUpperCase/isLowerCase/isWhitespace` ni butun BMP uchun ikki bosqichli jadvalga,
+  `toLowerCase` ni faqat nishon to'plamga (CYR ∪ VOWELS ∪ `ъь'`) tushadigan juftlarga, Android `CYR/LAT/VOWELS` ni reflection
+  bilan (3 registr shakli Java ifodalarining o'zi bilan) yozadi. Yozishdan oldin o'zini tekshiradi (jadval = `Character`;
+  barcha kod nuqtalar bo'yicha `technical()` qisqartmasi isboti; shakllar ≤ 2 birlik). Header'da `ENGINE_UNI_HASH`
+  (FNV-1a 64, `Character` dan bevosita) — C test 65 536 birlikni shu bilan solishtiradi; `ENGINE_UNI_TR_SHA/ENG_SHA` —
+  `convert.tsv` `# android:` qatoriga teng bo'lishi shart. Qo'lda tahrirlanmaydi, natija yangi faylga (QAT'IY 4).
+  **Unicode versiyasi:** C va vektorlar = JDK 21 (Unicode 15.0). Android qurilmasida ICU (API 21 → 6.3 … 35 → 15.1) va
+  `isUpperCase` = faqat Lu — ekzotik qo'shnilarda (`ЁⅠ`) farq bo'lishi mumkin; hujjatlanadi (`shared/vectors/README.md`,
+  D-011 kengaytmasi), tuzatilmaydi. **Litsenziya:** jadval Unicode Character Database'dan olingan ma'lumot — Unicode, Inc. License Agreement — Data Files and Software (JDK 21 `legal/java.base/unicode.md` dagi matn; v3 emas)
+  matni `windows/third_party/unicode/LICENSE` (JDK `legal/java.base/unicode.md` dan) va header izohida; tarqatishdagi eslatma — 6-bosqich.
+- **Nega:** qo'lda jadval JDK'dan ekzotik belgilarda jim farq qiladi; xesh — repoga 0,5 MB kutilgan faylsiz to'liq tekshiruv;
+  SHA bog'lanishi jadval va vektorlar turli Android versiyasidan bo'lib qolishini ushlaydi.
+- **Rad etilgan:** 3 tekis bitmap (24 KB, kattaroq); faqat lotin+kirill jadvali (paritet ekzotik qo'shnilarda buziladi);
+  ICU / `towlower` / `iswalpha` (tashqi kutubxona yoki locale); 65 536 qatorli kutilgan fayl repoda; JDK'ni Docker build'ga qo'shish.
+
+## W-017 · `shared/vectors` kengaytmasi: birikuvchi belgilar va Unicode qo'shnilari (W-009 bo'yicha)
+- **Sana:** 2026-10-29 (architect, [[design/bosqich-1]]; foydalanuvchiga xabar — dizayn tasdig'i bilan)
+- **Nima:** `convert.tsv` ga faqat `gen.sh write` orqali yangi qatorlar: `text/birikuvchi` (≥ 4), `cyr/birikuvchi` (≥ 4),
+  `cyr/unicode` (≥ 6: `İц`, `ЁⅠ`, `Ёª`, supplementary qo'shni), `text/bosliq` kengayadi (U+2007, U+0085, U+180E, U+1680, U+FEFF).
+  Eski qatorlar o'zgarmaydi; `test_vectors.c` `MINS[]` yangilanadi; README'ga "Unicode versiyasi" bo'limi. Android'ga — axborot
+  prompti `android-prompts/1.md` (VectorsTest sonlari, NFC savoli keyinga).
+- **Nega:** NFC qilinmasligi (foydalanuvchi qarori) va JDK semantikasi vektorlarda qotirilmasa, keyingi o'zgarish jim o'tadi.
+- **Rad etilgan:** bu holatlarni faqat C unit-testida saqlash (Android tomonida tekshirilmaydi — paritet manbai bitta bo'lsin).

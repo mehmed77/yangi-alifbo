@@ -44,6 +44,8 @@ Bu fayl va `windows/docs/` — faqat Windows uchun. Joriy holat — yuqoridagi `
 | `res/` | Ikonkalar, `app.rc` (versiya), `app.manifest` (asInvoker, PerMonitorV2) |
 | `installer/setup.nsi` | NSIS, per-user (`$LOCALAPPDATA\Programs`), `/S` jim o'rnatish |
 | `tests/test_engine.c` | Yadro testlari (37 ta) |
+| `src/engine_uni.h` | Generatsiya (W-016, `gen.sh tables`): JDK 21 Unicode jadvallari — qo'lda tahrirlanmaydi; `tables-check` bayt-bayt |
+| `tests/test_text.c`, `test_text_edge.c`, `bench_text.c` | Butun matn yadrosi (W-015): API, UTF-8, fuzz, 65 536 xesh; 1 MiB < 200 ms darvozasi |
 | `tests/test_vectors.c` | `../shared/vectors/convert.tsv` (W-013) bo'yicha yadro testi: format, `live`/`keys`, qamrov; `test_vectors_bad.sh` — buzuq fayllar |
 | `tools/vectors/` | Vektor generatori `gen.sh` + `GenVectors.java` (Android `Engine`/`Transliterator` faqat o'qiladi, natija — yangi faylga) |
 | `tools/check_exe.sh` | Tarmoq/maxfiylik darvozasi (W-014): importlar, delay-import, satrlar, manba, ASLR/DEP; `tests/test_net_gate.sh` — o'z-o'zini sinash |

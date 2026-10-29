@@ -1,0 +1,4 @@
+# format: 1
+# android: Engine.java 000000000000 Transliterator.java 000000000000
+mode	opt	cat	in	want	note
+cyr	-	harflar	Цирк	Sirk	

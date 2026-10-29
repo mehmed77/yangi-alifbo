@@ -13,11 +13,20 @@ gcc -Wall -Wextra -O2 -o build/test_consent_edge tests/test_consent_edge.c src/c
 # Umumiy vektorlar (W-013): Docker'da shared/ ro mount qilingan bo'lishi kerak (TESTING.md)
 gcc -Wall -Wextra -O2 -o build/test_vectors tests/test_vectors.c src/engine.c && ./build/test_vectors ../shared/vectors/convert.tsv
 sh tests/test_vectors_bad.sh
+# Butun matn yadrosi (W-015/W-016): API, Unicode xeshi, UTF-8, fuzz; tezlik darvozasi — 1 MiB < 200 ms
+gcc -Wall -Wextra -O2 -o build/test_text tests/test_text.c src/engine.c
+./build/test_text
+gcc -Wall -Wextra -O2 -o build/test_text_edge tests/test_text_edge.c src/engine.c && ./build/test_text_edge
+gcc -Wall -Wextra -O2 -o build/bench_text tests/bench_text.c src/engine.c
+./build/bench_text ../shared/vectors/convert.tsv
+# Windows xostida qo'lda o'lchash uchun (TESTING.md; exe/installer'ga kirmaydi)
+x86_64-w64-mingw32-gcc -O2 -Wall -Wextra -o build/bench_text.exe tests/bench_text.c src/engine.c
 x86_64-w64-mingw32-windres -c 65001 -I res res/app.rc -O coff -o build/app.res
 x86_64-w64-mingw32-gcc -O2 -s -Wall -Wextra -municode -mwindows -static \
     -Wl,--dynamicbase,--nxcompat,--high-entropy-va \
     -o dist/YangiAlifbo.exe src/main.c src/engine.c src/consent.c build/app.res \
     -lole32 -loleaut32 -luuid
+echo "exe hajmi: $(wc -c < dist/YangiAlifbo.exe) B"
 # Tarmoq/maxfiylik darvozasi (W-014): exe installer'ga kirishidan OLDIN; istalgan topilma yig'ishni to'xtatadi
 sh tools/check_exe.sh --src src dist/YangiAlifbo.exe || drop
 makensis -V2 -INPUTCHARSET UTF8 installer/setup.nsi

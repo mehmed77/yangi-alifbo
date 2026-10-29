@@ -87,8 +87,9 @@ Holat: ✅ bajarilgan · ❌ yo'q · ❓ noma'lum (research TEKSHIRILMAGAN yoki 
 | 41 | Ochiq kod litsenziyasi (faqat SignPath varianti uchun) | ❌ | LICENSE yo'q (repo ildizi va `windows/`); repo private; **D-057** (`docs/DECISIONS.md:645-646`): "ochiq kod — hozircha YO'Q" → SignPath (OSI + ochiq repo [16]) **D-057 ga zid** | Faqat foydalanuvchi D-057 ni qayta ko'rsa | 3 | — (SignPath yo'q: D-057) |
 | 42 | Imzo kalitlari gitga kirmasligi | ✅ | `windows/.gitignore` (`*.pfx *.p12 *.pvk *.key signing/`) | — | — | — |
 | 43 | SmartScreen reputatsiyasi (EXE, Store'dan tashqari) | ❓ | [13] imzo darhol yechmaydi | Kutish/yuklab olishlar; Store yo'lida ahamiyatsiz | 1 | 6 · NSIS imzo |
+| 44 | Uchinchi tomon litsenziya eslatmasi (Unicode jadvali) | ❌ | `src/engine_uni.h` — JDK 21 dan olingan UCD ma'lumoti exe'ga kompilyatsiya qilinadi (W-016); matn `third_party/unicode/LICENSE` da (Unicode, Inc. License Agreement — Data Files and Software), lekin installer/"Haqida"/README'da eslatma yo'q (privacy-guard, 1-bosqich) | Installer yoki "Haqida"da eslatma + LICENSE nusxasi; URL satrlari `check_exe --setup` darvozasini yiqitmasligini tekshirish | 1 | 6 |
 
-**Jami: 43 talab — ✅ 15 · ❌ 13 · ❓ 15.**
+**Jami: 44 talab — ✅ 15 · ❌ 14 · ❓ 15.**
 
 ## Tavsiya etilgan tartib
 1. **Foydalanuvchi qarorlari** (pastdagi 1–6): yo'l (MSIX/EXE), imzo manbai, privacy hosting, publisher nomi → architect W-raqam yozadi.

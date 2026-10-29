@@ -29,22 +29,42 @@
 | test_engine | `./build/test_engine` | `37/37 test o'tdi` |
 | test_consent | `./build/test_consent` | `190/190 test o'tdi` |
 | test_consent_edge | `./build/test_consent_edge` | `656/656 test o'tdi` |
-| test_vectors | `./build/test_vectors ../shared/vectors/convert.tsv` | `vektorlar: 422 qator · live 175/175 (convert_text 175/175) · keys 30/30 · o'tkazildi: text 84, cyr 133 (1-bosqich) · qamrov OK` |
-| test_vectors_bad | `sh tests/test_vectors_bad.sh` | `test_vectors_bad: 8/8` |
+| test_vectors | `./build/test_vectors ../shared/vectors/convert.tsv` | `vektorlar: 444 qator · live 175/175 (convert_text 175/175) · keys 30/30 · text 94/94 · cyr 145/145 (utf8 239/239) · qamrov OK` va `bo'lish xossasi: … · OK` |
+| test_vectors_bad | `sh tests/test_vectors_bad.sh` | `test_vectors_bad: 9/9` |
+| test_text | `./build/test_text` | `test_text: 101/101 o'tdi` |
+| test_text_edge | `./build/test_text_edge` | `test_text_edge: 37/37 o'tdi` |
+| bench_text | `./build/bench_text ../shared/vectors/convert.tsv` | `bench_text: 22/22 < 200 ms` (har qatorda ms) |
 | darvoza (exe) | `sh tools/check_exe.sh --src src dist/YangiAlifbo.exe` | `darvoza OK: dist/YangiAlifbo.exe (DLL 6/6 ruxsatli · delay 0 · satr 0 · manba 0 · ASLR/DEP 3/3)` |
 | darvoza (setup) | `sh tools/check_exe.sh --setup --nsi installer/setup.nsi "$SETUP"` (aniq versiya, `setup.nsi` APP_VERSION) | `darvoza OK: dist/YangiAlifbo-Setup-1.0.0.exe (DLL 7 · tarmoq 0 · delay 0 · satr o'tkazildi (--setup) · nsi 0 · ASLR/DEP 2/2)` |
 | test_net_gate | `sh tests/test_net_gate.sh` | `test_net_gate: 8/8 o'tdi` |
-| (lokal) vektorlar ↔ Android | `sh windows/tools/vectors/gen.sh check` | `android: live 175/175 · text 84/84 · cyr 133/133 · FARQ 0 · to'ldirilmagan(?) 0 · keys o'tkazildi 30` (exit 0) |
+| (lokal) vektorlar ↔ Android | `sh windows/tools/vectors/gen.sh check` | `android: live 175/175 · text 94/94 · cyr 145/145 · FARQ 0 · to'ldirilmagan(?) 0 · keys o'tkazildi 30` (exit 0) |
+| (lokal) jadval ↔ JDK 21 | `sh windows/tools/vectors/gen.sh tables-check` | `tables-check: mos (…/src/engine_uni.h)` (exit 0; 2 — farq) |
 
 `set -e`: istalgan to'plam yoki darvoza nol bo'lmagan chiqish bersa yig'ish to'xtaydi.
 
 **test_vectors** tekshiradi: format (BOM, CR, UTF-8, sarlavha, 6 maydon, mode/opt, toifa `MINS[]` da, escape, `want = ?`,
 takror kalit, `# format: 1`), `live` — har belgi `engine_char` **va** `engine_convert_text`, `keys` — ⌫/reset bilan,
 qamrov — jami ≥ 300, toifa minimallari, live/apostrof 6 × {o O g G}, cyr 35 harf × 2 registr, majburiy kirishlar.
-Xato: `FORMAT <qator>: <sabab>`, `XATO qator <n> [live|convert_text|keys]: in=[…] want=[…] chiqdi=[…]`, `QAMROV: …`.
+`text`/`cyr` (1-bosqich, W-015): `engine_text16` (UTF-16) va `engine_text8` (UTF-8), har birida o'lchov rejimi (`dst = NULL`)
+= yozish uzunligi; bo'lish xossasi — barcha text/cyr kirishlari bo'shliq bilan qo'shilib, har bo'sh joydan keyin bo'linadi;
+`# android:` = `engine_uni.h` `ENGINE_UNI_ENG_SHA/TR_SHA` (farq — `FORMAT`, yo'q — `QAMROV`).
+Xato: `FORMAT <qator>: <sabab>`, `XATO qator <n> [live|convert_text|keys|text|cyr|… utf8]: in=[…] want=[…] chiqdi=[…]`, `QAMROV: …`.
 
-**test_vectors_bad** — `tests/vectors_bad/` dagi 8 buzuq fayl (BOM, CRLF, 5 maydon, `\q`, `live` da `\b`, `want = ?`,
-takror kalit, minimal yetmaydi), har biri exit 1 va aniq sabab satri bilan. Bu fayllar bayt-bayt saqlanadi
+**test_text** (W-015/W-016): 65 536 BMP birlik bo'yicha `engine_uni_props` + `engine_uni_lower_t` FNV-1a xeshi = `ENGINE_UNI_HASH`
+(farq bo'lsa: `gen.sh unidump windows/build/<yangi>.txt` → `./build/test_text --dump <fayl>` farqli birinchi 20 birlikni chiqaradi),
+bo'shliq/registr spot'lari, API shartnomasi (ERR/EARG, ESPACE, `cap = need − 1`/`0` qo'riqchi), yolg'iz surrogatlar,
+34 UTF-8 holati (qat'iy o'rin + maximal subpart), 1 112 064 skalyar aylanishi, 1 000 000 fuzz satr (≤ 2n / ≤ 3n,
+text8 = encode(text16(decode))), 10 000 satr bo'lish xossasi. Qat'iy urug' — natija takrorlanadi.
+
+**test_text_edge** (windows-tester, 37 tekshiruv): `test_text.c` ni to'ldiradi — `cap = 0` (dst bor), aynan `ENGINE_TEXT16_MAX`/`TEXT8_MAX`
+ga teng chiqish, `n > NMAX` (kodeklar), faqat surrogatlar, 4 baytli UTF-8 chegaralari, 6 xil apostrof, KATTA/kichik, oxirgi belgi.
+build.sh: `gcc -Wall -Wextra -O2 -o build/test_text_edge tests/test_text_edge.c src/engine.c && ./build/test_text_edge`.
+
+**bench_text** (mezon 12): 11 kirish × (text16, text8), har biri 1 MiB, 5 o'lchov medianasi, chegara 200 ms — oshsa build to'xtaydi.
+`build/bench_text.exe` (mingw, `QueryPerformanceCounter`) — Windows xostida qo'lda (4-bo'lim).
+
+**test_vectors_bad** — `tests/vectors_bad/` dagi 9 buzuq fayl (BOM, CRLF, 5 maydon, `\q`, `live` da `\b`, `want = ?`,
+takror kalit, minimal yetmaydi, `09-sha.tsv` — `# android:` SHA `engine_uni.h` dan farq qiladi), har biri exit 1 va aniq sabab satri bilan. Bu fayllar bayt-bayt saqlanadi
 (`tests/vectors_bad/.gitattributes`: `-text`).
 
 **Darvoza** (`tools/check_exe.sh`, W-014) — `objdump -p` formati (binutils 2.41, 2026-10-28 baseline):
@@ -110,6 +130,9 @@ Idempotentlik: `gen.sh write windows/build/vectors/re.tsv shared/vectors/convert
 | A6 | Qulf ekranida parol | hech narsa almashmaydi (ochiq savol 3) |
 | A7 | UAC so'rovi (secure desktop öçiq bo'lsa) | tegilmaydi |
 | A8 | Yangi o'rnatishdan keyin tray ikonka | overflow (^) dami; sudrab panelga chiqarish işlaydimi (#20) |
+
+- **B1 — tezlik Windows xostida** (1-bosqich, mezon 13): Docker build'dan keyin `windows\` da
+  `build\bench_text.exe ..\shared\vectors\convert.tsv` → `bench_text: 22/22 < 200 ms`; ms qiymatlari journal'ga.
 
 ## 5. Natijani yozish
 Journal (`docs/journal/<sana>-<mavzu>.md`) — har to'plam uchun **buyruq + chiqish** (qisqartirmasdan yakuniy qatorlar),

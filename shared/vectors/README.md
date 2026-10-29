@@ -51,6 +51,17 @@ bitta matnni bir xil o'girishining yagona haqiqat manbai (W-009, W-010, W-013; D
   bu domenlarga hech qachon murojaat qilinmaydi, ular faqat matn). Haqiqiy shaxs, manzil, telefon (faqat `+998 00 000 00 00`
   kabi soxta), login yo'q; ismlar umumiy (Shahzod, Is'hoq).
 
+## Unicode versiyasi (W-016, W-017)
+- Kutilgan natijalar **JDK 21** (Unicode 15.0) `java.lang.Character` semantikasida olingan: `isWhitespace` (U+00A0, U+2007,
+  U+202F, U+0085, U+180E — bo'sh joy emas; U+1680, U+2028, U+3000 — bo'sh joy), `isUpperCase`/`isLowerCase` = Lu/Ll
+  **+ Other_Uppercase/Other_Lowercase** (`Ⅰ` katta, `ª`, U+0345 kichik), `toLowerCase(char)` (`İ` → `i`). Windows C yadrosi
+  shu jadvalni `windows/src/engine_uni.h` dan oladi (generator `gen.sh tables`, JDK 21 dan boshqasi rad etiladi).
+- Android qurilmasida ICU ishlaydi (API 21 → Unicode 6.3 … API 35 → 15.1) va `isUpperCase` faqat Lu — ekzotik qo'shnilarda
+  (`ЁⅠ`: JDK → `YOⅠ`, telefon → `YoⅠ`) farq bo'lishi mumkin. Ma'lum va **tuzatilmaydi**; `cyr/unicode` qatorlari JDK natijasini qotiradi.
+- NFC qilinmaydi: ajratilgan belgilar (`o` + U+0308) o'zgarishsiz o'tadi — `text/birikuvchi`, `cyr/birikuvchi` qatorlari.
+- `# android:` qatoridagi SHA `windows/src/engine_uni.h` dagi `ENGINE_UNI_ENG_SHA`/`ENGINE_UNI_TR_SHA` ga teng bo'lishi shart
+  (C testi tekshiradi): Android manbasi o'zgarsa — `gen.sh write` **va** `gen.sh tables` birga.
+
 ## Android testi uchun (VectorsTest)
 `live` → `Engine.convertText(in).equals(want)`; `text`/`cyr` → `Transliterator.convert(in, "tutuq".equals(opt)).equals(want)`;
 `keys` → o'tkaziladi. Test yiqilsa — faylni ham, `Engine`/`Transliterator` ni ham "moslab" o'zgartirmang: farqni

@@ -7,6 +7,14 @@ Format: eng yangisi tepada. Har topshiriq oxirida "Chiqarilmagan" ga yoziladi; v
 
 ## Chiqarilmagan
 ### Qo'shildi
+- **1-bosqich (matn konvertatsiya yadrosi, C):** `engine_text16` — kirill, eski lotin va aralash matn → yangi alifbo, Android
+  `Transliterator.convert` bilan bayt-baytga paritet (W-010; FARQ qatorlari ham); UTF-8 o'rami `engine_text8` va o'z kodekimiz
+  (`engine_utf8_to16`/`engine_utf16_to8`, qat'iy va U+FFFD rejimlari); tutuq `ENGINE_TUTUQ` bilan (W-015). Unicode jadvallari JDK 21
+  dan generator bilan (`src/engine_uni.h`, 8 992 B, 65 536 birlik xesh bilan tekshiriladi, W-016). Vektorlar 444 qator (W-017:
+  birikuvchi belgilar, Unicode qo'shnilari) — text 94/94, cyr 145/145 endi C'da tekshiriladi. Yangi testlar `test_text` 101,
+  `test_text_edge` 37, `bench_text` (1 MiB < 200 ms — yig'ish darvozasi; eng sekini ~26 ms). `engine_text8` vaqtinchalik
+  buferlarni bo'shatishdan oldin nolga to'ldiradi. Jonli yozish o'zgarmagan (37/37); exe 148 480 B, DLL ro'yxati o'zgarmagan.
+  Yangi API hali exe'dan chaqirilmaydi (2-bosqich).
 - **0-bosqich (tayyorgarlik):** umumiy test vektorlari `shared/vectors/convert.tsv` (422 qator, format v1 — W-013) va generator
   `tools/vectors/` (kirill — Android `Transliterator` dan, W-010); `tests/test_vectors.c` (jonli yozish, ⌫/reset, qamrov);
   tarmoq/maxfiylik darvozasi `tools/check_exe.sh` (W-014) — tarmoq DLL, delay-import, URL/LoadLibrary satrlari, bufer/log,

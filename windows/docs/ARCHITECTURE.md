@@ -50,13 +50,32 @@ Android (manba, faqat o'qiladi)                 Windows
 Engine.java ──────── D-011 (qo'lda bir xil) ─── src/engine.c
 Engine.java + Transliterator.java
       │  windows/tools/vectors/gen.sh write (W-013; vaqtinchalik papkada javac)
-      ▼
+      │  windows/tools/vectors/gen.sh tables (W-016; JDK 21 Character + CYR/LAT/VOWELS reflection) ──► src/engine_uni.h
+      ▼                                                        (ENGINE_UNI_*_SHA = "# android:" qatori)
 shared/vectors/convert.tsv  (egasi Windows, W-009; "# android:" SHA qatori)
-      ├──► windows/tests/test_vectors.c   live/keys tekshiriladi; text/cyr — 1-bosqichda
-      └──► tests/VectorsTest.java (Android sessiyasi, prompt docs/android-prompts/0.md) live/text/cyr
+      ├──► windows/tests/test_vectors.c   live/keys + text/cyr (engine_text16 va engine_text8), SHA bog'lanishi
+      └──► tests/VectorsTest.java (Android sessiyasi, prompt docs/android-prompts/0.md, 1.md) live/text/cyr
 ```
 Kirill → yangi va eski lotin → yangi qoidalarining manbasi — Android `Transliterator.java` (W-010): farq topilsa
 Windows tuzatmaydi, foydalanuvchiga aytadi (`note` dagi `FARQ(qo'lda: …)`).
+
+**Butun matn yadrosi (1-bosqich, W-015):** `engine_text16` (UTF-16 birlik = WCHAR = Java `char`) = `Transliterator.convert(s,
+flags & ENGINE_TUTUQ)`; Win32 uslubi (doim kerakli uzunlik, `cap` dan ortiq yozilmaydi, `ENGINE_TEXT16_MAX(n) = 2n`).
+UTF-8: `engine_utf8_to16` / `engine_utf16_to8` (qat'iy yoki U+FFFD "maximal subpart"), o'ram `engine_text8` (ichida 2 malloc,
+oxirida free). NFC yo'q. Hammasi `engine.c` 125-qatordan keyin (1–124 o'zgarmagan); jadval ma'lumoti — generatsiya qilingan
+`engine_uni.h` (ikki bosqichli props jadvali B=32, 217 blok, 8 992 B; `lt` 44 juft). `main.c` hali chaqirmaydi (2-bosqich).
+
+| C (`engine.c`, static) | Java (faqat o'qiladi) | Eslatma |
+|---|---|---|
+| `is_apostrophe`, `combine` | `Engine.isApostrophe`, `Engine.combine` | D-011; **manba** juftiga (`сh` → `sh`) |
+| `engine_text16` | `Transliterator.convert(CharSequence, boolean)` (43–66) | bitta o'tish, O(n) |
+| `tr_technical` | `technical` (69–72) | `@` · `://` · boshida `[wW][wW][wW].` (`toLowerCase(ROOT)`siz — generator isboti) |
+| `tr_cyrillic` | `cyrillic` (75–87) | `prev`/`next` — manba belgilari; `сҳ` → `s'h` |
+| `tr_letter` | `letter` (93–104) | 3 shakl (kichik · Bosh · KATTA) — `engine_uni.h` |
+| `tr_between_letters` | `betweenLetters` (121–124) | chiqishning oxirgi birligi (`Out.last/have`) |
+| `tr_word_start`, `tr_is_vowel` | `wordStart` (246), `isVowel` (248) | `prev == 0` — matn boshi |
+| `uni_props`, `uni_lower_t` | `Character.isLetter/isUpperCase/isLowerCase/isWhitespace/toLowerCase(char)` | JDK 21, 65 536 birlik xeshi |
+| — | `toCyrillic`, `toOldLatin`, `fixMixed`, `typed` | ko'chirilmagan (1-bosqich doirasidan tashqari) |
 
 ## 5. `settings.ini` va saqlanmaydigan narsalar
 `%APPDATA%\YangiAlifbo\settings.ini` (`settings_path`, `main.c:62-69`), bo'lim `[main]`:

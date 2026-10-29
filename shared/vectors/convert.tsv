@@ -282,6 +282,12 @@ text	-	bosliq	shahar\u00A0www.shop.uz	şahar\u00A0www.şop.uz	savol: NBSP + www 
 text	-	bosliq	shahar\u202Fchoy	şahar\u202Fçoy	U+202F
 text	-	bosliq	shahar\u3000https://shop.example.com	şahar\u3000https://shop.example.com	U+3000 — bo'sh joy
 text	-	bosliq	shahar\u2028www.shop.uz	şahar\u2028www.shop.uz	U+2028
+text	-	bosliq	shahar\u2007www.shop.uz	şahar\u2007www.şop.uz	W-017: U+2007 — Java'da bo'sh joy emas
+text	-	bosliq	shahar www.shop.uz	şahar www.shop.uz	W-017: U+1680 — bo'sh joy
+text	-	bosliq	shahar\u0085https://shop.example.com	shahar\u0085https://shop.example.com	W-017: U+0085 — Java'da bo'sh joy emas
+text	-	bosliq	shahar᠎www.shop.uz	şahar᠎www.şop.uz	W-017: U+180E — Unicode 15.0 da bo'sh joy emas
+text	-	bosliq	shahar\u202Fwww.shop.uz	şahar\u202Fwww.şop.uz	W-017: U+202F + www
+text	-	bosliq	\uFEFFshahar	\uFEFFşahar	W-017: BOM (U+FEFF) matn boshida — tegilmaydi
 text	-	aralash	Salom, Тошкент!	Salom, Toşkent!	
 text	-	aralash	Тoшкент	Toşkent	homoglif: 2-harf lotin o
 text	-	aralash	Men Тошкентда yashayman	Men Toşkentda yaşayman	
@@ -295,6 +301,10 @@ text	-	tirnoq	U 'radio'ni yoqdi	U 'radiöni yoqdi	lingvist: ideal 'radio'ni
 text	-	asosiy	O\u02BBzbekiston Respublikasi	Özbekiston Respublikasi	rasmiy ʻ (U+02BB) bilan matn
 text	tutuq	tutuq	ta\u02BClim	ta\u02BClim	allaqachon tutuq
 live	-	tutuq	mash'al	maş'al	ş + tutuq (ajratuvchi emas)
+text	-	birikuvchi	o\u0308zbek	o\u0308zbek	W-017: ajratilgan ö (o + U+0308) — NFC qilinmaydi
+text	-	birikuvchi	so\u0301'z	so\u0301'z	W-017: o + urg'u + ' — combine yo'q
+text	tutuq	birikuvchi	ma\u0301'no	ma\u0301'no	W-017: oldingi belgi harf emas — ' qoladi
+text	-	birikuvchi	sh\u0301ahar	ş\u0301ahar	W-017: sh juftligi, keyin urg'u
 # ---------- cyr: kirill → yangi lotin, orakul Transliterator (W-010) — C'da 1-bosqich ----------
 cyr	-	harflar	Бобур	Bobur	
 cyr	-	harflar	Вазир	Vazir	
@@ -429,3 +439,15 @@ cyr	-	belgi	премьера	premyera	ь+е → ye (regressiya qo'riqchisi)
 cyr	-	belgi	съёмка	s'yomka	ъ+ё — o'zgarmasligi kerak
 cyr	-	belgi	машъал	maş'al	ş + ъ
 cyr	-	katta	Ё ОЛМА, Ё НОК	Yo OLMA, Yo NOK	lingvist: ideal YO OLMA, YO NOK
+cyr	-	birikuvchi	е\u0308л	ye\u0308l	W-017: ajratilgan ё (е + U+0308)
+cyr	-	birikuvchi	ку\u0306п	ku\u0306p	W-017: ajratilgan ў (у + U+0306)
+cyr	-	birikuvchi	қо\u0301л	qo\u0301l	W-017: urg'u
+cyr	-	birikuvchi	о\u0301ер	o\u0301yer	W-017: urg'u — е oldida harf emas (wordStart)
+cyr	-	birikuvchi	Е\u0308Л	Ye\u0308L	W-017: ajratilgan Ё, katta
+cyr	-	unicode	İц	İts	W-017: İ → i (toLowerCase) — unli
+cyr	-	unicode	ЁⅠ	YOⅠ	W-017: Ⅰ — JDK isUpperCase (Other_Uppercase)
+cyr	-	unicode	Ёª	Yoª	W-017: ª — JDK isLowerCase (Other_Lowercase)
+cyr	-	unicode	ⅠЁ а	ⅠYO a	W-017: oldingi Ⅰ katta, keyingi bo'sh joy
+cyr	-	unicode	Ё😀	Yo😀	W-017: keyingi — surrogat birligi
+cyr	-	unicode	😀ц	😀s	W-017: oldingi — surrogat birligi
+cyr	-	unicode	ЁЁ\u0345	YOYo\u0345	W-017: U+0345 — JDK isLowerCase

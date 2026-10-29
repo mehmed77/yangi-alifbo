@@ -10,3 +10,4 @@ signing/
 *.appx
 docs/.obsidian/
 docs/.claude/
+.claude/agent-memory/

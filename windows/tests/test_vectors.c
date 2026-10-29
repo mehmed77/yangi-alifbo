@@ -1,13 +1,17 @@
 /*
  * Umumiy vektorlar (shared/vectors/convert.tsv, W-013) bo'yicha yadro testi.
  * Format v1 — shared/vectors/README.md. live: har belgi engine_char + engine_convert_text; keys: ⌫ (\b) va
- * reset (\k) bilan Windows semantikasi; text/cyr — faqat format va escape (yadro 1-bosqichda), sanaladi.
+ * reset (\k) bilan Windows semantikasi; text/cyr: engine_text16 (UTF-16) va engine_text8 (UTF-8), har birida o'lchov
+ * rejimi (dst = NULL) ham; bo'lish xossasi (bo'sh joydan keyin bo'lib o'girish = butun matn, W-015).
+ * "# android:" qatori = engine_uni.h dagi ENGINE_UNI_ENG_SHA/TR_SHA (W-016: jadval va vektorlar bitta Android manbasidan).
  * Format xatosi: "FORMAT <qator>: <sabab>", exit 1. Fayl faqat o'qiladi.
  */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include "../src/engine.h"
+#define ENGINE_UNI_MACROS_ONLY
+#include "../src/engine_uni.h"
 
 #define MAXLINE 4096
 #define MAXCP   (MAXLINE + 8)
@@ -29,7 +33,8 @@ static const struct { const char *mode, *cat; int min; } MINS[] = {
     {"live", "tirnoq", 1}, {"text", "tirnoq", 1},     /* tirnoq ichidagi so'z oxiri o' (lingvist q1, q2) */
     {"keys", "bekor", 12}, {"keys", "reset", 6}, {"keys", "oddiy_bs", 4}, {"keys", "tarix", 2}, {"keys", "noundo", 2},
     {"text", "asosiy", 15}, {"text", "texnik", 12}, {"text", "tutuq", 12}, {"text", "ajratuvchi", 5},
-    {"text", "raqam", 6}, {"text", "qisqartma", 6}, {"text", "bosliq", 6}, {"text", "aralash", 8},
+    {"text", "raqam", 6}, {"text", "qisqartma", 6}, {"text", "bosliq", 10}, {"text", "aralash", 8},
+    {"text", "birikuvchi", 4}, {"cyr", "birikuvchi", 4}, {"cyr", "unicode", 6},     /* W-017 */
     {"cyr", "harflar", 20}, {"cyr", "ye", 12}, {"cyr", "ts", 10}, {"cyr", "yoyuya", 12}, {"cyr", "belgi", 10},
     {"cyr", "sh_ajratuvchi", 5}, {"cyr", "katta", 12}, {"cyr", "rus", 12}, {"cyr", "texnik", 4}, {"cyr", "gap", 6},
 };
@@ -232,6 +237,97 @@ typedef struct { int mode, opt, n; u32char *in; } Key;
 static Key keys_seen[MAXROWS];
 static int nkeys;
 
+/* ---------- text/cyr (W-015) ---------- */
+#define MAXU16 (2 * MAXCP + 8)
+#define SPLIT_MAX (1 << 16)
+
+/* Kod nuqtalar → UTF-16 (supplementary → juft) */
+static int to16(const u32char *s, int n, u16char *out)
+{
+    int k = 0;
+    for (int i = 0; i < n; i++) {
+        if (s[i] >= 0x10000) {
+            out[k++] = (u16char)(0xD800 + ((s[i] - 0x10000) >> 10));
+            out[k++] = (u16char)(0xDC00 + ((s[i] - 0x10000) & 0x3FF));
+        } else out[k++] = (u16char)s[i];
+    }
+    return k;
+}
+
+/* UTF-16 → kod nuqtalar (XATO chiqishi uchun; yolg'iz surrogat o'zicha) */
+static int from16(const u16char *s, int n, u32char *out)
+{
+    int k = 0;
+    for (int i = 0; i < n; i++) {
+        if (s[i] >= 0xD800 && s[i] <= 0xDBFF && i + 1 < n && s[i + 1] >= 0xDC00 && s[i + 1] <= 0xDFFF) {
+            out[k++] = 0x10000 + (((u32char)s[i] - 0xD800) << 10) + ((u32char)s[i + 1] - 0xDC00);
+            i++;
+        } else out[k++] = s[i];
+    }
+    return k;
+}
+
+/* Kod nuqtalar → UTF-8 baytlar */
+static int to8(const u32char *s, int n, char *out)
+{
+    int k = 0;
+    for (int i = 0; i < n; i++) {
+        u32char c = s[i];
+        if (c < 0x80) out[k++] = (char)c;
+        else if (c < 0x800) { out[k++] = (char)(0xC0 | (c >> 6)); out[k++] = (char)(0x80 | (c & 0x3F)); }
+        else if (c < 0x10000) {
+            out[k++] = (char)(0xE0 | (c >> 12)); out[k++] = (char)(0x80 | ((c >> 6) & 0x3F)); out[k++] = (char)(0x80 | (c & 0x3F));
+        } else {
+            out[k++] = (char)(0xF0 | (c >> 18)); out[k++] = (char)(0x80 | ((c >> 12) & 0x3F));
+            out[k++] = (char)(0x80 | ((c >> 6) & 0x3F)); out[k++] = (char)(0x80 | (c & 0x3F));
+        }
+    }
+    return k;
+}
+
+/* text/cyr qatori: UTF-16 va UTF-8 yo'li, o'lchov va yozish rejimi. 1 = UTF-16 mos; *ok8 — UTF-8 yo'li */
+static int check_text(int line, const char *what, const u32char *in, int n, const u32char *want, int wn, unsigned flags,
+                      int *ok8)
+{
+    static u16char in16[MAXU16], want16[MAXU16], got16[2 * MAXU16];
+    static char in8[4 * MAXCP], want8[4 * MAXCP], got8[6 * MAXU16];
+    static u32char got[2 * MAXU16];
+    int n16 = to16(in, n, in16), w16 = to16(want, wn, want16);
+    size_t need = engine_text16(in16, (size_t)n16, NULL, 0, flags);
+    size_t len = engine_text16(in16, (size_t)n16, got16, sizeof got16 / sizeof got16[0], flags);
+    int ok = need == len && len == (size_t)w16 && memcmp(got16, want16, (size_t)w16 * sizeof(u16char)) == 0;
+    if (!ok) {
+        if (need != len) printf("XATO qator %d [%s]: o'lchov rejimi %zu != yozish %zu\n", line, what, need, len);
+        report(line, what, in, n, want, wn, got, len <= (size_t)MAXU16 ? from16(got16, (int)len, got) : 0);
+    }
+    int n8 = to8(in, n, in8), w8 = to8(want, wn, want8);
+    size_t need8 = 0, len8 = 0;
+    int rc1 = engine_text8(in8, (size_t)n8, NULL, 0, flags, &need8, NULL);
+    int rc2 = engine_text8(in8, (size_t)n8, got8, sizeof got8, flags, &len8, NULL);
+    *ok8 = rc1 == ENGINE_OK && rc2 == ENGINE_OK && need8 == len8 && len8 == (size_t)w8 && memcmp(got8, want8, (size_t)w8) == 0;
+    if (!*ok8)
+        printf("XATO qator %d [%s utf8]: rc %d/%d, need %zu, len %zu, kutilgan %d bayt\n", line, what, rc1, rc2, need8, len8, w8);
+    return ok;
+}
+
+/* Bo'lish xossasi: matnni har bo'sh joy birligidan keyin bo'lib, bo'laklarni alohida o'girib qo'shish = butun matn */
+static int split_check(const u16char *s, size_t n, unsigned flags, int *splits)
+{
+    static u16char whole[2 * SPLIT_MAX], part[2 * SPLIT_MAX];
+    size_t wl = engine_text16(s, n, whole, 2 * SPLIT_MAX, flags), bad = 0;
+    for (size_t i = 1; i < n; i++) {
+        if (!(engine_uni_props(s[i - 1]) & 8)) continue;   /* bit3 — isWhitespace */
+        size_t a = engine_text16(s, i, part, 2 * SPLIT_MAX, flags);
+        size_t b = engine_text16(s + i, n - i, part + a, 2 * SPLIT_MAX - a, flags);
+        (*splits)++;
+        if (a + b != wl || memcmp(part, whole, wl * sizeof(u16char)) != 0) {
+            if (!bad) printf("XATO bo'lish: %zu-birlikdan keyin bo'lingan matn butunidan farq qiladi\n", i);
+            bad++;
+        }
+    }
+    return bad == 0;
+}
+
 static int is_cat(const char *s, int n)
 {
     if (n == 0) return 0;
@@ -270,8 +366,13 @@ int main(int argc, char **argv)
     int counts[NMINS] = {0}, tutuq_text = 0, tutuq_cyr = 0;
     int apos_seen[6][4] = {{0}}, cyr_lo[35] = {0}, cyr_up[35] = {0};
     int must_live[4] = {0}, must_cyr[3] = {0}, live_SH = 0, live_Sh = 0;
-    int have_format = 0, have_header = 0, rows = 0;
-    int live_ok = 0, live_all = 0, conv_ok = 0, keys_ok = 0, keys_all = 0, text_n = 0, cyr_n = 0;
+    int have_format = 0, have_header = 0, have_android = 0, rows = 0;
+    int live_ok = 0, live_all = 0, conv_ok = 0, keys_ok = 0, keys_all = 0;
+    int text_ok = 0, text_n = 0, cyr_ok = 0, cyr_n = 0, u8_ok = 0;
+    static u16char joined[2][SPLIT_MAX];   /* bo'lish xossasi: text/cyr kirishlari bo'sh joy bilan (opt bo'yicha) */
+    size_t jn[2] = {0, 0};
+    char android[96];
+    snprintf(android, sizeof android, "# android: Engine.java %s Transliterator.java %s", ENGINE_UNI_ENG_SHA, ENGINE_UNI_TR_SHA);
 
     static u32char in[MAXCP], want[MAXCP], got[MAXCP];
     int line = 0;
@@ -287,6 +388,11 @@ int main(int argc, char **argv)
         if (len == 0) continue;
         if (l[0] == '#') {
             if (field_is(l, len, "# format: 1")) have_format = 1;
+            if (len >= 10 && !memcmp(l, "# android:", 10)) {
+                if (!field_is(l, len, android))
+                    format_fail(line, "'# android:' SHA engine_uni.h dagidan farq qiladi (gen.sh write + gen.sh tables, W-016)");
+                have_android = 1;
+            }
             continue;
         }
         if (!have_header) {
@@ -368,10 +474,19 @@ int main(int argc, char **argv)
             int gn = run_keys(in, n, opt != O_NOUNDO, got, MAXCP);
             if (same(got, gn, want, wn)) keys_ok++;
             else report(line, "keys", in, n, want, wn, got, gn);
-        } else if (mode == M_TEXT) {
-            text_n++;
         } else {
-            cyr_n++;
+            int ok8, ok = check_text(line, MODES[mode], in, n, want, wn, opt == O_TUTUQ ? ENGINE_TUTUQ : 0, &ok8);
+            if (mode == M_TEXT) { text_n++; text_ok += ok; } else { cyr_n++; cyr_ok += ok; }
+            u8_ok += ok8;
+            static u16char tmp[MAXU16];
+            int t16 = to16(in, n, tmp), g = opt == O_TUTUQ;
+            if (jn[g] + (size_t)t16 + 1 <= SPLIT_MAX) {
+                memcpy(joined[g] + jn[g], tmp, (size_t)t16 * sizeof(u16char));
+                jn[g] += (size_t)t16;
+                joined[g][jn[g]++] = ' ';
+            }
+        }
+        if (mode == M_CYR) {
             for (int i = 0; i < n; i++)
                 for (int k = 0; k < 35; k++) {
                     if (in[i] == CYR_LO[k]) cyr_lo[k] = 1;
@@ -382,6 +497,8 @@ int main(int argc, char **argv)
     }
     if (!have_format) format_fail(0, "'# format: 1' qatori yo'q");
     if (!have_header) format_fail(0, "sarlavha yo'q");
+    int splits = 0;
+    int split_ok = split_check(joined[0], jn[0], 0, &splits) & split_check(joined[1], jn[1], ENGINE_TUTUQ, &splits);
 
     /* Qamrov */
     int cov = 1;
@@ -399,9 +516,13 @@ int main(int argc, char **argv)
     for (int i = 0; i < 4; i++) if (!must_live[i]) { printf("QAMROV: live majburiy kirish yo'q: %s\n", MUST_LIVE[i]); cov = 0; }
     for (int i = 0; i < 3; i++) if (!must_cyr[i]) { printf("QAMROV: cyr majburiy kirish yo'q: %s\n", MUST_CYR[i]); cov = 0; }
     if (!live_SH || !live_Sh) { puts("QAMROV: live da SH… va Sh… bilan boshlanadigan kirish kerak"); cov = 0; }
+    if (!have_android) { puts("QAMROV: '# android:' qatori yo'q (W-016 SHA bog'lanishi)"); cov = 0; }
 
-    printf("vektorlar: %d qator · live %d/%d (convert_text %d/%d) · keys %d/%d · o'tkazildi: text %d, cyr %d (1-bosqich) · qamrov %s\n",
-           rows, live_ok, live_all, conv_ok, live_all, keys_ok, keys_all, text_n, cyr_n, cov ? "OK" : "XATO");
+    printf("vektorlar: %d qator · live %d/%d (convert_text %d/%d) · keys %d/%d · text %d/%d · cyr %d/%d (utf8 %d/%d) · qamrov %s\n",
+           rows, live_ok, live_all, conv_ok, live_all, keys_ok, keys_all, text_ok, text_n, cyr_ok, cyr_n,
+           u8_ok, text_n + cyr_n, cov ? "OK" : "XATO");
+    printf("bo'lish xossasi: %d bo'lish (text+cyr kirishlari, %zu + %zu birlik) · %s\n", splits, jn[0], jn[1], split_ok ? "OK" : "XATO");
     for (int i = 0; i < nkeys; i++) free(keys_seen[i].in);
-    return (cov && live_ok == live_all && conv_ok == live_all && keys_ok == keys_all) ? 0 : 1;
+    return (cov && live_ok == live_all && conv_ok == live_all && keys_ok == keys_all && text_ok == text_n && cyr_ok == cyr_n
+            && u8_ok == text_n + cyr_n && split_ok) ? 0 : 1;
 }

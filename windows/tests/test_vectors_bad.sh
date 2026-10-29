@@ -25,6 +25,7 @@ expect live_b.tsv   "in: ruxsatsiz escape \\b"
 expect want_q.tsv   "want = '?'"
 expect takror.tsv   "takror kalit"
 expect minimal.tsv  "QAMROV: jami 2 < 300"
+expect 09-sha.tsv   "FORMAT 2: '# android:' SHA engine_uni.h dagidan farq qiladi"   # W-016
 
 echo "test_vectors_bad: $ok/$total"
 [ $ok -eq $total ]
