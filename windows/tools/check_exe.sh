@@ -1,6 +1,9 @@
 #!/bin/sh
 # Tarmoq/maxfiylik darvozasi (W-014): PE faylni statik tekshiradi, muammo bo'lsa yig'ish to'xtaydi.
-#   sh tools/check_exe.sh [--src <papka>] [--nsi <setup.nsi>] [--setup] <pe-fayl>      # 0 = toza, 1 = darvoza yopildi
+#   sh tools/check_exe.sh [--profile convert] [--src <papka>] [--nsi <setup.nsi>] [--setup] <pe-fayl>   # 0 = toza, 1 = yopildi
+# --profile convert (W-024, hujjat konvertori yangialifbo-convert.exe): DLL ro'yxati KICHIKROQ (ole32/OLEAUT32/ADVAPI32 yo'q),
+#   satrlar oq ro'yxatiga faqat shu profilda 2 ta aniq nomlar fazosi URI; zlib statik bo'lib qolmasin (satr tekshiruvi).
+#   Qolgan barcha tekshiruvlar asosiy exe bilan bir xil.
 # 1) importlar: tarmoq DLL denylist; asosiy exe uchun allowlist (yangi DLL — QAT'IY 1, foydalanuvchi roziligi)
 # 2) Delay Import Directory bo'sh  3) satrlar (ASCII + UTF-16LE; --setup da o'tkaziladi — NSIS stub o'z URL'iga ega)
 # 4) manba grep (--src: C manbasi; --nsi: NSIS skripti — tarmoq/tashqi ishga tushirish)
@@ -30,19 +33,31 @@ SRC_RE='LoadLibrary|GetProcAddress|CoGetClassObject|CoCreateInstanceEx|CoCreateI
 # So'z izoh yoki satr ichida bo'lsa ham sanaladi — izohlarda bu nomlarni yozmang.
 # NSIS: URL, tashqi dastur/sahifa ochish, yuklab olish plaginlari
 NSI_RE='https?://|ftp://|ExecShell|NSISdl|inetc'
+# W-024: hujjat konvertori profili (asosiy profil o'zgarmaydi)
+CONV_DLLS="KERNEL32.dll msvcrt.dll SHELL32.dll USER32.dll"
+CONV_STRINGS="http://schemas.openxmlformats.org/wordprocessingml/2006/main
+http://schemas.openxmlformats.org/spreadsheetml/2006/main"
+ZLIB_RE='Mark Adler|inflate 1\.|deflate 1\.'
 
-src=""; nsi=""; setup=0; pe=""
+src=""; nsi=""; setup=0; pe=""; profile=main
 while [ $# -gt 0 ]; do
     case "$1" in
         --src) src=$2; shift 2 ;;
         --nsi) nsi=$2; shift 2 ;;
         --setup) setup=1; shift ;;
+        --profile) profile=$2; shift 2 ;;
         -*) echo "check_exe: noma'lum parametr $1"; exit 1 ;;
         *) [ -z "$pe" ] || { echo "check_exe: ortiqcha argument $1 (bitta PE fayl)"; exit 1; }
            pe=$1; shift ;;
     esac
 done
-[ -n "$pe" ] && [ -f "$pe" ] || { echo "foydalanish: check_exe.sh [--src <papka>] [--nsi <setup.nsi>] [--setup] <pe-fayl>"; exit 1; }
+[ -n "$pe" ] && [ -f "$pe" ] || { echo "foydalanish: check_exe.sh [--profile convert] [--src <papka>] [--nsi <setup.nsi>] [--setup] <pe-fayl>"; exit 1; }
+case "$profile" in
+    main) ;;
+    convert) ALLOW_DLLS=$CONV_DLLS; ALLOW_STRINGS="$ALLOW_STRINGS
+$CONV_STRINGS" ;;
+    *) echo "check_exe: noma'lum profil $profile (main | convert)"; exit 1 ;;
+esac
 command -v "$OBJDUMP" >/dev/null 2>&1 || { echo "DARVOZA: $OBJDUMP topilmadi"; exit 1; }
 command -v "$STRINGS" >/dev/null 2>&1 || { echo "DARVOZA: $STRINGS topilmadi"; exit 1; }
 
@@ -90,6 +105,13 @@ if [ $setup -eq 0 ]; then
         nstr=$(printf '%s\n' "$hits" | wc -l | tr -d ' ')
         printf '%s\n' "$hits" | head -10 | while IFS= read -r h; do echo "DARVOZA: satr $(printf '%s' "$h" | cut -c1-120)"; done
         bad=1
+    fi
+    if [ "$profile" = convert ]; then   # zlib statik link bo'lib qolmasin (W-028: zlib faqat test binarlarida)
+        zh=$(printf '%s\n%s\n' "$sa" "$sl" | grep -aE "$ZLIB_RE")
+        if [ -n "$zh" ]; then
+            printf '%s\n' "$zh" | head -3 | while IFS= read -r h; do echo "DARVOZA: zlib satri $(printf '%s' "$h" | cut -c1-80)"; done
+            nstr=$((nstr + $(printf '%s\n' "$zh" | wc -l | tr -d ' '))); bad=1
+        fi
     fi
 fi
 
@@ -142,5 +164,6 @@ if [ $bad -ne 0 ]; then echo "darvoza YOPILDI: $pe"; exit 1; fi
 if [ $setup -eq 1 ]; then
     echo "darvoza OK: $pe (DLL $ndll · tarmoq 0 · delay 0 · satr o'tkazildi (--setup) · nsi $nnsi · ASLR/DEP $nf/$nneed)"
 else
-    echo "darvoza OK: $pe (DLL $nallow/$ndll ruxsatli · delay 0 · satr $nstr · manba $nsrc · ASLR/DEP $nf/$nneed)"
+    [ "$profile" = main ] && pr="" || pr="profil $profile · "
+    echo "darvoza OK: $pe (${pr}DLL $nallow/$ndll ruxsatli · delay 0 · satr $nstr · manba $nsrc · ASLR/DEP $nf/$nneed)"
 fi

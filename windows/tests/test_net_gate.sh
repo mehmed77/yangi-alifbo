@@ -13,6 +13,11 @@ $CC -O2 -s -o $P/probe_clean.exe tests/net_probe/probe_clean.c -Wl,--disable-nxc
 # W-019: OLEAUT32 ruxsatli (G10), boshqa yangi DLL — yo'q (G11)
 $CC -O2 -s -Wl,--dynamicbase,--nxcompat,--high-entropy-va -o $P/probe_oleaut.exe tests/net_probe/probe_oleaut.c -loleaut32
 $CC -O2 -s -Wl,--dynamicbase,--nxcompat,--high-entropy-va -o $P/probe_newdll.exe tests/net_probe/probe_newdll.c -lversion
+# W-024: hujjat konvertori profili (--profile convert)
+for p in conv_ole conv_url conv_zlib conv_ns; do
+    l=""; [ $p = conv_ole ] && l=-lole32
+    $CC -O2 -s -Wl,--dynamicbase,--nxcompat,--high-entropy-va -o $P/probe_$p.exe tests/net_probe/probe_$p.c $l
+done
 set +e
 
 ok=0; total=0
@@ -54,6 +59,16 @@ expect G15 1 "WM_SETTEXT|EM_SETTEXTEX|WM_PASTE|EM_##|0xC2|194" --src tests/net_p
 expect G16 1 "SendMessageTimeout (W-022|main.c:7"   --src tests/net_probe/src_smt2 dist/YangiAlifbo.exe
 expect G17 1 "SendMessageTimeout (W-022|notepad.c:6" --src tests/net_probe/src_smt_other dist/YangiAlifbo.exe
 expect G18 1 "EM_REPLACESEL (W-022|sub/main.c:5"    --src tests/net_probe/src_em_sub dist/YangiAlifbo.exe
+
+# G19–G26 (W-024): --profile convert — kichikroq DLL ro'yxati, faqat 2 ta nomlar fazosi URI, zlib satri; asosiy profil o'zgarmagan
+expect G19 1 "yangi DLL ole32.dll"                   --profile convert $P/probe_conv_ole.exe
+expect G20 1 "DARVOZA: satr|example.org"             --profile convert $P/probe_conv_url.exe
+expect G21 1 "zlib satri|Mark Adler"                 --profile convert $P/probe_conv_zlib.exe
+expect G22 0 "darvoza OK|profil convert"             --profile convert $P/probe_conv_ns.exe
+expect G23 1 "DARVOZA: satr|openxmlformats"          $P/probe_conv_ns.exe
+expect G24 0 "darvoza OK|profil convert|DLL 4/4 ruxsatli|manba 0" --profile convert --src src dist/yangialifbo-convert.exe
+expect G25 1 "yangi DLL ole32.dll|yangi DLL ADVAPI32.dll" --profile convert dist/YangiAlifbo.exe
+expect G26 1 "noma'lum profil"                       --profile boshqa dist/YangiAlifbo.exe
 
 echo "test_net_gate: $ok/$total o'tdi"
 [ $ok -eq $total ]

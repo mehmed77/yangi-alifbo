@@ -17,6 +17,7 @@ Obsidian'da `windows/docs/` ni vault sifatida oching. Kirish nuqtasi — [[STATE
 - [[research/vectors-linguist]] — convert.tsv lingvist xulosasi, Android Transliterator xatolari
 - [[research/bosqich-1]] — 1-bosqich: Java Unicode API semantikasi, UTF-8/16, uzunlik chegarasi, ishlash
 - [[research/bosqich-2]] — 2-bosqich: UIA TextPattern ilovalar bo'yicha, SendInput yozish, Ctrl+Shift+Y to'qnashuvlari (45 manba)
+- [[research/bosqich-3]] — 3-bosqich: ZIP/inflate, WordprocessingML, .txt kodirovkalari, fayl yozish xavfsizligi (44 manba)
 
 ## Dizayn (`design/`)
 - [[design/msix-prototype]] — MSIX prototipi: loose-file registratsiya, StartupTask, M0–M9
@@ -24,6 +25,7 @@ Obsidian'da `windows/docs/` ni vault sifatida oching. Kirish nuqtasi — [[STATE
 - [[design/bosqich-0]] — 0-bosqich: convert.tsv v1, generator, test_vectors, check_exe darvozasi (W-013, W-014)
 - [[design/bosqich-1]] — 1-bosqich: `engine_text16` + UTF-8, Unicode jadvallari, vektorlar kengaytmasi (W-015…W-017)
 - [[design/bosqich-2]] — 2-bosqich: belgilangan matn, UIA + SendInput, ConvertHotkey, rozilik v2 (W-018…W-021)
+- [[design/bosqich-3]] — 3-bosqich: hujjat konvertori (.txt/.docx), alohida convert exe, o'z ZIP (W-023…W-029)
 
 ## Jurnal (`journal/`)
 - [[journal/2026-10-28-agentlar-tizimi]] — agentlar, /vazifa, vault, monorepo
@@ -35,6 +37,7 @@ Obsidian'da `windows/docs/` ni vault sifatida oching. Kirish nuqtasi — [[STATE
 - [[journal/2026-10-28-bosqich-0]] — 0-bosqich: vektorlar, darvoza, audit
 - [[journal/2026-10-29-bosqich-1]] — 1-bosqich: konvertatsiya yadrosi (C)
 - [[journal/2026-10-29-bosqich-2]] — 2-bosqich: belgilangan matnni bir tugmada o'girish
+- [[journal/2026-10-30-bosqich-3]] — 3a-bosqich: hujjat konvertori (.txt + .docx)
 
 ## Android sessiyasi uchun promptlar (`android-prompts/`)
 - `android-prompts/0.md` — VectorsTest.java, D-011 kengaytmasi, lingvist topilmalari

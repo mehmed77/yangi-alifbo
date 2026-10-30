@@ -73,6 +73,35 @@ conv_worker (MTA oqim, 858-875; o'z IUIAutomation: CUIAutomation8 + timeout 1 s 
 - **BSTR:** `SysFreeString` faqat `bstr_wipe_free` da (`447-450`, avval `SecureZeroMemory`) — OLEAUT32 importi shu (W-019).
 - **Menyu:** kulrang qator "Belgilangan matnni öğiriş: <tugma> / tugma band / öçiq" (`show_menu`, id 0, `CMD_*` o'zgarmagan).
 
+## 3b. Hujjat konvertori (3a-bosqich, W-023 – W-029) — alohida `yangialifbo-convert.exe`
+Asosiy (hook) exe'ga tegilmaydi: alohida GUI-subsystem exe, import faqat `KERNEL32 msvcrt SHELL32 USER32` (`-l` yo'q), ≤ 180 000 B.
+```
+kirish: oynaga sudrab taşlaş (WM_DROPFILES) · Explorer "Yuboriş" ($SENDTO yorlig'i → argumentlar, oyna avtomatik boshlaydi) ·
+        --cli (AttachConsole / qayta yo'naltirilgan stdout, chiqish kodi 0/1/2)          [convert.c — yupqa Win32]
+ └─ worker (CreateThread; CLI'da shu oqim): collect — avval TO'LIQ ro'yxat (papka: FindFirstFileExW, ≤ 32 chuqurlik, ≤ 10 000 fayl,
+    yashirin/tizim, "_yangi"/"~$"/".yangi-*.tmp" o'tkaziladi; junction/symlink — kirilmaydi) → har fayl:
+      filtr (öqişdan OLDIN): \\server / DRIVE_REMOTE → R_NETWORK · RECALL_ON_DATA_ACCESS/RECALL_ON_OPEN/OFFLINE → R_CLOUD ·
+             symlink → R_REPARSE · yo'l ≥ 260 → R_PATH · o'lcham (docx 100 MiB, txt 64 MiB) → R_TOOBIG
+      CreateFileW(GENERIC_READ, share R|W|D) → butun fayl xotiraga → dc_convert (sof) → natija yoki sabab
+      yozish: .yangi-<pid>-<n>.tmp (CREATE_NEW, yashirin) → WriteFile → Zone.Identifier (faqat ZoneId 0–4; tahlilsiz → 3) →
+              FlushFileBuffers → atributlar NORMAL → MoveFileExW(tmp, <nom>_yangi[ (k)].<ext>, WRITE_THROUGH) — almaştirişsiz;
+              80/183 → keyingi k (≤ 99); boşqa xato → tmp DeleteFileW
+      hisobot qatori: "<fayl> → <natija> · N söz özgardi" / "<fayl> — öğirilmadi: <sabab>" (faqat nom va sonlar) → PostMessage
+    har fayldan keyin kirish/XML/UTF-16/chiqish buferlari dc_wipe_free (volatile nollash)
+```
+**Sof qism** (`windows.h`'siz, Linux'da test, [[TESTING]] 2-bo'lim):
+| Fayl | Vazifa |
+|---|---|
+| `src/inflate.c/.h` | RFC 1951 inflate (o'z kodimiz, puff.c — faqat ma'lumotnoma), `zc_crc32`; xatolar tartibi zlib bilan bir xil (differensial) |
+| `src/zipio.c/.h` | ZIP o'qish Z1–Z12 (fail-closed: OLE, EOCD, ko'p disk, ZIP64 o'qish, ≤ 10 000 yozuv, shifrlash, usul 0/8, takror nom, overlap, byudjet) va `zc_write` (asl tartib, o'zgarmagan siqilgan baytlar aynan, o'zgargan — stored, bit 3/extra/ZIP64 yo'q, o'z-o'zini tekshirish) |
+| `src/xmlscan.c/.h` | Oqimli XML skaner: UTF-8 faqat, DOCTYPE rad, chuqurlik 256, teg 64 KiB, nomlar fazosi URI bo'yicha (W/S), matn kodek (5 entity, `&#…;`, CR → `&#xD;`) |
+| `src/ooxml.c/.h` | `.docx` story qismlari: paragraf xaritasi `ox_redistribute` (Lemma L1 + tekshirilgan ochko'z bo'lish, joy egallovchi — fail-closed, o'zgarmagan bo'lak — segmentlar joyida); `ox_convert_part` — faqat `w:t` mazmuni va ` xml:space="preserve"`; `w:del`/`w:moveFrom`/maydon kodi/`instrText`/atributlar/`w:lang` tegilmaydi |
+| `src/textfile.c/.h` | `.txt` aniqlash (BOM → UTF-8 strict → CP1251 (o'z jadvali) / aralash rad → UTF-16 nol baytlar bo'yicha), natija UTF-8 (BOM — manbaga qarab) |
+| `src/docconv.c/.h` | `dc_convert` (`[Content_Types].xml` bo'yicha qismlar: document/header/footer/footnotes/endnotes/comments; glossary/diagramma/obyekt — o'tkaziladi), `dc_out_name`, `dc_skip_in_folder`, `dc_args`, `dc_message` (yangi alifbo), `dc_report_line` (faqat sonlar), `dc_wipe_free` (yangi fayllardagi yagona bo'shatish) |
+| `src/convert.c`, `src/convert_res.h`, `res/convert.rc/.manifest` | Win32 qism: `DIALOGEX` (LISTBOX, 2 katakcha, Öğiriş / Tozalaş↔Toxtatiş / Yopiş, oshkorlik qatori), D&D, CLI, fayl filtri va yozish |
+**Qilinmaydi:** fayl dialogi (shell kengaytmalari jarayonga yuklanmasin, W-024), registr, COM, jarayon ishga tushirish, log, almashuv
+buferi, `settings.ini` (öqilmaydi ham). Natija — yonida yangi fayl; asl fayl tegilmaydi (QAT'IY 4); QAT'IY 2 istisnosi — W-027.
+
 ## 4. Yadro `engine.c` va paritet zanjiri
 - `Engine` (`engine.h:13-19`): `hist[64]` — faqat xotirada, kursordan oldingi foydalanuvchi yozgan belgilar; 64 ga
   yetsa oxirgi 32 qoladi (`engine.c:37-40`). Diskka hech qachon yozilmaydi.
@@ -131,8 +160,10 @@ vaqt; log, `OutputDebugString`, bufer yo'q (QAT'IY 2).
 Registr: faqat `HKCU\…\Run\YangiAlifbo` (`autostart_set`, `main.c:143-156`; installer `setup.nsi:106`).
 
 ## 6. Tarqatish
-- **NSIS** (`installer/setup.nsi`): per-user `$LOCALAPPDATA\Programs\YangiAlifbo` (`25`), faqat `dist/YangiAlifbo.exe`
-  (`82`), `/S` jim, `/S /CONSENT=1` (`67`, `98-101`), HKCU\Run `/autostart` (`106`).
+- **NSIS** (`installer/setup.nsi`): per-user `$LOCALAPPDATA\Programs\YangiAlifbo`, `dist/YangiAlifbo.exe` va
+  `dist/yangialifbo-convert.exe` (3a, W-024; Start menyu "Yangi Alifbo — hujjat öğiriş", bo'lim `SecSendTo` →
+  `$SENDTO\Yangi alifboga öğiriş.lnk` — registrsiz; uninstall ikkala yorliq va exe'ni o'chiradi), `/S` jim, `/S /CONSENT=1`,
+  HKCU\Run `/autostart`.
 - **MSIX** (prototip, `packaging/msix/`): loose-file registratsiya (`msix-dev.ps1`), `windows.startupTask`; M0–M9 ✅
   ([[design/msix-prototype]]). `settings.ini` paketda ham real `%APPDATA%` ga yoziladi (M8) — uninstall'dan keyin qoladi.
 
@@ -146,12 +177,14 @@ Registr: faqat `HKCU\…\Run\YangiAlifbo` (`autostart_set`, `main.c:143-156`; in
 | COM faqat UIA | manba grep: `CoCreateInstance` faqat `MY_CLSID_CUIAutomation` / `…8` qatorlarida (`main.c:250`, `849`, `855`) |
 | Belgilangan matn faqat tekshiruvdan keyin | yagona o'qish `conv_read` (`main.c:550`) ichida `sel_decide(f) != SEL_GO` → rad; `test_seltext` 2^11 bayroq; privacy-guard sharhi |
 | ASLR/DEP | link `-Wl,--dynamicbase,--nxcompat,--high-entropy-va`; `DllCharacteristics` tekshiruvi |
-| Darvozaning o'zi ishlaydi | `tests/test_net_gate.sh` G1–G12 (sun'iy exe'lar faqat `build/net_probe/`) |
+| Darvozaning o'zi ishlaydi | `tests/test_net_gate.sh` G1–G26 (sun'iy exe'lar faqat `build/net_probe/`) |
+| Hujjat konvertori: kichik DLL profili, zlib yo'q | `check_exe.sh --profile convert`: 4 DLL, satrlarda faqat 2 manifest + 2 nomlar fazosi URI, `Mark Adler\|inflate 1.\|deflate 1.` = 0 (G19–G26) |
+| Konvertor ustidan yozmaydi, matnni saqlamaydi | grep (M18): `CreateFileW/WriteFile/MoveFileExW/DeleteFileW` faqat `convert.c`; almaştiruvçi bayroqlar va `CREATE_ALWAYS`/`OPEN_ALWAYS`/`TRUNCATE_EXISTING` = 0; `free(` faqat `dc_wipe_free`; `Reg*`, COM, `fopen` = 0 |
 | Rozilik, parol himoyasi, elevated | `test_consent*`, qo'lda sinovlar ([[TESTING]]); privacy-guard agenti |
 
 ## 8. Kelajak bo'g'inlari ([[ROADMAP-WINDOWS]])
 - **1 — matn yadrosi:** `Transliterator` qoidalari C'da; `text`/`cyr` vektorlari test_vectors'da tekshiriladigan bo'ladi.
 - **2 — TextPattern** ✅ (kod, 2026-10-29; qo'lda Q1–Q13 kutilmoqda): belgilangan matn — 3a. Jonli rejimda maydon matni
   o'qilmaydi (URL/email himoyasi — keyingi bosqich).
-- **3 — hujjat konvertori:** alohida exe, `engine_convert_text`/1-bosqich yadrosi, CRLF matnlar (`\r` vektorlari).
+- **3 — hujjat konvertori:** 3a ✅ kod (2026-10-30, 3b-bölim; qo'lda Q20–Q35 kutilmoqda); 3b — `.xlsx` (W-029).
 - **7 — TSF:** matn xizmati (InputScope bilan maydon turi), hook o'rniga.

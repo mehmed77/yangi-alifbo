@@ -11,9 +11,17 @@
   ```sh
   MSYS_NO_PATHCONV=1 docker run --rm -v "E:/Yangi-Alifbo/windows:/r/windows" -v "E:/Yangi-Alifbo/shared:/r/shared:ro" \
     -w /r/windows ubuntu:24.04 bash -c '
-    apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq gcc mingw-w64 nsis >/dev/null &&
+    apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq gcc mingw-w64 nsis zlib1g-dev unzip >/dev/null &&
     sh build.sh && x86_64-w64-mingw32-objdump -p dist/YangiAlifbo.exe | grep "DLL Name"'
   ```
+  `zlib1g-dev unzip` — **faqat test** (3-bosqich, W-028): `fuzz_doc`/`mk_samples`/`bench_doc` (`-lz`) va `check_samples.sh`
+  (`unzip -t`); mahsulot exe'lariga kirmaydi (M15/M16, darvoza `--profile convert` zlib satrini ham tutadi). Kesh imaji
+  (ixtiyoriy, tezroq): `FROM ya-build:24.04` + `apt-get install zlib1g-dev unzip` → `ya-build-test:24.04` (2026-10-30).
+  LibreOffice (M20/M21) — **alohida** imaj, build.sh'ga kirmaydi: `FROM ubuntu:24.04` + `apt-get install --no-install-recommends
+  libreoffice-writer libreoffice-calc fonts-dejavu-core` → `ya-lo:24.04`; build.sh dan keyin
+  `sh tests/docs/lo_check.sh build/docs build/docs_out build/yaconv` (repo `windows/` ichida).
+  `dist/YangiAlifbo.exe` ishlab turgan bo'lsa (fayl band): repo `:ro` mount, konteyner ichida
+  `tar --exclude=./build --exclude=./dist` nusxa + `ln -s /r/shared /w/shared`, o'sha yerda `sh build.sh`.
   Eski buyruq (faqat `windows` mount) bilan `test_vectors` aniq xabar bilan yiqiladi:
   `test_vectors: ../shared/vectors/convert.tsv topilmadi — Docker'da shared/ mount qilinganmi? (TESTING.md)`.
   Docker Desktop ishlamayotgan bo'lsa (`dockerDesktopLinuxEngine` topilmadi) — avval Docker Desktop'ni ishga tushiring.
@@ -36,9 +44,21 @@
 | test_seltext | `./build/test_seltext ../shared/vectors/convert.tsv` | `test_seltext: 182/182 o'tdi` (oldidan `convert.tsv: …` va `tasodifiy 10 000: …` qatorlari) |
 | test_seltext_edge | `./build/test_seltext_edge` | `test_seltext_edge: 66/66 o'tdi` |
 | bench_text | `./build/bench_text ../shared/vectors/convert.tsv` | `bench_text: 22/22 < 200 ms` (har qatorda ms) |
+| test_inflate (M1) | `./build/test_inflate` | `test_inflate: 51/51 test o'tdi` |
+| test_zip (M3) | `./build/test_zip` | `test_zip: 58/58 test o'tdi` |
+| test_xml (M5) | `./build/test_xml` | `test_xml: 62/62 test o'tdi` |
+| test_ooxml (M6–M8) | `./build/test_ooxml ../shared/vectors/convert.tsv tests/docs/src` | `M6: 100239 satr …, farq 0` · `M7: … holat` · `M8: kutilgan natijalar 58 holat` · `test_ooxml: 165/165 test o'tdi` |
+| test_textfile (M9) | `./build/test_textfile ../shared/vectors/convert.tsv` | `convert.tsv: 239 qator, farq 0, o'tkazildi (boshqaruv bayti) 1` · `test_textfile: 51/51 test o'tdi` |
+| test_docconv (M10) | `./build/test_docconv` | `test_docconv: 62/62 test o'tdi` |
+| fuzz_doc (M2, M4, M5; `-lz`, ASan/UBSan) | `./build/fuzz_doc` (`FUZZ_ITERS=<n>` bilan oshiriladi) | `M2 differensial: 2100 oqim …, farq 0` · `M2 mutantlar: 100000 …, nomuvofiq 0, chiqish farqi 0` · `M4 ZIP fuzz: 50000 …, natija xatosi 0` · `M5 XML fuzz: 50000 …, xato 0` · `fuzz_doc: 4/4 test o'tdi` |
+| namunalar (M11) | `./build/mk_samples tests/docs/src build/docs` · `sh tests/docs/check_samples.sh` | `mk_samples: 21 ta .docx` · har namuna qatori · `chegaralar: …` · `check_samples: 21/21 o'tdi` |
+| test_doc_adversarial (windows-tester) | `./build/test_doc_adversarial` | `test_doc_adversarial: 78/78 test o'tdi` |
+| bench_doc (M12, `-lz`) | `./build/bench_doc` | 20 MiB docx, ~13 sahifa, 64 MiB txt, 20 MiB bo'lish-narxi holati (ms) · `bench_doc: 4/4 test o'tdi` |
 | darvoza (exe) | `sh tools/check_exe.sh --src src dist/YangiAlifbo.exe` | `darvoza OK: dist/YangiAlifbo.exe (DLL 7/7 ruxsatli · delay 0 · satr 0 · manba 0 · ASLR/DEP 3/3)` |
+| convert exe (M17) | `wc -c < dist/yangialifbo-convert.exe` (≤ 180 000, oshsa `drop`) | `convert exe hajmi: 118784 B` (2026-10-30, 2-aylanish) |
+| darvoza (convert) | `sh tools/check_exe.sh --profile convert --src src dist/yangialifbo-convert.exe` | `darvoza OK: dist/yangialifbo-convert.exe (profil convert · DLL 4/4 ruxsatli · delay 0 · satr 0 · manba 0 · ASLR/DEP 3/3)` |
 | darvoza (setup) | `sh tools/check_exe.sh --setup --nsi installer/setup.nsi "$SETUP"` (aniq versiya, `setup.nsi` APP_VERSION) | `darvoza OK: dist/YangiAlifbo-Setup-1.0.0.exe (DLL 7 · tarmoq 0 · delay 0 · satr o'tkazildi (--setup) · nsi 0 · ASLR/DEP 2/2)` |
-| test_net_gate | `sh tests/test_net_gate.sh` | `test_net_gate: 18/18 o'tdi` |
+| test_net_gate | `sh tests/test_net_gate.sh` | `test_net_gate: 26/26 o'tdi` |
 | (lokal) vektorlar ↔ Android | `sh windows/tools/vectors/gen.sh check` | `android: live 175/175 · text 94/94 · cyr 145/145 · FARQ 0 · to'ldirilmagan(?) 0 · keys o'tkazildi 30` (exit 0) |
 | (lokal) jadval ↔ JDK 21 | `sh windows/tools/vectors/gen.sh tables-check` | `tables-check: mos (…/src/engine_uni.h)` (exit 0; 2 — farq) |
 
@@ -80,6 +100,64 @@ satrlari, xabar buferi chegarasi. build.sh: `gcc -Wall -Wextra -O2 -o build/test
 **bench_text** (mezon 12): 11 kirish × (text16, text8), har biri 1 MiB, 5 o'lchov medianasi, chegara 200 ms — oshsa build to'xtaydi.
 `build/bench_text.exe` (mingw, `QueryPerformanceCounter`) — Windows xostida qo'lda (4-bo'lim).
 
+**Hujjat konvertori** (3-bosqich, W-023…W-028; [[design/bosqich-3]] M1–M21; sof qism — `windows.h`'siz, Linux gcc):
+- **test_inflate** (M1): qo'lda yasalgan bit oqimlari (`tests/doc_testlib.h` — bit yozuvchi, fixed/dynamic sarlavha): stored
+  (LEN/NLEN, kesilgan, cap), fixed (286/287, masofa 30/31, masofa > yozilgan, EOB'siz), dynamic (to'liq, ortiqcha to'la, to'liq emas,
+  yagona 1-bitli kod — OK, yagona 2-bitli kod — rad (fuzz topgan, zlib "invalid distances set"), bo'sh masofa jadvali, kod-uzunlik
+  kodi ortiqcha/to'liq emas/bo'sh, HLIT 287/HDIST 31, takror 16 birinchi/toshish, EOB uzunligi 0), masofa 32768, har prefiks kesish,
+  `zc_crc32` ("123456789" → `CBF43926`).
+- **fuzz_doc** (`-lz`, ASan/UBSan): M2 — zlib deflate 10 daraja × 5 strategiya × windowBits −9/−12/−15 × 14 o'lcham (0…1 MiB) =
+  2 100 oqim, chiqish aynan; ≥ 100 000 mutant (bit flip, kesish, qo'shish, almashtirish) — toifa (OK / DATA / INCOMPLETE) zlib bilan
+  bir xil, ikkalasi qabul qilsa chiqish aynan; M4 — ZIP sarlavha/katalog/EOCD mutantlari, qabul qilinganlari `zc_write` → `zc_open` +
+  CRC; M5 — XML mutantlari skaner va `ox_convert_part` orqali, natija qayta skanerlanadi. Urug' qotirilgan; `FUZZ_ITERS=600000` bilan
+  ham 0 (2026-10-30).
+- **test_zip** (M3): Z1–Z12 har biri (OLE, EOCD/izoh 65 535, ko'p disk, ZIP64 extra va ZIP64 EOCD+locator, 10 000/10 001 yozuv,
+  oldiga qo'shilgan bayt, bit 0/6, usul 12/99, registr bo'yicha takror, NUL/bo'sh/1025 baytli nom, local≠markaziy nom/imzo/usul,
+  Fifield overlap, bit 3, usize 100 MiB, byudjet 256 MiB, 1 KB e'lon/10 MB oqim, CRC, stored csize≠usize), `zc_write` (stored,
+  o'zgarmagan siqilgan baytlar aynan, DOS vaqti, ZIP64 yo'q, bit 3 = 0), har prefiks kesish va har bayt inversiyasi.
+- **test_xml** (M5): tokenlar, BOM, `encoding`, UTF-16 → `XS_EENC`, DOCTYPE → `XS_EDTD`, CDATA, juftlik, chuqurlik 256/257, teg 64 KiB,
+  nomlar fazosi (default, prefiks qayta bog'lanishi, boshqa prefiks W URI'da, W prefiksi Strict URI'da, `xmlns=""`, bog'lanmagan
+  prefiks), 513 bog'lanish, atributlar (`xs_attr`, `xs_attr_ns`), matn kodek (5 entity, `&#N;`, rad etiladigan belgilar, CRLF → LF,
+  CR → `&#xD;`, 20 000 aylanma).
+- **test_ooxml**: M6 — Lemma L1 (`engine_text16(s)` == bo'shliq bo'yicha bo'lib o'girish) convert.tsv 239 + 100 000 tasodifiy, farq 0;
+  M7 — `ox_redistribute` 1–8 bo'lak, joy egallovchili/siz; M8 — `tests/docs/src` namunalarining har story qismi: (a) tahrirlar faqat
+  `w:t` mazmuni yoki ` xml:space="preserve"`, (b) qo'llash = natija, (c, d) tokenlar/nomlar/atributlar/`w:t` dan tashqari baytlar
+  aynan, (e) har paragraf bo'lagi `engine(bo'lak)` yoki aynan eski (test tomonidagi mustaqil yig'uvchi), (f) 58 kutilgan natija.
+- **CP1251 aniqlash o'lchovi** (W-026 qo'shimchasi, 2026-10-30; build'ga kirmaydi): `gcc -O2 -o /tmp/m tests/measure_cp1251.c
+  src/textfile.c src/engine.c src/docconv.c src/zipio.c src/inflate.c src/xmlscan.c src/ooxml.c && /tmp/m
+  /lz/uzb_community_2017-sentences.txt 200000` (Docker, `E:\lz\uzb_community_2017` → `/lz:ro`). 200 000 kirill gap (Қ Ғ Ҳ → К Г Х):
+
+  | Holat | Oldin (1-aylanish) | Keyin |
+  |---|---|---|
+  | gap (oddiy) — CP1251 | 95.24% (rad 4.76%) | **100%** |
+  | gap BUTUNLAY KATTA — CP1251 | 47.48% (rad 52.52%) | **100%** |
+  | hujjat 20 gap — CP1251 | 65.26% | **100%** |
+  | hujjat 200 gap — CP1251 (mezon ≥ 99%) | 3.70% (rad 96.30%) | **100%** |
+  | CP1251 → UTF-8 deb noto'g'ri (mezon 0%) | 0% | **0%** |
+  | haqiqiy UTF-8 hujjat (200 gap) → UTF-8 | 100% | 100% |
+  | yarim buzilgan UTF-8 (200 gap, 1–3 bayt, 4 583 nusxa) rad (mezon ≥ 99%) | 100% | **100%** |
+  | yaroqsiz/yaroqli nisbati | — | CP1251 hujjatlarda min 71.91 · buzilgan UTF-8 da max 0.0005 (`TF_MIX_K` = 1) |
+- **test_textfile** (M9): aniqlash jadvali (28 holat), `tf_cp1251` = qotirilgan CP1251.TXT nusxasi **va** glibc `iconv` (mustaqil
+  orakul), CRLF/CR/NUL/LF birliklari, BOM siyosati (4), `tf_convert == engine_text8` (convert.tsv + 20 000), 1 MiB bo'laklab == butun.
+- **test_docconv** (M10): `dc_out_name`, `dc_skip_in_folder`, `dc_kind`, `dc_args` (16), `dc_message` (har kod: UTF-8, ≤ 255,
+  `engine_text8(msg) == msg`), `dc_report_line`, `dc_convert` (txt/docx yo'llari va rad sabablari — Strict, DTD, .docm/.dotx,
+  main yo'q, w:t ichida element/CDATA, UTF-16 qism, `[Content_Types]` yo'q).
+- **check_samples.sh** (M11): 17 namuna + `split_runs` 4 varianti (stored, bit 3, ZIP64 extra, boshqa tartib) → `yaconv` → `unzip -t`;
+  `yaconv --dump-entries` bilan o'zgarmagan yozuvlar (usul, CRC, o'lchamlar, DOS vaqti, siqilgan baytlar FNV xeshi) aynan, o'zgarganlar
+  stored, bit 3 = 0; `nochange` → fayl yo'q; `strict`/`dtd` → rad; chegaralar ≥ 10× (eng katta qism, yozuvlar soni).
+- **bench_doc** (M12): 20 MiB document.xml ≤ 3 s (Docker 2026-10-30: ~0.6 s), ~7 000 so'z ≤ 300 ms (~9 ms), 64 MiB txt ≤ 5 s (~1.8 s).
+- **lo_check.sh** (M20/M21, alohida `ya-lo:24.04` imaji, LibreOffice 24.2.7.2): har natija → PDF (> 1 KB) va qayta saqlash; txt eksporti
+  `yaconv --txt(txt(asl))` bilan — farq 0; istisnolar (skriptda sababi bilan): `textbox_ac` (LO txt matn oynasini tashlaydi),
+  `track_changes` (LO txt o'chirilgan tahrirni ham chiqaradi — u tegilmaydi); istisno farq qatorlari aynan qotirilgan
+  (`textbox_ac:2`, `track_changes:6` — boshqa son XATO). 2026-10-30: `lo_check: 18/18 o'tdi`.
+- **test_doc_adversarial** (windows-tester, 78): ZIP (overlap, ZIP64 soxta, takror, `../`, NUL, CRC, shifr, katta e'lon, qisqa/uzun
+  oqim), XML (chuqurlik 300, DOCTYPE/XXE, entity, surrogat, overlong, CDATA, encoding, `xml:space="default"` — qiymat almashtiriladi,
+  takroriy atribut yo'q), run chegaralari, TXT (UTF-16 BOMsiz, UTF-8+NUL → rad, yolg'iz CP1251 `КЎ` → CP1251), tezlik.
+- **2-aylanish himoyalari:** xmlscan takroriy atributni (`ESYNTAX`) va > 512 atributni (`ELIMIT`) rad etadi; `ox_convert_part`
+  natijani yozishdan oldin to'liq qayta skanerlaydi; yopilmagan `fldChar begin` paragraf oxirida yopiladi (`field_skipped` →
+  hisobotda "yopilmagan maydon matni öğirilmadi"); bo'lish tekshiruvining qism bo'yicha umumiy byudjeti (`SPLIT_BUDGET` 2^25) —
+  bench_doc 20 MiB eng qimmat holat ~1.8 s.
+
 **test_vectors_bad** — `tests/vectors_bad/` dagi 9 buzuq fayl (BOM, CRLF, 5 maydon, `\q`, `live` da `\b`, `want = ?`,
 takror kalit, minimal yetmaydi, `09-sha.tsv` — `# android:` SHA `engine_uni.h` dan farq qiladi), har biri exit 1 va aniq sabab satri bilan. Bu fayllar bayt-bayt saqlanadi
 (`tests/vectors_bad/.gitattributes`: `-text`).
@@ -120,8 +198,16 @@ build + `OLEAUT32` — BSTR tozalash, W-019). Manba grep'ida W-019 dan: `(^|[^A-
 | G16 | `--src tests/net_probe/src_smt2` (`main.c` da 2 ta `SendMessageTimeout`) | exit 1, `SendMessageTimeout (W-022` |
 | G17 | `--src tests/net_probe/src_smt_other` (`notepad.c` da 1 ta) | exit 1 — faqat `main.c` da ruxsat |
 | G18 | `--src tests/net_probe/src_em_sub` (`sub/main.c` da 1 ta `EM_REPLACESEL`) | exit 1 — ruxsat faqat aynan `<src>/main.c` |
+| G19 | `--profile convert probe_conv_ole.exe` (`-lole32`) | exit 1, `yangi DLL ole32.dll` — convert profili asosiynikidan kichik (W-024) |
+| G20 | `--profile convert probe_conv_url.exe` (W URI + `http://example.org/…`) | exit 1, `DARVOZA: satr … example.org` — faqat 2 ta aniq URI ruxsat |
+| G21 | `--profile convert probe_conv_zlib.exe` (`… Mark Adler`) | exit 1, `zlib satri` — zlib faqat test binarlarida (W-028) |
+| G22 | `--profile convert probe_conv_ns.exe` (faqat W va S nomlar fazosi URI) | exit 0, `profil convert` |
+| G23 | `probe_conv_ns.exe` asosiy profilda | exit 1, `satr … openxmlformats` — URI'lar asosiy exe uchun ruxsat emas |
+| G24 | `--profile convert --src src dist/yangialifbo-convert.exe` | exit 0, `DLL 4/4 ruxsatli`, `manba 0` |
+| G25 | `--profile convert dist/YangiAlifbo.exe` | exit 1, `yangi DLL ole32.dll`, `ADVAPI32.dll` |
+| G26 | `--profile boshqa` | exit 1, `noma'lum profil` |
 
-`build.sh`: exe darvozasi `makensis` dan **oldin**; istalgan darvoza yoki net_gate yiqilsa `drop()` `dist/YangiAlifbo.exe` va `dist/YangiAlifbo-Setup-<ver>.exe` ni o'chiradi (tekshirilmagan artefakt qolmaydi). `strings` xato bersa yoki ASCII chiqishi bo'sh bo'lsa — darvoza yopiladi (fail-closed).
+`build.sh`: exe darvozalari (asosiy va `--profile convert`, hajm ≤ 180 000) `makensis` dan **oldin**; istalgan darvoza yoki net_gate yiqilsa `drop()` `dist/YangiAlifbo.exe`, `dist/yangialifbo-convert.exe` va `dist/YangiAlifbo-Setup-<ver>.exe` ni o'chiradi (tekshirilmagan artefakt qolmaydi). `strings` xato bersa yoki ASCII chiqishi bo'sh bo'lsa — darvoza yopiladi (fail-closed).
 
 ## 3. Vektorlar oqimi (W-013) va FARQ
 1. Format — `shared/vectors/README.md`. Qo'lda tahrirlanmaydi.
@@ -188,6 +274,28 @@ Idempotentlik: `gen.sh write windows/build/vectors/re.tsv shared/vectors/convert
 | Q18 | **Win11 Notepad** (W-022, `EM_REPLACESEL` yo'li): C1, C2 (1 qator), C3 (3 qator), C6/C7, kirill + `ğ ş ö ç` | natija **aynan** kutilganga teng — `Toşkent,nnnn…`/`Toşkent iiii.` kabi buzilish **yo'q** (tez SendInput'da Notepad so'z chegarasida Unicode tugmalarni buzadi — o'lchov 2026-10-29); 1 qator — Ctrl+Z 1 qadam; ko'p qator — har özgargan qator 1 qadam; sarlavhada `*` (özgartirilgan). Faqat Win11 Notepad (sinf `RichEditD2DPT`/`RICHEDIT50W`); klassik Notepad (`Edit`) — tez SendInput yo'li. Notepad osilgan bo'lsa (1 s timeout) — `Qisman öğirildi…`, qolgan joylar yozilmaydi; ilova xabarni keyinroq bajarishi mumkin — natijani Ctrl+Z bilan tekshiring |
 | Q19 | Hali heç narsa yozilmasdan to'xtash: belgilab Ctrl+Shift+Y, darhol (tugmani qo'yib yuborgach) sichqoncha bilan boshqa oynani bosish | `Öğirib bölmadi — matn özgartirilmadi.` (M_NOTWRITTEN, "Qisman… Ctrl+Z" emas); matn o'zgarmagan |
 | Q16 | (ixtiyoriy) Fokusni ilovaning **o'zi** ko'chiradi: mahalliy HTML sahifa, ikki `textarea` (`#a`, `#b`), `#a` da 10 KB matn; konsolda `setTimeout(function(){document.getElementById('b').focus()}, 1500)` → `#a` ni belgilab Ctrl+Shift+Y | `#b` ga **0** belgi; `Qisman öğirildi…` yoki tugallangan (fokus ko'chishidan oldin) |
+
+- **Hujjat konvertori Q20–Q35** (3a, [[design/bosqich-3]] "QABUL MEZONLARI" 22–36; Q30 — 3b). Exe: `windows\dist\yangialifbo-convert.exe`
+  (yoki installer). Namunalar: Docker'dagi `build/docs/*.docx` (mk_samples) + foydalanuvchining o'z fayllari (13 sahifalik). Sinov
+  fayllari faqat alohida papkada (masalan `%TEMP%\ya-sinov\`) — asl hujjatlar emas. Natija jadvali shakli — dizayndagi "Test rejasi".
+
+| # | Qadam | Kutilgan |
+|---|---|---|
+| Q20 | Word (M365): har `build/docs` natijasi (`*_yangi.docx`) va 13 sahifalik fayl natijasini ochish; Ctrl+F `sh`, `o'`, `Ш`, `Ў` qoldig'i | "o'qib bo'lmaydigan tarkib"/"tuzatish" oynasi **yo'q**; qoldiq faqat URL/email/inglizcha so'zlarda; qayta saqlash ishlaydi. **Tahrirlar kuzatuvi:** `w:del`/`w:moveFrom` matni tegilmaydi — tahrirni rad etganda eski alifbo qaytadi; so'z o'chirilgan qism bilan bo'lingan bo'lsa (`Tos`+del`X`+`h`) natija `Toş`+`X`+`` — rad etilganda `ToşX` ko'rinadi (kutilgan, W-025); qabul qilinganda — `Toş` |
+| Q21 | (Q20 ning qismi) o'zgargan qism stored (siqilmagan) | ogohlantirishsiz ochiladi; yiqilsa — M-3 (fixed Huffman) W-qarori |
+| Q22 | Internetdan yuklangan fayl (ZoneId=3) → o'girish → natijani ochish; `Get-Content natija.docx -Stream Zone.Identifier` | Protected View'da ochiladi; ADS = faqat `[ZoneTransfer]` va `ZoneId=3` (`HostUrl` yo'q) |
+| Q23 | `_yangi.docx` allaqachon bor → yana o'girish; `Get-FileHash` (SHA-256) asl fayl oldin/keyin; `dir /a` | `_yangi (2).docx`; asl xesh teng; `.yangi-*.tmp` qolmagan; natija yashirin emas |
+| Q24 | Word'da ochiq fayl → o'girish; o'girish o'rtasida (katta fayl) jarayonni Task Manager'da o'ldirish | o'giriladi yoki `Fayl boşqa dasturda band.`; o'ldirilganda qolgan `.yangi-*.tmp` qayd qilinadi |
+| Q25 | Oynaga sudrab tashlash: fayl; papka (katakcha öçiq/yoqiq); aralash (.doc, .pdf, .docx, .txt); Explorer "Yuboriş" (Win11 "Boshqa variantlar"); ish stolidagi yorliqqa tashlash | har biri to'g'ri qator (`… → …_yangi.docx · N söz özgardi` / `… — öğirilmadi: <sabab>`); SendTo bilan oyna ochilib avtomatik boshlanadi |
+| Q26 | CLI: `start /wait "" yangialifbo-convert.exe --cli a.docx`, `echo %errorlevel%`; PowerShell `Start-Process -Wait -PassThru`; `> out.txt` | konsolda qator; chiqish kodi 0 / 1 (kamida bitta rad) / 2 (noma'lum parametr); qayta yo'naltirilgan faylda UTF-8 qatorlar |
+| Q27 | 20 faylli papka o'girilayotganda Resource Monitor "Network" / `netstat -ano` (yoki Process Monitor) | PID uchun tarmoq ulanishi/hodisasi **0** |
+| Q28 | OneDrive "faqat bulutda" fayl va papka (`--recursive`); `\\localhost\c$\…\a.docx`; ota komponentda symlink/junction (`mklink /D C:\ya-link \\localhost\c$\Temp`, keyin `C:\ya-link\a.docx`; `mklink /J`); `subst Y: \\localhost\c$\Temp` → `Y:\a.docx`; yo'q fayl | `Fayl faqat bulutda…` (yuklab olish boshlanmaydi, papkaga kirilmaydi); `Tarmoq papkasidagi fayllar öğirilmaydi…`; havola — `Bu yöl qöllanmaydi…`; subst tarmoqqa — tarmoq xabari; `Fayl topilmadi.` |
+| Q29 | Papkada o'ziga ishora qiluvchi junction (`mklink /J sikl .`) — "Içki papkalar ham" yoqiq | osilmaydi; junction qatori `Bu yöl qöllanmaydi…`, qolgan fayllar o'giriladi |
+| Q31 | Times New Roman, Arial, Calibri, Cambria'da ş ç ö ğ Ş Ç Ö Ğ; "Tutuq belgisi ʼ" yoqiq natijada `ʼ` | harflar ko'rinadi (yoki "□" — jadvalga shrift nomi bilan) |
+| Q32 | `w:lang uz-Cyrl-UZ` li hujjat natijasida Word qizil chiziqlari | bor/yo'q + skrinshot (M-14 qarori uchun dalil) |
+| Q33 | Installer: Start menyu "Yangi Alifbo — hujjat öğiriş", `shell:sendto` da "Yangi alifboga öğiriş"; o'chirish; `/S` | yorliqlar bor; uninstall ikkala yorliq va exe'ni o'chiradi; `/S` ham |
+| Q34 | 13 sahifalik fayl foydalanuvchi kompyuterida; 120 MB fayl | ≤ 2 s; `Fayl juda katta…` ≤ 1 s |
+| Q35 | Imzosiz ikkinchi exe birinchi ishga tushishi | SmartScreen / Defender / Smart App Control xulqi qayd qilinadi |
 
 **Q7(a) skripti** (PowerShell, dastur **ishga tushishidan oldin** ochiq qoldiriladi; `True` — tugma endi band):
 ```powershell

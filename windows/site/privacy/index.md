@@ -5,7 +5,7 @@ lang: uz
 
 # Yangi Alifbo — maxfiylik siyosati
 
-**Versiya:** 1.1 (loyiha) · **Sana:** 2026-10-29 · **Naşr qiluvçi:** Yangi Alifbo
+**Versiya:** 1.1 (loyiha) · **Sana:** 2026-10-30 · **Naşr qiluvçi:** Yangi Alifbo
 
 [English version](en.md)
 
@@ -14,6 +14,8 @@ lang: uz
 - Dastur siz bosgan tugmalarni **faqat sizning kompyuteringizda, xotirada** köradi — faqat `sh`, `ch`, `o'`, `g'` juftliklarini `ş`, `ç`, `ö`, `ğ` ga almaştiriş uçun.
 - Siz matnni belgilab `Ctrl+Shift+Y` (standart; sozlamada özgartiriş mumkin) bosganingizda — **faqat şunda** — dastur belgilangan matnni öqib, yangi alifboga
   öğiradi va öşa joyga qayta yozadi (2a-bölim).
+- Siz faylni "Yangi alifbo — hujjat öğiriş" ga bersangiz — **faqat şunda** — dastur uni kompyuterning özida öğirib, natijani
+  yonidagi yangi faylga yozadi; asl fayl özgarmaydi (2b-bölim).
 - Siz yozgan matn **saqlanmaydi**, diskka yozilmaydi va **heç qayerga yuborilmaydi**.
 - Dastur **internetga ulanmaydi**. Telemetriya, analitika, xatolik hisobotlari (crash report) va reklama **yöq**.
 - Maʼlumotlaringiz uçinçi tomonga berilmaydi va sotilmaydi.
@@ -48,9 +50,24 @@ buyrug'i bilan) öşa joyga qayta yozadi.
 - Öqişdan oldin tekşiriladi: parol maydoni, administrator huquqidagi oyna yoki istisno qilingan dastur bölsa — matn öqilmaydi.
 - Bildirişnomalarda siz yozgan matn körsatilmaydi.
 
+## 2b. Hujjatlarni öğiriş
+
+Siz faylni "Yangi alifbo — hujjat öğiriş" oynasiga taşlaganingizda, Explorer'da "Yuboriş → Yangi alifboga öğiriş" ni tanlaganingizda
+yoki buyruq qatorida berganingizda — faqat şunda — dastur şu faylni kompyuterning özida öqiydi, yangi alifboga öğiradi va natijani
+öşa papkaga yangi faylga (`<nom>_yangi.<kengaytma>`) yozadi.
+
+- Asl fayl özgartirilmaydi va uning ustidan yozilmaydi.
+- Fayl matni heç qayerga yuborilmaydi, log qilinmaydi, almaşuv buferi işlatilmaydi. Oynadagi hisobotda faqat fayl nomi va sonlar körsatiladi.
+- Hujjat xususiyatlari (muallif, sana) özgartirilmaydi. Fayl internetdan yuklangan bölsa, yangi faylga ham faqat şu belgi (zona raqami)
+  qöyiladi — yuklab olingan manzil köçirilmaydi.
+- Tarmoq papkasidagi va faqat bulutda turgan (masalan OneDrive) fayllar öqilmaydi. Natija OneDrive papkasiga yozilsa, uni OneDrive
+  özi sinxronlaydi — bu bizning nazoratimizda emas.
+- Dastur öz xotirasidagi nusxalarni iş tugaşi bilan öçiradi. Dastur kutilmaganda yopilsa, öşa papkada yaşirin vaqtinçalik fayl
+  (`.yangi-….tmp`) qolişi mumkin — uni öçirib taşlaş mumkin.
+
 ## 3. Kompyuterda saqlanadigan narsalar
 
-Diskka faqat bitta sozlamalar fayli yoziladi: `%APPDATA%\YangiAlifbo\settings.ini`. Kamdan-kam hollarda, `%APPDATA%` papkasi
+Fon dasturi diskka faqat bitta sozlamalar fayli yozadi: `%APPDATA%\YangiAlifbo\settings.ini`. Kamdan-kam hollarda, `%APPDATA%` papkasi
 aniqlanmasa, şu fayl dastur papkasiga (`%LOCALAPPDATA%\Programs\YangiAlifbo\settings.ini`) yoziladi. Unda faqat şular bor:
 
 | Sozlama | Maʼnosi |
@@ -74,6 +91,9 @@ Windows registrida:
   işlatiladi va uni Sozlamalar → Ilovalar → Işga tuşiş bölimida öçiriş mumkin.
 - Örnatuvçining "Programmalarni öçiriş" yozuvi (`HKCU\...\Uninstall\YangiAlifbo`): dastur nomi, versiyasi, naşr qiluvçi
   va örnatilgan papka yöli.
+
+Bundan taşqari diskda faqat siz öğirgan hujjat natijasi bor — siz tanlagan fayl yonida (`<nom>_yangi.<kengaytma>`); uni faqat siz
+öçirasiz. Hujjat öğirgiçi (2b) sozlama, hisobot yoki log yozmaydi va registrga tegmaydi.
 
 ## 4. Qaysi oynada işlayotganini tekşiriş
 

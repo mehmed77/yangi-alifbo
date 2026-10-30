@@ -230,3 +230,94 @@ Format: `## W-NNN · sarlavha` → Sana, Nima, Nega, Rad etilgan. Yangi qaror ox
   esa tez yuborishda to'g'ri.
 - **Rad etilgan:** (1-variant, avval tanlangan) hamma ilovada 5–8 ms — o'lchovda yetmadi; hamma joyda 30 ms + 30 s chegara — sekin va
   Notepad'da baribir xato; faqat Notepad'da 30 ms — kam-kam xato qoladi; har belgida UIA tasdig'i — dizayndan katta chetlanish.
+
+## W-023 · Hujjat konvertori ZIP: o'z inflate + "nusxa + stored" yozish (miniz emas) — QABUL (foydalanuvchi, 2026-10-30)
+- **Sana:** 2026-10-30 (architect, [[design/bosqich-3]] §1–2; to'xtash nuqtasi)
+- **Nima:** `src/inflate.c` (RFC 1951, o'zimiz yozamiz; puff.c faqat ma'lumotnoma) va `src/zipio.c`: o'qishda Z1–Z12 (OLE imzosi, EOCD,
+  ko'p disk, ZIP64 o'qish, ≤ 10 000 yozuv, shifrlash bit 0/6, usul faqat 0/8, registrga befarq takror nom, local/markaziy nom tengligi,
+  yozuv oraliqlari ustma-ust tushmasligi, bit 3 — markaziy katalogdan, yechish ≤ 64 MiB/qism va ≤ 256 MiB/fayl yechishdan oldin, CRC),
+  kirish ≤ 100 MiB. Yozishda: asl tartib va nomlar, o'zgarmagan yozuv siqilgan baytlari/CRC/o'lcham/DOS vaqti aynan, o'zgargan XML —
+  stored; sarlavhalar normallashtiriladi (bit 3 yo'q, extra/izoh yo'q, ZIP64 yo'q). Siqish nisbati chegarasi yo'q. Tekshiruv: zlib bilan
+  differensial (faqat test binari) ≥ 2 000 oqim farq 0, ≥ 100 000 mutant ASan/UBSan 0.
+- **Nega:** yangi DLL va tashqi kutubxona yo'q; kerakli sirt kichik (inflate + katalog + stored), Linux'da to'liq test; o'zgarmagan qismlar
+  baytma-bayt qoladi — Word "tuzatish" xavfi faqat o'zgargan XML'da.
+- **Rad etilgan:** miniz 3.1.2 (katta sirt, tarixda DoS/OOB, `third_party/` majburiyati — foydalanuvchi tanlasa qabul qilinadi, testlar
+  o'zgarmaydi); Shell CopyHere; Compression API (`cabinet.dll`, ZIP emas); OPC `IOpcFactory` (COM darvozasi, nazoratsiz qayta serializatsiya);
+  o'zgargan qismni deflate qilish (3a'da; Word stored'ni rad etsa — fixed Huffman alohida qaror); 100:1 nisbat chegarasi (qonuniy xlsx'ni
+  rad etishi mumkin, bombani overlap tekshiruvi yopadi).
+
+## W-024 · Alohida `yangialifbo-convert.exe`: GUI + `--cli`, kichik DLL profili, dialogsiz (sudrab tashlash + SendTo) — QABUL (foydalanuvchi, 2026-10-30)
+- **Sana:** 2026-10-30 (architect, [[design/bosqich-3]] §8–9; foydalanuvchi tasdig'i kutilmoqda)
+- **Nima:** bitta GUI-subsystem exe (DIALOGEX, `LISTBOX`), argumentlar bilan — oyna avtomatik boshlaydi, `--cli` — konsol (`AttachConsole`),
+  chiqish kodi 0/1/2. Import faqat `KERNEL32 msvcrt SHELL32 USER32` (`-l` yo'q), ≤ 180 000 B (build.sh darvozasi). `check_exe.sh --profile
+  convert`: kichikroq DLL ro'yxati + faqat shu profilda 2 ta aniq namespace URI satri (W/S Transitional main) + zlib satri tekshiruvi;
+  asosiy profil o'zgarmaydi. Fayl dialogi yo'q; installer — Start menyu yorlig'i va `$SENDTO` yorlig'i (registrsiz). Tray menyusi va
+  Explorer kontekst menyusi — keyingi qaror. Tarmoq papkasi (`\\…`, `DRIVE_REMOTE`) va "faqat bulutda" fayllar o'qishdan oldin rad.
+- **Nega:** asosiy exe zaxirasi ~1.5 KB va hook jarayoniga parser sirti qo'shilmasin; umumiy fayl dialogi jarayonga shell kengaytmalarini
+  (bulut provayderlari) yuklaydi — "internetga ulanmaydi" o'lchovini buzishi mumkin; SendTo xuddi shu Explorer yo'lini registrsiz beradi.
+- **Rad etilgan:** asosiy exe'ga UI; ikki exe (GUI + console); `IFileOpenDialog` (ole32 + CoCreateInstance istisnosi — keyin, Q27 o'lchovi bilan);
+  `GetOpenFileNameW` (comdlg32); HKCU kontekst menyusi (3a); tray'dan ochish (`CreateProcessW` darvoza istisnosi kerak).
+
+## W-025 · Hujjat matni xaritasi: bo'shliqda mahalliylik (Lemma L1) + tekshirilgan bo'lish; `engine.c` o'zgarmaydi — QABUL (foydalanuvchi, 2026-10-30)
+- **Sana:** 2026-10-30 (architect, [[design/bosqich-3]] §4–5)
+- **Nima:** `engine_text16(A·w·B) = engine_text16(A)·w·engine_text16(B)` (`w` — JDK `isWhitespace`), dalil `engine.c:183-285` bo'yicha va test M6
+  (convert.tsv + 100 000 tasodifiy, farq 0). Paragraf (docx `w:p`, xlsx `si`/`is`/`text`) bo'shliq bo'yicha bo'laklarga; bitta `w:t` ichidagi
+  bo'lak — joyida; tugunlararo bo'lak — `engine(r[:k])·engine(r[k:]) == engine(r)` bo'lsa chegara saqlanadi, aks holda guruh natijasi birinchi
+  tugunga; joy egallovchi (tab/br/obyekt) guruhga tushsa — bo'lak o'zgarishsiz, hisobotda sanaladi. O'zgarmagan tugun baytlari aynan;
+  yagona atribut o'zgarishi — `xml:space="preserve"`. O'giriladi: document/header/footer/footnotes/endnotes/comments (`w:t`, ins, hyperlink
+  matni, maydon natijasi, AlternateContent Choice va Fallback); tegilmaydi: delText, instrText, maydon kodi oralig'i, atributlar, rels,
+  `w:lang`, docProps, glossary, diagramma/obyekt. xlsx (3b): sharedStrings, inlineStr, izohlar; formula/qiymat/varaq nomi/threadedComments — yo'q.
+- **Nega:** natija paragraf darajasida Android "Aa" ga matematik teng, run'lar soni va formati o'zgarmaydi, D-011 xavfi nol (Android prompti kerak emas).
+- **Rad etilgan:** `engine.c` ga ofset xaritasi (keraksiz, paritet xavfi; M6/M7 farq bersa qayta ko'riladi); `sel_plan` (ko'p so'zli
+  segmentlar, SendInput chegaralari); Eric White 1-belgilik run'lar (katta XML farqi); har `w:t` alohida (run chegarasida xato);
+  `w:lang` → `uz-Latn` (3a'da; Q32 dalilidan keyin).
+
+## W-026 · .txt: kodirovka aniqlash qoidasi va natija BOM'i — QABUL (foydalanuvchi, 2026-10-30)
+- **Sana:** 2026-10-30 (architect, [[design/bosqich-3]] §6)
+- **Nima:** BOM (UTF-32 avval rad) → BOMsiz va boshqaruv baytlarisiz: UTF-8 STRICT, aks holda yaroqli ko'p baytli ketma-ketlik yo'q bo'lsa
+  CP1251 (o'z 128 qatorli jadvali, 0x98 rad), bo'lsa — rad (aralash) → boshqaruv baytlari bilan: juft/toq nol baytlar bo'yicha UTF-16 LE/BE
+  + to'liq tekshiruv, teng bo'lsa rad. ≤ 64 MiB. Natija UTF-8; BOM — manba UTF-8 BOMsiz bo'lsa yo'q, qolgan hollarda bor. CR/LF aynan.
+  CP1251 fayl uchun hisobotda "Қ Ғ Ҳ bu kodirovkada yo'q" eslatmasi.
+- **Nega:** yarim buzilgan UTF-8 ni CP1251 deb o'qib matnni buzmaslik; kirill UTF-16 da nol baytlar kam — "boshqaruv bayti" belgisi ishonchliroq;
+  Linux'da test qilinadi (W-015 yondashuvi).
+- **Rad etilgan:** `IsTextUnicode` (statistik, Linux testi yo'q); `MultiByteToWideChar(1251)`; har doim BOM yoki har doim BOMsiz; UTF-16 natija.
+- **Qo'shimcha (2026-10-30, dispetcher qarori; windows-tester O'RTA-2):** dastlabki "yaroqli ko'p baytli ketma-ketlik bor → aralash, rad"
+  qoidasi o'zbek kirill CP1251 hujjatlarining ko'pini rad etardi (200 gaplik hujjat: 96.30% rad — KATTA harf + Ў/Ё juftlari yaroqli
+  UTF-8). Yangi qoida (BOMsiz, boshqaruv baytlarisiz): (1) butun fayl STRICT UTF-8 — UTF-8; faqat ishonchsiz belgilar (C1 U+0080–009F,
+  IPA U+0250–02AF) bo'lsa va CP1251 sifatida yuqori baytlarning yarmidan ko'pi harf bo'lsa — CP1251 (yolg'iz "КЎ" = U+02A1);
+  (2) aks holda yaroqli ko'p baytli ketma-ketliklar soni × `TF_MIX_K` (1) ≥ yaroqsiz yuqori baytlar — yarim buzilgan UTF-8, rad;
+  (3) qolgan holatda CP1251 sifatida yuqori baytlarning yarmidan ko'pi harf — CP1251, aks holda aniqlanmadi. BOMsiz UTF-16 —
+  birliklarning ≥ 90% i matnga o'xshash (ASCII, lotin, kirill, tinish, surrogat) bo'lishi shart (UTF-8 + NUL UTF-16 deb o'qilmaydi).
+  O'lchov (`tests/measure_cp1251.c`, Leipzig uzb_community_2017, 200 000 gap): 200 gaplik CP1251 hujjat 3.70% → **100%** CP1251,
+  UTF-8 deb noto'g'ri 0%; yarim buzilgan UTF-8 (1–3 bayt) 100% rad; haqiqiy UTF-8 100% UTF-8; nisbat zaxirasi — CP1251 hujjatlarda
+  yaroqsiz/yaroqli ≥ 71.9, buzilgan UTF-8 da ≤ 0.0005 (TESTING.md). Rad etilgan: "rad" qoidasini saqlash (96% rad), faqat
+  kichik harflar ulushi (KATTA sarlavhali hujjatlar rad bo'lardi).
+
+## W-027 · Konvertor natijasini diskka yozish — QAT'IY 2 istisnosi, rozilik versiyasi oshmaydi — QABUL (foydalanuvchi qarori, 2026-10-30)
+- **Sana:** 2026-10-30 (architect, [[design/bosqich-3]] "Rozilik va siyosat", §8)
+- **Nima:** QAT'IY 2 ga: "va hujjat konvertori natijasi — foydalanuvchi tanlagan fayl yonida yangi fayl (QAT'IY 4); hisobot/log yozilmaydi".
+  Yozish: `<nom>_yangi.<ext>`, band bo'lsa `_yangi (2…99)`, o'sha papkada yashirin tmp (`CREATE_NEW`) → `MoveFileExW` `REPLACE_EXISTING`siz
+  (xato 80/183 → keyingi nom), har xatoda tmp o'chiriladi; o'zgarish yo'q — fayl yaratilmaydi. Zone.Identifier: faqat `ZoneId` ko'chiriladi
+  (tahlil qilinmasa 3). `CONSENT_VERSION` 2 qoladi; siyosat 1.1 (nashr qilinmagan) matniga 2b-bo'lim va 53-qator aniqlashtirilishi, versiya
+  oshmaydi; oyna pastida doimiy oshkorlik qatori.
+- **Nega:** konvertor — alohida, faqat foydalanuvchi fayl berganda ishlaydigan exe (hook/settings bilan bog'liq emas); W-021 dan keyin
+  yana qayta rozilik so'rash ortiqcha; siyosat va qoida matni esa yolg'on bo'lib qolmasligi shart.
+- **Rad etilgan:** `CONSENT_VERSION` 3 (hamma qayta rozilik beradi — konvertorni ishlatmaydiganlar ham); matnni o'zgartirmaslik (va'da yolg'on);
+  Zone.Identifier'ni aynan ko'chirish (`HostUrl` tarqaladi) yoki umuman ko'chirmaslik (Protected View "yuviladi"); natijani boshqa papkaga yozish.
+
+## W-028 · Hujjat konvertori testlari: zlib, sanitizer, `unzip`, LibreOffice — faqat test muhitida — QABUL (foydalanuvchi, 2026-10-30)
+- **Sana:** 2026-10-30 (architect, [[design/bosqich-3]] §9, Test rejasi)
+- **Nima:** Docker apt ro'yxatiga `zlib1g-dev unzip` (CLAUDE.md "Buyruqlar"); `-lz` va `-fsanitize=address,undefined` faqat `build/fuzz_doc`,
+  `tests/docs/mk_samples`; mahsulot exe'da zlib yo'qligi darvozada (`Mark Adler|inflate 1\.|deflate 1\.`). LibreOffice — alohida imaj,
+  `tests/docs/lo_check.sh`, build.sh'ga kirmaydi. Namunalar `tests/docs/src` (o'zimiz yozgan neytral matn) + foydalanuvchi Word'da
+  yaratgan 3 ta fayl.
+- **Nega:** inflate'ning yagona mustaqil "orakuli" — zlib; ZIP yaroqliligini mustaqil vosita (`unzip -t`) va "ochiladi"ni LibreOffice tasdiqlaydi.
+- **Rad etilgan:** Python (`zipfile`) — qo'shimcha til va paket; OpenXmlValidator (.NET imaji — keyin, ixtiyoriy); Wine'da exe testi (og'ir;
+  Win32 qatlam yupqa, qo'lda Q-qatorlar).
+
+## W-029 · 3-bosqich ikki `/vazifa` ga bo'linadi: 3a (.txt + .docx + exe + installer), 3b (.xlsx) — QABUL (foydalanuvchi, 2026-10-30)
+- **Sana:** 2026-10-30 (architect, [[design/bosqich-3]] "Bosqichlarga bo'lish")
+- **Nima:** 3a — ichki nazorat nuqtalari (inflate+zip → xml+ooxml+txt → exe+installer+darvoza → LibreOffice), oxirida TO'XTA; 3b — xlsx
+  va Q30; deflate yozish (W-023 rad etilgan muqobil) va `w:lang` faqat 3a Q21/Q32 natijalari talab qilsa.
+- **Nega:** 3a foydalanuvchi so'rovini (Word hujjati) to'liq yopadi; xlsx boshqa semantika va Excel QA — alohida tekshiruvga loyiq; QAT'IY 8.
+- **Rad etilgan:** bitta katta topshiriq (tekshiruv va to'xtash nuqtalari xiralashadi); avval faqat sof yadro, keyin exe (foydalanuvchi uchun natija kechikadi).

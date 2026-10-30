@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><w:body>
+<w:p><w:r><w:t xml:space="preserve">Bu </w:t></w:r><w:ins w:id="1" w:author="Test" w:date="2026-10-30T12:00:00Z"><w:r><w:t>shoshilinch</w:t></w:r></w:ins><w:del w:id="2" w:author="Test" w:date="2026-10-30T12:00:00Z"><w:r><w:delText>chiqish</w:delText></w:r></w:del><w:r><w:t xml:space="preserve"> ish.</w:t></w:r></w:p>
+<w:p><w:moveFrom w:id="3" w:author="Test" w:date="2026-10-30T12:00:00Z"><w:r><w:t>ko'cha</w:t></w:r></w:moveFrom><w:moveTo w:id="4" w:author="Test" w:date="2026-10-30T12:00:00Z"><w:r><w:t>ko'cha</w:t></w:r></w:moveTo></w:p>
+<w:p><w:r><w:t>Tos</w:t></w:r><w:del w:id="5" w:author="Test" w:date="2026-10-30T12:00:00Z"><w:r><w:delText>X</w:delText></w:r></w:del><w:r><w:t>h</w:t></w:r></w:p>
+<w:sectPr/>
+</w:body></w:document>

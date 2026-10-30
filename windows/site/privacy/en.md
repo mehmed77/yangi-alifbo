@@ -5,7 +5,7 @@ lang: en
 
 # Yangi Alifbo — Privacy Policy
 
-**Version:** 1.1 (draft) · **Date:** 2026-10-29 · **Publisher:** Yangi Alifbo
+**Version:** 1.1 (draft) · **Date:** 2026-10-30 · **Publisher:** Yangi Alifbo
 
 [Özbekça](index.md)
 
@@ -15,6 +15,8 @@ lang: en
   `o'`, `g'` with `ş`, `ç`, `ö`, `ğ`.
 - When you select text and press `Ctrl+Shift+Y` (default; can be changed in the settings) — **and only then** — the app reads the selected text, converts it to
   the new alphabet and types it back in the same place (section 2a).
+- When you give a file to "Yangi alifbo — document converter" — **and only then** — the app converts it on your computer and writes
+  the result to a new file next to it; the original file is not changed (section 2b).
 - The text you type is **not stored**, not written to disk and **not sent anywhere**.
 - The app **does not connect to the internet**. There is **no** telemetry, analytics, crash reporting or advertising.
 - Your data is not shared with third parties and is not sold.
@@ -51,9 +53,25 @@ back using the keyboard (in Notepad, via its own replace-selection command) into
   those cases the text is not read.
 - Notifications never show the text you wrote.
 
+## 2b. Converting documents
+
+When you drop a file onto the "Yangi alifbo — hujjat öğiriş" (document converter) window, choose "Send to → Yangi alifboga öğiriş" in
+Explorer or pass it on the command line — and only then — the app reads that file on your computer, converts it to the new alphabet
+and writes the result to a new file in the same folder (`<name>_yangi.<extension>`).
+
+- The original file is not modified and is never overwritten.
+- The file's text is not sent anywhere, not logged, and the clipboard is not used. The report in the window shows only file names
+  and numbers.
+- Document properties (author, dates) are not changed. If the file was downloaded from the internet, the new file gets only that
+  mark (the zone number) — the download address is not copied.
+- Files in network folders and cloud-only files (for example OneDrive) are not read. If the result is written to a OneDrive folder,
+  OneDrive syncs it itself — this is outside our control.
+- The app wipes its in-memory copies as soon as the work is done. If the app closes unexpectedly, a hidden temporary file
+  (`.yangi-….tmp`) may remain in that folder — it is safe to delete it.
+
 ## 3. What is stored on your computer
 
-The only file written to disk is a settings file: `%APPDATA%\YangiAlifbo\settings.ini`. In rare cases, if the `%APPDATA%`
+The background app writes only one file to disk, a settings file: `%APPDATA%\YangiAlifbo\settings.ini`. In rare cases, if the `%APPDATA%`
 folder cannot be determined, this file is written next to the app (`%LOCALAPPDATA%\Programs\YangiAlifbo\settings.ini`).
 It contains only:
 
@@ -78,6 +96,10 @@ In the Windows registry:
   can turn off in Settings → Apps → Startup.
 - The installer's "Uninstall programs" entry (`HKCU\...\Uninstall\YangiAlifbo`): the app name, version, publisher and
   install folder path.
+
+Apart from this, the only files on disk are the document results you converted — next to the file you chose
+(`<name>_yangi.<extension>`); only you delete them. The document converter (2b) writes no settings, reports or logs and does not
+touch the registry.
 
 ## 4. Checking which window you are in
 

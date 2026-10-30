@@ -7,6 +7,14 @@ Format: eng yangisi tepada. Har topshiriq oxirida "Chiqarilmagan" ga yoziladi; v
 
 ## Chiqarilmagan
 ### Qo'shildi
+- **3a-bosqich (hujjat konvertori .txt + .docx):** alohida `yangialifbo-convert.exe` (W-024) — oynaga sudrab tashlash, Explorer
+  "Yuboriş" (SendTo) yoki `--cli`; natija fayl yonida `<nom>_yangi.<kengaytma>` (band bo'lsa `(2)`…), asl fayl hech qachon
+  özgartirilmaydi, özgariş bo'lmasa fayl yaratilmaydi. .docx: matn, sarlavha/kolontitul, izohlar, matn oynalari; formatlash va
+  run'larga bo'lingan sözlar saqlanadi (W-025, `engine.c` özgarmagan); maydon kodlari, o'chirilgan tahrirlar, havola manzillari,
+  URL/email tegilmaydi. .txt: UTF-8 (±BOM), UTF-16 LE/BE, CP1251 (o'zbek kirill) → UTF-8 (W-026). O'z ZIP/inflate kodimiz, tashqi
+  kutubxonasiz (W-023); parolli va eski .doc — tushunarli xabar; tarmoq/bulut-faqat fayllar o'qilmaydi; internetdan kelgan fayl
+  belgisi (ZoneId) natijaga köçiriladi. Installer: Start menyu va SendTo yorliqlari. QAT'IY 2 istisnosi va siyosat 1.1 2b-bo'limi
+  (W-027). 13 sahifa ~10 ms. Yangi testlar ~530 + fuzz (zlib bilan differensial), LibreOffice tekshiruvi (W-028). exe 118 784 B.
 - **2-bosqich (belgilangan matnni bir tugmada öğiriş):** Ctrl+Shift+Y (standart; `ConvertHotkey`, W-020) — fokusdagi ilovada
   belgilangan matn UI Automation (TextPattern) orqali faqat tugma bosilganda öqiladi, `engine_text16` bilan öğiriladi va faqat
   özgargan bölaklar `SendInput` bilan qayta yoziladi (ilovaning öz Ctrl+Z si; CR/LF/TAB yuborilmaydi). Bufer işlatilmaydi.

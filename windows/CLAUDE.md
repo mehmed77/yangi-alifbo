@@ -11,7 +11,8 @@ Bu fayl va `windows/docs/` — faqat Windows uchun. Joriy holat — yuqoridagi `
 1. **Dastur internetga ulanmaydi, telemetriya yo'q.** Tarmoq API va DLL (`ws2_32`, `wininet`, `winhttp`, `urlmon`, `iphlpapi`)
    import qilinmaydi; `build.sh` dagi `-l` ro'yxatiga yangi kutubxona faqat foydalanuvchi roziligi bilan.
 2. **Foydalanuvchi matni saqlanmaydi va log qilinmaydi.** Engine tarixi (`hist[64]`) faqat xotirada; diskka faqat
-   `settings.ini` (sozlamalar). `OutputDebugString`, log fayl, bufer (`OpenClipboard`/`GetClipboardData`) — yo'q.
+   `settings.ini` (sozlamalar) va hujjat konvertori natijasi — foydalanuvchi tanlagan fayl yonida yangi fayl (QAT'IY 4;
+   oraliq yashirin `.yangi-*.tmp` va natijaning ZoneId ADS'i bilan); konvertor hisobot/log yozmaydi (W-027). `OutputDebugString`, log fayl, bufer (`OpenClipboard`/`GetClipboardData`) — yo'q.
    Parol maydonida (`ES_PASSWORD`, UIA `IsPassword`) almashtirish o'chadi; elevated oynalarga tegilmaydi.
 3. **Imzo kalitlari gitga kirmaydi** (`*.pfx`, `*.p12`, `*.pvk`, `*.key`, `signing/`). Imzolash — faqat foydalanuvchi bilan.
 4. **Original fayllar ustidan yozilmaydi.** Foydalanuvchi fayllari, `E:\Project\yangi-alifbo` (asl nusxa) — tegilmaydi;
@@ -49,7 +50,10 @@ Bu fayl va `windows/docs/` — faqat Windows uchun. Joriy holat — yuqoridagi `
 | `tests/test_text.c`, `test_text_edge.c`, `bench_text.c` | Butun matn yadrosi (W-015): API, UTF-8, fuzz, 65 536 xesh; 1 MiB < 200 ms darvozasi |
 | `tests/test_vectors.c` | `../shared/vectors/convert.tsv` (W-013) bo'yicha yadro testi: format, `live`/`keys`, qamrov; `test_vectors_bad.sh` — buzuq fayllar |
 | `tools/vectors/` | Vektor generatori `gen.sh` + `GenVectors.java` (Android `Engine`/`Transliterator` faqat o'qiladi, natija — yangi faylga) |
-| `tools/check_exe.sh` | Tarmoq/maxfiylik darvozasi (W-014): importlar, delay-import, satrlar, manba, ASLR/DEP; `tests/test_net_gate.sh` — o'z-o'zini sinash |
+| `tools/check_exe.sh` | Tarmoq/maxfiylik darvozasi (W-014): importlar, delay-import, satrlar, manba, ASLR/DEP; `--profile convert` (W-024: 4 DLL, 2 nomlar fazosi URI, zlib satri); `tests/test_net_gate.sh` — o'z-o'zini sinash (G1–G26) |
+| `src/convert.c`, `src/convert_res.h`, `res/convert.rc/.manifest` | 3-bosqich hujjat konvertori `yangialifbo-convert.exe` (W-024): oyna (sudrab taşlaş), SendTo, `--cli`; fayl filtri (tarmoq/bulut/havola), tmp + `MoveFileExW` (ustidan yozmaydi), Zone.Identifier (faqat ZoneId) |
+| `src/inflate.c`, `zipio.c`, `xmlscan.c`, `ooxml.c`, `textfile.c`, `docconv.c` | Konvertor sof qismi (W-023, W-025, W-026): inflate + CRC, ZIP Z1–Z12 + stored yozish, XML skaner, `.docx` paragraf xaritasi, `.txt` kodirovkasi, jarayon/nomlash/xabarlar; `dc_wipe_free` — yagona bo'shatish |
+| `tests/test_{inflate,zip,xml,ooxml,textfile,docconv}.c`, `fuzz_doc.c`, `bench_doc.c`, `yaconv.c`, `doc_testlib.h` | Konvertor testlari M1–M12 (zlib, ASan — faqat test, W-028); `tests/docs/` — namunalar `src/` (o'zimiz yozgan), `mk_samples.c`, `check_samples.sh` (M11), `lo_check.sh` (M20/M21, LibreOffice imaji) |
 | `docs/` | Obsidian vault: [[STATE]], [[INDEX]], [[DECISIONS]] (W-raqamlar), [[ROADMAP-WINDOWS]], [[ARCHITECTURE]], [[TESTING]], journal/research/design, `android-prompts/` |
 
 ## Buyruqlar
@@ -57,12 +61,16 @@ Lokal gcc/mingw/NSIS yo'q — Docker orqali (W-003). Repo ildizidan (Git Bash); 
 ```sh
 MSYS_NO_PATHCONV=1 docker run --rm -v "E:/Yangi-Alifbo/windows:/r/windows" -v "E:/Yangi-Alifbo/shared:/r/shared:ro" \
   -w /r/windows ubuntu:24.04 bash -c '
-  apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq gcc mingw-w64 nsis >/dev/null &&
+  apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq gcc mingw-w64 nsis zlib1g-dev unzip >/dev/null &&
   sh build.sh && x86_64-w64-mingw32-objdump -p dist/YangiAlifbo.exe | grep "DLL Name"'
 ```
-Natija: test_engine/consent/consent_edge ("N/M test o'tdi"), `vektorlar: … qamrov OK`, `test_vectors_bad: 8/8`,
-`darvoza OK: …` ×2, `test_net_gate: 8/8 o'tdi`, `dist/YangiAlifbo.exe`, `dist/YangiAlifbo-Setup-<ver>.exe`. Darvoza yoki
-istalgan test yiqilsa — yig'ish to'xtaydi. Vektorlar (lokal, JDK 21): `sh windows/tools/vectors/gen.sh check` · `write <yangi.tsv>`
+`zlib1g-dev unzip` — faqat konvertor testlari uchun (W-028); kesh imaji `ya-build-test:24.04` (= `ya-build:24.04` + shu ikki paket).
+`dist/YangiAlifbo.exe` ishlab turgan bo'lsa — repo `:ro` + konteyner ichida `tar` nusxa ([[TESTING]] 1-bo'lim). LibreOffice
+(M20/M21) — alohida imaj `ya-lo:24.04`, `sh tests/docs/lo_check.sh` (build.sh'ga kirmaydi).
+Natija: test_engine/consent/consent_edge ("N/M test o'tdi"), `vektorlar: … qamrov OK`, `test_vectors_bad: 9/9`,
+konvertor `test_inflate … test_docconv`, `fuzz_doc: 4/4`, `check_samples: 21/21`, `bench_doc: 3/3`,
+`darvoza OK: …` ×3 (asosiy, `--profile convert`, setup), `test_net_gate: 26/26 o'tdi`, `dist/YangiAlifbo.exe`,
+`dist/yangialifbo-convert.exe`, `dist/YangiAlifbo-Setup-<ver>.exe`. Darvoza yoki istalgan test yiqilsa — yig'ish to'xtaydi. Vektorlar (lokal, JDK 21): `sh windows/tools/vectors/gen.sh check` · `write <yangi.tsv>`
 — [[TESTING]] 3-bo'lim.
 
 ## Ish oqimi

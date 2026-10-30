@@ -11,6 +11,9 @@ Unicode true
 !define APP_NAME    "Yangi Alifbo"
 !define APP_KEY     "YangiAlifbo"
 !define APP_EXE     "YangiAlifbo.exe"
+!define CONV_EXE    "yangialifbo-convert.exe"        ; hujjat konvertori (W-024)
+!define CONV_LNK    "Yangi Alifbo — hujjat öğiriş"   ; Start menyu yorlig'i
+!define SENDTO_LNK  "Yangi alifboga öğiriş"          ; Explorer: Yuboriş (Send to) — registrsiz
 !define APP_VERSION "1.0.0"
 !define PUBLISHER   "Yangi Alifbo"   ; <- ishlab chiqaruvchi nomini shu yerda o'zgartiring
 !define UNINST_KEY  "Software\Microsoft\Windows\CurrentVersion\Uninstall\${APP_KEY}"
@@ -38,7 +41,7 @@ VIAddVersionKey /LANG=1033 "LegalCopyright" "Bepul dastur"
 !define MUI_ABORTWARNING
 
 !define MUI_WELCOMEPAGE_TITLE "Yangi alifbo — odatdagidek yozing"
-!define MUI_WELCOMEPAGE_TEXT "Dastur fonda işlaydi va siz yozgan harflarni özi almaştiradi:$\r$\n$\r$\n      sh  →  ş          ch  →  ç$\r$\n      o'  →  ö          g'  →  ğ$\r$\n$\r$\nHeç qanday yangi qoida yodlaş şart emas. Bosh harflar ham özgaradi (Sh → Ş, O' → Ö).$\r$\n$\r$\nInglizça söz kerak bölsa (show, check) — harf almaşgandan keyin darhol Backspace bosing.$\r$\n$\r$\nCtrl+Alt+U — yoqiş / öçiriş.$\r$\n$\r$\nBelgilangan matnni Ctrl+Shift+Y (standart) bilan yangi alifboga öğiriş mumkin: matn faqat şu tugma bosilganda öqiladi va saqlanmaydi.$\r$\n$\r$\nYozganingiz saqlanmaydi va internetga yuborilmaydi. Parol maydoni ba'zan aniqlanmaydi — parol yozişdan oldin Ctrl+Alt+U bilan öçiring. Birinçi işga tuşganda dastur ruxsat söraydi."
+!define MUI_WELCOMEPAGE_TEXT "Dastur fonda işlaydi va siz yozgan harflarni özi almaştiradi:$\r$\n$\r$\n      sh  →  ş          ch  →  ç$\r$\n      o'  →  ö          g'  →  ğ$\r$\n$\r$\nHeç qanday yangi qoida yodlaş şart emas. Bosh harflar ham özgaradi (Sh → Ş, O' → Ö).$\r$\n$\r$\nInglizça söz kerak bölsa (show, check) — harf almaşgandan keyin darhol Backspace bosing.$\r$\n$\r$\nCtrl+Alt+U — yoqiş / öçiriş.$\r$\n$\r$\nButun hujjatni (.docx, .txt) öğiriş — «Yangi Alifbo — hujjat öğiriş» (Start menyusi yoki Explorer'da «Yuboriş»): natija yonidagi yangi faylga yoziladi, asl fayl özgarmaydi.$\r$\n$\r$\nBelgilangan matnni Ctrl+Shift+Y (standart) bilan yangi alifboga öğiriş mumkin: matn faqat şu tugma bosilganda öqiladi va saqlanmaydi.$\r$\n$\r$\nYozganingiz saqlanmaydi va internetga yuborilmaydi. Parol maydoni ba'zan aniqlanmaydi — parol yozişdan oldin Ctrl+Alt+U bilan öçiring. Birinçi işga tuşganda dastur ruxsat söraydi."
 !insertmacro MUI_PAGE_WELCOME
 
 !define MUI_COMPONENTSPAGE_NODESC
@@ -80,9 +83,11 @@ Section "Dastur (majburiy)" SecMain
   !insertmacro CLOSE_APP
   SetOutPath "$INSTDIR"
   File "..\dist\${APP_EXE}"
+  File "..\dist\${CONV_EXE}"
   WriteUninstaller "$INSTDIR\Uninstall.exe"
 
   CreateShortCut "$SMPROGRAMS\${APP_NAME}.lnk" "$INSTDIR\${APP_EXE}"
+  CreateShortCut "$SMPROGRAMS\${CONV_LNK}.lnk" "$INSTDIR\${CONV_EXE}"
 
   WriteRegStr HKCU "${UNINST_KEY}" "DisplayName" "${APP_NAME}"
   WriteRegStr HKCU "${UNINST_KEY}" "DisplayVersion" "${APP_VERSION}"
@@ -93,7 +98,7 @@ Section "Dastur (majburiy)" SecMain
   WriteRegStr HKCU "${UNINST_KEY}" "QuietUninstallString" '"$INSTDIR\Uninstall.exe" /S'
   WriteRegDWORD HKCU "${UNINST_KEY}" "NoModify" 1
   WriteRegDWORD HKCU "${UNINST_KEY}" "NoRepair" 1
-  WriteRegDWORD HKCU "${UNINST_KEY}" "EstimatedSize" 200
+  WriteRegDWORD HKCU "${UNINST_KEY}" "EstimatedSize" 320
 
   ; /CONSENT=1 — exe rozilik oynasini ko'rsatmaydi (tashkilot xodimlarni oldindan xabardor qilgan)
   StrCmp $PreConsent "1" 0 no_preconsent
@@ -104,6 +109,11 @@ SectionEnd
 
 Section "Kompyuter yoqilganda avtomatik işga tuşsin (tavsiya etiladi)" SecAuto
   WriteRegStr HKCU "${RUN_KEY}" "${APP_KEY}" '"$INSTDIR\${APP_EXE}" /autostart'
+SectionEnd
+
+; W-024: hujjatni Explorer'dan öğiriş — "Yuboriş" (Send to) menyusiga yorliq (registrsiz, faqat şu foydalanuvçi)
+Section "Explorer: Yuboriş → Yangi alifboga öğiriş" SecSendTo
+  CreateShortCut "$SENDTO\${SENDTO_LNK}.lnk" "$INSTDIR\${CONV_EXE}"
 SectionEnd
 
 Section /o "Iş stolida yorliq yaratilsin" SecDesk
@@ -122,7 +132,10 @@ Section "Uninstall"
   DeleteRegKey HKCU "${UNINST_KEY}"
   Delete "$SMPROGRAMS\${APP_NAME}.lnk"
   Delete "$DESKTOP\${APP_NAME}.lnk"
+  Delete "$SMPROGRAMS\${CONV_LNK}.lnk"
+  Delete "$SENDTO\${SENDTO_LNK}.lnk"
   Delete "$INSTDIR\${APP_EXE}"
+  Delete "$INSTDIR\${CONV_EXE}"
   Delete "$INSTDIR\Uninstall.exe"
   Delete "$INSTDIR\settings.ini"   ; APPDATA topilmasa main.c settings_path uni exe yoniga yozadi
   RMDir "$INSTDIR"

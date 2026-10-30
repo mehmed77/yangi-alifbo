@@ -1,0 +1,49 @@
+#include <windows.h>
+#include <winver.h>
+#include "../src/convert_res.h"
+#pragma code_page(65001)
+
+IDI_APP ICON "on.ico"
+1 24 "convert.manifest"
+
+/* Hujjat konvertori oynasi (W-024): sudrab taşlaş, natijalar röyxati; holat diskka yozilmaydi */
+IDD_CONV DIALOGEX 0, 0, 360, 250
+STYLE DS_SETFONT | DS_CENTER | WS_POPUP | WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX
+EXSTYLE WS_EX_APPWINDOW | WS_EX_ACCEPTFILES
+CAPTION "Yangi alifbo — hujjat öğiriş"
+FONT 9, "Segoe UI", 400, 0, 1
+BEGIN
+  LTEXT         "Fayllarni (.docx, .txt) yoki papkani şu oynaga taşlang va «Öğiriş» ni bosing. Natija yonidagi yangi faylga (<nom>_yangi) yoziladi.", IDC_CONV_HINT, 8, 6, 344, 20
+  LISTBOX       IDC_CONV_LIST, 8, 28, 344, 156, LBS_NOINTEGRALHEIGHT | LBS_NOSEL | WS_VSCROLL | WS_BORDER | WS_TABSTOP
+  AUTOCHECKBOX  "Içki papkalar ham", IDC_CONV_REC, 8, 190, 120, 12
+  AUTOCHECKBOX  "Tutuq belgisi ʼ", IDC_CONV_TUTUQ, 132, 190, 100, 12
+  DEFPUSHBUTTON "Öğiriş", IDC_CONV_START, 186, 206, 52, 16
+  PUSHBUTTON    "Tozalaş", IDC_CONV_CLEAR, 243, 206, 52, 16
+  PUSHBUTTON    "Yopiş", IDCANCEL, 300, 206, 52, 16
+  LTEXT         "Fayllar faqat şu kompyuterda öğiriladi. Natija yangi faylga yoziladi, asl fayl özgarmaydi. Heç narsa saqlanmaydi va yuborilmaydi.", IDC_CONV_NOTE, 8, 228, 344, 18
+END
+
+VS_VERSION_INFO VERSIONINFO
+FILEVERSION 1,0,0,0
+PRODUCTVERSION 1,0,0,0
+FILEOS VOS_NT_WINDOWS32
+FILETYPE VFT_APP
+BEGIN
+  BLOCK "StringFileInfo"
+  BEGIN
+    BLOCK "040904B0"
+    BEGIN
+      VALUE "CompanyName", "Yangi Alifbo"
+      VALUE "FileDescription", "Yangi alifbo — hujjat öğiriş (.docx, .txt)"
+      VALUE "FileVersion", "1.0.0"
+      VALUE "ProductName", "Yangi Alifbo"
+      VALUE "ProductVersion", "1.0.0"
+      VALUE "OriginalFilename", "yangialifbo-convert.exe"
+      VALUE "LegalCopyright", "Bepul dastur"
+    END
+  END
+  BLOCK "VarFileInfo"
+  BEGIN
+    VALUE "Translation", 0x0409, 1200
+  END
+END

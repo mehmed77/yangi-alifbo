@@ -77,7 +77,7 @@ Manba: foydalanuvchi rejasi, 2026-10-28 (matn mazmuni o'zgartirilmagan, tuzilmag
 
 ## 3 · Hujjat konvertori (eng muhim ommaviy funksiya)
 - **Interfeys:** oyna (fayl/papkani sudrab tashlash, ro'yxat, "O'girish"); CLI `yangialifbo-convert.exe <fayl|papka> [--recursive]`;
-  natija fayl yonida `<nom>_yangi.<kengaytma>` (QAT'IY 3); oxirida hisobot: nechta so'z o'zgardi, nimalar o'tkazib yuborildi.
+  natija fayl yonida `<nom>_yangi.<kengaytma>` (QAT'IY 4); oxirida hisobot: nechta so'z o'zgardi, nimalar o'tkazib yuborildi.
 - **.txt:** kodirovka — UTF-8 (BOM bilan/BOMsiz), UTF-16 LE/BE, CP1251; natija UTF-8.
 - **.docx:** `document.xml`, `header*`, `footer*`, `footnotes`, `endnotes`, `comments`. Eng katta xavf — so'z bir nechta
   `<w:r><w:t>` bo'laklariga bo'lingan: paragraf matnini yig'ish → o'girish → har bo'lak formatini saqlab qayta taqsimlash,
