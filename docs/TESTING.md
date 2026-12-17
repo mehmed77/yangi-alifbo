@@ -1526,3 +1526,14 @@ tuzatilgan matnga teng; "aniqlik" — shikastlangan matndagi masala biror xatoni
 - [ ] TalkBack: bo'sh joy "Böşliq, bosib turilsa — til" deb aytiladi; ikki marta bosib ushlab turish bilan til almashadimi —
       **tekshiring** (virtual tugunlarda `ACTION_LONG_CLICK` yo'q; almashmasa — TalkBack foydalanuvchisida til almashtirish yo'li yo'q).
 - [ ] Parol maydonida: burchakda 🌐 ko'rinadi, bosib turish tilni almashtiradi, yorliq "🔒 Parol" qoladi.
+
+### Navigatsiya paneli chetlari (Android 15+, edge-to-edge; `AlifboIME.barInsets`)
+- [ ] Android 15/16, imo-ishora navigatsiyasi: to'liq ekranli ilovada (video pleyer, o'yin, brauzer to'liq ekran) matn maydoni
+      ochilganda panel chiqib keladi — pastki qator (`?123 , böşliq . ⏎`) panel ostida qolmaydi, tugmalar to'liq bosiladi.
+- [ ] Xuddi shu 3 tugmali navigatsiya (◁ ○ □) bilan: oddiy ilova va immersive ilovada — pastki qator panel ustida.
+- [ ] Bir ilovadan (immersive) boshqasiga (oddiy) o'tib klaviaturani qayta ochish — chetlar qayta hisoblanadi
+      (`requestApplyInsets`), ortiqcha bo'sh joy ham, yopilish ham yo'q.
+- [ ] Gorizontal holat, 3 tugmali navigatsiya (panel yonda) va kesikli telefon: klaviatura panel/kesik bilan yopilmaydi;
+      variantlar oynasi (`a` ni bosib turish), harf ko'rinishi (preview), uzoq bosishda barmoq ostidagi variant tanlanishi —
+      tugma ustida, yon panel kengligiga **siljimagan** (offX popup.getLeft ni ayiradi). Chap va o'ng chetdagi tugmalarda ham.
+- [ ] Android 11–14 va 5–10 (emulyator): pastda ortiqcha bo'sh joy paydo bo'lmagan (avvalgidek), popup joyi o'zgarmagan.

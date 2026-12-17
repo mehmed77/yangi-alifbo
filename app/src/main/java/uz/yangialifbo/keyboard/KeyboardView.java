@@ -621,9 +621,18 @@ final class KeyboardView extends View {
         }
     };
 
-    /** Popup qatlami koordinatalari: KeyboardView uning ichida (takliflar qatori ostida) turadi. */
-    private float offX() { View p = (View) getParent(); return getLeft() + (p == null ? 0 : p.getLeft()); }
-    private float offY() { View p = (View) getParent(); return getTop() + (p == null ? 0 : p.getTop()); }
+    /**
+     * Popup qatlami koordinatalari: KeyboardView uning ichida (takliflar qatori ostida) turadi. Qatlamning o'z joyi
+     * ayiriladi — navigatsiya paneli uchun chetdan joy qoldirilganda (yon panel) ikkalasi ham bir xil suriladi.
+     */
+    private float offX() {
+        View p = (View) getParent();
+        return getLeft() + (p == null ? 0 : p.getLeft()) - (popup == null ? 0 : popup.getLeft());
+    }
+    private float offY() {
+        View p = (View) getParent();
+        return getTop() + (p == null ? 0 : p.getTop()) - (popup == null ? 0 : popup.getTop());
+    }
 
     private void openMore(Layouts.Key k) {
         moreKey = k;

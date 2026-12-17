@@ -293,14 +293,41 @@ public final class AlifboIME extends InputMethodService
         root.addView(container, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT));
         root.addView(popup, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
         applyTheme();
-        // Android 15+: navigatsiya paneli ostida qolmasligi uchun
+        // Android 15+: navigatsiya paneli ostida qolmasligi uchun (pastda, gorizontal holatda — yonda ham)
         root.setOnApplyWindowInsetsListener(new View.OnApplyWindowInsetsListener() {
             @Override public WindowInsets onApplyWindowInsets(View v, WindowInsets insets) {
-                v.setPadding(0, 0, 0, insets.getSystemWindowInsetBottom());
+                int[] pad = barInsets(insets);
+                v.setPadding(pad[0], 0, pad[1], pad[2]);
                 return insets;
             }
         });
         return root;
+    }
+
+    /**
+     * Klaviatura chetidan qoldiriladigan joy {chap, o'ng, past}: navigatsiya paneli va ekran kesigi.
+     * Panel hozir yashirin bo'lsa ham uning joyi qoldiriladi (API 30+, tizim IME oynasi uchun xuddi shunday —
+     * setFitInsetsIgnoringVisibility): to'liq ekranli ilovada (video, o'yin, brauzer) panel yashirin, lekin klaviatura
+     * ochilganda chiqib keladi va pastki qatorni (böşliq, vergul, nuqta) yopib qo'yardi. Android 15 dan oldin oyna
+     * panel ustida tugaydi — bu qiymatlar 0. API 30 metodlari reflection bilan: build-apk.sh android-23 jar bilan.
+     */
+    @SuppressWarnings("deprecation")
+    private static int[] barInsets(WindowInsets insets) {
+        int[] pad = {insets.getSystemWindowInsetLeft(), insets.getSystemWindowInsetRight(), insets.getSystemWindowInsetBottom()};
+        if (Build.VERSION.SDK_INT < 30) return pad;
+        try {
+            Class<?> type = Class.forName("android.view.WindowInsets$Type");
+            int nav = (Integer) type.getMethod("navigationBars").invoke(null);
+            int cutout = (Integer) type.getMethod("displayCutout").invoke(null);
+            Object bars = WindowInsets.class.getMethod("getInsetsIgnoringVisibility", int.class).invoke(insets, nav | cutout);
+            Class<?> c = bars.getClass();
+            pad[0] = Math.max(pad[0], c.getField("left").getInt(bars));
+            pad[1] = Math.max(pad[1], c.getField("right").getInt(bars));
+            pad[2] = Math.max(pad[2], c.getField("bottom").getInt(bars));
+        } catch (Exception ignored) {
+            // eski hisob qoladi (faqat ko'rinib turgan panel)
+        }
+        return pad;
     }
 
     /** View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR (API 26) — android-23 jar'da yo'q */
@@ -359,7 +386,7 @@ public final class AlifboIME extends InputMethodService
 
     /**
      * Telefonning pastki navigatsiya paneli (◁ ○ □) klaviatura fonida, belgilari ko'rinadigan bo'lsin.
-     * Android 15+ da klaviatura panel ostiga cho'ziladi (padding — onCreateInputView'da); tizimning kulrang
+     * Android 15+ da klaviatura panel ostiga cho'ziladi (padding — barInsets); tizimning kulrang
      * "kontrast pardasi" o'chiriladi. Android 8 dan oldin belgilar doim oq — ochiq fonda panel qora qoladi.
      * API 29/30 metodlari reflection bilan: build-apk.sh android-23 jar bilan kompilyatsiya qiladi.
      */
@@ -404,6 +431,7 @@ public final class AlifboIME extends InputMethodService
     public void onStartInputView(EditorInfo ei, boolean restarting) {
         super.onStartInputView(ei, restarting);
         if (view == null) return;
+        root.requestApplyInsets();   // boshqa ilovada panel holati boshqa bo'lishi mumkin — chetlar qayta hisoblansin
         editorInfo = ei;
         selStart = ei.initialSelStart;
         selEnd = ei.initialSelEnd;

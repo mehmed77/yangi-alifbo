@@ -9,6 +9,12 @@ Format: eng yangisi tepada. Har vazifa oxirida "Chiqarilmagan" bo'limiga yozing;
 ### O'zgardi
 - **Pastki qator (D-060):** nuqta bo'sh joyning o'ngiga, tutuq `'` (ru/uzc — `ъ`) vergul yoniga o'tdi: `?123 , ' [böşliq] . ş ⏎` —
   odatiy klaviaturalardagidek.
+### Tuzatildi
+- **Pastki qator navigatsiya paneli ostida qolardi (Android 15+):** to'liq ekranli ilovalarda (video, o'yin, brauzer) panel
+  yashirin bo'lgani uchun klaviatura uning joyini qoldirmasdi, klaviatura ochilganda esa panel chiqib, böşliq, vergul va nuqtani
+  yopardi. Endi panel joyi u yashirin paytda ham qoldiriladi (tizim IME oynasi uchun xuddi shunday hisoblaydi —
+  `getInsetsIgnoringVisibility`), gorizontal holatda yondagi panel va ekran kesigi uchun ham; har maydon ochilganda qayta hisoblanadi.
+  Bosilgan harf ko'rinishi va variantlar oynasi yon chetdan joy qoldirilganda ham tugma ustida chiqadi (`KeyboardView.offX/offY`).
 
 ## 2.0.0 — 2026-10-28 (versionCode 20)
 Foydalanuvchi tasdiqlagan "Aa" → Tekşiriş (D-057, D-058), surib yoziş beta, xato modeli. `tester`, `privacy-guard`, `linguist`
