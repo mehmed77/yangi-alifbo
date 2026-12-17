@@ -1537,3 +1537,7 @@ tuzatilgan matnga teng; "aniqlik" — shikastlangan matndagi masala biror xatoni
       variantlar oynasi (`a` ni bosib turish), harf ko'rinishi (preview), uzoq bosishda barmoq ostidagi variant tanlanishi —
       tugma ustida, yon panel kengligiga **siljimagan** (offX popup.getLeft ni ayiradi). Chap va o'ng chetdagi tugmalarda ham.
 - [ ] Android 11–14 va 5–10 (emulyator): pastda ortiqcha bo'sh joy paydo bo'lmagan (avvalgidek), popup joyi o'zgarmagan.
+- [ ] Gorizontal holat + yon panel: emoji paneli, takliflar qatori va Tekşiriş qatori (`[‹ 2/5] [tuzatish] [›] [✕]`) kesilmagan.
+- [ ] Bir qo'l rejimi + yon panel: tugmalar va popup (preview, variantlar) joyi to'g'ri.
+- [ ] Klaviatura ochiq turganda ekranni burish (portret ↔ gorizontal): chetlar yangilanadi, ortiqcha bo'sh joy qolmaydi.
+- [ ] Surib yoziş (beta) yoqiq, gorizontal + yon panel: iz barmoq ostida chiziladi, yon panel kengligiga siljimagan.

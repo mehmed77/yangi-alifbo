@@ -108,7 +108,7 @@ imzolanganda telefonga yangilanish sifatida o'rnatiladi.
 
 ## Tuzilishi
 - `Engine.java` — qoidalar (Windows'dagi `engine.c` bilan bir xil)
-- `TypingLogic.java` — almashtirish va Backspace bilan bekor qilish (`tests/` da 32 ta test)
+- `TypingLogic.java` — almashtirish va Backspace bilan bekor qilish (`tests/` da 33 ta test)
 - `AlifboIME.java` — klaviatura xizmati
 - `KeyboardView.java`, `Layouts.java` — tugmalar
 - `Corrector.java` — xato yozilgan so'zni tuzatish nomzodlari (`tests/CorrectorTest.java`)

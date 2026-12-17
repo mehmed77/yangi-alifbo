@@ -24,7 +24,7 @@ Ommaga chiqarishdan oldin albatta bajarilishi kerak (sanasi bilan; bajarilgach �
 ### R-4 · Play Market ro'yxati
 - [ ] Android SDK o'rnatish, `gradle assembleRelease` / `bundleRelease` (AAB) muvaffaqiyatli; `gradlew` wrapper qo'shish.
 - [ ] Imzo kaliti (`keystore/`) zaxirasi — xavfsiz joyda; Play App Signing qarori.
-- [ ] targetSdk 36 talablari: edge-to-edge (Android 15+) — `getSystemWindowInsetBottom()` eskirgan, `WindowInsets.getInsets(Type.navigationBars())` (API 30+, tekshiruv bilan).
+- [x] targetSdk 36 talablari: edge-to-edge (Android 15+) — 2026-12-17 bajarildi: `AlifboIME.barInsets` API 30+ da `getInsetsIgnoringVisibility(navigationBars | displayCutout)` (reflection), eski `getSystemWindowInset*` faqat API < 30 uchun zaxira. Qurilmada sinov — [[TESTING]] "Navigatsiya paneli chetlari".
 - [ ] R8 (`isMinifyEnabled = true`) bilan release'ni sinash — refleksiya yo'q, lekin tekshirish kerak.
 - [ ] Maxfiylik siyosati sahifasi (Play talab qiladi, ruxsat bo'lmasa ham); Data safety formasi: "ma'lumot to'planmaydi va ulashilmaydi".
 - [ ] Litsenziya: lug'atning bir qismi uz-hunspell (GPL-3.0) — ilovani GPL-3.0 bilan ochiq kodli tarqatish yoki shu qismni olib tashlash.
@@ -33,9 +33,6 @@ Ommaga chiqarishdan oldin albatta bajarilishi kerak (sanasi bilan; bajarilgach �
 - [ ] Qo'lda sinov ro'yxati ([[TESTING]]) bir nechta qurilmada (Android 5, 8, 12, 15+).
 
 ## Texnik qarz
-- `.gitattributes` (`*.sh text eol=lf`) — Windows'da CRLF bilan checkout qilingan `build-apk.sh` Linux'da buzilmasin.
-- README'da "TypingLogic — 32 ta test" (aslida 33).
-- `AlifboIME` class izohida "kursordan oldingi faqat 1 ta belgi o'qiladi" — eskirgan (endi 100 belgigacha, `Predictor.WINDOW`).
 - Emoji paneli va `AlifboIME` ning emoji/o'rganish bog'lanishi uchun avtomatik test yo'q (Android kerak) — faqat [[TESTING]].
 
 ## Til sifati (linguist)
