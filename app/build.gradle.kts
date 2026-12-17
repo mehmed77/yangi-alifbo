@@ -7,7 +7,8 @@ android {
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "uz.yangialifbo.keyboard"
+        // Play'dagi ilova ID (D-062): uz.yangialifbo.keyboard Play'da band; Java paketi (namespace) o'zgarmaydi
+        applicationId = "uz.yangialifbo.ime"
         minSdk = 21
         targetSdk = 36
         versionCode = 21

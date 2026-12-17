@@ -12,6 +12,7 @@ Format: eng yangisi tepada. Har vazifa oxirida "Chiqarilmagan" bo'limiga yozing;
 
 ## 2.0.1 — 2026-12-17 (versionCode 21)
 Play Market'ga birinchi yuklash uchun (D-061).
+**Ilova ID `uz.yangialifbo.ime`** (D-062; avvalgi `uz.yangialifbo.keyboard` Play'da band) — eski o'rnatmalar bilan alohida ilova.
 ### Qo'shildi
 - **Play Market tayyorgarligi:** `LICENSE` (GPL-3.0), `PRIVACY.md` (uz/ru/en), Gradle release imzosi upload kaliti bilan
   (`keystore/`, gitga kirmaydi), `isShrinkResources`; AAB — `gradle bundleRelease`. `android.useAndroidX=false` olib tashlandi.

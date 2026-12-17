@@ -1,7 +1,7 @@
 # Yangi Alifbo — maxfiylik siyosati / Политика конфиденциальности / Privacy Policy
 
 Kuchga kirgan sana / Дата вступления в силу / Effective date: 2026-12-17
-Ilova / Приложение / App: Yangi Alifbo klaviaturasi (`uz.yangialifbo.keyboard`)
+Ilova / Приложение / App: Yangi Alifbo klaviaturasi (`uz.yangialifbo.ime`)
 
 ---
 

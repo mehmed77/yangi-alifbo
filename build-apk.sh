@@ -4,7 +4,8 @@
 set -e
 cd "$(dirname "$0")"
 
-PKG=uz.yangialifbo.keyboard
+PKG=uz.yangialifbo.keyboard          # Java paketi (manifestdagi .AlifboIME va R shu paketda)
+APP_ID=uz.yangialifbo.ime            # Play'dagi ilova ID (D-062: uz.yangialifbo.keyboard Play'da band)
 VERSION_CODE=21
 VERSION_NAME=2.0.1
 MIN_SDK=21
@@ -26,7 +27,7 @@ sed -e "s|<manifest xmlns:android=\"http://schemas.android.com/apk/res/android\"
 
 # 2) Resurslar
 aapt package -f -m -J "$OUT/gen" -M "$OUT/AndroidManifest.xml" -S $SRC/res -A $SRC/assets -I "$ANDROID_JAR" \
-     -F "$OUT/app.unsigned.apk"
+     --rename-manifest-package "$APP_ID" -F "$OUT/app.unsigned.apk"
 
 # 3) Java -> class -> dex
 javac -encoding UTF-8 -source 8 -target 8 -bootclasspath "$ANDROID_JAR" -Xlint:-options -nowarn \

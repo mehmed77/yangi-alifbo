@@ -695,3 +695,11 @@ Har yozuv: **sana**, **nima**, **nega**, **rad etilgan variantlar**. Yangi qaror
 - **Rad etilgan:** uz-hunspell so'zlarini olib tashlab kodni yopiq qoldirish (lug'at qisqaradi, ochiq kod esa maxfiylik
   va'dasini tekshirish imkonini beradi); o'z kalitimizni Play'ga bermay imzolash (kalit yo'qolsa yangilab bo'lmaydi).
 - **Boshqa:** `android.useAndroidX=false` olib tashlandi (AGP 9 ogohlantirishi; tashqi kutubxona yo'q — ta'siri yo'q).
+
+## D-062 · Play ilova ID: `uz.yangialifbo.ime`
+- **Sana:** 2026-12-17 (foydalanuvchi tanlovi)
+- **Nima:** `applicationId` = `uz.yangialifbo.ime`. Java paketi va `namespace` — `uz.yangialifbo.keyboard` (o'zgarmaydi);
+  `build-apk.sh` — `aapt --rename-manifest-package`.
+- **Nega:** Play Console `uz.yangialifbo.keyboard` va `uz.yangialifbo.klaviatura` ni "band" dedi; ID keyin o'zgarmaydi.
+- **Ta'siri:** avvalgi (debug, `uz.yangialifbo.keyboard`) o'rnatmalar bilan alohida ilova — yangisi ustidan yangilanmaydi,
+  shaxsiy lug'at ko'chmaydi. Ilova hali tarqatilmagan.

@@ -6,6 +6,15 @@ Cheklovlar: nom ≤ 30, qisqa tavsif ≤ 80, to'liq tavsif ≤ 4000 belgi (`tool
 O'zbekcha tavsif odatiy lotinda yozilgan — foydalanuvchilar Play'da shunday qidiradi ("klaviatura", "o'zbek");
 yangi harflar misollarda ko'rsatiladi.
 
+## Holat (2026-12-17)
+Play Console'da ilova yaratildi (`uz.yangialifbo.ime`, D-062). To'ldirildi: maxfiylik siyosati, reklama yo'q, kirish (login yo'q),
+IARC reyting (hamma savol — yo'q), maqsadli auditoriya 13+, Data safety (yig'ilmaydi/ulashilmaydi), reklama ID yo'q,
+davlat/moliya/sog'liq — yo'q, sotuvchi maqomi (akkauntdan meros), kategoriya — Asboblar, aloqa — email + GitHub.
+"Avtomatik himoya" **o'chirildi** (ilova kodiga Google tekshiruvi qo'shilmasin — ochiq kod, ruxsatsiz).
+Play'da o'zbek tili ro'yxati yo'q — **asosiy (en-US) sahifada o'zbekcha matn** (O'zbekistondagi foydalanuvchilar shuni ko'radi);
+ru-RU tarjimasi — hali qo'shilmagan. Yopiq test (Alpha): 178 mamlakat, 2.0.1 (21) AAB yuklangan — **testchilar ro'yxati kerak**.
+Skrinshotlar: `play/screenshots/` (emulyator, 1080×2400) → `play/screenshots-916/` (Play 9:16 talabi, 1080×1920, moviy fon).
+
 ## Grafika
 | Fayl | O'lcham | Play Console |
 |---|---|---|
