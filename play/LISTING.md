@@ -12,7 +12,7 @@ IARC reyting (hamma savol — yo'q), maqsadli auditoriya 13+, Data safety (yig'i
 davlat/moliya/sog'liq — yo'q, sotuvchi maqomi (akkauntdan meros), kategoriya — Asboblar, aloqa — email + GitHub.
 "Avtomatik himoya" **o'chirildi** (ilova kodiga Google tekshiruvi qo'shilmasin — ochiq kod, ruxsatsiz).
 Play'da o'zbek tili ro'yxati yo'q — **asosiy (en-US) sahifada o'zbekcha matn** (O'zbekistondagi foydalanuvchilar shuni ko'radi);
-ru-RU tarjimasi qo'shildi (nom `Yangi Alifbo: узб. клавиатура`, grafika — asosiydan). Yopiq test (Alpha): 178 mamlakat, 2.0.1 (21) AAB, testchilar — "Yangi Alifbo testchilari"
+ru-RU tarjimasi qo'shildi (nom `Yangi Alifbo: узб. клавиатура`, grafika — asosiydan). Yopiq test (Alpha): 178 mamlakat, 2.0.2 (22) AAB (2.0.1 o'rniga, D-063), testchilar — "Yangi Alifbo testchilari"
 ro'yxati (13 kishi; email'lar faqat Play Console'da, repoda emas), fikr — GitHub issues. **2026-12-17 Google tekshiruviga yuborildi**
 (odatda ≤ 7 kun). Tasdiqlangach: testchilar havola orqali qo'shiladi → 14 kun uzluksiz → ishlab chiqarishga ariza.
 Skrinshotlar: `play/screenshots/` (emulyator, 1080×2400) → `play/screenshots-916/` (Play 9:16 talabi, 1080×1920, moviy fon).
