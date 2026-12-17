@@ -1190,8 +1190,10 @@ public final class AlifboIME extends InputMethodService
         // Ikki so'zli taklif (SpaceSplit) — shaxsiy faylga hech qachon yozilmaydi (yozilgan matnning bo'lingan shakli, privacy-guard)
         if (word.indexOf(' ') >= 0) return;
         convOrig = null;
-        // Taklifni bosib turish: bu so'z boshqa taklif qilinmaydi (inkognito rejimda hech narsa yozilmaydi)
-        if (incognito || personal == null || activePack() == null) return;   // til hali yuklanmoqda — eski tilga yozilmasin
+        // Taklifni bosib turish: bu so'z boshqa taklif qilinmaydi. O'rganilmaydigan maydonda (inkognito, ism, manzil)
+        // va eslab qolish o'chiq bo'lsa diskka hech narsa yozilmaydi (privacy-guard, 2026-12-17); til hali yuklanmoqda —
+        // eski tilga yozilmasin (canLearn activePack ni ham tekshiradi)
+        if (!canLearn()) return;
         personal.hide(word);
         personal.save();
         if (phrases != null) { phrases.forget(PersonalWords.key(word)); phrases.save(); }

@@ -22,15 +22,16 @@ Ommaga chiqarishdan oldin albatta bajarilishi kerak (sanasi bilan; bajarilgach �
 | R-4 | **Play Market tayyorgarligi** | 5 | 3 | Pastdagi ro'yxat. |
 
 ### R-4 · Play Market ro'yxati
-- [ ] Android SDK o'rnatish, `gradle assembleRelease` / `bundleRelease` (AAB) muvaffaqiyatli; `gradlew` wrapper qo'shish.
-- [ ] Imzo kaliti (`keystore/`) zaxirasi — xavfsiz joyda; Play App Signing qarori.
+- [x] Android SDK o'rnatish, `gradle assembleRelease` / `bundleRelease` (AAB) muvaffaqiyatli (2026-12-17). `gradlew` wrapper — hali yo'q.
+- [ ] Imzo kaliti (`keystore/`) zaxirasi — xavfsiz joyda (foydalanuvchi). Play App Signing — tanlandi (D-061).
 - [x] targetSdk 36 talablari: edge-to-edge (Android 15+) — 2026-12-17 bajarildi: `AlifboIME.barInsets` API 30+ da `getInsetsIgnoringVisibility(navigationBars | displayCutout)` (reflection), eski `getSystemWindowInset*` faqat API < 30 uchun zaxira. Qurilmada sinov — [[TESTING]] "Navigatsiya paneli chetlari".
 - [ ] R8 (`isMinifyEnabled = true`) bilan release'ni sinash — refleksiya yo'q, lekin tekshirish kerak.
-- [ ] Maxfiylik siyosati sahifasi (Play talab qiladi, ruxsat bo'lmasa ham); Data safety formasi: "ma'lumot to'planmaydi va ulashilmaydi".
-- [ ] Litsenziya: lug'atning bir qismi uz-hunspell (GPL-3.0) — ilovani GPL-3.0 bilan ochiq kodli tarqatish yoki shu qismni olib tashlash.
+- [x] Maxfiylik siyosati sahifasi — `PRIVACY.md` (2026-12-17); repo public bo'lgach havolasi Play Console'ga. Data safety formasi: "ma'lumot to'planmaydi va ulashilmaydi".
+- [x] Litsenziya: GPL-3.0 ochiq kod (D-061, `LICENSE`). Repo'ni public qilish — foydalanuvchi.
 - [ ] Do'kon materiallari: ikona 512×512, skrinshotlar, qisqa/to'liq tavsif (o'zbek, rus, ingliz).
-- [ ] `android.useAndroidX=false` ogohlantirishi (AGP 10 da olib tashlanadi) — yechim topish.
-- [ ] Qo'lda sinov ro'yxati ([[TESTING]]) bir nechta qurilmada (Android 5, 8, 12, 15+).
+- [x] `android.useAndroidX=false` ogohlantirishi — qator olib tashlandi (2026-12-17).
+- [ ] Qo'lda sinov ro'yxati ([[TESTING]]) bir nechta qurilmada (Android 5, 8, 12, 15+) — release (R8) APK bilan.
+- [ ] Yopiq test: ≥ 12 testchi, 14 kun uzluksiz (shaxsiy akkaunt talabi), keyin ishlab chiqarishga ariza.
 
 ## Texnik qarz
 - Emoji paneli va `AlifboIME` ning emoji/o'rganish bog'lanishi uchun avtomatik test yo'q (Android kerak) — faqat [[TESTING]].

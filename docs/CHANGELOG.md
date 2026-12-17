@@ -6,6 +6,17 @@ Format: eng yangisi tepada. Har vazifa oxirida "Chiqarilmagan" bo'limiga yozing;
 (`app/build.gradle.kts` va `build-apk.sh` dagi versiya bilan bir xil).
 
 ## Chiqarilmagan
+
+## 2.0.1 — 2026-12-17 (versionCode 21)
+Play Market'ga birinchi yuklash uchun (D-061).
+### Qo'shildi
+- **Play Market tayyorgarligi:** `LICENSE` (GPL-3.0), `PRIVACY.md` (uz/ru/en), Gradle release imzosi upload kaliti bilan
+  (`keystore/`, gitga kirmaydi), `isShrinkResources`; AAB — `gradle bundleRelease`. `android.useAndroidX=false` olib tashlandi.
+  AGP 9 ning Kotlin izi (kotlin-stdlib bog'liqlik yozuvi, `kotlin/*.kotlin_builtins`) APK/AAB'dan chiqarildi — Play'da tashqi
+  kutubxona ko'rinmaydi.
+### Tuzatildi
+- **Taklifni yashirish o'rganilmaydigan maydonda diskka yozilardi:** ism/manzil maydonida yoki "eslab qolish" o'chiq
+  bo'lsa ham yashirilgan so'z shaxsiy faylga tushardi (faqat inkognito tekshirilardi). Endi `onHide` — `canLearn()` (privacy-guard).
 ### O'zgardi
 - **Pastki qator (D-060):** nuqta bo'sh joyning o'ngiga, tutuq `'` (ru/uzc — `ъ`) vergul yoniga o'tdi: `?123 , ' [böşliq] . ş ⏎` —
   odatiy klaviaturalardagidek.

@@ -1541,3 +1541,13 @@ tuzatilgan matnga teng; "aniqlik" — shikastlangan matndagi masala biror xatoni
 - [ ] Bir qo'l rejimi + yon panel: tugmalar va popup (preview, variantlar) joyi to'g'ri.
 - [ ] Klaviatura ochiq turganda ekranni burish (portret ↔ gorizontal): chetlar yangilanadi, ortiqcha bo'sh joy qolmaydi.
 - [ ] Surib yoziş (beta) yoqiq, gorizontal + yon panel: iz barmoq ostida chiziladi, yon panel kengligiga siljimagan.
+
+### Release (R8) yig'ma — Play'ga yuklashdan oldin (`dist/YangiAlifbo-Android-<ver>.apk`, upload kaliti)
+- [ ] Debug versiya o'rnatilgan bo'lsa — avval o'chiring (imzo boshqa; shaxsiy lug'at ham o'chadi).
+- [ ] Klaviatura tizim sozlamalarida yoqiladi, nomi va til (subtype) ko'rinadi; klaviaturadagi sozlamalar SetupActivity'ni ochadi.
+- [ ] Takliflar chiqadi (assets yuklangan) — uz, uzc, ru, en.
+- [ ] Imlo tekshiruvi xizmati tizimda tanlanadi va ishlaydi (uz/ru/en).
+- [ ] Material You mavzusi (Android 12+), Android 15+ da pastki qator panel ostida emas (`barInsets` reflection R8'dan keyin ham).
+- [ ] So'z o'rganiladi, ilova qayta ishga tushgach saqlangan (shifrlangan fayl o'qiladi); "Klaviatura nimani biladi" ochiladi.
+- [ ] Ism/manzil maydonida taklifni bosib turish — so'z keyin boshqa maydonda ham yashirin **emas** (diskka yozilmagan).
+- [ ] Android 5–6 (API 21–23) qurilma yoki emulyatorda ham ochiladi.

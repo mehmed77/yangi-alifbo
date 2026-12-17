@@ -12,7 +12,8 @@ lotin matnni yangi alifboga o'giradi. Manbalar va litsenziyalar: [docs/LANGUAGE-
 - Manbalar: [Uzbek-Corpus-Sample](https://github.com/elmurod1202/Uzbek-Corpus-Sample) (CC BY 4.0),
   [uzbek-sentiment-analysis](https://github.com/elmurod1202/uzbek-sentiment-analysis),
   [UzLiB](https://github.com/tahrirchi/uzlib) (MIT), [uz-hunspell](https://github.com/u2b3k/uz-hunspell) (GPL-3.0).
-- Diqqat: lug'atning bir qismi GPL-3.0 litsenziyali uz-hunspell'dan olingan — ilovani ochiq kodli (GPL-3.0) holda tarqatish tavsiya etiladi.
+- Lug'atning bir qismi GPL-3.0 litsenziyali uz-hunspell'dan olingan — shuning uchun ilova **GPL-3.0** bilan ochiq kodli ([LICENSE](LICENSE), D-061).
+  Maxfiylik siyosati: [PRIVACY.md](PRIVACY.md).
 - Faqat o'zbekcha klaviaturada, oddiy matn maydonlarida ishlaydi (parol/email/manzilda — yo'q).
   Kursordan oldingi matn (100 belgigacha) faqat taklif tanlash, surib yozishda keyingi so'z konteksti va ⌫ dan surib o'chirishda so'z chegarasini topish uchun
   o'qiladi (surish tugashi bilan tashlanadi) va saqlanmaydi. Kursor so'z ichida bo'lsa (söz ustida tuzatiş) — kursordan

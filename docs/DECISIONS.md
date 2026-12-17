@@ -679,3 +679,19 @@ Har yozuv: **sana**, **nima**, **nega**, **rad etilgan variantlar**. Yangi qaror
 - **Nega:** odatiy klaviaturalarda (Gboard, SwiftKey) nuqta bo'sh joyning o'ngida — foydalanuvchilar shunga moslashgan.
 - **Ta'siri:** `LayoutSwap` panjarasi (harf/tutuq tartibi `'ş`) o'zgarmaydi; belgilar sahifasi (`symBottom`) o'zgarmagan. D-042 ning
   pastki qator tartibini almashtiradi.
+
+## D-061 · Play Market: GPL-3.0 ochiq kod, Play App Signing, shaxsiy akkaunt
+- **Sana:** 2026-12-17 (foydalanuvchi qarori)
+- **Nima:**
+  - Ilova **GPL-3.0** bilan ochiq kodli tarqatiladi (`LICENSE`) — lug'atdagi uz-hunspell (GPL-3.0) qismi shunga majbur qiladi.
+    Repo Play'ga chiqishdan oldin ommaviy (public) qilinadi — buni foydalanuvchi o'zi qiladi.
+  - **Play App Signing:** asl imzo kalitini Google saqlaydi; biz faqat upload kalitini ushlaymiz —
+    `keystore/yangi-alifbo.jks` (PKCS12, RSA 4096, alias `yangialifbo`, parol `keystore/parol.txt`; ikkalasi gitga kirmaydi,
+    zaxirasi — foydalanuvchida). Gradle release shu kalit bilan imzolaydi (`signingConfigs.upload`, fayl bo'lmasa imzosiz).
+  - Release: R8 (`isMinifyEnabled`) + `isShrinkResources`; AAB (`bundleRelease`) Play'ga yuklanadi.
+  - Maxfiylik siyosati — `PRIVACY.md` (uz/ru/en), GitHub'dagi sahifasi Play Console'ga havola sifatida beriladi.
+    Data safety: "ma'lumot to'planmaydi va ulashilmaydi".
+  - Shaxsiy dasturchi akkaunti: ishlab chiqarishga chiqishdan oldin yopiq test (≥ 12 testchi, 14 kun uzluksiz) majburiy.
+- **Rad etilgan:** uz-hunspell so'zlarini olib tashlab kodni yopiq qoldirish (lug'at qisqaradi, ochiq kod esa maxfiylik
+  va'dasini tekshirish imkonini beradi); o'z kalitimizni Play'ga bermay imzolash (kalit yo'qolsa yangilab bo'lmaydi).
+- **Boshqa:** `android.useAndroidX=false` olib tashlandi (AGP 9 ogohlantirishi; tashqi kutubxona yo'q — ta'siri yo'q).
