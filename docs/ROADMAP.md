@@ -28,7 +28,8 @@ Ommaga chiqarishdan oldin albatta bajarilishi kerak (sanasi bilan; bajarilgach �
 - [ ] R8 (`isMinifyEnabled = true`) bilan release'ni sinash — refleksiya yo'q, lekin tekshirish kerak.
 - [x] Maxfiylik siyosati sahifasi — `PRIVACY.md` (2026-12-17); repo public bo'lgach havolasi Play Console'ga. Data safety formasi: "ma'lumot to'planmaydi va ulashilmaydi".
 - [x] Litsenziya: GPL-3.0 ochiq kod (D-061, `LICENSE`). Repo'ni public qilish — foydalanuvchi.
-- [ ] Do'kon materiallari: ikona 512×512, skrinshotlar, qisqa/to'liq tavsif (o'zbek, rus, ingliz).
+- [ ] Do'kon materiallari: ikona 512×512, banner 1024×500 (`tools/PlayGraphics.java` → `play/`), uz/ru/en tavsiflar va
+      Play formalari javoblari (`play/LISTING.md`) — 2026-12-17 tayyor; **skrinshotlar** — telefonda olinadi (ro'yxat LISTING'da).
 - [x] `android.useAndroidX=false` ogohlantirishi — qator olib tashlandi (2026-12-17).
 - [ ] Qo'lda sinov ro'yxati ([[TESTING]]) bir nechta qurilmada (Android 5, 8, 12, 15+) — release (R8) APK bilan.
 - [ ] Yopiq test: ≥ 12 testchi, 14 kun uzluksiz (shaxsiy akkaunt talabi), keyin ishlab chiqarishga ariza.

@@ -6,6 +6,9 @@ Format: eng yangisi tepada. Har vazifa oxirida "Chiqarilmagan" bo'limiga yozing;
 (`app/build.gradle.kts` va `build-apk.sh` dagi versiya bilan bir xil).
 
 ## Chiqarilmagan
+### Qo'shildi
+- **Play Market materiallari:** `play/LISTING.md` (uz/ru/en nom, qisqa va to'liq tavsif, Data safety / kontent reytingi
+  javoblari, skrinshot sahnalari), `play/icon-512.png`, `play/feature-1024x500.png` — `java tools/PlayGraphics.java play` (faqat JDK).
 
 ## 2.0.1 — 2026-12-17 (versionCode 21)
 Play Market'ga birinchi yuklash uchun (D-061).
