@@ -1551,3 +1551,10 @@ tuzatilgan matnga teng; "aniqlik" — shikastlangan matndagi masala biror xatoni
 - [ ] So'z o'rganiladi, ilova qayta ishga tushgach saqlangan (shifrlangan fayl o'qiladi); "Klaviatura nimani biladi" ochiladi.
 - [ ] Ism/manzil maydonida taklifni bosib turish — so'z keyin boshqa maydonda ham yashirin **emas** (diskka yozilmagan).
 - [ ] Android 5–6 (API 21–23) qurilma yoki emulyatorda ham ochiladi.
+
+### Jismoniy klaviatura bilan ko'rinish (D-063, 2.0.2)
+- [ ] Emulyator (jismoniy klaviatura bor deb hisoblaydi), `settings put secure show_ime_with_hard_keyboard 0`: matn maydoni
+      bosilganda klaviatura chiqadi.
+- [ ] Telefon + Bluetooth klaviatura: ekran klaviaturasi chiqadi, "orqaga" bilan yopiladi; jismoniy klaviaturada yozish buzilmaydi.
+- [ ] Oddiy telefon (jismoniy klaviaturasiz): avvalgidek.
+

@@ -6,6 +6,12 @@ Format: eng yangisi tepada. Har vazifa oxirida "Chiqarilmagan" bo'limiga yozing;
 (`app/build.gradle.kts` va `build-apk.sh` dagi versiya bilan bir xil).
 
 ## Chiqarilmagan
+
+## 2.0.2 — 2026-12-17 (versionCode 22)
+### Tuzatildi
+- **Klaviatura chiqmasdi (jismoniy klaviatura "bor" deb hisoblangan qurilmalarda):** Bluetooth/USB klaviatura ulangan,
+  ba'zi planshet/telefonlar va emulyatorda tizim sozlamasi "Jismoniy klaviatura bilan ko'rsatish" o'chiq bo'lsa, ekran
+  klaviaturasi umuman ko'rinmasdi (Gboard esa chiqardi). Endi `onEvaluateInputViewShown` doim `true` (D-063).
 ### Qo'shildi
 - **Play Market materiallari:** `play/LISTING.md` (uz/ru/en nom, qisqa va to'liq tavsif, Data safety / kontent reytingi
   javoblari, skrinshot sahnalari), `play/icon-512.png`, `play/feature-1024x500.png` — `java tools/PlayGraphics.java play` (faqat JDK).

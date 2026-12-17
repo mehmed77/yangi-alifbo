@@ -421,6 +421,18 @@ public final class AlifboIME extends InputMethodService
     @Override
     public boolean onEvaluateFullscreenMode() { return false; }
 
+    /**
+     * Klaviatura doim ko'rinsin (D-063). Tizimning odatiy qoidasi: qurilmada jismoniy klaviatura bor deb hisoblansa
+     * (Bluetooth/USB klaviatura, ba'zi telefon/planshetlar, emulyator — "AT Translated Set 2") va "Jismoniy klaviatura
+     * bilan ko'rsatish" sozlamasi o'chiq bo'lsa, ekran klaviaturasi umuman chiqmaydi — foydalanuvchi maydonni bosadi,
+     * hech narsa bo'lmaydi. Gboard ham shunday holatda chiqadi. Kerak bo'lmasa — "orqaga" bilan yopiladi.
+     */
+    @Override
+    public boolean onEvaluateInputViewShown() {
+        super.onEvaluateInputViewShown();   // tizim sozlamasi kuzatuvchisini ishga tushiradi
+        return true;
+    }
+
     // ---------- maydon turi (qoidalar — Fields, test qilinadi) ----------
     static boolean isPasswordField(EditorInfo ei) { return Fields.password(ei.inputType); }
 

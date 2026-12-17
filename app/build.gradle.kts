@@ -11,8 +11,8 @@ android {
         applicationId = "uz.yangialifbo.ime"
         minSdk = 21
         targetSdk = 36
-        versionCode = 21
-        versionName = "2.0.1"
+        versionCode = 22
+        versionName = "2.0.2"
     }
 
     // Play upload kaliti: keystore/ (gitga kirmaydi; build-apk.sh bilan bir xil fayl va alias).

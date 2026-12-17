@@ -6,8 +6,8 @@ cd "$(dirname "$0")"
 
 PKG=uz.yangialifbo.keyboard          # Java paketi (manifestdagi .AlifboIME va R shu paketda)
 APP_ID=uz.yangialifbo.ime            # Play'dagi ilova ID (D-062: uz.yangialifbo.keyboard Play'da band)
-VERSION_CODE=21
-VERSION_NAME=2.0.1
+VERSION_CODE=22
+VERSION_NAME=2.0.2
 MIN_SDK=21
 TARGET_SDK=36
 ANDROID_JAR=${ANDROID_JAR:-/usr/lib/android-sdk/platforms/android-23/android.jar}

@@ -703,3 +703,13 @@ Har yozuv: **sana**, **nima**, **nega**, **rad etilgan variantlar**. Yangi qaror
 - **Nega:** Play Console `uz.yangialifbo.keyboard` va `uz.yangialifbo.klaviatura` ni "band" dedi; ID keyin o'zgarmaydi.
 - **Ta'siri:** avvalgi (debug, `uz.yangialifbo.keyboard`) o'rnatmalar bilan alohida ilova — yangisi ustidan yangilanmaydi,
   shaxsiy lug'at ko'chmaydi. Ilova hali tarqatilmagan.
+
+## D-063 · Ekran klaviaturasi jismoniy klaviatura bilan ham ko'rinadi
+- **Sana:** 2026-12-17 (foydalanuvchi talabi: "klaviatura chiqmasligi muammosini tuzat")
+- **Nima:** `AlifboIME.onEvaluateInputViewShown()` doim `true` (super chaqiriladi — tizim sozlamasi kuzatuvchisi uchun).
+- **Nega:** odatiy qoida jismoniy klaviatura ko'rinsa va `show_ime_with_hard_keyboard=0` bo'lsa klaviaturani yashiradi —
+  emulyatorda (release sinovi, "AT Translated Set 2") maydon bosilganda hech narsa chiqmadi; Gboard xuddi shu joyda chiqadi.
+  Bizning asosiy qiymatimiz (sh→ş, takliflar) faqat ekran klaviaturasida — yashirilsa foydalanuvchi uchun "ishlamaydi".
+- **Rad etilgan:** faqat QWERTY bo'lmagan jismoniy klaviaturada ko'rsatish (emulyator/Bluetooth holati QWERTY — muammo qoladi);
+  sozlama qo'shish (hozircha keraksiz; jismoniy klaviaturachi "orqaga" bilan yopadi).
+
